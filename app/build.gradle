@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'id.talkitnow.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'id.talkitnow.app'
+        minSdk 24
+        targetSdk 35
+        versionCode 17
+        versionName '17'
+    }
+    signingConfigs {
+        uji { storeFile file('uji.keystore'); storePassword 'talkitnow'; keyAlias 'uji'; keyPassword 'talkitnow' }
+    }
+    buildTypes {
+        release { signingConfig signingConfigs.uji; minifyEnabled false }
+        debug { signingConfig signingConfigs.uji }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    implementation 'com.google.android.gms:play-services-nearby:19.3.0'
+    implementation 'androidx.webkit:webkit:1.12.1'
+}

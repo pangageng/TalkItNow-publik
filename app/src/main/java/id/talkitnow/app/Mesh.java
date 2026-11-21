@@ -1,0 +1,235 @@
+package id.talkitnow.app;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
+
+import androidx.annotation.NonNull;
+
+import com.google.android.gms.nearby.Nearby;
+import com.google.android.gms.nearby.connection.AdvertisingOptions;
+import com.google.android.gms.nearby.connection.ConnectionInfo;
+import com.google.android.gms.nearby.connection.ConnectionLifecycleCallback;
+import com.google.android.gms.nearby.connection.ConnectionResolution;
+import com.google.android.gms.nearby.connection.ConnectionsClient;
+import com.google.android.gms.nearby.connection.DiscoveredEndpointInfo;
+import com.google.android.gms.nearby.connection.DiscoveryOptions;
+import com.google.android.gms.nearby.connection.EndpointDiscoveryCallback;
+import com.google.android.gms.nearby.connection.Payload;
+import com.google.android.gms.nearby.connection.PayloadCallback;
+import com.google.android.gms.nearby.connection.PayloadTransferUpdate;
+import com.google.android.gms.nearby.connection.Strategy;
+
+import org.json.JSONObject;
+
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Jaringan rombongan tanpa internet (Bluetooth + Wi-Fi) memakai Google Nearby Connections.
+ * Setiap ponsel mengiklankan diri dan mencari sekaligus; pesan disebar ke semua ponsel tersambung
+ * dan diteruskan (mesh). Isi pesan sudah disandikan oleh halaman (kunci rombongan dari kode QR),
+ * jadi bagian ini hanya meneruskan baris "id|gid|isi" tanpa bisa membacanya.
+ */
+public class Mesh {
+    static final String SVC = "id.talkitnow.mesh";
+    static final int HIST = 200, MAXB = 30000;
+
+    final Activity act;
+    final WebView web;
+    final ConnectionsClient cc;
+    final Handler ui = new Handler(Looper.getMainLooper());
+    final Set<String> peers = ConcurrentHashMap.newKeySet();
+    final Set<String> pending = ConcurrentHashMap.newKeySet();
+    final Map<String, String> hist = new LinkedHashMap<String, String>() {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, String> e) { return size() > HIST; }
+    };
+    String gid = "", pid = "", name = "";
+    boolean on = false;
+
+    Mesh(Activity a, WebView w) { act = a; web = w; cc = Nearby.getConnectionsClient(a); }
+
+    String me() { return pid + "|" + gid; }
+
+    // ---------------- dipanggil dari halaman ----------------
+    @JavascriptInterface public boolean available() { return true; }
+
+    @JavascriptInterface public void start(String g, String p, String n) {
+        ui.post(() -> {
+            if (!g.equals(gid)) { synchronized (hist) { hist.clear(); } }
+            if (on) halt();
+            gid = g; pid = p; name = n;
+            List<String> need = new ArrayList<>();
+            for (String x : perms()) if (act.checkSelfPermission(x) != PackageManager.PERMISSION_GRANTED) need.add(x);
+            if (need.isEmpty()) begin();
+            else act.requestPermissions(need.toArray(new String[0]), MainActivity.RQ_MESH);
+        });
+    }
+
+    @JavascriptInterface public void stop() { ui.post(this::halt); }
+
+    @JavascriptInterface public void send(String line) {
+        remember(line);
+        sendTo(new ArrayList<>(peers), line);
+    }
+
+    @JavascriptInterface public int peers() { return peers.size(); }
+
+    @JavascriptInterface public void notify(String title, String text) { notify(title, text, false); }
+
+    @JavascriptInterface public void notify(String title, String text, boolean alert) {
+        NotificationManager nm = (NotificationManager) act.getSystemService(Activity.NOTIFICATION_SERVICE);
+        String ch = alert ? "alert" : "chat";
+        Notification.Builder b;
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel c = new NotificationChannel(ch, alert ? "Peringatan rombongan" : "Obrolan rombongan",
+                    alert ? NotificationManager.IMPORTANCE_HIGH : NotificationManager.IMPORTANCE_DEFAULT);
+            if (alert) c.setVibrationPattern(new long[]{0, 500, 200, 500, 200, 900});
+            nm.createNotificationChannel(c);
+            b = new Notification.Builder(act, ch);
+        } else b = new Notification.Builder(act);
+        Intent open = new Intent(act, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent pi = PendingIntent.getActivity(act, 0, open, PendingIntent.FLAG_IMMUTABLE);
+        b.setSmallIcon(android.R.drawable.stat_notify_chat).setContentTitle(title).setContentText(text)
+                .setStyle(new Notification.BigTextStyle().bigText(text)).setAutoCancel(true).setContentIntent(pi);
+        if (Build.VERSION.SDK_INT < 26 && alert) b.setPriority(Notification.PRIORITY_MAX).setVibrate(new long[]{0, 500, 200, 500, 200, 900});
+        try { nm.notify((int) (System.currentTimeMillis() % 100000), b.build()); } catch (SecurityException e) { }
+    }
+
+    // ---------------- izin ----------------
+    String[] perms() {
+        List<String> p = new ArrayList<>();
+        p.add(Manifest.permission.ACCESS_FINE_LOCATION);
+        if (Build.VERSION.SDK_INT >= 31) {
+            p.add(Manifest.permission.BLUETOOTH_SCAN);
+            p.add(Manifest.permission.BLUETOOTH_ADVERTISE);
+            p.add(Manifest.permission.BLUETOOTH_CONNECT);
+        }
+        if (Build.VERSION.SDK_INT >= 33) {
+            p.add(Manifest.permission.NEARBY_WIFI_DEVICES);
+            p.add(Manifest.permission.POST_NOTIFICATIONS);
+        }
+        return p.toArray(new String[0]);
+    }
+
+    void afterPermissions() {
+        for (String x : perms()) {
+            if (x.equals(Manifest.permission.POST_NOTIFICATIONS)) continue;
+            if (act.checkSelfPermission(x) != PackageManager.PERMISSION_GRANTED) { js("meshErr", ""); return; }
+        }
+        begin();
+    }
+
+    // ---------------- jaringan ----------------
+    void begin() {
+        on = true;
+        cc.startAdvertising(me(), SVC, life, new AdvertisingOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).build())
+                .addOnFailureListener(e -> js("meshErr", e.getMessage()));
+        cc.startDiscovery(SVC, disc, new DiscoveryOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).build())
+                .addOnFailureListener(e -> js("meshErr", e.getMessage()));
+        peersChanged();
+    }
+
+    void halt() {
+        on = false;
+        try { cc.stopAdvertising(); cc.stopDiscovery(); cc.stopAllEndpoints(); } catch (Exception e) { }
+        peers.clear(); pending.clear();
+        peersChanged();
+    }
+
+    boolean sameGroup(String endpointName) { return endpointName != null && endpointName.endsWith("|" + gid) && !endpointName.equals(me()); }
+
+    final EndpointDiscoveryCallback disc = new EndpointDiscoveryCallback() {
+        @Override public void onEndpointFound(@NonNull String id, @NonNull DiscoveredEndpointInfo info) {
+            String n = info.getEndpointName();
+            if (!on || !sameGroup(n) || peers.contains(id) || pending.contains(id)) return;
+            String other = n.substring(0, n.indexOf('|'));
+            // yang id-nya lebih kecil meminta lebih dulu; yang lain menyusul bila belum tersambung
+            long wait = pid.compareTo(other) < 0 ? 0 : 8000;
+            ui.postDelayed(() -> {
+                if (!on || peers.contains(id) || pending.contains(id)) return;
+                pending.add(id);
+                cc.requestConnection(me(), id, life).addOnFailureListener(e -> pending.remove(id));
+            }, wait);
+        }
+        @Override public void onEndpointLost(@NonNull String id) { }
+    };
+
+    final ConnectionLifecycleCallback life = new ConnectionLifecycleCallback() {
+        @Override public void onConnectionInitiated(@NonNull String id, @NonNull ConnectionInfo info) {
+            if (on && sameGroup(info.getEndpointName())) cc.acceptConnection(id, pay);
+            else cc.rejectConnection(id);
+        }
+        @Override public void onConnectionResult(@NonNull String id, @NonNull ConnectionResolution r) {
+            pending.remove(id);
+            if (r.getStatus().isSuccess()) { peers.add(id); sendHistory(id); }
+            peersChanged();
+        }
+        @Override public void onDisconnected(@NonNull String id) { peers.remove(id); peersChanged(); }
+    };
+
+    final PayloadCallback pay = new PayloadCallback() {
+        @Override public void onPayloadReceived(@NonNull String from, @NonNull Payload p) {
+            if (p.getType() != Payload.Type.BYTES || p.asBytes() == null) return;
+            for (String line : new String(p.asBytes(), StandardCharsets.UTF_8).split("\n")) handle(line, from);
+        }
+        @Override public void onPayloadTransferUpdate(@NonNull String s, @NonNull PayloadTransferUpdate u) { }
+    };
+
+    void handle(String line, String from) {
+        String[] f = line.split("\\|", 3);
+        if (f.length < 3 || !f[1].equals(gid)) return;
+        synchronized (hist) { if (hist.containsKey(f[0])) return; }
+        remember(line);
+        js("meshIn", line);
+        List<String> to = new ArrayList<>(peers);
+        to.remove(from);
+        sendTo(to, line);
+    }
+
+    void remember(String line) {
+        int i = line.indexOf('|');
+        if (i > 0) synchronized (hist) { hist.put(line.substring(0, i), line); }
+    }
+
+    /** Ponsel yang baru tersambung menerima pesan-pesan terakhir, supaya yang tertinggal ikut terbarui. */
+    void sendHistory(String id) {
+        List<String> all;
+        synchronized (hist) { all = new ArrayList<>(hist.values()); }
+        StringBuilder sb = new StringBuilder();
+        for (String l : all) {
+            if (sb.length() + l.length() + 1 > MAXB && sb.length() > 0) { sendTo(java.util.Collections.singletonList(id), sb.toString()); sb.setLength(0); }
+            if (sb.length() > 0) sb.append('\n');
+            sb.append(l);
+        }
+        if (sb.length() > 0) sendTo(java.util.Collections.singletonList(id), sb.toString());
+    }
+
+    void sendTo(List<String> ids, String data) {
+        if (ids.isEmpty()) return;
+        byte[] b = data.getBytes(StandardCharsets.UTF_8);
+        if (b.length > 32000) return;
+        cc.sendPayload(ids, Payload.fromBytes(b));
+    }
+
+    void peersChanged() { js("meshPeers", String.valueOf(peers.size())); }
+
+    void js(String fn, String arg) {
+        ui.post(() -> web.evaluateJavascript("window." + fn + "&&window." + fn + "(" + JSONObject.quote(arg == null ? "" : arg) + ")", null));
+    }
+}
