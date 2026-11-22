@@ -1,0 +1,8 @@
+<resources>
+    <!-- tanpa bilah judul Android (judul sudah ada di dalam aplikasi), bilah status ikut warna logo -->
+    <style name="Tema" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#2F9E8F</item>
+        <item name="android:navigationBarColor">#1F3A40</item>
+        <item name="android:windowBackground">@android:color/white</item>
+    </style>
+</resources>

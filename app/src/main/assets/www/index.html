@@ -230,6 +230,31 @@ canvas{display:block;width:100%;height:52vh;touch-action:none}
 #callov{position:fixed;inset:0;z-index:9999;background:rgba(15,40,50,.96);color:#fff;display:flex;align-items:center;justify-content:center;padding:20px}
 .callbox{width:100%;max-width:420px;text-align:center}.cava{font-size:64px;margin:10px}.callbox h2{color:#fff;margin:6px 0}.callbox p{font-size:20px;opacity:.9}
 .callrow{display:flex;gap:10px;margin:16px 0}.callrow .b{flex:1;margin:0}.b.ok{background:#2e9c5f;color:#fff}.b.no{background:#c62828;color:#fff}.callpick{display:flex;gap:6px;align-items:center}.callpick .b{flex:1}
+/* ---- v27: tampilan baru (warna logo, kartu lembut) ---- */
+:root{--bg:#f1f5f5;--ink:#17262b;--mut:#5b6b70;--line:#dde5e6;--pri:#1f6f78}
+header{background:linear-gradient(135deg,#2f9e8f,#3a7bb3);box-shadow:0 2px 12px rgba(0,0,0,.15)}
+header .title{display:flex;align-items:center;gap:8px;font-size:18px}
+.hsub{font-weight:600;opacity:.9;font-size:15px}
+.hlogo{width:32px;height:32px;border-radius:9px;box-shadow:0 1px 4px rgba(0,0,0,.25);flex:0 0 auto}
+.hbtn{background:rgba(255,255,255,.2);border-radius:14px}
+.hbtn.hl{background:#fff;color:var(--pri)}
+.tile{border-radius:22px;box-shadow:0 3px 12px rgba(23,60,70,.08);border:1px solid #e3ebeb;transition:transform .08s}
+.tile:active{transform:scale(.97)}
+.tile .ic{width:74px;height:74px;border-radius:50%;background:#eaf5f3;display:flex;align-items:center;justify-content:center;font-size:40px}
+.tile.sos .ic,.tile.esc .ic{width:auto;height:auto;background:none}
+.tile.call{background:#24424a;color:#fff}.tile.call .ic{background:rgba(255,255,255,.12)}
+.b{background:var(--pri)}
+.chip.on{background:var(--pri);color:#fff}
+.ph,.addr,.calls a{border-radius:18px;box-shadow:0 3px 12px rgba(23,60,70,.08)}
+.tip{border-radius:14px}
+.sbox input{border-radius:16px!important}
+.lsbar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fdecea;border-radius:14px;padding:8px 12px;margin:8px 0;font-weight:600}
+.lsbar.on{background:#e3f4ee;color:#14524b}.lsopt{display:block;margin:10px 0}
+#radarw{background:#fff;border-radius:18px;box-shadow:0 3px 12px rgba(23,60,70,.08);padding:8px;margin:8px 0}#radar{width:100%;height:auto;display:block}
+#radar .rg{fill:none;stroke:#cfe3e1;stroke-width:1.5}#radar .rn{font-weight:800;fill:#c62828;font-size:14px}
+#radar .me circle{fill:#1f6f78;stroke:#fff;stroke-width:3}#radar .pin circle{fill:#3a7bb3;stroke:#fff;stroke-width:2}#radar .pin text{fill:#fff;font-size:10px;font-weight:800}
+#radar .pin.lost circle{fill:#c62828}#radar .pin.old circle{fill:#9aa6a8}
+.posrow{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:10px 12px;margin:6px 0;box-shadow:0 1px 4px rgba(0,0,0,.06)}.posrow.lost{border-left:5px solid #c62828}
 </style>
 </head>
 <body>
@@ -305,7 +330,7 @@ const UI = {
     searchPh:"Ketik kata… misal: toilet, paspor, lapar, kereta", sPlaces:"Menu / tahap terkait", sPhrases:"Kalimat yang bisa Anda pakai", sHear:"Pertanyaan yang mungkin Anda dengar", sWords:"Kata & rambu",
     sNone:"Belum ada yang cocok. Coba kata lain, misalnya: makan, sakit, polisi, hotel, bagasi.",
     taxi:"Tunjukkan ke sopir taksi atau polisi:",
-    foot:"Versi 26 · Contoh awal (prototipe). Alamat dan nomor telepon perlu diperiksa ulang secara berkala.",
+    foot:"Versi 27 · Contoh awal (prototipe). Alamat dan nomor telepon perlu diperiksa ulang secara berkala.",
     next:"Lanjutkan dengan kalimat:", advice:"Saran:", prev:"← Sebelumnya", minutes:"menit", duration:"Lama perjalanan",
     flowHint:"Setelah orang menjawab, aplikasi menyarankan kalimat berikutnya. Percakapan bisa terus disambung.",
     theyAgain:"Dia bertanya balik ke saya", qlist:"Daftar pertanyaan", theyAsk:"Dia bertanya:", chooseReply:"Pilih jawaban Anda, lalu tunjukkan ke dia:",
@@ -498,7 +523,7 @@ UI.ms = Object.assign({}, UI.id, {
   yourPhrases:"Ayat yang boleh anda guna", alsoUseful:"Juga berguna di peringkat ini", prevStage:"Peringkat sebelumnya", nextStage:"Peringkat seterusnya", doneAir:"Selesai, teruskan ke menu Kedutaan",
   searchPh:"Taip perkataan… contoh: tandas, pasport, lapar, kereta api", sPlaces:"Menu / peringkat berkaitan", sPhrases:"Ayat yang boleh anda guna", sHear:"Soalan yang mungkin anda dengar", sWords:"Perkataan & papan tanda",
   sNone:"Belum ada yang sepadan. Cuba perkataan lain, contohnya: makan, sakit, polis, hotel, bagasi.", taxi:"Tunjukkan kepada pemandu teksi atau polis:",
-  foot:"Versi 26 · Contoh awal (prototaip). Alamat dan nombor telefon perlu disemak semula dari semasa ke semasa.",
+  foot:"Versi 27 · Contoh awal (prototaip). Alamat dan nombor telefon perlu disemak semula dari semasa ke semasa.",
   next:"Teruskan dengan ayat:", advice:"Cadangan:", prev:"← Sebelumnya", minutes:"minit", duration:"Tempoh perjalanan",
   flowHint:"Selepas orang menjawab, aplikasi mencadangkan ayat seterusnya. Perbualan boleh diteruskan.",
   theyAgain:"Dia bertanya balik kepada saya", qlist:"Senarai soalan", theyAsk:"Dia bertanya:", chooseReply:"Pilih jawapan anda, kemudian tunjukkan kepadanya:",
@@ -527,7 +552,7 @@ UI.jv = Object.assign({}, UI.id, {
   taxi:"Tuduhna marang sopir taksi utawa polisi:", seeReplies:"Deleng pilihan wangsulan", handOver:"Wenehna layar marang lawan omong", qlist:"Dhaptar pitakon",
   fromT:"Aku saka negara / basaku", nowInT:"Saiki aku ana ing negara", langsHere:"Basa ing negara iki", tzHint:"Jam HP nuduhake panjenengan bisa uga ana ing",
   otherCountry:"Negara liyane (usulna)", uiDraft:"Tampilan basa Jawa isih draf. Tulisan sing durung dijarwakake nganggo basa Indonesia.",
-  foot:"Versi 26 · Conto wiwitan (prototipe)."
+  foot:"Versi 27 · Conto wiwitan (prototipe)."
 });
 UI.su = Object.assign({}, UI.id, {
   back:"← Balik", intro:"Pencet gambar nu cocog jeung kabutuh anjeun. Sadayana jalan TANPA internét.", show:"👉 Tuduhkeun ka jalma", close:"✕ Tutup", meaning:"Hartosna:",
@@ -858,16 +883,16 @@ function tipBox(k){ const t = TIPS[k]; if (!t || (!isWNI() && wniText(t)) || (k 
 
 function render(){
   document.documentElement.lang = lang;
-  $("#langBtn").textContent = "⚙️ " + (UINAME[lang] || lang);
+  $("#langBtn").textContent = "⚙️ " + T("setBtn");
   const back = $("#backBtn");
   back.hidden = view === "home";
   back.textContent = T("back");
   const app = $("#app");
   if (view === "home"){
-    $("#hTitle").textContent = LANGS[tl].flag + " " + T("appShort") + " · " + TLN();
+    $("#hTitle").innerHTML = `<img src="icon-192.png" class="hlogo" alt="">${T("appShort")} <span class="hsub">${LANGS[tl].flag} ${TLN()}</span>`;
     lastMenu = "Beranda";
     app.innerHTML = barHTML() + `<div class="sbox"><input id="sq" type="search" autocomplete="off" placeholder="🔎 ${T("searchPh")}" value="${esc(sQuery)}">${sQuery?`<button class="hbtn" data-act="sclear">✕</button>`:""}</div><div id="sres">${searchHTML()}</div><p class="intro">${T("intro")}<br>${T("flowHint")}</p><div class="grid">` +
-      CATS.filter(catVisible).map(c => c.k === "lang"
+      CATS.filter(catVisible).filter(c => c.k !== "lang").map(c => c.k === "lang"
         ? `<button class="tile lang" data-act="golang"><span class="ic">⚙️</span><span>${M(c)}</span></button>`
         : `<button class="tile ${c.cls||""}" data-act="cat" data-k="${c.k}"><span class="ic">${c.ic}</span><span>${M(c)}</span></button>`).join("") +
       `</div>${typeof updHTML === "function" ? updHTML() : ""}<p class="foot">${T("foot")}</p>`;
@@ -2368,7 +2393,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "26";
+const APP_VER = "27";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -2419,8 +2444,10 @@ function usulHTML(){
     <label class="flab">${T("usulKata")}</label><input id="ukata" class="fin" value="${esc(usulDraft.kata)}" placeholder="${T("usulKataPh")}">
     <label class="flab">${T("usulKeb")}</label><textarea id="ukeb" class="tin" style="min-height:110px;font-size:18px" placeholder="${T("usulKebPh")}"></textarea>
     <label class="flab">${T("usulSitu")}</label><div class="splaces">` +
-    SITU.map(x => `<button class="chip${usulDraft.situasi===x?" on":""}" data-act="usitu" data-v="${x}">${x}</button>`).join("") + `</div>
-    <p class="small">${T("usulLang")}: ${LANGS[tl].flag} ${TLN()} · ${T("usulMenu")}: ${esc(lastMenu)}</p>
+    SITU.map(x => `<button class="chip${usulDraft.situasi===x?" on":""}" data-act="usitu" data-v="${x}">${x}</button>`).join("") + `</div>` +
+    (usulDraft.situasi === "Bahasa baru" ? `<label class="flab">${T("usulNewLang")}</label><input id="unewl" class="fin" value="${esc(usulDraft.newl || "")}" placeholder="${T("usulNewLangPh")}">`
+      : `<p class="small">${T("usulLang")}: ${LANGS[tl].flag} ${TLN()} · ${T("usulMenu")}: ${esc(lastMenu)}</p>`) + `
+    <p class="small">ℹ️ ${T("usulWhere")}</p>
     <button class="b wide" data-act="usend">📨 ${T("usulSend")}</button><div id="umsg"></div>`;
   if (UQ.length){
     const wait = UQ.filter(x => x.st !== "ok").length;
@@ -2454,11 +2481,12 @@ document.addEventListener("click", e => {
   else if (a === "savenat"){ natName = ($("#natname").value || "").trim(); try { localStorage.setItem("bt_natname", natName); } catch(err){} applyLang(); render(); toast("✓"); }
   else if (a === "setui"){ lang = el.dataset.u; try { localStorage.setItem("bt_lang", lang); } catch(err){} render(); }
   else if (a === "usul"){ openUsul(el.dataset.q || sQuery); }
-  else if (a === "usitu"){ usulDraft.situasi = el.dataset.v; usulDraft.kata = $("#ukata").value; const keb = $("#ukeb").value; render(); $("#ukeb").value = keb; }
+  else if (a === "usitu"){ usulDraft.situasi = el.dataset.v; usulDraft.kata = $("#ukata").value; if ($("#unewl")) usulDraft.newl = $("#unewl").value; const keb = $("#ukeb").value; render(); $("#ukeb").value = keb; }
   else if (a === "usend"){
     const kata = $("#ukata").value.trim(), keb = $("#ukeb").value.trim();
     if (!kata && !keb){ $("#umsg").innerHTML = `<div class="tip warn">${T("usulEmpty")}</div>`; return; }
-    UQ.push({jenis:usulDraft.jenis || "kal", kata, kebutuhan:keb, situasi:usulDraft.situasi, bahasa:LANGS[tl].id, menu:lastMenu, waktu:new Date().toISOString(), st:"q"});
+    const newl = $("#unewl") ? $("#unewl").value.trim() : "";
+    UQ.push({jenis:usulDraft.jenis || "kal", kata, kebutuhan:keb, situasi:usulDraft.situasi, bahasa:usulDraft.situasi === "Bahasa baru" && newl ? "Bahasa baru: " + newl : LANGS[tl].id, menu:lastMenu, waktu:new Date().toISOString(), st:"q"});
     saveUQ(); usulDraft = {kata:"", situasi:"", jenis:usulDraft.jenis}; render();
     toast(T("usulSaved")); flushUQ();
   }
@@ -3572,7 +3600,7 @@ const isLead = () => !!RB.grp && RB.grp.lid === RB.me.id;
 const isAdm = () => !!RB.grp && (RB.grp.adm || []).includes(RB.me.id);
 const bumpG = () => { if (RB.grp) RB.grp.ver = (RB.grp.ver || 0) + 1; };
 const roleOf = pid => !RB.grp || !pid ? "" : pid === RB.grp.lid ? T("roleLead") : (RB.grp.adm || []).includes(pid) ? T("roleAdm") : "";
-const groupRec = () => ({v:1, t:"g", g:RB.grp.gid, l:RB.grp.lid, ad:RB.grp.adm || [], ver:RB.grp.ver || 0, k:RB.grp.k || "", n:RB.grp.name, an:RB.grp.ann || "", pl:RB.grp.plan.map(x => [x.p, x.a, x.t]), m:RB.grp.meet ? [RB.grp.meet.lat, RB.grp.meet.lon, RB.grp.meet.name || ""] : 0,
+const groupRec = () => ({v:1, t:"g", g:RB.grp.gid, l:RB.grp.lid, ad:RB.grp.adm || [], ver:RB.grp.ver || 0, k:RB.grp.k || "", ls:RB.grp.ls ? 1 : 0, n:RB.grp.name, an:RB.grp.ann || "", pl:RB.grp.plan.map(x => [x.p, x.a, x.t]), m:RB.grp.meet ? [RB.grp.meet.lat, RB.grp.meet.lon, RB.grp.meet.name || ""] : 0,
   pp:[meRec()].concat(RB.m.filter(x => x.pid).map(x => [x.pid, x.name || "", x.phone || "", x.age || "", x.note || ""]))});
 /* ---------- gambar kode QR (berganti otomatis bila beberapa bagian) ---------- */
 let qrTimer = null;
@@ -3649,10 +3677,10 @@ function applyQR(o){
   if (o.t === "p"){ const x = upsertPerson(o.p); if (isLead()) bumpG(); saveRB(); closeShow(); applyLang(); view = "group"; render(); if (x) toast(T("qrAdded").replace("{p}", x.name || T("unnamed"))); return; }
   if (o.t === "g"){
     if (RB.grp && RB.grp.gid === o.g && (o.ver || 0) < (RB.grp.ver || 0)){ toast(T("oldCode")); stopScan(); closeShow(); return; }
-    RB.grp = {gid:o.g, k:o.k || (RB.grp && RB.grp.gid === o.g ? RB.grp.k : "") || "", lid:o.l, adm:o.ad || [], ver:o.ver || 0, name:o.n || "", ann:o.an || "", plan:(o.pl || []).map(a => ({p:a[0], a:a[1], t:a[2]})), meet:o.m ? {lat:o.m[0], lon:o.m[1], name:o.m[2]} : null, by:((o.pp || []).find(r => r[0] === o.l) || [])[1] || ""};
+    RB.grp = {gid:o.g, k:o.k || (RB.grp && RB.grp.gid === o.g ? RB.grp.k : "") || "", ls:o.ls ? 1 : 0, lid:o.l, adm:o.ad || [], ver:o.ver || 0, name:o.n || "", ann:o.an || "", plan:(o.pl || []).map(a => ({p:a[0], a:a[1], t:a[2]})), meet:o.m ? {lat:o.m[0], lon:o.m[1], name:o.m[2]} : null, by:((o.pp || []).find(r => r[0] === o.l) || [])[1] || ""};
     (o.pp || []).forEach(upsertPerson);
     if (RB.grp.meet) RB.pt = {lat:RB.grp.meet.lat, lon:RB.grp.meet.lon, name:RB.grp.meet.name || T("meetT").replace("📍 ",""), t:Date.now()};
-    saveRB(); closeShow(); applyLang(); view = "group"; render(); toast(T("qrJoined").replace("{g}", RB.grp.name)); return;
+    saveRB(); closeShow(); applyLang(); view = "group"; render(); toast(T("qrJoined").replace("{g}", RB.grp.name)); setTimeout(lsConsent, 300); return;
   }
   toast(T("qrBad"));
 }
@@ -3666,13 +3694,14 @@ function qrSectionHTML(){
     (g && isLead() ? `<button class="b sec" data-act="qrplan">${T("qrPlanEdit")}</button><button class="b sec" data-act="admset">${T("admSet")}</button><button class="b sec" data-act="handover">${T("handT")}</button>` : "") +
     (g && !isLead() ? `<button class="b ${isAdm() ? "" : "sec"}" data-act="takeover">${T("takeT")}</button>` : "") + `</div>`;
   h += `<details class="steps"><summary>❓ ${uiId() ? "Caranya" : "How to"}</summary><div class="tip">${T("qrSteps")}</div><div class="tip">${T("qrStuck")}</div><p class="small">ℹ️ ${T("qrLimit")}</p></details>`;
+  if (g) h += lsBarHTML() + `<button class="b wide" data-act="radar">${T("posT")}</button>`;
   if (g) h += `<p><button class="b sec" data-act="qrleave">${T("qrLeave")}</button></p>`;
   return h;
 }
 /* ---------- rencana perjalanan (diisi ketua) ---------- */
 let planDraft = null;
 function openPlan(){
-  if (!RB.grp) RB.grp = {gid:Math.random().toString(36).slice(2, 8), lid:RB.me.id, adm:[], ver:0, k:b64u(crypto.getRandomValues(new Uint8Array(16))), name:"", plan:[], meet:null, by:RB.me.name || ""};
+  if (!RB.grp) RB.grp = {gid:Math.random().toString(36).slice(2, 8), lid:RB.me.id, adm:[], ver:0, ls:1, k:b64u(crypto.getRandomValues(new Uint8Array(16))), name:"", plan:[], meet:null, by:RB.me.name || ""};
   planDraft = JSON.parse(JSON.stringify(RB.grp));
   drawPlan();
 }
@@ -3683,12 +3712,13 @@ function drawPlan(){
       <textarea class="tin pp" data-i="${i}" data-f="a" placeholder="${T("planAddr")}">${esc(x.a || "")}</textarea>
       <input class="tin1 pp" data-i="${i}" data-f="t" placeholder="${T("planTime")}" value="${esc(x.t || "")}"><button class="b sec" data-act="plandel" data-i="${i}">🗑️</button></div>`).join("") +
     `<button class="b sec" data-act="planadd">${T("planAdd")}</button><h3>${T("annT")}</h3><textarea id="gann" class="tin" placeholder="${T("annPh")}">${esc(d.ann || "")}</textarea>
+    <label class="small lsopt"><input type="checkbox" id="gls" ${d.ls ? "checked" : ""}> ${T("lsOpt")}</label>
     <h3>${T("meetT")}</h3><div class="small">${d.meet ? `📌 ${d.meet.lat.toFixed(5)}, ${d.meet.lon.toFixed(5)}` : T("meetNone")}</div><button class="b sec" data-act="planmeet">${T("meetUse")}</button>
     <button class="b wide" data-act="plansave">${T("rbSave")}</button>`);
 }
 function readPlan(){
   if (!planDraft) return;
-  if ($("#gname")) planDraft.name = $("#gname").value.trim(); if ($("#gann")) planDraft.ann = $("#gann").value.trim();
+  if ($("#gname")) planDraft.name = $("#gname").value.trim(); if ($("#gann")) planDraft.ann = $("#gann").value.trim(); if ($("#gls")) planDraft.ls = $("#gls").checked ? 1 : 0;
   document.querySelectorAll("#ov .pp").forEach(el => { planDraft.plan[+el.dataset.i][el.dataset.f] = el.value.trim(); });
 }
 const annHTML = () => RB.grp && RB.grp.ann ? `<div class="tip warn">${T("annT")}: ${esc(RB.grp.ann).replace(/\n/g,"<br>")}</div>` : "";
@@ -3712,7 +3742,7 @@ document.addEventListener("click", e => {
     navigator.geolocation.getCurrentPosition(p => { planDraft.meet = {lat:p.coords.latitude, lon:p.coords.longitude, name:(planDraft.name || "") + " · " + T("meetT").replace("📍 ","")}; drawPlan(); }, () => toast(T("locErr")), {enableHighAccuracy:true, timeout:30000, maximumAge:10000}); }
   else if (a === "plansave"){ readPlan(); planDraft.plan = planDraft.plan.filter(x => x.p || x.a); RB.grp = planDraft; if (!RB.grp.k) RB.grp.k = b64u(crypto.getRandomValues(new Uint8Array(16))); RB.grp.lid = RB.me.id; RB.grp.by = RB.me.name || ""; bumpG();
     if (RB.grp.meet) RB.pt = {lat:RB.grp.meet.lat, lon:RB.grp.meet.lon, name:RB.grp.meet.name, t:Date.now()};
-    saveRB(); planDraft = null; closeShow(); render(); toast("✓"); }
+    saveRB(); planDraft = null; closeShow(); if (RB.grp.ls && RB.locAsked !== RB.grp.gid){ RB.locAsked = RB.grp.gid; RB.locOK = RB.grp.gid; saveRB(); } render(); toast("✓"); }
   else if (a === "admset" || a === "handover"){ const L = RB.m.filter(x => x.pid); if (!L.length){ toast(T("needPid")); return; }
     ovPlain(`<h2>${T(a === "admset" ? "admSet" : "handT")}</h2><p class="small">${T(a === "admset" ? "admTip" : "handTip")}</p>` + L.map(x => `<button class="b wide sec" data-act="${a === "admset" ? "admtog" : "handto"}" data-p="${x.pid}">${(RB.grp.adm || []).includes(x.pid) ? "✅" : "⬜"} ${esc(x.name || T("unnamed"))}</button>`).join("")); }
   else if (a === "admtog"){ const A = RB.grp.adm = RB.grp.adm || [], p = el.dataset.p, k = A.indexOf(p); if (k < 0) A.push(p); else A.splice(k, 1); bumpG(); saveRB(); el.textContent = (k < 0 ? "✅" : "⬜") + el.textContent.slice(1); render(); }
@@ -3809,9 +3839,9 @@ function pushLine(line){
   if (wsOK) try { WS.send(line); } catch(e){}
 }
 async function meshSend(t, d){
-  if (!hasGrpKey() || (!nearOn() && !wsOK)) { if (t !== "grp") toast(T("meshIdle")); return; }
+  if (!hasGrpKey() || (!nearOn() && !wsOK)) { if (t !== "grp" && t !== "pos") toast(T("meshIdle")); return; }
   const o = {f:RB.me.id, n:RB.me.name || "", ts:Date.now(), t, d}, id = Math.random().toString(36).slice(2, 12);
-  SEEN.add(id); if (t !== "grp" && t !== "call"){ CH.push(Object.assign({id, me:1}, o)); saveCH(); }
+  SEEN.add(id); if (t !== "grp" && t !== "call" && t !== "pos"){ CH.push(Object.assign({id, me:1}, o)); saveCH(); }
   if (view === "chat") render();
   let body; try { body = await enc(o); } catch(e){ return; }
   const gid = RB.grp.gid;
@@ -3843,6 +3873,8 @@ window.meshIn = async (line, src) => {
   if (!known) return;
   if (o.t === "call"){ if (typeof callIn === "function") callIn(o); return; }
   const m = memOf(o.f);
+  if (o.t === "pos"){ if (m){ m.loc = {lat:o.d[0], lon:o.d[1], acc:o.d[2], t:o.ts}; m.locoff = 0; saveRB(); if (document.getElementById("radar")) drawRadar(); } return; }
+  if (o.t === "st" && o.d === "locoff" && m){ m.locoff = o.ts; saveRB(); }
   if (o.t === "st" && m){ if (o.d === "safe"){ m.st = "with"; m.t = 0; } else if (o.d === "lost"){ m.st = "lost"; m.t = o.ts; } else if (o.d === "off") m.off = o.ts; if (o.d !== "off") m.off = 0; saveRB(); }
   if (o.t === "loc" && m){ m.loc = {lat:o.d[0], lon:o.d[1], acc:o.d[2], t:o.ts}; saveRB(); }
   if (o.t === "alert" && !isBoss(o.f)) return;
@@ -3856,10 +3888,11 @@ window.meshIn = async (line, src) => {
 };
 function mergeGroup(o){
   const gid = RB.grp && RB.grp.gid, key = RB.grp && RB.grp.k;
-  RB.grp = {gid:o.g, k:o.k || (gid === o.g ? key : ""), lid:o.l, adm:o.ad || [], ver:o.ver || 0, name:o.n || "", ann:o.an || "", plan:(o.pl || []).map(a => ({p:a[0], a:a[1], t:a[2]})), meet:o.m ? {lat:o.m[0], lon:o.m[1], name:o.m[2]} : null, by:((o.pp || []).find(r => r[0] === o.l) || [])[1] || ""};
+  RB.grp = {gid:o.g, k:o.k || (gid === o.g ? key : ""), ls:o.ls ? 1 : 0, lid:o.l, adm:o.ad || [], ver:o.ver || 0, name:o.n || "", ann:o.an || "", plan:(o.pl || []).map(a => ({p:a[0], a:a[1], t:a[2]})), meet:o.m ? {lat:o.m[0], lon:o.m[1], name:o.m[2]} : null, by:((o.pp || []).find(r => r[0] === o.l) || [])[1] || ""};
   (o.pp || []).forEach(upsertPerson);
   if (RB.grp.meet) RB.pt = {lat:RB.grp.meet.lat, lon:RB.grp.meet.lon, name:RB.grp.meet.name || T("meetT").replace("📍 ",""), t:Date.now()};
   saveRB(); sentVer = RB.grp.ver;
+  setTimeout(lsConsent, 300);
 }
 function beep(f, s){ try { const a = new (window.AudioContext || window.webkitAudioContext)(); (s || [0]).forEach(t => { const g = a.createGain(), v = a.createOscillator(); v.frequency.value = f; v.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.35, a.currentTime + t); v.start(a.currentTime + t); v.stop(a.currentTime + t + .18); }); } catch(e){} }
 function showAlert(o){
@@ -3905,7 +3938,7 @@ document.addEventListener("change", e => {
   };
   img.src = URL.createObjectURL(f);
 });
-const msgText = x => x.t === "st" ? (x.d === "safe" ? "✅ " + T("isSafe") : x.d === "lost" ? "🔴 " + T("isLost") : "⏹️ " + T("stopShare")) : x.t === "loc" ? "📍 " + T("locMsg") : x.t === "voice" ? T("voiceMsg") : x.t === "img" ? T("photoMsg") : String(x.d);
+const msgText = x => x.t === "st" && x.d === "locoff" ? "📍 " + T("lsStopped") : x.t === "st" ? (x.d === "safe" ? "✅ " + T("isSafe") : x.d === "lost" ? "🔴 " + T("isLost") : "⏹️ " + T("stopShare")) : x.t === "loc" ? "📍 " + T("locMsg") : x.t === "voice" ? T("voiceMsg") : x.t === "img" ? T("photoMsg") : String(x.d);
 const mapURL = (lat, lon, n) => window.TINMesh ? `geo:${lat},${lon}?q=${lat},${lon}(${encodeURIComponent(n || "")})` : `https://maps.google.com/?q=${lat},${lon}`;
 function locBody(x){
   const [lat, lon, acc] = x.d || []; if (lat == null) return "📍 " + T("locMsg");
@@ -3936,7 +3969,7 @@ function chatHTML(){
   if (!RB.grp) return `<div class="tip">${T("meshNoGrp")}</div><button class="chip" data-act="cat" data-k="group">👨‍👩‍👧 ${T("qrT")}</button>`;
   if (!RB.grp.k) return `<div class="tip warn">${T("meshNoGrp")}</div>`;
   let h = (MESH ? "" : `<div class="tip">${T("meshWeb")}</div>` + (/Android/i.test(navigator.userAgent) ? `<a class="updb" href="${SITE}/unduh/TalkItNow.apk" download>${T("updGet")}</a>` : "")) + jalurHTML();
-  h += `<button class="b wide" data-act="callbtn">${T("callBtn")}</button>`;
+  h += lsBarHTML() + `<div class="qrbtns"><button class="b" data-act="callbtn">${T("callBtn")}</button><button class="b sec" data-act="radar">${T("posT")}</button></div>`;
   h += `<details class="steps"><summary>ℹ️</summary><p class="small">${T("meshTip")}</p><p class="small">${T("meshKeep")}</p></details>`;
   h += `<div class="qrbtns"><button class="b sec" data-act="mst" data-v="safe">${T("stSafeMe")}</button><button class="b sec" data-act="mst" data-v="lost">${T("stLostMe")}</button><button class="b sec" data-act="mloc">${T("sendLoc")}</button>` +
     (isBoss(RB.me.id) ? `<button class="b" data-act="malert">${T("alertBtn")}</button>` : "") + `</div>`;
@@ -4153,6 +4186,82 @@ document.addEventListener("click", e => {
   else if (a === "callend") callStop(true, T("callEnded"));
   else if (a === "callmute"){ if (CALL && CALL.stream){ CALL.muted = !CALL.muted; CALL.stream.getAudioTracks().forEach(t => t.enabled = !CALL.muted); callUI(); } }
   else if (a === "callspk"){ if (CALL){ CALL.spk = !CALL.spk; try { CALLN.speaker(CALL.spk); } catch(x){} callUI(); } }
+});
+
+/* ================= v27: BERBAGI LOKASI ROMBONGAN (berkala, persetujuan saat pindai kode QR) + PETA POSISI ================= */
+Object.assign(UI.id, {setBtn:"Pengaturan", lsStopped:"berhenti berbagi lokasi", usulNewLang:"Bahasa apa yang Anda perlukan?", usulNewLangPh:"Misal: Hindi (India)", usulWhere:"Usulan masuk ke daftar jawaban Google Form pengembang (bukan email).", lsOpt:"📍 Anggota saling berbagi lokasi (tiap 2 menit)", lsAsk:"Ketua rombongan «{g}» mengaktifkan berbagi lokasi.\n\nLokasi Anda akan terlihat oleh anggota rombongan ini, diperbarui tiap 2 menit selama aplikasi terbuka. Anda bisa menghentikannya kapan saja.\n\nSetuju berbagi lokasi?",
+ lsOn:"📍 Lokasi Anda dibagikan ke rombongan", lsOff:"📍 Lokasi Anda tidak dibagikan", lsStop:"⏸️ Hentikan", lsStart:"▶️ Bagikan", lsNeedRoute:"Lokasi terkirim bila jalur Internet atau Sekitar aktif (menu Obrolan).",
+ posT:"🗺️ Posisi anggota", posMe:"Anda", posNone:"Belum ada lokasi anggota. Lokasi muncul setelah anggota menyetujui berbagi lokasi dan tersambung.", posAgo:"{n} mnt lalu", posNow:"baru saja", posOld:"lama (>30 mnt)", posWaitMe:"Menunggu lokasi Anda…", posNorth:"U = utara", posRadius:"lingkar luar = {d}"});
+Object.assign(UI.en, {setBtn:"Settings", lsStopped:"stopped sharing location", usulNewLang:"Which language do you need?", usulNewLangPh:"E.g. Hindi (India)", usulWhere:"Suggestions go to the developer's Google Form responses (not email).", lsOpt:"📍 Members share locations with each other (every 2 min)", lsAsk:"The leader of «{g}» turned on location sharing.\n\nYour location will be visible to this group's members, updated every 2 minutes while the app is open. You can stop it at any time.\n\nAgree to share your location?",
+ lsOn:"📍 Your location is shared with the group", lsOff:"📍 Your location is not shared", lsStop:"⏸️ Stop", lsStart:"▶️ Share", lsNeedRoute:"Your location is sent when the Internet or Nearby route is on (Chat menu).",
+ posT:"🗺️ Members' positions", posMe:"You", posNone:"No member locations yet. They appear once members agree to share and are connected.", posAgo:"{n} min ago", posNow:"just now", posOld:"old (>30 min)", posWaitMe:"Waiting for your location…", posNorth:"N = north", posRadius:"outer ring = {d}"});
+Object.assign(UI.ms, {setBtn:"Tetapan", lsStopped:"berhenti berkongsi lokasi", usulNewLang:"Bahasa apa yang anda perlukan?", usulNewLangPh:"Cth. Hindi (India)", usulWhere:"Cadangan masuk ke senarai jawapan Google Form pembangun (bukan e-mel).", lsOpt:"📍 Ahli berkongsi lokasi sesama sendiri (setiap 2 minit)", lsAsk:"Ketua rombongan «{g}» menghidupkan perkongsian lokasi.\n\nLokasi anda akan kelihatan kepada ahli rombongan ini, dikemas kini setiap 2 minit semasa aplikasi dibuka. Anda boleh menghentikannya bila-bila masa.\n\nSetuju berkongsi lokasi?",
+ lsOn:"📍 Lokasi anda dikongsi dengan rombongan", lsOff:"📍 Lokasi anda tidak dikongsi", lsStop:"⏸️ Hentikan", lsStart:"▶️ Kongsi", lsNeedRoute:"Lokasi dihantar apabila laluan Internet atau Berdekatan aktif (menu Sembang).",
+ posT:"🗺️ Kedudukan ahli", posMe:"Anda", posNone:"Belum ada lokasi ahli. Lokasi muncul selepas ahli bersetuju berkongsi dan bersambung.", posAgo:"{n} min lalu", posNow:"baru sahaja", posOld:"lama (>30 min)", posWaitMe:"Menunggu lokasi anda…", posNorth:"U = utara", posRadius:"bulatan luar = {d}"});
+
+const LS_EVERY = 120000;
+let lsLast = 0, lsBusy = false;
+const lsActive = () => !!(RB.grp && RB.grp.ls && RB.locOK === RB.grp.gid);
+/* persetujuan: sekali per rombongan, ditanyakan saat bergabung lewat kode QR */
+function lsConsent(){
+  if (!RB.grp || !RB.grp.ls || RB.locAsked === RB.grp.gid) return;
+  RB.locAsked = RB.grp.gid;
+  if (isLead() || confirm(T("lsAsk").replace("{g}", RB.grp.name || ""))) RB.locOK = RB.grp.gid; else RB.locOK = "";
+  saveRB(); lsTick(true);
+}
+function lsTick(force){
+  if (!lsActive() || lsBusy || !navigator.geolocation) return;
+  if (!nearOn() && !wsOK) return;
+  if (!force && Date.now() - lsLast < LS_EVERY) return;
+  lsBusy = true;
+  navigator.geolocation.getCurrentPosition(p => {
+    lsBusy = false; lsLast = Date.now(); lastPos = p.coords;
+    meshSend("pos", [+p.coords.latitude.toFixed(6), +p.coords.longitude.toFixed(6), Math.round(p.coords.accuracy)]);
+    if (document.getElementById("radar")) drawRadar();
+  }, () => { lsBusy = false; lsLast = Date.now() - LS_EVERY + 30000; }, {enableHighAccuracy:true, timeout:25000, maximumAge:30000});
+}
+setInterval(() => lsTick(false), 20000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) lsTick(false); });
+function lsBarHTML(){
+  if (!RB.grp || !RB.grp.ls) return "";
+  return lsActive() ? `<div class="lsbar on"><span>${T("lsOn")}</span><button class="chip" data-act="lsstop">${T("lsStop")}</button></div>` + (!nearOn() && !wsOK ? `<p class="small">${T("lsNeedRoute")}</p>` : "")
+    : `<div class="lsbar"><span>${T("lsOff")}</span><button class="chip" data-act="lsgo">${T("lsStart")}</button></div>`;
+}
+/* ---------- peta posisi: radar berpusat di Anda, utara di atas ---------- */
+const agoTxt = t => { const m = Math.floor((Date.now() - t) / 60000); return m < 1 ? T("posNow") : m > 30 ? T("posOld") : T("posAgo").replace("{n}", m); };
+function openRadar(){
+  ovPlain(`<h2>${T("posT")}</h2>${lsBarHTML()}<div id="radarw"><svg id="radar" viewBox="0 0 300 300"></svg></div><div id="radarl"></div>`);
+  drawRadar(); lsTick(true);
+  if (navigator.geolocation) watchGeo(() => drawRadar());
+}
+function drawRadar(){
+  const sv = document.getElementById("radar"), L = document.getElementById("radarl"); if (!sv || !L) return;
+  const ms = RB.m.filter(x => x.pid && x.loc).sort((a, b) => b.loc.t - a.loc.t);
+  if (!lastPos){ sv.innerHTML = `<text x="150" y="150" text-anchor="middle" font-size="14" fill="#666">${T("posWaitMe")}</text>`; }
+  const rows = ms.map(x => { const db = lastPos ? distBear({lat:lastPos.latitude, lon:lastPos.longitude}, {lat:x.loc.lat, lon:x.loc.lon}) : null; return {x, d:db && db[0], b:db && db[1]}; });
+  if (lastPos){
+    const far = Math.max(50, ...rows.map(r => r.d || 0)), R = 130, sc = R / far;
+    let s = `<circle cx="150" cy="150" r="${R}" class="rg"/><circle cx="150" cy="150" r="${R * 2 / 3}" class="rg"/><circle cx="150" cy="150" r="${R / 3}" class="rg"/>` +
+      `<text x="150" y="14" text-anchor="middle" class="rn">U</text>`;
+    rows.forEach((r, i) => {
+      const a = (r.b - 90) * Math.PI / 180, px = 150 + Math.cos(a) * r.d * sc, py = 150 + Math.sin(a) * r.d * sc;
+      const lost = r.x.st === "lost", old = Date.now() - r.x.loc.t > 1800000;
+      s += `<g class="pin${lost ? " lost" : ""}${old ? " old" : ""}"><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="13"/><text x="${px.toFixed(1)}" y="${(py + 5).toFixed(1)}" text-anchor="middle">${esc((r.x.name || "?").slice(0, 2).toUpperCase())}</text></g>`;
+    });
+    s += `<g class="me"><circle cx="150" cy="150" r="10"/></g>`;
+    sv.innerHTML = s;
+    L.innerHTML = `<p class="small" style="text-align:center">${T("posNorth")} · ${T("posRadius").replace("{d}", fmtDist(far))} · ±${Math.round(lastPos.accuracy)} m</p>`;
+  }
+  L.innerHTML += rows.length ? rows.map(r => `<div class="posrow${r.x.st === "lost" ? " lost" : ""}"><div><b>${esc(r.x.name || T("unnamed"))}</b>${roleOf(r.x.pid) ? " " + roleOf(r.x.pid) : ""}${r.x.st === "lost" ? " 🔴" : ""}<div class="small">${r.d != null ? `<b>${fmtDist(r.d)}</b> · ${cardinal(r.b)} · ` : ""}${agoTxt(r.x.loc.t)} · ±${r.x.loc.acc || "?"} m</div></div>` +
+    `<div class="acts" style="margin:0"><button class="chip" data-act="mgo" data-lat="${r.x.loc.lat}" data-lon="${r.x.loc.lon}" data-n="${esc(r.x.name || "")}">🧭</button><a class="chip" href="${mapURL(r.x.loc.lat, r.x.loc.lon, r.x.name)}" target="_blank" rel="noopener">🗺️</a></div></div>`).join("")
+    : `<div class="tip">${T("posNone")}</div>`;
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act;
+  if (a === "radar") openRadar();
+  else if (a === "lsstop"){ RB.locOK = ""; saveRB(); meshSend("st", "locoff"); if (document.getElementById("radar")) openRadar(); else render(); }
+  else if (a === "lsgo"){ if (RB.grp){ RB.locOK = RB.grp.gid; RB.locAsked = RB.grp.gid; saveRB(); lsTick(true); } if (document.getElementById("radar")) openRadar(); else render(); }
 });
 
 /* ================= v19: GESER PER KARTU + PERBARUI DARI APLIKASI ================= */
