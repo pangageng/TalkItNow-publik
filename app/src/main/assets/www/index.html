@@ -215,6 +215,12 @@ canvas{display:block;width:100%;height:52vh;touch-action:none}
 .chat{display:flex;flex-direction:column;gap:6px;margin:10px 0}.cm{background:#f1f1f1;border-radius:12px;padding:8px 10px;max-width:88%}.cm.me{background:#e3f2e5;align-self:flex-end}.cm.al{background:#fdecea;border:2px solid var(--red)}
 .cin{display:flex;gap:6px;position:sticky;bottom:0;background:#fff;padding:6px 0}.cin textarea{flex:1;margin:0}.tip.ok{background:#e3f2e5}
 .alertbig{background:#fdecea;border:3px solid var(--red);border-radius:14px;padding:14px;font-size:20px}
+.deckbar{display:flex;align-items:center;justify-content:space-between;margin:6px 0 8px}.dpos{font-weight:700;color:#555}
+.deck{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 2px 6px;align-items:flex-start}.deck::-webkit-scrollbar{display:none}
+.deck>.ph{flex:0 0 100%;box-sizing:border-box;scroll-snap-align:center;scroll-snap-stop:always;margin-bottom:0}
+.dots{display:flex;justify-content:center;gap:5px;margin:8px 0 4px;flex-wrap:wrap}.dots i{width:7px;height:7px;border-radius:50%;background:#ccc}.dots i.on{background:var(--ink,#222);width:18px;border-radius:4px}
+.dnav{display:flex;gap:8px;margin:6px 0 14px}.dnav .b{flex:1;margin:0}
+.updb{display:block;width:100%;text-align:left;background:#e8f4f1;border:2px solid #2a9d8f;border-radius:14px;padding:12px 14px;margin:12px 0;font-size:16px;color:#14524b}
 </style>
 </head>
 <body>
@@ -290,7 +296,7 @@ const UI = {
     searchPh:"Ketik kata… misal: toilet, paspor, lapar, kereta", sPlaces:"Menu / tahap terkait", sPhrases:"Kalimat yang bisa Anda pakai", sHear:"Pertanyaan yang mungkin Anda dengar", sWords:"Kata & rambu",
     sNone:"Belum ada yang cocok. Coba kata lain, misalnya: makan, sakit, polisi, hotel, bagasi.",
     taxi:"Tunjukkan ke sopir taksi atau polisi:",
-    foot:"Versi 18 · Contoh awal (prototipe). Alamat dan nomor telepon perlu diperiksa ulang secara berkala.",
+    foot:"Versi 19 · Contoh awal (prototipe). Alamat dan nomor telepon perlu diperiksa ulang secara berkala.",
     next:"Lanjutkan dengan kalimat:", advice:"Saran:", prev:"← Sebelumnya", minutes:"menit", duration:"Lama perjalanan",
     flowHint:"Setelah orang menjawab, aplikasi menyarankan kalimat berikutnya. Percakapan bisa terus disambung.",
     theyAgain:"Dia bertanya balik ke saya", qlist:"Daftar pertanyaan", theyAsk:"Dia bertanya:", chooseReply:"Pilih jawaban Anda, lalu tunjukkan ke dia:",
@@ -483,7 +489,7 @@ UI.ms = Object.assign({}, UI.id, {
   yourPhrases:"Ayat yang boleh anda guna", alsoUseful:"Juga berguna di peringkat ini", prevStage:"Peringkat sebelumnya", nextStage:"Peringkat seterusnya", doneAir:"Selesai, teruskan ke menu Kedutaan",
   searchPh:"Taip perkataan… contoh: tandas, pasport, lapar, kereta api", sPlaces:"Menu / peringkat berkaitan", sPhrases:"Ayat yang boleh anda guna", sHear:"Soalan yang mungkin anda dengar", sWords:"Perkataan & papan tanda",
   sNone:"Belum ada yang sepadan. Cuba perkataan lain, contohnya: makan, sakit, polis, hotel, bagasi.", taxi:"Tunjukkan kepada pemandu teksi atau polis:",
-  foot:"Versi 18 · Contoh awal (prototaip). Alamat dan nombor telefon perlu disemak semula dari semasa ke semasa.",
+  foot:"Versi 19 · Contoh awal (prototaip). Alamat dan nombor telefon perlu disemak semula dari semasa ke semasa.",
   next:"Teruskan dengan ayat:", advice:"Cadangan:", prev:"← Sebelumnya", minutes:"minit", duration:"Tempoh perjalanan",
   flowHint:"Selepas orang menjawab, aplikasi mencadangkan ayat seterusnya. Perbualan boleh diteruskan.",
   theyAgain:"Dia bertanya balik kepada saya", qlist:"Senarai soalan", theyAsk:"Dia bertanya:", chooseReply:"Pilih jawapan anda, kemudian tunjukkan kepadanya:",
@@ -512,7 +518,7 @@ UI.jv = Object.assign({}, UI.id, {
   taxi:"Tuduhna marang sopir taksi utawa polisi:", seeReplies:"Deleng pilihan wangsulan", handOver:"Wenehna layar marang lawan omong", qlist:"Dhaptar pitakon",
   fromT:"Aku saka negara / basaku", nowInT:"Saiki aku ana ing negara", langsHere:"Basa ing negara iki", tzHint:"Jam HP nuduhake panjenengan bisa uga ana ing",
   otherCountry:"Negara liyane (usulna)", uiDraft:"Tampilan basa Jawa isih draf. Tulisan sing durung dijarwakake nganggo basa Indonesia.",
-  foot:"Versi 18 · Conto wiwitan (prototipe)."
+  foot:"Versi 19 · Conto wiwitan (prototipe)."
 });
 UI.su = Object.assign({}, UI.id, {
   back:"← Balik", intro:"Pencet gambar nu cocog jeung kabutuh anjeun. Sadayana jalan TANPA internét.", show:"👉 Tuduhkeun ka jalma", close:"✕ Tutup", meaning:"Hartosna:",
@@ -855,7 +861,7 @@ function render(){
       CATS.filter(catVisible).map(c => c.k === "lang"
         ? `<button class="tile lang" data-act="golang"><span class="ic">⚙️</span><span>${M(c)}</span></button>`
         : `<button class="tile ${c.cls||""}" data-act="cat" data-k="${c.k}"><span class="ic">${c.ic}</span><span>${M(c)}</span></button>`).join("") +
-      `</div><p class="foot">${T("foot")}</p>`;
+      `</div>${typeof updHTML === "function" ? updHTML() : ""}<p class="foot">${T("foot")}</p>`;
     window.scrollTo(0,0); return;
   }
   const c = CATS.find(x => x.k === view);
@@ -896,7 +902,7 @@ function render(){
     if (view === "sos") h += lostBannerHTML();
     h += isFull() ? tipBox(view) : `<div class="tip">${LANGS[tl].draft ? "⚠️ " + T("draftLong") + " " : ""}${T("basicPackNote")} <button class="chip" data-act="usul" data-q="${esc(M(c) + " (" + LANGS[tl].id + ")")}">💡 ${T("proposeShort")}</button></div>`;
     if (view === "trip") h += tripToolsHTML() + planTripHTML();
-    h += (PH[view]||[]).map((p,i) => phraseCard(p, view, i)).join("");
+    h += deckWrap((PH[view]||[]).map((p,i) => phraseCard(p, view, i)));
     if (view === "sos") h += sosGroupHTML();
     if (view === "emb" && !(packHome() && isWNI())) h += embCountryHTML();
     if (view === "emb" && packHome() && isWNI()){
@@ -2352,7 +2358,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "18";
+const APP_VER = "19";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -3782,7 +3788,7 @@ function showAlert(o){
 }
 const msgText = x => x.t === "st" ? (x.d === "safe" ? "✅ " + T("isSafe") : x.d === "lost" ? "🔴 " + T("isLost") : "⏹️ " + T("stopShare")) : x.t === "loc" ? "📍 " + T("locMsg") : String(x.d);
 function chatHTML(){
-  if (!MESH) return `<div class="tip">${T("meshWeb")}</div>`;
+  if (!MESH) return `<div class="tip">${T("meshWeb")}</div>` + (/Android/i.test(navigator.userAgent) ? `<a class="updb" href="${SITE}/unduh/TalkItNow.apk" download>${T("updGet")}</a>` : "");
   if (!RB.grp) return `<div class="tip">${T("meshNoGrp")}</div><button class="chip" data-act="cat" data-k="group">👨‍👩‍👧 ${T("qrT")}</button>`;
   if (!RB.grp.k) return `<div class="tip warn">${T("meshNoGrp")}</div>`;
   let h = RB.mesh ? `<div class="tip ok" id="meshst">${T("meshAct").replace("{n}", meshPeerN)}</div><button class="b sec" data-act="meshoff">${T("meshOff")}</button>`
@@ -3811,6 +3817,63 @@ document.addEventListener("click", e => {
   else if (a === "mgo"){ RB.pt = {lat:+el.dataset.lat, lon:+el.dataset.lon, name:el.dataset.n, t:Date.now()}; saveRB(); openPoint(); }
 });
 if (RB.mesh && meshOK()) setTimeout(meshStart, 800);
+
+
+/* ================= v19: GESER PER KARTU + PERBARUI DARI APLIKASI ================= */
+Object.assign(UI.id, {dList:"☰ Tampilkan daftar", dDeck:"🃏 Geser per kartu", dPrev:"‹ Sebelumnya", dNext:"Berikutnya ›",
+ updNew:"⬆️ Versi {v} tersedia — ketuk untuk memperbarui", updDl:"Mengunduh pembaruan… Setelah selesai, ketuk Perbarui/Instal.", updGet:"📲 Pasang aplikasi lengkap (Android): obrolan rombongan tanpa internet & suara tanpa internet", updWebNew:"⬆️ Versi {v} tersedia — tutup lalu buka lagi untuk memperbarui"});
+Object.assign(UI.en, {dList:"☰ Show as list", dDeck:"🃏 Swipe card by card", dPrev:"‹ Previous", dNext:"Next ›",
+ updNew:"⬆️ Version {v} available — tap to update", updDl:"Downloading the update… When it finishes, tap Update/Install.", updGet:"📲 Get the full app (Android): group chat & voice without internet", updWebNew:"⬆️ Version {v} available — close and reopen to update"});
+Object.assign(UI.ms, {dList:"☰ Papar sebagai senarai", dDeck:"🃏 Leret kad demi kad", dPrev:"‹ Sebelumnya", dNext:"Seterusnya ›",
+ updNew:"⬆️ Versi {v} tersedia — ketik untuk mengemas kini", updDl:"Memuat turun kemas kini… Selepas siap, ketik Kemas kini/Pasang.", updGet:"📲 Pasang aplikasi penuh (Android): sembang rombongan & suara tanpa internet", updWebNew:"⬆️ Versi {v} tersedia — tutup dan buka semula untuk mengemas kini"});
+
+/* ---------- geser per kartu (seperti geser foto Instagram), bisa diganti ke daftar ---------- */
+let deckOn = true; try { deckOn = localStorage.getItem("bt_deck") !== "0"; } catch(e){}
+function deckWrap(cards){
+  if (cards.length < 2) return cards.join("");
+  const sw = `<button class="chip" data-act="dmode">${deckOn ? T("dList") : T("dDeck")}</button>`;
+  if (!deckOn) return `<div class="deckbar"><span></span>${sw}</div>` + cards.join("");
+  const n = cards.length;
+  return `<div class="deckbar"><span class="dpos" id="dpos">1 / ${n}</span>${sw}</div><div class="deck" id="deck">${cards.join("")}</div>` +
+    `<div class="dots" id="dots">${cards.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` +
+    `<div class="dnav"><button class="b sec" data-act="dgo" data-d="-1">${T("dPrev")}</button><button class="b sec" data-act="dgo" data-d="1">${T("dNext")}</button></div>`;
+}
+const deckIdx = d => Math.round(d.scrollLeft / Math.max(1, d.clientWidth + 12));
+document.addEventListener("scroll", e => {
+  const d = e.target; if (!d || d.id !== "deck") return;
+  const i = deckIdx(d), n = d.children.length, p = $("#dpos"); if (p) p.textContent = `${i + 1} / ${n}`;
+  document.querySelectorAll("#dots i").forEach((x, k) => x.className = k === i ? "on" : "");
+}, true);
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  if (el.dataset.act === "dmode"){ deckOn = !deckOn; try { localStorage.setItem("bt_deck", deckOn ? "1" : "0"); } catch(x){} render(); }
+  else if (el.dataset.act === "dgo"){ const d = $("#deck"); if (!d) return; const i = Math.min(d.children.length - 1, Math.max(0, deckIdx(d) + (+el.dataset.d))); d.scrollTo({left:i * (d.clientWidth + 12), behavior:"smooth"}); }
+});
+
+/* ---------- pembaruan ---------- */
+const SITE = "https://talkitnow.pangageng.workers.dev";
+const APPN = window.TINApp || null;
+let updV = 0;
+function updHTML(){
+  if (APPN && updV > +APP_VER) return `<button class="updb" data-act="appupd">${T("updNew").replace("{v}", updV)}</button>`;
+  if (!APPN && updV > +APP_VER) return `<div class="tip">${T("updWebNew").replace("{v}", updV)}</div>`;
+  if (!APPN && /Android/i.test(navigator.userAgent)) return `<a class="updb" href="${SITE}/unduh/TalkItNow.apk" download>${T("updGet")}</a>`;
+  return "";
+}
+async function checkUpd(){
+  if (!navigator.onLine) return;
+  try {
+    const r = await fetch(SITE + "/unduh/versi.json?t=" + Date.now(), {cache:"no-store"});
+    const j = await r.json(); updV = +j.v || 0;
+    if (updV > +APP_VER && view === "home") render();
+  } catch(e){}
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el || el.dataset.act !== "appupd") return;
+  try { APPN.update(SITE + "/unduh/TalkItNow.apk"); toast(T("updDl")); } catch(x){ location.href = SITE + "/unduh/TalkItNow.apk"; }
+});
+setTimeout(checkUpd, 2500);
+window.addEventListener("online", checkUpd);
 
 applyLang();
 /* ---------- semua tombol ---------- */

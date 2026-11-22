@@ -86,6 +86,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(mesh, "TINMesh");
         speak = new Speak(this, web);
         web.addJavascriptInterface(speak, "TINSpeak");
+        web.addJavascriptInterface(new AppUpdate(this), "TINApp");
         web.loadUrl("https://" + HOST + "/assets/www/index.html");
     }
 
