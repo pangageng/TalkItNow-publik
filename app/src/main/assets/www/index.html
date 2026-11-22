@@ -301,6 +301,20 @@ body.inchat #toast.show{bottom:96px}
 .dbtn:disabled{opacity:.3}
 .deckbar .dpos{font-size:14px;color:var(--mut);font-weight:700;background:#fff;border-radius:999px;padding:4px 10px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .dmode{font-size:13px!important;min-height:36px!important;padding:6px 12px!important}
+/* ---- v34: layar telepon ala WhatsApp ---- */
+#callov{background:linear-gradient(165deg,#1f6f78 0%,#173f49 55%,#10262c 100%)!important;align-items:stretch!important;padding:0!important}
+.callbox{max-width:none!important;height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:max(40px,env(safe-area-inset-top)) 20px max(36px,env(safe-area-inset-bottom));box-sizing:border-box}
+.ctop{display:flex;flex-direction:column;align-items:center;text-align:center}.clabel{opacity:.7;margin-bottom:26px;font-size:13px}
+.callbox h2{justify-content:center;color:#fff;font-size:30px;margin:4px 0}.cslow{font-size:14px;opacity:.75;max-width:300px}
+.cbot{display:flex;flex-direction:column;gap:26px;width:100%}.cctl{display:flex;gap:34px;justify-content:center}
+.cc{border:0;background:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;padding:0}
+.cc span{width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:28px}
+.cc.on span{background:#fff}.cc.end span,.cc.dec span{background:#e53935}.cc.end span,.cc.dec span{font-size:30px}.cc.end span{transform:rotate(135deg)}.cc.dec span{transform:rotate(135deg)}
+.cc.ans span{background:#2e9c5f;animation:cpulse 1.6s infinite}.cc.end span,.cc.ans span,.cc.dec span{width:72px;height:72px}
+.callbox .cava{width:120px;height:120px;border-radius:50%;margin:0 auto 14px;background:#2f9e8f;color:#fff;font-size:56px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.cava.pulse{animation:cpulse 1.6s infinite}@keyframes cpulse{0%{box-shadow:0 0 0 0 rgba(47,158,143,.6)}70%{box-shadow:0 0 0 26px rgba(47,158,143,0)}100%{box-shadow:0 0 0 0 rgba(47,158,143,0)}}
+.cst{font-size:19px;opacity:.9;margin:4px 0 18px}.cst.dots::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:cdots 1.4s steps(4) infinite}
+@keyframes cdots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 </style>
 </head>
 <body>
@@ -2442,7 +2456,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "33";
+const APP_VER = "34";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -4214,32 +4228,39 @@ document.addEventListener("click", e => {
 });
 
 /* ================= v25: TELEPON ROMBONGAN (internet, atau Wi‑Fi/hotspot yang sama tanpa internet) ================= */
-Object.assign(UI.id, {recHold:"‹ geser untuk batal · lepas untuk kirim", recCancel:"Batal", cJalur:"Jalur sambungan", cGal:"Galeri", recTip:"Ketuk ➤ untuk kirim, ✕ untuk batal", callHint:"Panggilan masuk bila aplikasi anggota terbuka atau sedang siaga (ada notifikasi «TalkItNow siaga rombongan»).", callBtn:"📞 Telepon anggota", callPick:"Pilih anggota yang ditelepon", callNoPid:"Belum ada anggota yang tersambung lewat kode QR.", callTel:"📱 telepon biasa", calling:"Memanggil {n}…", callIn:"📞 {n} menelepon", callAns:"✅ Angkat", callDec:"❌ Tolak", callEnd:"Tutup telepon",
- callMute:"🔇 Bisu", callUnmute:"🎙️ Bicara", callSpk:"🔊 Pengeras", callEar:"👂 Telinga", callBusy:"{n} sedang di telepon lain.", callNoAns:"Tidak dijawab.", callDeclined:"Panggilan ditolak.", callEnded:"Telepon selesai.", callFail:"Sambungan telepon gagal. Telepon butuh internet, atau Wi‑Fi/hotspot yang sama. Bila hanya lewat Bluetooth, pakai 🎙️ HT.",
+Object.assign(UI.id, {callInLbl:"Panggilan suara masuk", callEndS:"Tutup", callCalling:"Memanggil", callRinging:"Berdering", callSlow:"Belum tersambung ke HP {n}. Aplikasinya mungkin tertutup atau tanpa sambungan.", callUnreach:"{n} tidak terjangkau.", recHold:"‹ geser untuk batal · lepas untuk kirim", recCancel:"Batal", cJalur:"Jalur sambungan", cGal:"Galeri", recTip:"Ketuk ➤ untuk kirim, ✕ untuk batal", callHint:"Panggilan masuk bila aplikasi anggota terbuka atau sedang siaga (ada notifikasi «TalkItNow siaga rombongan»).", callBtn:"📞 Telepon anggota", callPick:"Pilih anggota yang ditelepon", callNoPid:"Belum ada anggota yang tersambung lewat kode QR.", callTel:"📱 telepon biasa", calling:"Memanggil {n}…", callIn:"📞 {n} menelepon", callAns:"✅ Angkat", callDec:"❌ Tolak", callEnd:"Tutup telepon",
+ callMute:"🔇 Bisu", callUnmute:"🎙️ Bicara", callSpk:"🔊 Pengeras", callEar:"👂 Telinga", callBusy:"{n} sedang di telepon lain.", callNoAns:"Tidak dijawab.", callDeclined:"Panggilan ditolak.", callEnded:"Panggilan berakhir", callFail:"Sambungan telepon gagal. Telepon butuh internet, atau Wi‑Fi/hotspot yang sama. Bila hanya lewat Bluetooth, pakai 🎙️ HT.",
  callNeed:"Nyalakan dulu salah satu jalur (Internet atau Sekitar) di menu Obrolan.", callConn:"Menyambungkan…"});
-Object.assign(UI.en, {recHold:"‹ slide to cancel · release to send", recCancel:"Cancel", cJalur:"Connection routes", cGal:"Gallery", recTip:"Tap ➤ to send, ✕ to cancel", callHint:"The call reaches the member if their app is open or on standby (notification «TalkItNow standby»).", callBtn:"📞 Call a member", callPick:"Choose who to call", callNoPid:"No member connected by QR code yet.", callTel:"📱 regular call", calling:"Calling {n}…", callIn:"📞 {n} is calling", callAns:"✅ Answer", callDec:"❌ Decline", callEnd:"Hang up",
- callMute:"🔇 Mute", callUnmute:"🎙️ Unmute", callSpk:"🔊 Speaker", callEar:"👂 Earpiece", callBusy:"{n} is on another call.", callNoAns:"No answer.", callDeclined:"Call declined.", callEnded:"Call ended.", callFail:"The call couldn't connect. Calls need internet, or the same Wi‑Fi/hotspot. Over Bluetooth only, use 🎙️ walkie-talkie.",
+Object.assign(UI.en, {callInLbl:"Incoming voice call", callEndS:"End", callCalling:"Calling", callRinging:"Ringing", callSlow:"Not reaching {n}\u2019s phone yet. Their app may be closed or offline.", callUnreach:"{n} is unreachable.", recHold:"‹ slide to cancel · release to send", recCancel:"Cancel", cJalur:"Connection routes", cGal:"Gallery", recTip:"Tap ➤ to send, ✕ to cancel", callHint:"The call reaches the member if their app is open or on standby (notification «TalkItNow standby»).", callBtn:"📞 Call a member", callPick:"Choose who to call", callNoPid:"No member connected by QR code yet.", callTel:"📱 regular call", calling:"Calling {n}…", callIn:"📞 {n} is calling", callAns:"✅ Answer", callDec:"❌ Decline", callEnd:"Hang up",
+ callMute:"🔇 Mute", callUnmute:"🎙️ Unmute", callSpk:"🔊 Speaker", callEar:"👂 Earpiece", callBusy:"{n} is on another call.", callNoAns:"No answer.", callDeclined:"Call declined.", callEnded:"Call ended", callFail:"The call couldn't connect. Calls need internet, or the same Wi‑Fi/hotspot. Over Bluetooth only, use 🎙️ walkie-talkie.",
  callNeed:"Turn on a route first (Internet or Nearby) in the Chat menu.", callConn:"Connecting…"});
-Object.assign(UI.ms, {recHold:"‹ leret untuk batal · lepaskan untuk hantar", recCancel:"Batal", cJalur:"Laluan sambungan", cGal:"Galeri", recTip:"Ketik ➤ untuk hantar, ✕ untuk batal", callHint:"Panggilan sampai jika aplikasi ahli dibuka atau dalam mod siaga (ada pemberitahuan «TalkItNow siaga rombongan»).", callBtn:"📞 Telefon ahli", callPick:"Pilih ahli yang hendak ditelefon", callNoPid:"Belum ada ahli yang disambungkan melalui kod QR.", callTel:"📱 panggilan biasa", calling:"Memanggil {n}…", callIn:"📞 {n} menelefon", callAns:"✅ Jawab", callDec:"❌ Tolak", callEnd:"Tamatkan panggilan",
- callMute:"🔇 Senyap", callUnmute:"🎙️ Bercakap", callSpk:"🔊 Pembesar suara", callEar:"👂 Telinga", callBusy:"{n} sedang dalam panggilan lain.", callNoAns:"Tidak dijawab.", callDeclined:"Panggilan ditolak.", callEnded:"Panggilan tamat.", callFail:"Panggilan gagal disambungkan. Panggilan perlukan internet, atau Wi‑Fi/hotspot yang sama. Jika hanya Bluetooth, guna 🎙️ walkie-talkie.",
+Object.assign(UI.ms, {callInLbl:"Panggilan suara masuk", callEndS:"Tamat", callCalling:"Memanggil", callRinging:"Berdering", callSlow:"Belum sampai ke telefon {n}. Aplikasinya mungkin ditutup atau tiada sambungan.", callUnreach:"{n} tidak dapat dihubungi.", recHold:"‹ leret untuk batal · lepaskan untuk hantar", recCancel:"Batal", cJalur:"Laluan sambungan", cGal:"Galeri", recTip:"Ketik ➤ untuk hantar, ✕ untuk batal", callHint:"Panggilan sampai jika aplikasi ahli dibuka atau dalam mod siaga (ada pemberitahuan «TalkItNow siaga rombongan»).", callBtn:"📞 Telefon ahli", callPick:"Pilih ahli yang hendak ditelefon", callNoPid:"Belum ada ahli yang disambungkan melalui kod QR.", callTel:"📱 panggilan biasa", calling:"Memanggil {n}…", callIn:"📞 {n} menelefon", callAns:"✅ Jawab", callDec:"❌ Tolak", callEnd:"Tamatkan panggilan",
+ callMute:"🔇 Senyap", callUnmute:"🎙️ Bercakap", callSpk:"🔊 Pembesar suara", callEar:"👂 Telinga", callBusy:"{n} sedang dalam panggilan lain.", callNoAns:"Tidak dijawab.", callDeclined:"Panggilan ditolak.", callEnded:"Panggilan tamat", callFail:"Panggilan gagal disambungkan. Panggilan perlukan internet, atau Wi‑Fi/hotspot yang sama. Jika hanya Bluetooth, guna 🎙️ walkie-talkie.",
  callNeed:"Hidupkan dahulu satu laluan (Internet atau Berdekatan) dalam menu Sembang.", callConn:"Menyambung…"});
 const CALLN = window.TINCall || null;
 const ICE = [{urls:["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"]}];
 let CALL = null; /* {cid, peer, name, pc, stream, dir, st, t0, timer} */
 const callName = pid => { const m = memOf(pid); return (m && m.name) || T("unnamed"); };
+function callAC(){ if (!CALL) return null; if (!CALL.ac){ try { CALL.ac = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return null; } } try { CALL.ac.resume(); } catch(e){} return CALL.ac; }
+function toneOnce(ac, f, t0, dur, vol){ const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; o.connect(g); g.connect(ac.destination); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .02); g.gain.setValueAtTime(vol, t0 + dur - .03); g.gain.linearRampToValueAtTime(0, t0 + dur); o.start(t0); o.stop(t0 + dur + .02); }
+function ringbackStart(){ const ac = callAC(); if (!ac || CALL.rbT) return; const tick = () => { if (!CALL || CALL.st !== "ringing") return; toneOnce(ac, 425, ac.currentTime + .02, 1, .16); CALL.rbT = setTimeout(tick, 5000); }; tick(); }
+function ringbackStop(){ if (CALL && CALL.rbT){ clearTimeout(CALL.rbT); CALL.rbT = null; } }
+function busyTone(ac){ if (!ac) return; for (let i = 0; i < 4; i++) toneOnce(ac, 425, ac.currentTime + .05 + i * .7, .35, .16); }
 function callUI(){
   let el = document.getElementById("callov");
   if (!CALL){ if (el) el.remove(); return; }
   if (!el){ el = document.createElement("div"); el.id = "callov"; document.body.appendChild(el); }
-  const n = esc(CALL.name);
-  let h = `<div class="callbox"><div class="cava">📞</div><h2>${n}</h2>`;
-  if (CALL.st === "ring" && CALL.dir === "in") h += `<p>${T("callIn").replace("{n}", n)}</p><div class="callrow"><button class="b ok" data-act="callans">${T("callAns")}</button><button class="b no" data-act="calldec">${T("callDec")}</button></div>`;
-  else {
-    h += `<p id="callst">${CALL.st === "talk" ? "00:00" : CALL.st === "conn" ? T("callConn") : T("calling").replace("{n}", n)}</p>` + (CALL.st === "ring" ? `<p class="small" style="opacity:.8">${T("callHint")}</p>` : "");
-    h += `<div class="callrow"><button class="b sec" data-act="callmute">${CALL.muted ? T("callUnmute") : T("callMute")}</button>` + (CALLN ? `<button class="b sec" data-act="callspk">${CALL.spk ? T("callEar") : T("callSpk")}</button>` : "") + `</div>`;
-    h += `<button class="b no wide" data-act="callend">📕 ${T("callEnd")}</button>`;
-  }
-  el.innerHTML = h + `</div>`;
+  const n = esc(CALL.name), lab = k => T(k).replace(/^[^\p{L}\p{N}]+\s*/u, "");
+  const cc = (act, ic, label, cls) => `<button class="cc ${cls || ""}" data-act="${act}"><span>${ic}</span><small>${label}</small></button>`;
+  const pulse = ["ring", "ringing"].includes(CALL.st);
+  const stx = CALL.st === "ended" ? esc(CALL.endMsg || T("callEnded")) : CALL.st === "talk" ? "00:00" : CALL.st === "conn" ? T("callConn") : CALL.dir === "in" ? T("callInLbl") : CALL.st === "ringing" ? T("callRinging") : T("callCalling");
+  let top = `<div class="ctop"><small class="clabel">🔒 TalkItNow</small><div class="cava${pulse ? " pulse" : ""}">${esc((CALL.name || "?").slice(0, 1).toUpperCase())}</div><h2>${n}</h2>` +
+    `<p id="callst" class="cst${["talk", "ended"].includes(CALL.st) ? "" : " dots"}">${stx}</p>` + (CALL.st === "ring" && CALL.slow ? `<p class="cslow">${T("callSlow").replace("{n}", n)}</p>` : "") + `</div>`;
+  let ctl = "";
+  if (CALL.st === "ended") ctl = "";
+  else if (CALL.st === "ring" && CALL.dir === "in") ctl = `<div class="cctl">${cc("calldec", "📞", lab("callDec"), "dec")}${cc("callans", "📞", lab("callAns"), "ans")}</div>`;
+  else ctl = `<div class="cctl">` + (CALLN ? cc("callspk", "🔊", lab("callSpk"), CALL.spk ? "on" : "") : "") + cc("callmute", CALL.muted ? "🔇" : "🎙️", lab(CALL.muted ? "callUnmute" : "callMute"), CALL.muted ? "on" : "") + `</div><div class="cctl">${cc("callend", "📞", T("callEndS"), "end")}</div>`;
+  el.innerHTML = `<div class="callbox">${top}<div class="cbot">${ctl}</div></div>`;
 }
 function callTick(){ if (!CALL || CALL.st !== "talk") return; const s = Math.floor((Date.now() - CALL.t0) / 1000), e = $("#callst"); if (e) e.textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
 function waitIce(pc){ return new Promise(ok => { if (pc.iceGatheringState === "complete") return ok(); const t = setTimeout(ok, 3000); pc.addEventListener("icegatheringstatechange", () => { if (pc.iceGatheringState === "complete"){ clearTimeout(t); ok(); } }); }); }
@@ -4250,7 +4271,7 @@ async function callMedia(){
   pc.ontrack = e => { let a = document.getElementById("callaudio"); if (!a){ a = document.createElement("audio"); a.id = "callaudio"; a.autoplay = true; document.body.appendChild(a); } a.srcObject = e.streams[0]; try { const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch(x){} };
   pc.onconnectionstatechange = () => {
     if (!CALL || CALL.pc !== pc) return;
-    if (pc.connectionState === "connected" && CALL.st !== "talk"){ CALL.st = "talk"; CALL.t0 = Date.now(); clearTimeout(CALL.timer); CALL.tick = setInterval(callTick, 1000); try { CALLN && CALLN.begin(); } catch(x){} callUI(); }
+    if (pc.connectionState === "connected" && CALL.st !== "talk"){ ringbackStop(); CALL.st = "talk"; CALL.t0 = Date.now(); clearTimeout(CALL.timer); CALL.tick = setInterval(callTick, 1000); try { CALLN && CALLN.begin(); } catch(x){} callUI(); }
     if (pc.connectionState === "failed"){ callStop(true, T("callFail")); }
     if (pc.connectionState === "disconnected"){ setTimeout(() => { if (CALL && CALL.pc === pc && pc.connectionState === "disconnected") callStop(true, T("callFail")); }, 8000); }
   };
@@ -4260,13 +4281,14 @@ function callSig(k, extra){ meshSend("call", Object.assign({to:CALL.peer, cid:CA
 async function callStart(pid){
   if (CALL) return;
   if (!hasGrpKey() || (!nearOn() && !wsOK)){ toast(T("callNeed")); return; }
-  CALL = {cid:Math.random().toString(36).slice(2, 10), peer:pid, name:callName(pid), dir:"out", st:"ring"}; callUI();
+  CALL = {cid:Math.random().toString(36).slice(2, 10), peer:pid, name:callName(pid), dir:"out", st:"ring"}; callAC(); callUI();
   try {
     const pc = await callMedia();
     await pc.setLocalDescription(await pc.createOffer()); await waitIce(pc);
     if (!CALL) return;
     callSig("offer", {sdp:pc.localDescription.sdp});
-    CALL.timer = setTimeout(() => callStop(true, T("callNoAns")), 45000);
+    CALL.slowT = setTimeout(() => { if (CALL && CALL.st === "ring"){ CALL.slow = true; callUI(); } }, 20000);
+    CALL.timer = setTimeout(() => { if (CALL) callStop(true, CALL.st === "ringing" ? T("callNoAns") : T("callUnreach").replace("{n}", CALL.name), true); }, 45000);
   } catch(e){ callStop(false, T("micErr")); }
 }
 async function callAnswer(){
@@ -4283,16 +4305,20 @@ async function callAnswer(){
     CALL.timer = setTimeout(() => { if (CALL && CALL.st !== "talk") callStop(true, T("callFail")); }, 25000);
   } catch(e){ callStop(true, T("micErr")); }
 }
-function callStop(tell, msg){
-  if (!CALL) return;
+function callStop(tell, msg, busy){
+  if (!CALL || CALL.st === "ended") return;
   if (tell) try { callSig("end"); } catch(x){}
-  clearTimeout(CALL.timer); clearInterval(CALL.tick); clearInterval(CALL.beeper);
+  ringbackStop(); clearTimeout(CALL.timer); clearTimeout(CALL.slowT); clearInterval(CALL.tick); clearInterval(CALL.beeper);
   try { CALL.stream && CALL.stream.getTracks().forEach(t => t.stop()); } catch(x){}
   try { CALL.pc && CALL.pc.close(); } catch(x){}
   try { CALLN && CALLN.end(); } catch(x){}
   try { window.TINTools && TINTools.incomingDone(); } catch(x){}
   const a = document.getElementById("callaudio"); if (a){ a.srcObject = null; a.remove(); }
-  CALL = null; callUI(); if (msg) toast(msg);
+  const ac = CALL.ac, wasOut = CALL.dir === "out" || CALL.st === "talk";
+  if (busy) busyTone(ac); else if (wasOut && ac) toneOnce(ac, 425, ac.currentTime + .05, .25, .12);
+  if (!wasOut && !msg){ CALL = null; callUI(); return; }
+  CALL.st = "ended"; CALL.endMsg = msg || T("callEnded"); callUI();
+  const me = CALL; setTimeout(() => { if (CALL === me){ try { ac && ac.close(); } catch(x){} CALL = null; callUI(); } }, busy ? 2900 : 1600);
 }
 /* sinyal telepon datang lewat jalur obrolan (sudah terkunci) */
 function callIn(o){
@@ -4300,6 +4326,7 @@ function callIn(o){
   if (d.k === "offer"){
     if (CALL){ if (CALL.cid !== d.cid) meshSend("call", {to:o.f, cid:d.cid, k:"busy"}); return; }
     CALL = {cid:d.cid, peer:o.f, name:o.n || callName(o.f), dir:"in", st:"ring", offer:d.sdp}; callUI();
+    meshSend("call", {to:o.f, cid:d.cid, k:"ringing"});
     try { if (CALLN) CALLN.ring(); else CALL.beeper = setInterval(() => beep(700, [0, .3]), 2000); } catch(x){}
     try { window.TINTools && TINTools.incoming(CALL.name); } catch(x){}
     try { MESH && MESH.notify(T("callIn").replace("{n}", CALL.name), "📞", true); } catch(x){}
@@ -4307,9 +4334,10 @@ function callIn(o){
     return;
   }
   if (!CALL || CALL.cid !== d.cid) return;
-  if (d.k === "answer" && CALL.dir === "out" && CALL.pc){ CALL.st = "conn"; callUI(); CALL.pc.setRemoteDescription({type:"answer", sdp:d.sdp}).catch(() => callStop(true, T("callFail"))); clearTimeout(CALL.timer); CALL.timer = setTimeout(() => { if (CALL && CALL.st !== "talk") callStop(true, T("callFail")); }, 25000); }
-  else if (d.k === "busy") callStop(false, T("callBusy").replace("{n}", CALL.name));
-  else if (d.k === "decline") callStop(false, T("callDeclined"));
+  if (d.k === "ringing" && CALL.dir === "out" && CALL.st === "ring"){ CALL.st = "ringing"; CALL.slow = false; callUI(); ringbackStart(); return; }
+  if (d.k === "answer" && CALL.dir === "out" && CALL.pc){ ringbackStop(); CALL.st = "conn"; callUI(); CALL.pc.setRemoteDescription({type:"answer", sdp:d.sdp}).catch(() => callStop(true, T("callFail"))); clearTimeout(CALL.timer); CALL.timer = setTimeout(() => { if (CALL && CALL.st !== "talk") callStop(true, T("callFail")); }, 25000); }
+  else if (d.k === "busy") callStop(false, T("callBusy").replace("{n}", CALL.name), true);
+  else if (d.k === "decline") callStop(false, T("callDeclined"), true);
   else if (d.k === "end") callStop(false, CALL.st === "ring" && CALL.dir === "in" ? "" : T("callEnded"));
 }
 function callPickHTML(){
