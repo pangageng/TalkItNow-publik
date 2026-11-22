@@ -20,6 +20,9 @@ android {
     }
     // folder unduh (APK untuk situs) dan _headers tidak ikut ke dalam aplikasi
     androidResources { ignoreAssetsPattern '!unduh:!_headers:!sw.js:!.svn:!.git:.*:!CVS:!thumbs.db:!picasa.ini:!*~' }
+    // satu APK per jenis prosesor + pustaka dipadatkan, supaya ukuran kecil (batas situs 25 MB per berkas)
+    splits { abi { enable true; reset(); include 'arm64-v8a', 'armeabi-v7a'; universalApk false } }
+    packaging { jniLibs { useLegacyPackaging true } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {

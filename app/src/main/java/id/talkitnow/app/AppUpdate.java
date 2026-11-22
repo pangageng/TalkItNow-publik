@@ -21,7 +21,10 @@ public class AppUpdate {
 
     AppUpdate(Activity a) { act = a; }
 
-    @JavascriptInterface public void update(String url) {
+    @JavascriptInterface public void update(String url0) {
+        // ponsel 32-bit memakai APK khusus
+        boolean is64 = Build.SUPPORTED_64_BIT_ABIS.length > 0;
+        final String url = is64 ? url0 : url0.replace("TalkItNow.apk", "TalkItNow-32bit.apk");
         act.runOnUiThread(() -> {
             if (Build.VERSION.SDK_INT >= 26 && !act.getPackageManager().canRequestPackageInstalls()) {
                 // sekali saja: izinkan TalkItNow memasang pembaruannya sendiri

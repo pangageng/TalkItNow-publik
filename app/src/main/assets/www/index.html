@@ -302,7 +302,7 @@ const UI = {
     searchPh:"Ketik kata… misal: toilet, paspor, lapar, kereta", sPlaces:"Menu / tahap terkait", sPhrases:"Kalimat yang bisa Anda pakai", sHear:"Pertanyaan yang mungkin Anda dengar", sWords:"Kata & rambu",
     sNone:"Belum ada yang cocok. Coba kata lain, misalnya: makan, sakit, polisi, hotel, bagasi.",
     taxi:"Tunjukkan ke sopir taksi atau polisi:",
-    foot:"Versi 23 · Contoh awal (prototipe). Alamat dan nomor telepon perlu diperiksa ulang secara berkala.",
+    foot:"Versi 24 · Contoh awal (prototipe). Alamat dan nomor telepon perlu diperiksa ulang secara berkala.",
     next:"Lanjutkan dengan kalimat:", advice:"Saran:", prev:"← Sebelumnya", minutes:"menit", duration:"Lama perjalanan",
     flowHint:"Setelah orang menjawab, aplikasi menyarankan kalimat berikutnya. Percakapan bisa terus disambung.",
     theyAgain:"Dia bertanya balik ke saya", qlist:"Daftar pertanyaan", theyAsk:"Dia bertanya:", chooseReply:"Pilih jawaban Anda, lalu tunjukkan ke dia:",
@@ -495,7 +495,7 @@ UI.ms = Object.assign({}, UI.id, {
   yourPhrases:"Ayat yang boleh anda guna", alsoUseful:"Juga berguna di peringkat ini", prevStage:"Peringkat sebelumnya", nextStage:"Peringkat seterusnya", doneAir:"Selesai, teruskan ke menu Kedutaan",
   searchPh:"Taip perkataan… contoh: tandas, pasport, lapar, kereta api", sPlaces:"Menu / peringkat berkaitan", sPhrases:"Ayat yang boleh anda guna", sHear:"Soalan yang mungkin anda dengar", sWords:"Perkataan & papan tanda",
   sNone:"Belum ada yang sepadan. Cuba perkataan lain, contohnya: makan, sakit, polis, hotel, bagasi.", taxi:"Tunjukkan kepada pemandu teksi atau polis:",
-  foot:"Versi 23 · Contoh awal (prototaip). Alamat dan nombor telefon perlu disemak semula dari semasa ke semasa.",
+  foot:"Versi 24 · Contoh awal (prototaip). Alamat dan nombor telefon perlu disemak semula dari semasa ke semasa.",
   next:"Teruskan dengan ayat:", advice:"Cadangan:", prev:"← Sebelumnya", minutes:"minit", duration:"Tempoh perjalanan",
   flowHint:"Selepas orang menjawab, aplikasi mencadangkan ayat seterusnya. Perbualan boleh diteruskan.",
   theyAgain:"Dia bertanya balik kepada saya", qlist:"Senarai soalan", theyAsk:"Dia bertanya:", chooseReply:"Pilih jawapan anda, kemudian tunjukkan kepadanya:",
@@ -524,7 +524,7 @@ UI.jv = Object.assign({}, UI.id, {
   taxi:"Tuduhna marang sopir taksi utawa polisi:", seeReplies:"Deleng pilihan wangsulan", handOver:"Wenehna layar marang lawan omong", qlist:"Dhaptar pitakon",
   fromT:"Aku saka negara / basaku", nowInT:"Saiki aku ana ing negara", langsHere:"Basa ing negara iki", tzHint:"Jam HP nuduhake panjenengan bisa uga ana ing",
   otherCountry:"Negara liyane (usulna)", uiDraft:"Tampilan basa Jawa isih draf. Tulisan sing durung dijarwakake nganggo basa Indonesia.",
-  foot:"Versi 23 · Conto wiwitan (prototipe)."
+  foot:"Versi 24 · Conto wiwitan (prototipe)."
 });
 UI.su = Object.assign({}, UI.id, {
   back:"← Balik", intro:"Pencet gambar nu cocog jeung kabutuh anjeun. Sadayana jalan TANPA internét.", show:"👉 Tuduhkeun ka jalma", close:"✕ Tutup", meaning:"Hartosna:",
@@ -2365,7 +2365,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "23";
+const APP_VER = "24";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -4017,11 +4017,11 @@ document.addEventListener("click", e => {
 });
 
 /* ================= v19: GESER PER KARTU + PERBARUI DARI APLIKASI ================= */
-Object.assign(UI.id, {dList:"☰ Tampilkan daftar", dDeck:"🃏 Geser per kartu", dPrev:"‹ Sebelumnya", dNext:"Berikutnya ›",
+Object.assign(UI.id, {upd32:"Ponsel lama (gagal dipasang)?", upd32b:"Unduh versi 32-bit", dList:"☰ Tampilkan daftar", dDeck:"🃏 Geser per kartu", dPrev:"‹ Sebelumnya", dNext:"Berikutnya ›",
  updNew:"⬆️ Versi {v} tersedia — ketuk untuk memperbarui", updDl:"Mengunduh pembaruan… Setelah selesai, ketuk Perbarui/Instal.", updGet:"📲 Pasang aplikasi lengkap (Android): obrolan rombongan tanpa internet & suara tanpa internet", updWebNew:"⬆️ Versi {v} tersedia — tutup lalu buka lagi untuk memperbarui"});
-Object.assign(UI.en, {dList:"☰ Show as list", dDeck:"🃏 Swipe card by card", dPrev:"‹ Previous", dNext:"Next ›",
+Object.assign(UI.en, {upd32:"Older phone (install failed)?", upd32b:"Download the 32-bit version", dList:"☰ Show as list", dDeck:"🃏 Swipe card by card", dPrev:"‹ Previous", dNext:"Next ›",
  updNew:"⬆️ Version {v} available — tap to update", updDl:"Downloading the update… When it finishes, tap Update/Install.", updGet:"📲 Get the full app (Android): group chat & voice without internet", updWebNew:"⬆️ Version {v} available — close and reopen to update"});
-Object.assign(UI.ms, {dList:"☰ Papar sebagai senarai", dDeck:"🃏 Leret kad demi kad", dPrev:"‹ Sebelumnya", dNext:"Seterusnya ›",
+Object.assign(UI.ms, {upd32:"Telefon lama (gagal dipasang)?", upd32b:"Muat turun versi 32-bit", dList:"☰ Papar sebagai senarai", dDeck:"🃏 Leret kad demi kad", dPrev:"‹ Sebelumnya", dNext:"Seterusnya ›",
  updNew:"⬆️ Versi {v} tersedia — ketik untuk mengemas kini", updDl:"Memuat turun kemas kini… Selepas siap, ketik Kemas kini/Pasang.", updGet:"📲 Pasang aplikasi penuh (Android): sembang rombongan & suara tanpa internet", updWebNew:"⬆️ Versi {v} tersedia — tutup dan buka semula untuk mengemas kini"});
 
 /* ---------- geser per kartu (seperti geser foto Instagram), bisa diganti ke daftar ---------- */
@@ -4054,7 +4054,7 @@ let updV = 0;
 function updHTML(){
   if (APPN && updV > +APP_VER) return `<button class="updb" data-act="appupd">${T("updNew").replace("{v}", updV)}</button>`;
   if (!APPN && updV > +APP_VER) return `<div class="tip">${T("updWebNew").replace("{v}", updV)}</div>`;
-  if (!APPN && /Android/i.test(navigator.userAgent)) return `<a class="updb" href="${SITE}/unduh/TalkItNow.apk" download>${T("updGet")}</a>`;
+  if (!APPN && /Android/i.test(navigator.userAgent)) return `<a class="updb" href="${SITE}/unduh/TalkItNow.apk" download>${T("updGet")}</a><p class="small">${T("upd32")} <a href="${SITE}/unduh/TalkItNow-32bit.apk" download>${T("upd32b")}</a></p>`;
   return "";
 }
 async function checkUpd(){
