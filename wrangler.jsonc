@@ -1,0 +1,7 @@
+// Situs TalkItNow (https://talkitnow.pangageng.workers.dev)
+// Isi situs = folder yang sama dengan isi aplikasi Android, jadi cukup diubah di satu tempat.
+{
+  "name": "talkitnow",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./app/src/main/assets/www" }
+}
