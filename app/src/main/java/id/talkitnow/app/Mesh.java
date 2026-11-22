@@ -105,7 +105,7 @@ public class Mesh {
         } else b = new Notification.Builder(act);
         Intent open = new Intent(act, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pi = PendingIntent.getActivity(act, 0, open, PendingIntent.FLAG_IMMUTABLE);
-        b.setSmallIcon(android.R.drawable.stat_notify_chat).setContentTitle(title).setContentText(text)
+        b.setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text)).setAutoCancel(true).setContentIntent(pi);
         if (Build.VERSION.SDK_INT < 26 && alert) b.setPriority(Notification.PRIORITY_MAX).setVibrate(new long[]{0, 500, 200, 500, 200, 900});
         try { nm.notify((int) (System.currentTimeMillis() % 100000), b.build()); } catch (SecurityException e) { }

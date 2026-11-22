@@ -1,7 +1,7 @@
 /* Penyimpan luring: halaman dan ikon disimpan di ponsel.
    Saat ada internet, versi terbaru diambil dulu; saat tidak ada, versi tersimpan yang dipakai. */
-const CACHE = "talkitnow-v19";
-const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+const CACHE = "talkitnow-v20";
+const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
