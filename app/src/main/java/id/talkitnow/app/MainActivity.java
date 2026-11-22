@@ -61,8 +61,13 @@ public class MainActivity extends Activity {
             @Override
             public void onPermissionRequest(PermissionRequest r) {
                 runOnUiThread(() -> {
-                    if (has(Manifest.permission.CAMERA)) r.grant(r.getResources());
-                    else { camReq = r; requestPermissions(new String[]{Manifest.permission.CAMERA}, RQ_CAM); }
+                    java.util.List<String> need = new java.util.ArrayList<>();
+                    for (String res : r.getResources()) {
+                        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(res) && !has(Manifest.permission.CAMERA)) need.add(Manifest.permission.CAMERA);
+                        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res) && !has(Manifest.permission.RECORD_AUDIO)) need.add(Manifest.permission.RECORD_AUDIO);
+                    }
+                    if (need.isEmpty()) r.grant(r.getResources());
+                    else { camReq = r; requestPermissions(need.toArray(new String[0]), RQ_CAM); }
                 });
             }
             @Override
@@ -95,7 +100,9 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
         boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
-        if (code == RQ_CAM && camReq != null) { if (ok) camReq.grant(camReq.getResources()); else camReq.deny(); camReq = null; }
+        if (code == RQ_CAM && camReq != null) {
+            boolean all = res.length > 0; for (int x : res) if (x != PackageManager.PERMISSION_GRANTED) all = false;
+            if (all) camReq.grant(camReq.getResources()); else camReq.deny(); camReq = null; }
         else if (code == RQ_GEO && geoCb != null) { geoCb.invoke(geoOrigin, ok, false); geoCb = null; }
         else if (code == RQ_MESH) mesh.afterPermissions();
     }

@@ -1,7 +1,11 @@
 // Situs TalkItNow (https://talkitnow.pangageng.workers.dev)
 // Isi situs = folder yang sama dengan isi aplikasi Android, jadi cukup diubah di satu tempat.
+// src/worker.js = perantara internet untuk obrolan rombongan (/relay).
 {
   "name": "talkitnow",
+  "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./app/src/main/assets/www" }
+  "assets": { "directory": "./app/src/main/assets/www", "binding": "ASSETS" },
+  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
 }

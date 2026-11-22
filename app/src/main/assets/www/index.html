@@ -221,6 +221,9 @@ canvas{display:block;width:100%;height:52vh;touch-action:none}
 .dots{display:flex;justify-content:center;gap:5px;margin:8px 0 4px;flex-wrap:wrap}.dots i{width:7px;height:7px;border-radius:50%;background:#ccc}.dots i.on{background:var(--ink,#222);width:18px;border-radius:4px}
 .dnav{display:flex;gap:8px;margin:6px 0 14px}.dnav .b{flex:1;margin:0}
 .updb{display:block;width:100%;text-align:left;background:#e8f4f1;border:2px solid #2a9d8f;border-radius:14px;padding:12px 14px;margin:12px 0;font-size:16px;color:#14524b}
+.jalur{background:#f1f5f4;border-radius:12px;padding:8px 10px;margin:8px 0}.jl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0}
+.cin2{display:flex;gap:8px;margin:6px 0}.cin2 .b{margin:0;flex:1;text-align:center}.ptt{flex:2!important;touch-action:none;user-select:none;-webkit-user-select:none}.ptt.rec{background:var(--red,#c62828);color:#fff}
+.cimg{max-width:100%;border-radius:10px;display:block;margin-top:4px}.cm audio{width:100%;margin-top:4px}
 </style>
 </head>
 <body>
@@ -296,7 +299,7 @@ const UI = {
     searchPh:"Ketik kata… misal: toilet, paspor, lapar, kereta", sPlaces:"Menu / tahap terkait", sPhrases:"Kalimat yang bisa Anda pakai", sHear:"Pertanyaan yang mungkin Anda dengar", sWords:"Kata & rambu",
     sNone:"Belum ada yang cocok. Coba kata lain, misalnya: makan, sakit, polisi, hotel, bagasi.",
     taxi:"Tunjukkan ke sopir taksi atau polisi:",
-    foot:"Versi 21 · Contoh awal (prototipe). Alamat dan nomor telepon perlu diperiksa ulang secara berkala.",
+    foot:"Versi 22 · Contoh awal (prototipe). Alamat dan nomor telepon perlu diperiksa ulang secara berkala.",
     next:"Lanjutkan dengan kalimat:", advice:"Saran:", prev:"← Sebelumnya", minutes:"menit", duration:"Lama perjalanan",
     flowHint:"Setelah orang menjawab, aplikasi menyarankan kalimat berikutnya. Percakapan bisa terus disambung.",
     theyAgain:"Dia bertanya balik ke saya", qlist:"Daftar pertanyaan", theyAsk:"Dia bertanya:", chooseReply:"Pilih jawaban Anda, lalu tunjukkan ke dia:",
@@ -489,7 +492,7 @@ UI.ms = Object.assign({}, UI.id, {
   yourPhrases:"Ayat yang boleh anda guna", alsoUseful:"Juga berguna di peringkat ini", prevStage:"Peringkat sebelumnya", nextStage:"Peringkat seterusnya", doneAir:"Selesai, teruskan ke menu Kedutaan",
   searchPh:"Taip perkataan… contoh: tandas, pasport, lapar, kereta api", sPlaces:"Menu / peringkat berkaitan", sPhrases:"Ayat yang boleh anda guna", sHear:"Soalan yang mungkin anda dengar", sWords:"Perkataan & papan tanda",
   sNone:"Belum ada yang sepadan. Cuba perkataan lain, contohnya: makan, sakit, polis, hotel, bagasi.", taxi:"Tunjukkan kepada pemandu teksi atau polis:",
-  foot:"Versi 21 · Contoh awal (prototaip). Alamat dan nombor telefon perlu disemak semula dari semasa ke semasa.",
+  foot:"Versi 22 · Contoh awal (prototaip). Alamat dan nombor telefon perlu disemak semula dari semasa ke semasa.",
   next:"Teruskan dengan ayat:", advice:"Cadangan:", prev:"← Sebelumnya", minutes:"minit", duration:"Tempoh perjalanan",
   flowHint:"Selepas orang menjawab, aplikasi mencadangkan ayat seterusnya. Perbualan boleh diteruskan.",
   theyAgain:"Dia bertanya balik kepada saya", qlist:"Senarai soalan", theyAsk:"Dia bertanya:", chooseReply:"Pilih jawapan anda, kemudian tunjukkan kepadanya:",
@@ -518,7 +521,7 @@ UI.jv = Object.assign({}, UI.id, {
   taxi:"Tuduhna marang sopir taksi utawa polisi:", seeReplies:"Deleng pilihan wangsulan", handOver:"Wenehna layar marang lawan omong", qlist:"Dhaptar pitakon",
   fromT:"Aku saka negara / basaku", nowInT:"Saiki aku ana ing negara", langsHere:"Basa ing negara iki", tzHint:"Jam HP nuduhake panjenengan bisa uga ana ing",
   otherCountry:"Negara liyane (usulna)", uiDraft:"Tampilan basa Jawa isih draf. Tulisan sing durung dijarwakake nganggo basa Indonesia.",
-  foot:"Versi 21 · Conto wiwitan (prototipe)."
+  foot:"Versi 22 · Conto wiwitan (prototipe)."
 });
 UI.su = Object.assign({}, UI.id, {
   back:"← Balik", intro:"Pencet gambar nu cocog jeung kabutuh anjeun. Sadayana jalan TANPA internét.", show:"👉 Tuduhkeun ka jalma", close:"✕ Tutup", meaning:"Hartosna:",
@@ -2358,7 +2361,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "21";
+const APP_VER = "22";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -3704,32 +3707,44 @@ document.addEventListener("click", e => {
 });
 
 
-/* ================= v17: OBROLAN ROMBONGAN TANPA INTERNET (aplikasi Android) ================= */
-Object.assign(UI.id, {chatTitle:"Obrolan rombongan", meshOn:"📡 Mulai berbagi tanpa internet", meshOff:"⏹️ Berhenti berbagi", meshAct:"📡 Berbagi aktif · tersambung ke {n} ponsel", meshIdle:"Berbagi mati: anggota lain tidak menerima pesan dan status Anda.",
- meshWeb:"Obrolan tanpa internet hanya ada di <b>aplikasi Android TalkItNow</b>. Pesan, peringatan dan status dikirim langsung antar ponsel lewat Bluetooth dan Wi‑Fi, tanpa internet dan tanpa sinyal.", meshNoGrp:"Sambungkan rombongan dulu lewat kode QR di menu 👨‍👩‍👧 Rombongan.",
- meshTip:"Selama berbagi aktif, ponsel Anda terlihat oleh ponsel anggota rombongan ini saja dan meneruskan pesan mereka. Baterai lebih cepat habis. Bila baterai hampir habis, tekan Berhenti berbagi: anggota lain akan diberi tahu.",
- meshKeep:"Biarkan aplikasi tetap terbuka (layar boleh mati). Bila aplikasi ditutup, berbagi berhenti.", chatPh:"Tulis pesan…", send:"Kirim", alertBtn:"📢 Kirim peringatan", alertPh:"Isi peringatan untuk semua anggota", stSafeMe:"✅ Saya aman", stLostMe:"🔴 Saya terpisah",
- sendLoc:"📍 Kirim lokasi saya", alertFrom:"⚠️ PERINGATAN dari {n}", okGot:"Mengerti", isSafe:"aman", isLost:"terpisah", stopShare:"berhenti berbagi (baterai/keinginan sendiri)", locMsg:"lokasi", goThere:"🧭 Tunjukkan arah", chatEmpty:"Belum ada pesan.", newVer:"📢 Rencana/pesan ketua diperbarui",
- permNeed:"Izinkan Perangkat sekitar, Lokasi dan Notifikasi agar ponsel bisa saling tersambung."});
-Object.assign(UI.en, {chatTitle:"Group chat", meshOn:"📡 Start sharing without internet", meshOff:"⏹️ Stop sharing", meshAct:"📡 Sharing on · connected to {n} phones", meshIdle:"Sharing off: other members don't receive your messages and status.",
- meshWeb:"Chat without internet is only in the <b>TalkItNow Android app</b>. Messages, alerts and status go straight between phones over Bluetooth and Wi‑Fi, with no internet and no signal.", meshNoGrp:"Connect your group first with the QR code in 👨‍👩‍👧 My group.",
- meshTip:"While sharing is on, your phone is visible only to this group's phones and relays their messages. Battery drains faster. If the battery is nearly empty, tap Stop sharing: the others will be told.",
- meshKeep:"Keep the app open (the screen may turn off). If the app is closed, sharing stops.", chatPh:"Type a message…", send:"Send", alertBtn:"📢 Send alert", alertPh:"Alert for all members", stSafeMe:"✅ I'm safe", stLostMe:"🔴 I'm separated",
- sendLoc:"📍 Send my location", alertFrom:"⚠️ ALERT from {n}", okGot:"Understood", isSafe:"safe", isLost:"separated", stopShare:"stopped sharing (battery/own choice)", locMsg:"location", goThere:"🧭 Show direction", chatEmpty:"No messages yet.", newVer:"📢 Plan/leader's message updated",
- permNeed:"Allow Nearby devices, Location and Notifications so phones can connect."});
-Object.assign(UI.ms, {chatTitle:"Sembang rombongan", meshOn:"📡 Mula berkongsi tanpa internet", meshOff:"⏹️ Berhenti berkongsi", meshAct:"📡 Perkongsian aktif · bersambung ke {n} telefon", meshIdle:"Perkongsian mati: ahli lain tidak menerima mesej dan status anda.",
- meshWeb:"Sembang tanpa internet hanya ada dalam <b>aplikasi Android TalkItNow</b>. Mesej, amaran dan status dihantar terus antara telefon melalui Bluetooth dan Wi‑Fi, tanpa internet dan tanpa isyarat.", meshNoGrp:"Sambungkan rombongan dahulu dengan kod QR dalam menu 👨‍👩‍👧 Rombongan.",
- meshTip:"Semasa perkongsian aktif, telefon anda hanya kelihatan kepada telefon rombongan ini dan menyampaikan mesej mereka. Bateri lebih cepat habis. Jika bateri hampir habis, tekan Berhenti berkongsi: ahli lain akan dimaklumkan.",
- meshKeep:"Biarkan aplikasi terbuka (skrin boleh padam). Jika aplikasi ditutup, perkongsian berhenti.", chatPh:"Tulis mesej…", send:"Hantar", alertBtn:"📢 Hantar amaran", alertPh:"Amaran untuk semua ahli", stSafeMe:"✅ Saya selamat", stLostMe:"🔴 Saya terpisah",
- sendLoc:"📍 Hantar lokasi saya", alertFrom:"⚠️ AMARAN daripada {n}", okGot:"Faham", isSafe:"selamat", isLost:"terpisah", stopShare:"berhenti berkongsi (bateri/pilihan sendiri)", locMsg:"lokasi", goThere:"🧭 Tunjukkan arah", chatEmpty:"Belum ada mesej.", newVer:"📢 Rancangan/pesanan ketua dikemas kini",
- permNeed:"Benarkan Peranti berdekatan, Lokasi dan Pemberitahuan supaya telefon boleh bersambung."});
+/* ================= v22: OBROLAN ROMBONGAN — sekitar (Bluetooth/Wi‑Fi/hotspot) + internet, HT, foto ================= */
+Object.assign(UI.id, {chatTitle:"Obrolan rombongan", meshOn:"📡 Mulai berbagi tanpa internet", meshOff:"⏹️ Berhenti berbagi", meshIdle:"Berbagi mati: anggota lain tidak menerima pesan dan status Anda.",
+ meshWeb:"Mode <b>tanpa internet</b> (Bluetooth, Wi‑Fi, hotspot) hanya ada di <b>aplikasi Android TalkItNow</b>. Di sini obrolan memakai internet.", meshNoGrp:"Sambungkan rombongan dulu lewat kode QR di menu 👨‍👩‍👧 Rombongan.",
+ meshTip:"Pesan dikirim lewat semua jalur yang aktif sekaligus. Ponsel yang punya internet otomatis meneruskan pesan dari ponsel yang tidak punya internet, dan sebaliknya. Isi pesan dikunci: hanya anggota rombongan yang bisa membaca.",
+ meshKeep:"Biarkan aplikasi tetap terbuka (layar boleh mati). Bila baterai hampir habis, tekan Berhenti berbagi: anggota lain akan diberi tahu.", chatPh:"Tulis pesan…", send:"Kirim", alertBtn:"📢 Peringatan", alertPh:"Isi peringatan untuk semua anggota", stSafeMe:"✅ Saya aman", stLostMe:"🔴 Saya terpisah",
+ sendLoc:"📍 Lokasi", alertFrom:"⚠️ PERINGATAN dari {n}", okGot:"Mengerti", isSafe:"aman", isLost:"terpisah", stopShare:"berhenti berbagi (baterai/keinginan sendiri)", locMsg:"lokasi", goThere:"🧭 Tunjukkan arah", chatEmpty:"Belum ada pesan.", newVer:"📢 Rencana/pesan ketua diperbarui",
+ permNeed:"Izinkan Perangkat sekitar, Lokasi dan Notifikasi agar ponsel bisa saling tersambung.",
+ jNet:"🌐 Internet", jNear:"📡 Sekitar tanpa internet", jOn:"aktif", jOff:"mati", jWait:"menyambung…", jNoNet:"tidak ada internet", jPeers:"{n} ponsel", jBt:"Bluetooth", jWifi:"Wi‑Fi/hotspot", jLow:"🔋 Hemat baterai (Bluetooth saja, jangkauan lebih pendek)",
+ ptt:"🎙️ Tahan untuk bicara", pttRec:"🔴 Merekam… lepas untuk kirim", pttShort:"Terlalu singkat. Tahan tombol sambil bicara.", micErr:"Mikrofon tidak bisa dipakai. Izinkan mikrofon untuk aplikasi ini.", photo:"📷 Foto", autoPlay:"🔊 Putar otomatis pesan suara (mode HT)", voiceMsg:"🎙️ pesan suara", photoMsg:"📷 foto", sending:"Mengirim…"});
+Object.assign(UI.en, {chatTitle:"Group chat", meshOn:"📡 Start sharing without internet", meshOff:"⏹️ Stop sharing", meshIdle:"Sharing off: other members don't receive your messages and status.",
+ meshWeb:"The <b>no-internet</b> mode (Bluetooth, Wi‑Fi, hotspot) is only in the <b>TalkItNow Android app</b>. Here the chat uses the internet.", meshNoGrp:"Connect your group first with the QR code in 👨‍👩‍👧 My group.",
+ meshTip:"Messages go over every active route at once. A phone with internet automatically relays messages from phones without internet, and the other way round. Messages are locked: only group members can read them.",
+ meshKeep:"Keep the app open (the screen may turn off). If the battery is nearly empty, tap Stop sharing: the others will be told.", chatPh:"Type a message…", send:"Send", alertBtn:"📢 Alert", alertPh:"Alert for all members", stSafeMe:"✅ I'm safe", stLostMe:"🔴 I'm separated",
+ sendLoc:"📍 Location", alertFrom:"⚠️ ALERT from {n}", okGot:"Understood", isSafe:"safe", isLost:"separated", stopShare:"stopped sharing (battery/own choice)", locMsg:"location", goThere:"🧭 Show direction", chatEmpty:"No messages yet.", newVer:"📢 Plan/leader's message updated",
+ permNeed:"Allow Nearby devices, Location and Notifications so phones can connect.",
+ jNet:"🌐 Internet", jNear:"📡 Nearby without internet", jOn:"on", jOff:"off", jWait:"connecting…", jNoNet:"no internet", jPeers:"{n} phones", jBt:"Bluetooth", jWifi:"Wi‑Fi/hotspot", jLow:"🔋 Battery saver (Bluetooth only, shorter range)",
+ ptt:"🎙️ Hold to talk", pttRec:"🔴 Recording… release to send", pttShort:"Too short. Hold the button while speaking.", micErr:"Can't use the microphone. Allow the microphone for this app.", photo:"📷 Photo", autoPlay:"🔊 Auto-play voice messages (walkie-talkie mode)", voiceMsg:"🎙️ voice message", photoMsg:"📷 photo", sending:"Sending…"});
+Object.assign(UI.ms, {chatTitle:"Sembang rombongan", meshOn:"📡 Mula berkongsi tanpa internet", meshOff:"⏹️ Berhenti berkongsi", meshIdle:"Perkongsian mati: ahli lain tidak menerima mesej dan status anda.",
+ meshWeb:"Mod <b>tanpa internet</b> (Bluetooth, Wi‑Fi, hotspot) hanya ada dalam <b>aplikasi Android TalkItNow</b>. Di sini sembang menggunakan internet.", meshNoGrp:"Sambungkan rombongan dahulu dengan kod QR dalam menu 👨‍👩‍👧 Rombongan.",
+ meshTip:"Mesej dihantar melalui semua laluan aktif serentak. Telefon yang ada internet menyampaikan mesej daripada telefon tanpa internet secara automatik, dan sebaliknya. Mesej dikunci: hanya ahli rombongan boleh membacanya.",
+ meshKeep:"Biarkan aplikasi terbuka (skrin boleh padam). Jika bateri hampir habis, tekan Berhenti berkongsi: ahli lain akan dimaklumkan.", chatPh:"Tulis mesej…", send:"Hantar", alertBtn:"📢 Amaran", alertPh:"Amaran untuk semua ahli", stSafeMe:"✅ Saya selamat", stLostMe:"🔴 Saya terpisah",
+ sendLoc:"📍 Lokasi", alertFrom:"⚠️ AMARAN daripada {n}", okGot:"Faham", isSafe:"selamat", isLost:"terpisah", stopShare:"berhenti berkongsi (bateri/pilihan sendiri)", locMsg:"lokasi", goThere:"🧭 Tunjukkan arah", chatEmpty:"Belum ada mesej.", newVer:"📢 Rancangan/pesanan ketua dikemas kini",
+ permNeed:"Benarkan Peranti berdekatan, Lokasi dan Pemberitahuan supaya telefon boleh bersambung.",
+ jNet:"🌐 Internet", jNear:"📡 Berdekatan tanpa internet", jOn:"aktif", jOff:"mati", jWait:"menyambung…", jNoNet:"tiada internet", jPeers:"{n} telefon", jBt:"Bluetooth", jWifi:"Wi‑Fi/hotspot", jLow:"🔋 Jimat bateri (Bluetooth sahaja, jarak lebih dekat)",
+ ptt:"🎙️ Tekan lama untuk bercakap", pttRec:"🔴 Merakam… lepaskan untuk hantar", pttShort:"Terlalu singkat. Tekan butang sambil bercakap.", micErr:"Mikrofon tidak dapat digunakan. Benarkan mikrofon untuk aplikasi ini.", photo:"📷 Foto", autoPlay:"🔊 Main automatik mesej suara (mod walkie-talkie)", voiceMsg:"🎙️ mesej suara", photoMsg:"📷 foto", sending:"Menghantar…"});
 CATS.splice(CATS.findIndex(c => c.k === "group") + 1, 0, {k:"chat", ic:"💬", cls:"", id:"Obrolan rombongan", en:"Group chat", ms:"Sembang rombongan", jv:"Obrolan rombongan", su:"Obrolan rombongan", zh:"同行群聊"});
 
 const MESH = window.TINMesh || null;
 let CH = []; try { CH = JSON.parse(localStorage.getItem("bt_chat") || "[]"); } catch(e){}
-const saveCH = () => { CH = CH.slice(-300); try { localStorage.setItem("bt_chat", JSON.stringify(CH)); } catch(e){} };
+const MEDIA_T = ["img", "voice"];
+const saveCH = () => {
+  CH = CH.slice(-300);
+  let keep = 12; for (let i = CH.length - 1; i >= 0; i--) if (MEDIA_T.includes(CH[i].t) && CH[i].d){ if (keep-- <= 0) CH[i].d = ""; }
+  try { localStorage.setItem("bt_chat", JSON.stringify(CH)); } catch(e){ CH.forEach(x => { if (MEDIA_T.includes(x.t)) x.d = ""; }); try { localStorage.setItem("bt_chat", JSON.stringify(CH)); } catch(e2){} }
+};
 const SEEN = new Set(CH.map(x => x.id));
-let meshPeerN = 0, sentVer = -1;
+const PARTS = {};
+let meshPeerN = 0, meshQ = "", sentVer = -1;
 /* kunci rombongan: dibuat ketua, ikut di kode QR rombongan */
 const newKey = () => b64u(crypto.getRandomValues(new Uint8Array(16)));
 let keyCache = {};
@@ -3744,22 +3759,66 @@ async function enc(o){
 async function dec(s){
   const b = ub64u(s); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM", iv:b.slice(0, 12)}, await gKey(), b.slice(12))));
 }
-const meshOK = () => !!(MESH && RB.grp && RB.grp.k);
+const hasGrpKey = () => !!(RB.grp && RB.grp.k);
+const nearOn = () => !!(MESH && RB.mesh);
+const netWanted = () => RB.net !== false;
+
+/* ---------- jalur internet: perantara di situs (hanya meneruskan isi terkunci) ---------- */
+let WS = null, wsOK = false, wsRoom = "", wsTimer = null;
+async function roomId(){
+  const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(RB.grp.gid + "|" + RB.grp.k)));
+  return b64u(h).slice(0, 32);
+}
+async function netStart(){
+  clearTimeout(wsTimer);
+  if (!hasGrpKey() || !netWanted()) return netStop();
+  const r = await roomId();
+  if (WS && WS.readyState < 2 && wsRoom === r) return;
+  netStop(true); wsRoom = r;
+  try { WS = new WebSocket(SITE.replace(/^http/, "ws") + "/relay?r=" + r); } catch(e){ wsTimer = setTimeout(netStart, 8000); return; }
+  WS.onopen = () => { wsOK = true; jalurInfo(); };
+  WS.onmessage = e => { if (typeof e.data === "string") e.data.split("\n").forEach(l => l && window.meshIn(l, "net")); };
+  WS.onclose = () => { wsOK = false; jalurInfo(); if (netWanted() && hasGrpKey()) wsTimer = setTimeout(netStart, navigator.onLine ? 5000 : 15000); };
+  WS.onerror = () => {};
+}
+function netStop(keep){ clearTimeout(wsTimer); if (WS){ const w = WS; WS = null; w.onclose = null; try { w.close(); } catch(e){} } wsOK = false; if (!keep) jalurInfo(); }
+window.addEventListener("online", () => netStart());
+
+/* ---------- kirim: pesan besar (foto/suara) dipecah ---------- */
+const PART = 18000;
+function pushLine(line){
+  if (nearOn()) try { MESH.send(line); } catch(e){}
+  if (wsOK) try { WS.send(line); } catch(e){}
+}
 async function meshSend(t, d){
-  if (!meshOK()) return;
+  if (!hasGrpKey() || (!nearOn() && !wsOK)) { if (t !== "grp") toast(T("meshIdle")); return; }
   const o = {f:RB.me.id, n:RB.me.name || "", ts:Date.now(), t, d}, id = Math.random().toString(36).slice(2, 12);
   SEEN.add(id); if (t !== "grp"){ CH.push(Object.assign({id, me:1}, o)); saveCH(); }
-  try { MESH.send(`${id}|${RB.grp.gid}|${await enc(o)}`); } catch(e){}
   if (view === "chat") render();
+  let body; try { body = await enc(o); } catch(e){ return; }
+  const gid = RB.grp.gid;
+  if (body.length <= PART) pushLine(`${id}|${gid}|${body}`);
+  else { const n = Math.ceil(body.length / PART); for (let k = 0; k < n; k++){ const pid = `${id}~${k}~${n}`; SEEN.add(pid); pushLine(`${pid}|${gid}|${body.slice(k * PART, (k + 1) * PART)}`); } }
 }
 const isBoss = pid => !!RB.grp && (pid === RB.grp.lid || (RB.grp.adm || []).includes(pid));
 const memOf = pid => RB.m.find(x => x.pid === pid);
-window.meshPeers = n => { meshPeerN = +n || 0; const e = $("#meshst"); if (e) e.textContent = T("meshAct").replace("{n}", meshPeerN); };
+window.meshPeers = s => { const [n, q] = String(s).split("|"); meshPeerN = +n || 0; meshQ = q || ""; jalurInfo(); };
 window.meshErr = m => toast("⚠️ " + (m || "") + " · " + T("permNeed"));
-window.meshIn = async line => {
-  const [id, gid, body] = String(line).split("|");
-  if (!RB.grp || gid !== RB.grp.gid || SEEN.has(id)) return; SEEN.add(id);
-  let o; try { o = await dec(body); } catch(e){ return; }
+/* terima dari jalur mana pun; diteruskan ke jalur lain (jembatan internet ⇄ sekitar) */
+window.meshIn = async (line, src) => {
+  line = String(line);
+  const [id, gid, body] = line.split("|");
+  if (!RB.grp || gid !== RB.grp.gid || !body || SEEN.has(id)) return; SEEN.add(id);
+  if (src === "net"){ if (nearOn()) try { MESH.send(line); } catch(e){} }
+  else if (wsOK) try { WS.send(line); } catch(e){}
+  let mid = id, cipher = body; const pm = /^(\w+)~(\d+)~(\d+)$/.exec(id);
+  if (pm){
+    const P = PARTS[pm[1]] = PARTS[pm[1]] || {n:+pm[3], p:{}, t:Date.now()}; P.p[pm[2]] = body;
+    if (Object.keys(P.p).length < P.n) return;
+    cipher = Array.from({length:P.n}, (_, k) => P.p[k]).join(""); delete PARTS[pm[1]]; mid = pm[1];
+    if (SEEN.has(mid)) return; SEEN.add(mid);
+  }
+  let o; try { o = await dec(cipher); } catch(e){ return; }
   if (!o.f || o.f === RB.me.id) return;
   const known = o.f === RB.grp.lid || !!memOf(o.f);
   if (o.t === "grp"){ const g = o.d; if (g.ver > (RB.grp.ver || 0) && g.l === o.f && (known || (g.pp || []).some(r => r[0] === RB.me.id))){ mergeGroup(g); toast(T("newVer")); if (["group","trip","chat"].includes(view)) render(); } return; }
@@ -3768,9 +3827,12 @@ window.meshIn = async line => {
   if (o.t === "st" && m){ if (o.d === "safe"){ m.st = "with"; m.t = 0; } else if (o.d === "lost"){ m.st = "lost"; m.t = o.ts; } else if (o.d === "off") m.off = o.ts; if (o.d !== "off") m.off = 0; saveRB(); }
   if (o.t === "loc" && m){ m.loc = {lat:o.d[0], lon:o.d[1], acc:o.d[2], t:o.ts}; saveRB(); }
   if (o.t === "alert" && !isBoss(o.f)) return;
-  CH.push(Object.assign({id}, o)); saveCH();
+  CH.push(Object.assign({id:mid}, o)); saveCH();
   if (o.t === "alert") showAlert(o);
-  else { try { MESH.notify(o.n || T("unnamed"), msgText(o)); } catch(e){} }
+  else {
+    if (o.t === "voice" && RB.autoPlay !== false) playVoice(o.d);
+    try { MESH.notify(o.n || T("unnamed"), msgText(o)); } catch(e){}
+  }
   if (["chat","group","sos"].includes(view)) render();
 };
 function mergeGroup(o){
@@ -3780,44 +3842,106 @@ function mergeGroup(o){
   if (RB.grp.meet) RB.pt = {lat:RB.grp.meet.lat, lon:RB.grp.meet.lon, name:RB.grp.meet.name || T("meetT").replace("📍 ",""), t:Date.now()};
   saveRB(); sentVer = RB.grp.ver;
 }
+function beep(f, s){ try { const a = new (window.AudioContext || window.webkitAudioContext)(); (s || [0]).forEach(t => { const g = a.createGain(), v = a.createOscillator(); v.frequency.value = f; v.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.35, a.currentTime + t); v.start(a.currentTime + t); v.stop(a.currentTime + t + .18); }); } catch(e){} }
 function showAlert(o){
   try { navigator.vibrate && navigator.vibrate([500,200,500,200,900]); } catch(e){}
-  try { const a = new (window.AudioContext || window.webkitAudioContext)(); [0, .45, .9].forEach(s => { const g = a.createGain(), v = a.createOscillator(); v.frequency.value = 880; v.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.4, a.currentTime + s); v.start(a.currentTime + s); v.stop(a.currentTime + s + .3); }); } catch(e){}
+  beep(880, [0, .45, .9]);
   try { MESH.notify(T("alertFrom").replace("{n}", o.n || ""), o.d, true); } catch(e){}
   ovPlain(`<div class="alertbig"><h2>${T("alertFrom").replace("{n}", esc(o.n || ""))}</h2><p>${esc(o.d).replace(/\n/g,"<br>")}</p><small>${hm(o.ts)}</small></div><button class="b wide" data-act="close">${T("okGot")}</button>`);
 }
-const msgText = x => x.t === "st" ? (x.d === "safe" ? "✅ " + T("isSafe") : x.d === "lost" ? "🔴 " + T("isLost") : "⏹️ " + T("stopShare")) : x.t === "loc" ? "📍 " + T("locMsg") : String(x.d);
+/* ---------- HT: pesan suara diputar berurutan ---------- */
+const vq = []; let vPlaying = false;
+function playVoice(d){ if (!d) return; vq.push(d); if (!vPlaying) nextVoice(); }
+function nextVoice(){ const d = vq.shift(); if (!d){ vPlaying = false; return; } vPlaying = true; beep(1200); const a = new Audio(d); a.onended = a.onerror = () => setTimeout(nextVoice, 250); try { const pr = a.play(); if (pr && pr.catch) pr.catch(() => { vPlaying = false; }); } catch(e){ vPlaying = false; } }
+let rec = null, recChunks = [], recT0 = 0, recStream = null, recTimer = null;
+async function pttStart(){
+  if (rec) return;
+  try { recStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}}); } catch(e){ toast(T("micErr")); return; }
+  const mt = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/webm", "audio/mp4"].find(x => window.MediaRecorder && MediaRecorder.isTypeSupported(x)) || "";
+  try { rec = new MediaRecorder(recStream, mt ? {mimeType:mt, audioBitsPerSecond:16000} : {}); } catch(e){ toast(T("micErr")); recStream.getTracks().forEach(t => t.stop()); return; }
+  recChunks = []; rec.ondataavailable = e => e.data.size && recChunks.push(e.data);
+  rec.onstop = () => {
+    recStream.getTracks().forEach(t => t.stop());
+    const dur = Date.now() - recT0, blob = new Blob(recChunks, {type:rec.mimeType || "audio/webm"}); rec = null;
+    if (dur < 600){ toast(T("pttShort")); return; }
+    const fr = new FileReader(); fr.onload = () => meshSend("voice", fr.result); fr.readAsDataURL(blob);
+  };
+  recT0 = Date.now(); rec.start(); beep(660);
+  try { navigator.vibrate && navigator.vibrate(40); } catch(e){}
+  const b = $("#ptt"); if (b){ b.classList.add("rec"); b.textContent = T("pttRec"); }
+  recTimer = setTimeout(pttStop, 30000);
+}
+function pttStop(){ clearTimeout(recTimer); const b = $("#ptt"); if (b){ b.classList.remove("rec"); b.textContent = T("ptt"); } if (rec && rec.state === "recording") rec.stop(); }
+document.addEventListener("pointerdown", e => { if (e.target.closest("#ptt")){ e.preventDefault(); pttStart(); } });
+["pointerup", "pointercancel"].forEach(ev => document.addEventListener(ev, () => { if (rec) pttStop(); }));
+document.addEventListener("contextmenu", e => { if (e.target.closest("#ptt")) e.preventDefault(); });
+/* ---------- foto: diperkecil dulu supaya cepat terkirim ---------- */
+document.addEventListener("change", e => {
+  if (e.target.id !== "chimg" || !e.target.files[0]) return;
+  const f = e.target.files[0]; e.target.value = "";
+  const img = new Image(); img.onload = () => {
+    const k = Math.min(1, 900 / Math.max(img.width, img.height)), cv = document.createElement("canvas");
+    cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k); cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    URL.revokeObjectURL(img.src); toast(T("sending")); meshSend("img", cv.toDataURL("image/jpeg", .6));
+  };
+  img.src = URL.createObjectURL(f);
+});
+const msgText = x => x.t === "st" ? (x.d === "safe" ? "✅ " + T("isSafe") : x.d === "lost" ? "🔴 " + T("isLost") : "⏹️ " + T("stopShare")) : x.t === "loc" ? "📍 " + T("locMsg") : x.t === "voice" ? T("voiceMsg") : x.t === "img" ? T("photoMsg") : String(x.d);
+function msgBody(x){
+  if (x.t === "img") return x.d ? `<img class="cimg" src="${x.d}" data-act="cimg" alt="">` : T("photoMsg");
+  if (x.t === "voice") return x.d ? `<audio controls preload="none" src="${x.d}"></audio>` : T("voiceMsg");
+  return esc(msgText(x)).replace(/\n/g,"<br>");
+}
+function jalurHTML(){
+  let h = `<div class="jalur" id="jalur">`;
+  h += `<div class="jl"><span>${T("jNet")}: <b id="jnet"></b></span><button class="chip" data-act="jnet">${netWanted() ? "⏹️" : "▶️"}</button></div>`;
+  if (MESH) h += `<div class="jl"><span>${T("jNear")}: <b id="jnear"></b></span><button class="chip" data-act="${RB.mesh ? "meshoff" : "meshon"}">${RB.mesh ? "⏹️" : "▶️"}</button></div>` +
+    `<label class="jl small"><input type="checkbox" id="jlow" ${RB.lowPow ? "checked" : ""}> ${T("jLow")}</label>`;
+  return h + `</div>`;
+}
+function jalurInfo(){
+  const a = $("#jnet"), b = $("#jnear");
+  if (a) a.textContent = !netWanted() ? T("jOff") : wsOK ? T("jOn") : navigator.onLine ? T("jWait") : T("jNoNet");
+  if (b) b.textContent = !RB.mesh ? T("jOff") : T("jPeers").replace("{n}", meshPeerN) + (meshPeerN && meshQ ? " · " + (meshQ === "bt" ? T("jBt") : T("jWifi")) : "");
+}
 function chatHTML(){
-  if (!MESH) return `<div class="tip">${T("meshWeb")}</div>` + (/Android/i.test(navigator.userAgent) ? `<a class="updb" href="${SITE}/unduh/TalkItNow.apk" download>${T("updGet")}</a>` : "");
   if (!RB.grp) return `<div class="tip">${T("meshNoGrp")}</div><button class="chip" data-act="cat" data-k="group">👨‍👩‍👧 ${T("qrT")}</button>`;
   if (!RB.grp.k) return `<div class="tip warn">${T("meshNoGrp")}</div>`;
-  let h = RB.mesh ? `<div class="tip ok" id="meshst">${T("meshAct").replace("{n}", meshPeerN)}</div><button class="b sec" data-act="meshoff">${T("meshOff")}</button>`
-    : `<div class="tip warn">${T("meshIdle")}</div><button class="b wide" data-act="meshon">${T("meshOn")}</button>`;
+  let h = (MESH ? "" : `<div class="tip">${T("meshWeb")}</div>` + (/Android/i.test(navigator.userAgent) ? `<a class="updb" href="${SITE}/unduh/TalkItNow.apk" download>${T("updGet")}</a>` : "")) + jalurHTML();
   h += `<details class="steps"><summary>ℹ️</summary><p class="small">${T("meshTip")}</p><p class="small">${T("meshKeep")}</p></details>`;
-  if (!RB.mesh) return h;
   h += `<div class="qrbtns"><button class="b sec" data-act="mst" data-v="safe">${T("stSafeMe")}</button><button class="b sec" data-act="mst" data-v="lost">${T("stLostMe")}</button><button class="b sec" data-act="mloc">${T("sendLoc")}</button>` +
     (isBoss(RB.me.id) ? `<button class="b" data-act="malert">${T("alertBtn")}</button>` : "") + `</div>`;
-  h += `<div class="chat">` + (CH.length ? CH.slice(-80).map(x => `<div class="cm ${x.me ? "me" : ""} ${x.t === "alert" ? "al" : ""}"><b>${x.me ? "" : esc(x.n || T("unnamed"))}${roleOf(x.f) ? " " + roleOf(x.f) : ""}</b> <small>${hm(x.ts)}</small><div>${esc(msgText(x)).replace(/\n/g,"<br>")}</div>` +
+  h += `<div class="chat">` + (CH.length ? CH.slice(-80).map(x => `<div class="cm ${x.me ? "me" : ""} ${x.t === "alert" ? "al" : ""}"><b>${x.me ? "" : esc(x.n || T("unnamed"))}${roleOf(x.f) ? " " + roleOf(x.f) : ""}</b> <small>${hm(x.ts)}</small><div>${msgBody(x)}</div>` +
     (x.t === "loc" && !x.me ? `<button class="chip" data-act="mgo" data-lat="${x.d[0]}" data-lon="${x.d[1]}" data-n="${esc(x.n || "")}">${T("goThere")}</button>` : "") + `</div>`).join("") : `<p class="small">${T("chatEmpty")}</p>`) + `</div>`;
   h += `<div class="cin"><textarea id="chin" class="tin" rows="2" placeholder="${T("chatPh")}"></textarea><button class="b" data-act="msend">${T("send")}</button></div>`;
+  h += `<div class="cin2"><label class="b sec">${T("photo")}<input type="file" id="chimg" accept="image/*" hidden></label><button class="b ptt" id="ptt" type="button">${T("ptt")}</button></div>`;
+  h += `<label class="small"><input type="checkbox" id="jauto" ${RB.autoPlay !== false ? "checked" : ""}> ${T("autoPlay")}</label>`;
+  setTimeout(() => { jalurInfo(); const c = document.querySelector(".chat"); if (c && c.lastElementChild && c.lastElementChild.scrollIntoView) c.lastElementChild.scrollIntoView({block:"nearest"}); }, 0);
   return h;
 }
-function meshStart(){ if (!meshOK()) return; RB.mesh = true; saveRB(); try { MESH.start(RB.grp.gid, RB.me.id, RB.me.name || ""); } catch(e){} sentVer = -1; }
-setInterval(() => { if (RB.mesh && meshOK() && isLead() && (RB.grp.ver || 0) > sentVer){ sentVer = RB.grp.ver || 0; meshSend("grp", groupRec()); } }, 4000);
+function meshStart(){ if (!MESH || !hasGrpKey()) return; RB.mesh = true; saveRB(); try { MESH.start(RB.grp.gid, RB.me.id, RB.me.name || "", !!RB.lowPow); } catch(e){ try { MESH.start(RB.grp.gid, RB.me.id, RB.me.name || ""); } catch(e2){} } sentVer = -1; }
+setInterval(() => { if ((nearOn() || wsOK) && hasGrpKey() && isLead() && (RB.grp.ver || 0) > sentVer){ sentVer = RB.grp.ver || 0; meshSend("grp", groupRec()); } }, 4000);
+setInterval(() => { const t = Date.now() - 120000; Object.keys(PARTS).forEach(k => { if (PARTS[k].t < t) delete PARTS[k]; }); }, 60000);
+document.addEventListener("change", e => {
+  if (e.target.id === "jauto"){ RB.autoPlay = e.target.checked; saveRB(); }
+  else if (e.target.id === "jlow"){ RB.lowPow = e.target.checked; saveRB(); if (RB.mesh){ try { MESH.stop(); } catch(x){} setTimeout(meshStart, 800); } }
+});
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   const a = el.dataset.act;
   if (a === "meshon"){ meshStart(); render(); }
   else if (a === "meshoff"){ meshSend("st", "off"); setTimeout(() => { try { MESH.stop(); } catch(x){} }, 1500); RB.mesh = false; meshPeerN = 0; saveRB(); render(); }
+  else if (a === "jnet"){ RB.net = !netWanted(); saveRB(); if (RB.net) netStart(); else netStop(); render(); }
   else if (a === "msend"){ const t = $("#chin"), v = t && t.value.trim(); if (!v) return; meshSend("msg", v.slice(0, 1000)); }
   else if (a === "mst"){ meshSend("st", el.dataset.v); }
   else if (a === "malert"){ const v = prompt(T("alertPh")); if (v && v.trim()) meshSend("alert", v.trim().slice(0, 500)); }
   else if (a === "mloc"){ if (!navigator.geolocation){ toast(T("locErr")); return; } toast(T("locWait"));
     navigator.geolocation.getCurrentPosition(p => meshSend("loc", [+p.coords.latitude.toFixed(6), +p.coords.longitude.toFixed(6), Math.round(p.coords.accuracy)]), () => toast(T("locErr")), {enableHighAccuracy:true, timeout:30000, maximumAge:10000}); }
   else if (a === "mgo"){ RB.pt = {lat:+el.dataset.lat, lon:+el.dataset.lon, name:el.dataset.n, t:Date.now()}; saveRB(); openPoint(); }
+  else if (a === "cimg"){ ovPlain(`<img src="${el.getAttribute("src")}" style="width:100%;border-radius:12px" alt="">`); }
 });
-if (RB.mesh && meshOK()) setTimeout(meshStart, 800);
-
+setTimeout(() => { if (RB.mesh && MESH && hasGrpKey()) meshStart(); netStart(); }, 800);
+setInterval(() => netStart(), 20000);
 
 /* ================= v19: GESER PER KARTU + PERBARUI DARI APLIKASI ================= */
 Object.assign(UI.id, {dList:"☰ Tampilkan daftar", dDeck:"🃏 Geser per kartu", dPrev:"‹ Sebelumnya", dNext:"Berikutnya ›",

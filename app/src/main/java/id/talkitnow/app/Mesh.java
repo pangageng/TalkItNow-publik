@@ -18,6 +18,7 @@ import androidx.annotation.NonNull;
 
 import com.google.android.gms.nearby.Nearby;
 import com.google.android.gms.nearby.connection.AdvertisingOptions;
+import com.google.android.gms.nearby.connection.BandwidthInfo;
 import com.google.android.gms.nearby.connection.ConnectionInfo;
 import com.google.android.gms.nearby.connection.ConnectionLifecycleCallback;
 import com.google.android.gms.nearby.connection.ConnectionResolution;
@@ -60,7 +61,8 @@ public class Mesh {
         @Override protected boolean removeEldestEntry(Map.Entry<String, String> e) { return size() > HIST; }
     };
     String gid = "", pid = "", name = "";
-    boolean on = false;
+    boolean on = false, lowPow = false;
+    final Map<String, Integer> quality = new ConcurrentHashMap<>();
 
     Mesh(Activity a, WebView w) { act = a; web = w; cc = Nearby.getConnectionsClient(a); }
 
@@ -69,8 +71,12 @@ public class Mesh {
     // ---------------- dipanggil dari halaman ----------------
     @JavascriptInterface public boolean available() { return true; }
 
-    @JavascriptInterface public void start(String g, String p, String n) {
+    @JavascriptInterface public void start(String g, String p, String n) { start(g, p, n, false); }
+
+    /** low = hemat baterai: hanya Bluetooth hemat daya, jangkauan lebih pendek. */
+    @JavascriptInterface public void start(String g, String p, String n, boolean low) {
         ui.post(() -> {
+            lowPow = low;
             if (!g.equals(gid)) { synchronized (hist) { hist.clear(); } }
             if (on) halt();
             gid = g; pid = p; name = n;
@@ -138,9 +144,9 @@ public class Mesh {
     // ---------------- jaringan ----------------
     void begin() {
         on = true;
-        cc.startAdvertising(me(), SVC, life, new AdvertisingOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).build())
+        cc.startAdvertising(me(), SVC, life, new AdvertisingOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).setLowPower(lowPow).build())
                 .addOnFailureListener(e -> js("meshErr", e.getMessage()));
-        cc.startDiscovery(SVC, disc, new DiscoveryOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).build())
+        cc.startDiscovery(SVC, disc, new DiscoveryOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).setLowPower(lowPow).build())
                 .addOnFailureListener(e -> js("meshErr", e.getMessage()));
         peersChanged();
     }
@@ -148,7 +154,7 @@ public class Mesh {
     void halt() {
         on = false;
         try { cc.stopAdvertising(); cc.stopDiscovery(); cc.stopAllEndpoints(); } catch (Exception e) { }
-        peers.clear(); pending.clear();
+        peers.clear(); pending.clear(); quality.clear();
         peersChanged();
     }
 
@@ -180,7 +186,8 @@ public class Mesh {
             if (r.getStatus().isSuccess()) { peers.add(id); sendHistory(id); }
             peersChanged();
         }
-        @Override public void onDisconnected(@NonNull String id) { peers.remove(id); peersChanged(); }
+        @Override public void onDisconnected(@NonNull String id) { peers.remove(id); quality.remove(id); peersChanged(); }
+        @Override public void onBandwidthChanged(@NonNull String id, @NonNull BandwidthInfo b) { quality.put(id, b.getQuality()); peersChanged(); }
     };
 
     final PayloadCallback pay = new PayloadCallback() {
@@ -227,7 +234,11 @@ public class Mesh {
         cc.sendPayload(ids, Payload.fromBytes(b));
     }
 
-    void peersChanged() { js("meshPeers", String.valueOf(peers.size())); }
+    void peersChanged() {
+        boolean wifi = false;
+        for (String id : peers) { Integer q = quality.get(id); if (q != null && q >= BandwidthInfo.Quality.MEDIUM) wifi = true; }
+        js("meshPeers", peers.size() + "|" + (peers.isEmpty() ? "" : wifi ? "wifi" : "bt"));
+    }
 
     void js(String fn, String arg) {
         ui.post(() -> web.evaluateJavascript("window." + fn + "&&window." + fn + "(" + JSONObject.quote(arg == null ? "" : arg) + ")", null));
