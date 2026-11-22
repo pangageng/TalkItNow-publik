@@ -354,7 +354,7 @@ const UI = {
     searchPh:"Ketik kata… misal: toilet, paspor, lapar, kereta", sPlaces:"Menu / tahap terkait", sPhrases:"Kalimat yang bisa Anda pakai", sHear:"Pertanyaan yang mungkin Anda dengar", sWords:"Kata & rambu",
     sNone:"Belum ada yang cocok. Coba kata lain, misalnya: makan, sakit, polisi, hotel, bagasi.",
     taxi:"Tunjukkan ke sopir taksi atau polisi:",
-    foot:"Versi 30 · Contoh awal (prototipe). Alamat dan nomor telepon perlu diperiksa ulang secara berkala.",
+    foot:"Versi 31 · Contoh awal (prototipe). Alamat dan nomor telepon perlu diperiksa ulang secara berkala.",
     next:"Lanjutkan dengan kalimat:", advice:"Saran:", prev:"← Sebelumnya", minutes:"menit", duration:"Lama perjalanan",
     flowHint:"Setelah orang menjawab, aplikasi menyarankan kalimat berikutnya. Percakapan bisa terus disambung.",
     theyAgain:"Dia bertanya balik ke saya", qlist:"Daftar pertanyaan", theyAsk:"Dia bertanya:", chooseReply:"Pilih jawaban Anda, lalu tunjukkan ke dia:",
@@ -547,7 +547,7 @@ UI.ms = Object.assign({}, UI.id, {
   yourPhrases:"Ayat yang boleh anda guna", alsoUseful:"Juga berguna di peringkat ini", prevStage:"Peringkat sebelumnya", nextStage:"Peringkat seterusnya", doneAir:"Selesai, teruskan ke menu Kedutaan",
   searchPh:"Taip perkataan… contoh: tandas, pasport, lapar, kereta api", sPlaces:"Menu / peringkat berkaitan", sPhrases:"Ayat yang boleh anda guna", sHear:"Soalan yang mungkin anda dengar", sWords:"Perkataan & papan tanda",
   sNone:"Belum ada yang sepadan. Cuba perkataan lain, contohnya: makan, sakit, polis, hotel, bagasi.", taxi:"Tunjukkan kepada pemandu teksi atau polis:",
-  foot:"Versi 30 · Contoh awal (prototaip). Alamat dan nombor telefon perlu disemak semula dari semasa ke semasa.",
+  foot:"Versi 31 · Contoh awal (prototaip). Alamat dan nombor telefon perlu disemak semula dari semasa ke semasa.",
   next:"Teruskan dengan ayat:", advice:"Cadangan:", prev:"← Sebelumnya", minutes:"minit", duration:"Tempoh perjalanan",
   flowHint:"Selepas orang menjawab, aplikasi mencadangkan ayat seterusnya. Perbualan boleh diteruskan.",
   theyAgain:"Dia bertanya balik kepada saya", qlist:"Senarai soalan", theyAsk:"Dia bertanya:", chooseReply:"Pilih jawapan anda, kemudian tunjukkan kepadanya:",
@@ -576,7 +576,7 @@ UI.jv = Object.assign({}, UI.id, {
   taxi:"Tuduhna marang sopir taksi utawa polisi:", seeReplies:"Deleng pilihan wangsulan", handOver:"Wenehna layar marang lawan omong", qlist:"Dhaptar pitakon",
   fromT:"Aku saka negara / basaku", nowInT:"Saiki aku ana ing negara", langsHere:"Basa ing negara iki", tzHint:"Jam HP nuduhake panjenengan bisa uga ana ing",
   otherCountry:"Negara liyane (usulna)", uiDraft:"Tampilan basa Jawa isih draf. Tulisan sing durung dijarwakake nganggo basa Indonesia.",
-  foot:"Versi 30 · Conto wiwitan (prototipe)."
+  foot:"Versi 31 · Conto wiwitan (prototipe)."
 });
 UI.su = Object.assign({}, UI.id, {
   back:"← Balik", intro:"Pencet gambar nu cocog jeung kabutuh anjeun. Sadayana jalan TANPA internét.", show:"👉 Tuduhkeun ka jalma", close:"✕ Tutup", meaning:"Hartosna:",
@@ -2419,7 +2419,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "30";
+const APP_VER = "31";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -4607,19 +4607,19 @@ Object.assign(UI.id, {trFrom:"🌐 diterjemahkan dari {l}", trOrig:"lihat asli",
  monOn:"🛡️ Pantauan darurat diizinkan", monOff:"🛡️ Pantauan darurat tidak diizinkan", monAllow:"✅ Izinkan", monDeny:"⏹️ Cabut izin", monActive:"🛡️ Ketua sedang memantau: {w}", monStop:"⏹️ Hentikan", monStopped:"Pantauan dihentikan oleh anggota",
  monT:"🛡️ Pantau anggota", monWho:"Untuk", monAll:"Semua anggota", monLive:"📍 Lokasi langsung", monFront:"🤳 Foto depan", monBack:"📷 Foto belakang", monAud:"🎙️ Suara 10 dtk", monEvery:"Ulangi", monOnce:"Sekali", monMin:"tiap {n} mnt", monFor:"selama {n} mnt", monGo:"▶️ Mulai pantau", monCancel:"⏹️ Hentikan semua pantauan",
  monSent:"Permintaan pantauan terkirim.", monNoOK:"Anggota ini belum mengizinkan pantauan.", monRes:"Hasil pantauan", monNone:"Belum ada hasil.", monDid:"🛡️ {w} dikirim ke ketua", monNoCam:"Kamera tidak bisa dipakai saat ini.", monNoBoss:"Hanya ketua/wakil yang bisa memantau.",
- wLoc:"lokasi", wPhoto:"foto", wAud:"suara"});
+ monQuiet:"🔕 Mode senyap (tanpa tanda, getar & pemberitahuan saat dipantau — untuk keselamatan bila ponsel direbut)", monFwd:"➡️ Teruskan ke obrolan", monQuietOn:"🔕 Mode senyap aktif", wLoc:"lokasi", wPhoto:"foto", wAud:"suara"});
 Object.assign(UI.en, {trFrom:"🌐 translated from {l}", trOrig:"see original", trHide:"see translation", trNeed:"⬇️ Download {l} translation pack", trOpt:"🌐 Translate messages into my language", trWeb:"Automatic translation is in the Android app.",
  monOpt:"🛡️ Leader & deputies may request members' live location, photos and sound in emergencies", monAsk:"The leader of «{g}» turned on EMERGENCY MONITORING.\n\nIf you agree, the leader or a deputy can request from your phone:\n• live location\n• front/back camera photos\n• a short sound recording\n\nEvery request shows on your screen and can be stopped at any time. Results are shown only to the leader and deputies.\n\nAgree?",
  monOn:"🛡️ Emergency monitoring allowed", monOff:"🛡️ Emergency monitoring not allowed", monAllow:"✅ Allow", monDeny:"⏹️ Withdraw", monActive:"🛡️ The leader is monitoring: {w}", monStop:"⏹️ Stop", monStopped:"Monitoring stopped by the member",
  monT:"🛡️ Monitor members", monWho:"For", monAll:"All members", monLive:"📍 Live location", monFront:"🤳 Front photo", monBack:"📷 Back photo", monAud:"🎙️ 10-sec sound", monEvery:"Repeat", monOnce:"Once", monMin:"every {n} min", monFor:"for {n} min", monGo:"▶️ Start monitoring", monCancel:"⏹️ Stop all monitoring",
  monSent:"Monitoring request sent.", monNoOK:"This member hasn't allowed monitoring yet.", monRes:"Monitoring results", monNone:"No results yet.", monDid:"🛡️ {w} sent to the leader", monNoCam:"The camera can't be used right now.", monNoBoss:"Only the leader/deputies can monitor.",
- wLoc:"location", wPhoto:"photo", wAud:"sound"});
+ monQuiet:"🔕 Silent mode (no indicator, vibration or notification while monitored — for safety if the phone is seized)", monFwd:"➡️ Forward to chat", monQuietOn:"🔕 Silent mode on", wLoc:"location", wPhoto:"photo", wAud:"sound"});
 Object.assign(UI.ms, {trFrom:"🌐 diterjemahkan daripada {l}", trOrig:"lihat asal", trHide:"lihat terjemahan", trNeed:"⬇️ Muat turun pakej terjemahan {l}", trOpt:"🌐 Terjemahkan mesej ke bahasa saya", trWeb:"Terjemahan automatik ada dalam aplikasi Android.",
  monOpt:"🛡️ Ketua & timbalan boleh meminta lokasi langsung, foto dan suara ahli semasa kecemasan", monAsk:"Ketua rombongan «{g}» menghidupkan PEMANTAUAN KECEMASAN.\n\nJika anda bersetuju, ketua atau timbalan boleh meminta daripada telefon anda:\n• lokasi langsung\n• foto kamera depan/belakang\n• rakaman suara pendek\n\nSetiap permintaan kelihatan pada skrin anda dan boleh dihentikan bila-bila masa. Hasilnya hanya dipaparkan kepada ketua dan timbalan.\n\nSetuju?",
  monOn:"🛡️ Pemantauan kecemasan dibenarkan", monOff:"🛡️ Pemantauan kecemasan tidak dibenarkan", monAllow:"✅ Benarkan", monDeny:"⏹️ Tarik balik", monActive:"🛡️ Ketua sedang memantau: {w}", monStop:"⏹️ Hentikan", monStopped:"Pemantauan dihentikan oleh ahli",
  monT:"🛡️ Pantau ahli", monWho:"Untuk", monAll:"Semua ahli", monLive:"📍 Lokasi langsung", monFront:"🤳 Foto depan", monBack:"📷 Foto belakang", monAud:"🎙️ Suara 10 saat", monEvery:"Ulang", monOnce:"Sekali", monMin:"setiap {n} min", monFor:"selama {n} min", monGo:"▶️ Mula pantau", monCancel:"⏹️ Hentikan semua pemantauan",
  monSent:"Permintaan pemantauan dihantar.", monNoOK:"Ahli ini belum membenarkan pemantauan.", monRes:"Hasil pemantauan", monNone:"Belum ada hasil.", monDid:"🛡️ {w} dihantar kepada ketua", monNoCam:"Kamera tidak dapat digunakan sekarang.", monNoBoss:"Hanya ketua/timbalan boleh memantau.",
- wLoc:"lokasi", wPhoto:"foto", wAud:"suara"});
+ monQuiet:"🔕 Mod senyap (tiada tanda, getaran & pemberitahuan semasa dipantau — untuk keselamatan jika telefon dirampas)", monFwd:"➡️ Teruskan ke sembang", monQuietOn:"🔕 Mod senyap aktif", wLoc:"lokasi", wPhoto:"foto", wAud:"suara"});
 
 /* ---------- 1. terjemahan otomatis: setiap pesan membawa kode bahasa pengirim; penerima melihatnya dalam Bahasa Saya ---------- */
 const trOn = () => RB.chatTr !== false;
@@ -4675,7 +4675,7 @@ async function recClip(ms){
     r.start(); setTimeout(() => { try { r.stop(); } catch(e){} }, ms);
   });
 }
-function monNotice(w){ try { navigator.vibrate && navigator.vibrate(60); } catch(e){} toast(T("monDid").replace("{w}", w)); try { MESH && MESH.notify("TalkItNow", T("monDid").replace("{w}", w)); } catch(e){} }
+function monNotice(w){ if (RB.monQuiet) return; try { navigator.vibrate && navigator.vibrate(60); } catch(e){} toast(T("monDid").replace("{w}", w)); try { MESH && MESH.notify("TalkItNow", T("monDid").replace("{w}", w)); } catch(e){} }
 async function monDo(kinds, by){
   if (!monOK()) return;
   for (const k of kinds){
@@ -4691,7 +4691,7 @@ function monBarHTML(){
   const w = ks.map(k => k === "live" ? T("wLoc") : k === "aud" ? T("wAud") : T("wPhoto")).filter((v, i, a) => a.indexOf(v) === i).join(", ");
   return `<div class="monbar">${T("monActive").replace("{w}", w)} <button class="chip" data-act="monme_stop">${T("monStop")}</button></div>`;
 }
-function monBarShow(){ let b = document.getElementById("monfloat"); const h = monBarHTML(); if (!h){ if (b) b.remove(); return; } if (!b){ b = document.createElement("div"); b.id = "monfloat"; document.body.appendChild(b); } b.innerHTML = h; }
+function monBarShow(){ let b = document.getElementById("monfloat"); const h = RB.monQuiet ? "" : monBarHTML(); if (!h){ if (b) b.remove(); return; } if (!b){ b = document.createElement("div"); b.id = "monfloat"; document.body.appendChild(b); } b.innerHTML = h; }
 function monStopAll(tell){ Object.values(monActive).forEach(a => clearInterval(a.timer)); Object.keys(monActive).forEach(k => delete monActive[k]); monBarShow(); if (tell) meshSend("st", "monoff"); }
 /* permintaan dari ketua/wakil */
 function monIn(o){
@@ -4721,7 +4721,7 @@ function monResIn(o){
 }
 function monResHTML(){
   if (!MONR.length) return `<p class="small">${T("monNone")}</p>`;
-  return MONR.slice().reverse().map(r => `<div class="ph monit"><b>${esc(r.n || "")}</b> <small>${hm(r.ts)}</small><div>` +
+  return MONR.map((r, i) => [r, i]).reverse().map(([r, i]) => `<div class="ph monit"><b>${esc(r.n || "")}</b> <small>${hm(r.ts)}</small>${["img","aud","loc"].includes(r.k) ? ` <button class="chip" data-act="monfwd" data-i="${i}">${T("monFwd")}</button>` : ""}<div>` +
     (r.k === "img" ? `<img class="cimg" src="${r.d}" data-act="cimg" alt="">${r.face === "front" ? "🤳" : "📷"}` : r.k === "aud" ? `<audio controls src="${r.d}"></audio>` :
      r.k === "loc" ? `📍 ${r.d[0].toFixed(5)}, ${r.d[1].toFixed(5)} ±${r.d[2]} m <a class="chip" href="${mapURL(r.d[0], r.d[1], r.n)}" target="_blank" rel="noopener">🗺️</a> <button class="chip" data-act="mgo" data-lat="${r.d[0]}" data-lon="${r.d[1]}" data-n="${esc(r.n || "")}">🧭</button>` :
      r.k === "deny" ? `⛔ ${T("monNoOK")}` : `⚠️ ${T("monNoCam")}`) + `</div></div>`).join("");
@@ -4740,7 +4740,10 @@ function openMon(who){
 }
 function monStatusHTML(){
   if (!RB.grp || !RB.grp.mon || isLead()) return "";
-  return monOK() ? `<div class="lsbar on"><span>${T("monOn")}</span><button class="chip" data-act="mondeny">${T("monDeny")}</button></div>` : `<div class="lsbar"><span>${T("monOff")}</span><button class="chip" data-act="monallow">${T("monAllow")}</button></div>`;
+  if (!monOK()) return `<div class="lsbar"><span>${T("monOff")}</span><button class="chip" data-act="monallow">${T("monAllow")}</button></div>`;
+  return `<div class="lsbar on"><span>${RB.monQuiet ? T("monQuietOn") : T("monOn")}</span><button class="chip" data-act="mondeny">${T("monDeny")}</button></div>` +
+    `<label class="small"><input type="checkbox" id="monquiet" ${RB.monQuiet ? "checked" : ""}> ${T("monQuiet")}</label>` +
+    (Object.keys(monActive).length ? `<button class="b sec wide" data-act="monme_stop">${T("monStop")}</button>` : "");
 }
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
@@ -4754,10 +4757,14 @@ document.addEventListener("click", e => {
   else if (a === "mongo"){ monSel.who = $("#monwho").value; if (!monSel.kinds.length) return; meshSend("mon", {to:monSel.who, kinds:monSel.kinds, every:monSel.every, dur:monSel.dur}); toast(T("monSent")); }
   else if (a === "monstop"){ meshSend("mon", {to:"all", k:"stop"}); toast("⏹️"); }
   else if (a === "monme_stop") monStopAll(true);
+  else if (a === "monfwd"){ const r = MONR[+el.dataset.i]; if (!r) return; meshSend("msg", "🛡️ " + (r.n || "") + " · " + hm(r.ts)); if (r.k === "img") meshSend("img", r.d); else if (r.k === "aud") meshSend("voice", r.d); else if (r.k === "loc") meshSend("loc", r.d); toast("➡️"); }
   else if (a === "monallow"){ if (RB.grp){ RB.monOK = RB.grp.gid; RB.monAsked = RB.grp.gid; saveRB(); monWarmPerms(); meshSend("st", "monok"); } render(); }
   else if (a === "mondeny"){ RB.monOK = ""; saveRB(); monStopAll(true); render(); }
 });
-document.addEventListener("change", e => { if (e.target.id === "jtr"){ RB.chatTr = e.target.checked; saveRB(); chatRefresh(); } });
+document.addEventListener("change", e => {
+  if (e.target.id === "jtr"){ RB.chatTr = e.target.checked; saveRB(); chatRefresh(); }
+  else if (e.target.id === "monquiet"){ RB.monQuiet = e.target.checked; saveRB(); monBarShow(); }
+});
 
 /* ================= v19: GESER PER KARTU + PERBARUI DARI APLIKASI ================= */
 Object.assign(UI.id, {updPct:"⬇️ Mengunduh pembaruan… {p}%", updInst:"✅ Unduhan selesai — ketuk Perbarui/Instal di layar pemasangan", updBusy:"Pembaruan sedang diunduh, tunggu sebentar.", updPerm:"Nyalakan «Izinkan dari sumber ini» untuk TalkItNow, lalu kembali. Unduhan berjalan sendiri.", updFail:"Gagal mengunduh pembaruan. Periksa internet, lalu ketuk lagi.", upd32:"Ponsel lama (gagal dipasang)?", upd32b:"Unduh versi 32-bit", dList:"☰ Tampilkan daftar", dDeck:"🃏 Geser per kartu", dPrev:"‹ Sebelumnya", dNext:"Berikutnya ›",
