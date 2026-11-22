@@ -1,1 +1,7 @@
-<resources><string name="app_name">TalkItNow</string></resources>
+<resources>
+    <string name="app_name">TalkItNow</string>
+    <string name="p_sos">SOS Darurat</string>
+    <string name="p_kartu">Kartu &amp; dokumen</string>
+    <string name="p_rombongan">Rombongan</string>
+    <string name="p_obrolan">Obrolan</string>
+</resources>

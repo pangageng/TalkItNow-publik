@@ -1,0 +1,82 @@
+package id.talkitnow.app;
+
+import android.app.Activity;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.util.Base64;
+import android.webkit.JavascriptInterface;
+
+import androidx.core.content.FileProvider;
+
+import java.io.File;
+import java.io.FileOutputStream;
+
+/** Alat bantu: bagikan kartu/teks ke aplikasi lain, mode siaga, dan tampilan panggilan masuk. */
+public class Tools {
+    final Activity act;
+
+    Tools(Activity a) { act = a; }
+
+    /** Bagikan teks, dan gambar kartu (dataURL PNG/JPEG) bila ada, lewat menu Bagikan Android. */
+    @JavascriptInterface public void share(String text, String dataUrl, String fileName) {
+        act.runOnUiThread(() -> {
+            try {
+                Intent s = new Intent(Intent.ACTION_SEND);
+                if (text != null && !text.isEmpty()) s.putExtra(Intent.EXTRA_TEXT, text);
+                if (dataUrl != null && dataUrl.startsWith("data:")) {
+                    byte[] b = Base64.decode(dataUrl.substring(dataUrl.indexOf(',') + 1), Base64.DEFAULT);
+                    File dir = new File(act.getCacheDir(), "foto"); dir.mkdirs();
+                    String fn = (fileName == null || fileName.isEmpty() ? "kartu" : fileName.replaceAll("[^A-Za-z0-9_-]", "_")) + (dataUrl.startsWith("data:image/png") ? ".png" : ".jpg");
+                    File f = new File(dir, fn);
+                    try (FileOutputStream o = new FileOutputStream(f)) { o.write(b); }
+                    Uri u = FileProvider.getUriForFile(act, act.getPackageName() + ".foto", f);
+                    s.setType(dataUrl.startsWith("data:image/png") ? "image/png" : "image/jpeg");
+                    s.putExtra(Intent.EXTRA_STREAM, u);
+                    s.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                } else s.setType("text/plain");
+                act.startActivity(Intent.createChooser(s, null));
+            } catch (Exception e) { }
+        });
+    }
+
+    /** Nyalakan/matikan mode siaga (layanan latar depan). */
+    @JavascriptInterface public void keepAlive(boolean on) {
+        act.runOnUiThread(() -> {
+            Intent i = new Intent(act, Siaga.class);
+            try {
+                if (on) { if (Build.VERSION.SDK_INT >= 26) act.startForegroundService(i); else act.startService(i); }
+                else act.stopService(i);
+            } catch (Exception e) { }
+        });
+    }
+
+    /** Panggilan masuk: notifikasi penting yang membuka aplikasi, juga saat layar terkunci. */
+    @JavascriptInterface public void incoming(String name) {
+        act.runOnUiThread(() -> {
+            NotificationManager nm = (NotificationManager) act.getSystemService(Activity.NOTIFICATION_SERVICE);
+            if (Build.VERSION.SDK_INT >= 26) {
+                NotificationChannel c = new NotificationChannel("panggilan", "Panggilan rombongan", NotificationManager.IMPORTANCE_HIGH);
+                c.setSound(null, null);
+                nm.createNotificationChannel(c);
+            }
+            Intent o = new Intent(act, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("panggilan", true);
+            PendingIntent pi = PendingIntent.getActivity(act, 2, o, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(act, "panggilan") : new Notification.Builder(act);
+            b.setSmallIcon(R.drawable.ic_stat).setContentTitle("📞 " + name).setContentText("Panggilan rombongan TalkItNow — ketuk untuk menjawab")
+             .setCategory(Notification.CATEGORY_CALL).setOngoing(true).setAutoCancel(true).setContentIntent(pi).setFullScreenIntent(pi, true);
+            if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_MAX);
+            try { nm.notify(9, b.build()); } catch (SecurityException e) { }
+            // bawa aplikasi ke depan bila sedang di latar belakang
+            try { act.startActivity(o); } catch (Exception e) { }
+        });
+    }
+
+    @JavascriptInterface public void incomingDone() {
+        act.runOnUiThread(() -> ((NotificationManager) act.getSystemService(Activity.NOTIFICATION_SERVICE)).cancel(9));
+    }
+}

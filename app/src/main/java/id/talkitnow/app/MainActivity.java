@@ -109,6 +109,9 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(compass, "TINCompass");
         callAudio = new CallAudio(this);
         web.addJavascriptInterface(callAudio, "TINCall");
+        web.addJavascriptInterface(new Tools(this), "TINTools");
+        if (android.os.Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
+        handleIntent(getIntent());
         web.loadUrl("https://" + HOST + "/assets/www/index.html");
     }
 
@@ -131,6 +134,19 @@ public class MainActivity extends Activity {
         try { startActivityForResult(go, RQ_FILE); }
         catch (Exception e) { if (fileCb != null) fileCb.onReceiveValue(null); fileCb = null; }
     }
+
+    /** Pintasan ikon (tekan lama ikon aplikasi): talkitnow://buka/<menu> */
+    String pendingView = null;
+    void handleIntent(Intent i) {
+        if (i == null || i.getData() == null || !"talkitnow".equals(i.getData().getScheme())) return;
+        String v = i.getData().getLastPathSegment();
+        if (v == null || !v.matches("[a-z]+")) return;
+        pendingView = v;
+        web.postDelayed(() -> web.evaluateJavascript("window.openView&&window.openView('" + pendingView + "')", null), 900);
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); handleIntent(i); }
 
     boolean has(String p) { return checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED; }
 

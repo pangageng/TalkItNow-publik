@@ -255,6 +255,10 @@ header .title{display:flex;align-items:center;gap:8px;font-size:18px}
 #radar .me circle{fill:#1f6f78;stroke:#fff;stroke-width:3}#radar .pin circle{fill:#3a7bb3;stroke:#fff;stroke-width:2}#radar .pin text{fill:#fff;font-size:10px;font-weight:800}
 #radar .pin.lost circle{fill:#c62828}#radar .pin.old circle{fill:#9aa6a8}
 .posrow{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:10px 12px;margin:6px 0;box-shadow:0 1px 4px rgba(0,0,0,.06)}.posrow.lost{border-left:5px solid #c62828}
+.docit{display:flex;gap:12px;align-items:flex-start}.docit img{width:96px;height:72px;object-fit:cover;border-radius:10px;flex:0 0 auto}.docit .acts{flex-wrap:wrap}
+.mthumb{width:40px;height:40px;object-fit:cover;border-radius:50%;float:left;margin-right:8px}
+pre.trip{white-space:pre-wrap;background:#fff;border-radius:14px;padding:12px;font:15px/1.5 system-ui,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.mtitle small{font-size:60%;opacity:.8}
 </style>
 </head>
 <body>
@@ -330,7 +334,7 @@ const UI = {
     searchPh:"Ketik kata… misal: toilet, paspor, lapar, kereta", sPlaces:"Menu / tahap terkait", sPhrases:"Kalimat yang bisa Anda pakai", sHear:"Pertanyaan yang mungkin Anda dengar", sWords:"Kata & rambu",
     sNone:"Belum ada yang cocok. Coba kata lain, misalnya: makan, sakit, polisi, hotel, bagasi.",
     taxi:"Tunjukkan ke sopir taksi atau polisi:",
-    foot:"Versi 27 · Contoh awal (prototipe). Alamat dan nomor telepon perlu diperiksa ulang secara berkala.",
+    foot:"Versi 28 · Contoh awal (prototipe). Alamat dan nomor telepon perlu diperiksa ulang secara berkala.",
     next:"Lanjutkan dengan kalimat:", advice:"Saran:", prev:"← Sebelumnya", minutes:"menit", duration:"Lama perjalanan",
     flowHint:"Setelah orang menjawab, aplikasi menyarankan kalimat berikutnya. Percakapan bisa terus disambung.",
     theyAgain:"Dia bertanya balik ke saya", qlist:"Daftar pertanyaan", theyAsk:"Dia bertanya:", chooseReply:"Pilih jawaban Anda, lalu tunjukkan ke dia:",
@@ -523,7 +527,7 @@ UI.ms = Object.assign({}, UI.id, {
   yourPhrases:"Ayat yang boleh anda guna", alsoUseful:"Juga berguna di peringkat ini", prevStage:"Peringkat sebelumnya", nextStage:"Peringkat seterusnya", doneAir:"Selesai, teruskan ke menu Kedutaan",
   searchPh:"Taip perkataan… contoh: tandas, pasport, lapar, kereta api", sPlaces:"Menu / peringkat berkaitan", sPhrases:"Ayat yang boleh anda guna", sHear:"Soalan yang mungkin anda dengar", sWords:"Perkataan & papan tanda",
   sNone:"Belum ada yang sepadan. Cuba perkataan lain, contohnya: makan, sakit, polis, hotel, bagasi.", taxi:"Tunjukkan kepada pemandu teksi atau polis:",
-  foot:"Versi 27 · Contoh awal (prototaip). Alamat dan nombor telefon perlu disemak semula dari semasa ke semasa.",
+  foot:"Versi 28 · Contoh awal (prototaip). Alamat dan nombor telefon perlu disemak semula dari semasa ke semasa.",
   next:"Teruskan dengan ayat:", advice:"Cadangan:", prev:"← Sebelumnya", minutes:"minit", duration:"Tempoh perjalanan",
   flowHint:"Selepas orang menjawab, aplikasi mencadangkan ayat seterusnya. Perbualan boleh diteruskan.",
   theyAgain:"Dia bertanya balik kepada saya", qlist:"Senarai soalan", theyAsk:"Dia bertanya:", chooseReply:"Pilih jawapan anda, kemudian tunjukkan kepadanya:",
@@ -552,7 +556,7 @@ UI.jv = Object.assign({}, UI.id, {
   taxi:"Tuduhna marang sopir taksi utawa polisi:", seeReplies:"Deleng pilihan wangsulan", handOver:"Wenehna layar marang lawan omong", qlist:"Dhaptar pitakon",
   fromT:"Aku saka negara / basaku", nowInT:"Saiki aku ana ing negara", langsHere:"Basa ing negara iki", tzHint:"Jam HP nuduhake panjenengan bisa uga ana ing",
   otherCountry:"Negara liyane (usulna)", uiDraft:"Tampilan basa Jawa isih draf. Tulisan sing durung dijarwakake nganggo basa Indonesia.",
-  foot:"Versi 27 · Conto wiwitan (prototipe)."
+  foot:"Versi 28 · Conto wiwitan (prototipe)."
 });
 UI.su = Object.assign({}, UI.id, {
   back:"← Balik", intro:"Pencet gambar nu cocog jeung kabutuh anjeun. Sadayana jalan TANPA internét.", show:"👉 Tuduhkeun ka jalma", close:"✕ Tutup", meaning:"Hartosna:",
@@ -919,6 +923,8 @@ function render(){
     h += groupHTML();
   } else if (view === "chat"){
     h += chatHTML();
+  } else if (view === "ids"){
+    h += idsHTML();
   } else if (view === "they"){
     h += `<div class="tip">${T("theyTip")}</div><button class="b wide" data-act="they">👉 ${T("handOver")}</button><h3>${T("qStudy")}</h3>`;
     Object.keys(LQG).forEach(g => {
@@ -2393,7 +2399,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "27";
+const APP_VER = "28";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -4075,13 +4081,13 @@ document.addEventListener("click", e => {
 });
 
 /* ================= v25: TELEPON ROMBONGAN (internet, atau Wi‑Fi/hotspot yang sama tanpa internet) ================= */
-Object.assign(UI.id, {callBtn:"📞 Telepon anggota", callPick:"Pilih anggota yang ditelepon", callNoPid:"Belum ada anggota yang tersambung lewat kode QR.", callTel:"📱 telepon biasa", calling:"Memanggil {n}…", callIn:"📞 {n} menelepon", callAns:"✅ Angkat", callDec:"❌ Tolak", callEnd:"Tutup telepon",
+Object.assign(UI.id, {callHint:"Panggilan masuk bila aplikasi anggota terbuka atau sedang siaga (ada notifikasi «TalkItNow siaga rombongan»).", callBtn:"📞 Telepon anggota", callPick:"Pilih anggota yang ditelepon", callNoPid:"Belum ada anggota yang tersambung lewat kode QR.", callTel:"📱 telepon biasa", calling:"Memanggil {n}…", callIn:"📞 {n} menelepon", callAns:"✅ Angkat", callDec:"❌ Tolak", callEnd:"Tutup telepon",
  callMute:"🔇 Bisu", callUnmute:"🎙️ Bicara", callSpk:"🔊 Pengeras", callEar:"👂 Telinga", callBusy:"{n} sedang di telepon lain.", callNoAns:"Tidak dijawab.", callDeclined:"Panggilan ditolak.", callEnded:"Telepon selesai.", callFail:"Sambungan telepon gagal. Telepon butuh internet, atau Wi‑Fi/hotspot yang sama. Bila hanya lewat Bluetooth, pakai 🎙️ HT.",
  callNeed:"Nyalakan dulu salah satu jalur (Internet atau Sekitar) di menu Obrolan.", callConn:"Menyambungkan…"});
-Object.assign(UI.en, {callBtn:"📞 Call a member", callPick:"Choose who to call", callNoPid:"No member connected by QR code yet.", callTel:"📱 regular call", calling:"Calling {n}…", callIn:"📞 {n} is calling", callAns:"✅ Answer", callDec:"❌ Decline", callEnd:"Hang up",
+Object.assign(UI.en, {callHint:"The call reaches the member if their app is open or on standby (notification «TalkItNow standby»).", callBtn:"📞 Call a member", callPick:"Choose who to call", callNoPid:"No member connected by QR code yet.", callTel:"📱 regular call", calling:"Calling {n}…", callIn:"📞 {n} is calling", callAns:"✅ Answer", callDec:"❌ Decline", callEnd:"Hang up",
  callMute:"🔇 Mute", callUnmute:"🎙️ Unmute", callSpk:"🔊 Speaker", callEar:"👂 Earpiece", callBusy:"{n} is on another call.", callNoAns:"No answer.", callDeclined:"Call declined.", callEnded:"Call ended.", callFail:"The call couldn't connect. Calls need internet, or the same Wi‑Fi/hotspot. Over Bluetooth only, use 🎙️ walkie-talkie.",
  callNeed:"Turn on a route first (Internet or Nearby) in the Chat menu.", callConn:"Connecting…"});
-Object.assign(UI.ms, {callBtn:"📞 Telefon ahli", callPick:"Pilih ahli yang hendak ditelefon", callNoPid:"Belum ada ahli yang disambungkan melalui kod QR.", callTel:"📱 panggilan biasa", calling:"Memanggil {n}…", callIn:"📞 {n} menelefon", callAns:"✅ Jawab", callDec:"❌ Tolak", callEnd:"Tamatkan panggilan",
+Object.assign(UI.ms, {callHint:"Panggilan sampai jika aplikasi ahli dibuka atau dalam mod siaga (ada pemberitahuan «TalkItNow siaga rombongan»).", callBtn:"📞 Telefon ahli", callPick:"Pilih ahli yang hendak ditelefon", callNoPid:"Belum ada ahli yang disambungkan melalui kod QR.", callTel:"📱 panggilan biasa", calling:"Memanggil {n}…", callIn:"📞 {n} menelefon", callAns:"✅ Jawab", callDec:"❌ Tolak", callEnd:"Tamatkan panggilan",
  callMute:"🔇 Senyap", callUnmute:"🎙️ Bercakap", callSpk:"🔊 Pembesar suara", callEar:"👂 Telinga", callBusy:"{n} sedang dalam panggilan lain.", callNoAns:"Tidak dijawab.", callDeclined:"Panggilan ditolak.", callEnded:"Panggilan tamat.", callFail:"Panggilan gagal disambungkan. Panggilan perlukan internet, atau Wi‑Fi/hotspot yang sama. Jika hanya Bluetooth, guna 🎙️ walkie-talkie.",
  callNeed:"Hidupkan dahulu satu laluan (Internet atau Berdekatan) dalam menu Sembang.", callConn:"Menyambung…"});
 const CALLN = window.TINCall || null;
@@ -4096,7 +4102,7 @@ function callUI(){
   let h = `<div class="callbox"><div class="cava">📞</div><h2>${n}</h2>`;
   if (CALL.st === "ring" && CALL.dir === "in") h += `<p>${T("callIn").replace("{n}", n)}</p><div class="callrow"><button class="b ok" data-act="callans">${T("callAns")}</button><button class="b no" data-act="calldec">${T("callDec")}</button></div>`;
   else {
-    h += `<p id="callst">${CALL.st === "talk" ? "00:00" : CALL.st === "conn" ? T("callConn") : T("calling").replace("{n}", n)}</p>`;
+    h += `<p id="callst">${CALL.st === "talk" ? "00:00" : CALL.st === "conn" ? T("callConn") : T("calling").replace("{n}", n)}</p>` + (CALL.st === "ring" ? `<p class="small" style="opacity:.8">${T("callHint")}</p>` : "");
     h += `<div class="callrow"><button class="b sec" data-act="callmute">${CALL.muted ? T("callUnmute") : T("callMute")}</button>` + (CALLN ? `<button class="b sec" data-act="callspk">${CALL.spk ? T("callEar") : T("callSpk")}</button>` : "") + `</div>`;
     h += `<button class="b no wide" data-act="callend">📕 ${T("callEnd")}</button>`;
   }
@@ -4133,6 +4139,7 @@ async function callStart(pid){
 async function callAnswer(){
   if (!CALL || CALL.dir !== "in") return;
   try { CALLN && CALLN.stopRing(); } catch(x){}
+  try { window.TINTools && TINTools.incomingDone(); } catch(x){}
   CALL.st = "conn"; callUI();
   try {
     const pc = await callMedia();
@@ -4150,6 +4157,7 @@ function callStop(tell, msg){
   try { CALL.stream && CALL.stream.getTracks().forEach(t => t.stop()); } catch(x){}
   try { CALL.pc && CALL.pc.close(); } catch(x){}
   try { CALLN && CALLN.end(); } catch(x){}
+  try { window.TINTools && TINTools.incomingDone(); } catch(x){}
   const a = document.getElementById("callaudio"); if (a){ a.srcObject = null; a.remove(); }
   CALL = null; callUI(); if (msg) toast(msg);
 }
@@ -4160,8 +4168,9 @@ function callIn(o){
     if (CALL){ if (CALL.cid !== d.cid) meshSend("call", {to:o.f, cid:d.cid, k:"busy"}); return; }
     CALL = {cid:d.cid, peer:o.f, name:o.n || callName(o.f), dir:"in", st:"ring", offer:d.sdp}; callUI();
     try { if (CALLN) CALLN.ring(); else CALL.beeper = setInterval(() => beep(700, [0, .3]), 2000); } catch(x){}
+    try { window.TINTools && TINTools.incoming(CALL.name); } catch(x){}
     try { MESH && MESH.notify(T("callIn").replace("{n}", CALL.name), "📞", true); } catch(x){}
-    CALL.timer = setTimeout(() => { if (CALL && CALL.st === "ring"){ try { CALLN && CALLN.stopRing(); } catch(x){} CALL = null; callUI(); } }, 45000);
+    CALL.timer = setTimeout(() => { if (CALL && CALL.st === "ring"){ try { CALLN && CALLN.stopRing(); } catch(x){} try { window.TINTools && TINTools.incomingDone(); } catch(x){} CALL = null; callUI(); } }, 45000);
     return;
   }
   if (!CALL || CALL.cid !== d.cid) return;
@@ -4182,7 +4191,7 @@ document.addEventListener("click", e => {
   if (a === "callbtn") ovPlain(`<h2>${T("callPick")}</h2>` + callPickHTML() + `<p class="small">ℹ️ ${T("callFail").split(". ").slice(1).join(". ")}</p>`);
   else if (a === "callto"){ closeShow(); callStart(el.dataset.p); }
   else if (a === "callans") callAnswer();
-  else if (a === "calldec"){ if (CALL){ try { meshSend("call", {to:CALL.peer, cid:CALL.cid, k:"decline"}); } catch(x){} try { CALLN && CALLN.stopRing(); } catch(x){} clearInterval(CALL.beeper); clearTimeout(CALL.timer); CALL = null; callUI(); } }
+  else if (a === "calldec"){ if (CALL){ try { meshSend("call", {to:CALL.peer, cid:CALL.cid, k:"decline"}); } catch(x){} try { CALLN && CALLN.stopRing(); } catch(x){} clearInterval(CALL.beeper); clearTimeout(CALL.timer); try { window.TINTools && TINTools.incomingDone(); } catch(x){} CALL = null; callUI(); } }
   else if (a === "callend") callStop(true, T("callEnded"));
   else if (a === "callmute"){ if (CALL && CALL.stream){ CALL.muted = !CALL.muted; CALL.stream.getAudioTracks().forEach(t => t.enabled = !CALL.muted); callUI(); } }
   else if (a === "callspk"){ if (CALL){ CALL.spk = !CALL.spk; try { CALLN.speaker(CALL.spk); } catch(x){} callUI(); } }
@@ -4263,6 +4272,248 @@ document.addEventListener("click", e => {
   else if (a === "lsstop"){ RB.locOK = ""; saveRB(); meshSend("st", "locoff"); if (document.getElementById("radar")) openRadar(); else render(); }
   else if (a === "lsgo"){ if (RB.grp){ RB.locOK = RB.grp.gid; RB.locAsked = RB.grp.gid; saveRB(); lsTick(true); } if (document.getElementById("radar")) openRadar(); else render(); }
 });
+
+/* ================= v28: KARTU & DOKUMEN — identitas, dokumen (paspor/ID/visa), kartu anggota, ringkasan perjalanan; mudah dibagikan ================= */
+Object.assign(UI.id, {idsT:"Kartu & dokumen", idsMe:"🪪 Kartu identitas saya", idsMeTip:"Untuk ditunjukkan ke petugas, polisi, rumah sakit, atau penolong. Tampil dalam bahasa lawan bicara + bahasa Anda.", idsEdit:"✏️ Ubah", idsView:"👁️ Lihat", idsShare:"📤 Bagikan",
+ idsDocs:"📄 Dokumen", idsDocsTip:"Foto paspor, KTP/ID, dan visa tersimpan hanya di ponsel ini. Data paspor & visa terbaca otomatis dan bisa langsung mengisi kartu identitas.", scanPass:"📷 Paspor", scanId:"📷 KTP / ID", scanVisa:"📷 Visa",
+ docOwner:"Dokumen milik", docMe:"Saya", docRead:"Membaca dokumen…", docFill:"✅ Isi ke kartu identitas", docFilled:"✓ Kartu identitas diperbarui", docNoMrz:"Baris kode di bawah halaman paspor/visa tidak terbaca. Foto lebih dekat, terang, dan lurus — atau isi kartu secara manual.", docDel:"Hapus dokumen ini?",
+ docPass:"Paspor", docId:"KTP / ID", docVisa:"Visa", idsMem:"👨‍👩‍👧 Kartu anggota", idsMemNone:"Belum ada anggota. Tambahkan di menu Rombongan.", idsLost:"🔴 Kartu orang hilang", idsPocket:"🎫 Kartu saku", idsTrip:"🧳 Ringkasan perjalanan", idsTripTip:"Status Anda & rombongan, rencana, tujuan dan tempat menginap — bisa dikirim ke keluarga di rumah atau ke petugas.",
+ fName:"Nama lengkap (sesuai paspor)", fNat:"Kewarganegaraan", fBorn:"Tanggal lahir", fPass:"No. paspor", fExp:"Paspor berlaku sampai", fBlood:"Golongan darah", fAll:"Alergi / kondisi kesehatan / obat rutin", fEm:"Kontak darurat (nama)", fEmP:"Nomor kontak darurat", idsPriv:"🔒 Semua data ini hanya tersimpan di ponsel ini. Dikirim hanya bila Anda menekan Bagikan.",
+ trMt:"🤖 terjemahan mesin", shareSaved:"Gambar kartu siap. Tekan lama gambar untuk menyimpan, atau salin teksnya.", copyTxt:"📋 Salin teks", copied:"✓ Tersalin", tripStatusMe:"Status saya", tripGroup:"Rombongan", tripStay:"Menginap di", tripPlan:"Rencana", tripMembers:"Anggota", stWith:"bersama rombongan", stLostW:"TERPISAH", stHosp:"di rumah sakit", noData:"(belum diisi)"});
+Object.assign(UI.en, {idsT:"Cards & documents", idsMe:"🪪 My ID card", idsMeTip:"To show officials, police, hospitals or helpers. Shown in the speaker's language + yours.", idsEdit:"✏️ Edit", idsView:"👁️ View", idsShare:"📤 Share",
+ idsDocs:"📄 Documents", idsDocsTip:"Photos of your passport, ID and visa are stored only on this phone. Passport & visa data are read automatically and can fill your ID card.", scanPass:"📷 Passport", scanId:"📷 ID card", scanVisa:"📷 Visa",
+ docOwner:"Document belongs to", docMe:"Me", docRead:"Reading the document…", docFill:"✅ Fill my ID card", docFilled:"✓ ID card updated", docNoMrz:"The code lines at the bottom of the passport/visa page couldn't be read. Shoot closer, brighter and straight — or fill the card manually.", docDel:"Delete this document?",
+ docPass:"Passport", docId:"ID card", docVisa:"Visa", idsMem:"👨‍👩‍👧 Member cards", idsMemNone:"No members yet. Add them in My group.", idsLost:"🔴 Missing person card", idsPocket:"🎫 Pocket card", idsTrip:"🧳 Trip summary", idsTripTip:"Your & the group's status, plan, destinations and accommodation — send it to family at home or to officials.",
+ fName:"Full name (as in passport)", fNat:"Nationality", fBorn:"Date of birth", fPass:"Passport no.", fExp:"Passport valid until", fBlood:"Blood type", fAll:"Allergies / health conditions / regular medicine", fEm:"Emergency contact (name)", fEmP:"Emergency contact number", idsPriv:"🔒 All this data is stored only on this phone. It is sent only when you tap Share.",
+ trMt:"🤖 machine translation", shareSaved:"Card image ready. Long-press the image to save it, or copy the text.", copyTxt:"📋 Copy text", copied:"✓ Copied", tripStatusMe:"My status", tripGroup:"Group", tripStay:"Staying at", tripPlan:"Plan", tripMembers:"Members", stWith:"with the group", stLostW:"SEPARATED", stHosp:"in hospital", noData:"(not filled in)"});
+Object.assign(UI.ms, {idsT:"Kad & dokumen", idsMe:"🪪 Kad identiti saya", idsMeTip:"Untuk ditunjukkan kepada petugas, polis, hospital atau penolong. Dipapar dalam bahasa lawan bicara + bahasa anda.", idsEdit:"✏️ Ubah", idsView:"👁️ Lihat", idsShare:"📤 Kongsi",
+ idsDocs:"📄 Dokumen", idsDocsTip:"Foto pasport, kad pengenalan dan visa disimpan hanya dalam telefon ini. Data pasport & visa dibaca secara automatik dan boleh mengisi kad identiti.", scanPass:"📷 Pasport", scanId:"📷 Kad pengenalan", scanVisa:"📷 Visa",
+ docOwner:"Dokumen milik", docMe:"Saya", docRead:"Membaca dokumen…", docFill:"✅ Isi ke kad identiti", docFilled:"✓ Kad identiti dikemas kini", docNoMrz:"Baris kod di bawah halaman pasport/visa tidak terbaca. Ambil foto lebih dekat, terang dan lurus — atau isi kad secara manual.", docDel:"Padam dokumen ini?",
+ docPass:"Pasport", docId:"Kad pengenalan", docVisa:"Visa", idsMem:"👨‍👩‍👧 Kad ahli", idsMemNone:"Belum ada ahli. Tambah dalam menu Rombongan.", idsLost:"🔴 Kad orang hilang", idsPocket:"🎫 Kad poket", idsTrip:"🧳 Ringkasan perjalanan", idsTripTip:"Status anda & rombongan, rancangan, destinasi dan penginapan — boleh dihantar kepada keluarga di rumah atau petugas.",
+ fName:"Nama penuh (seperti pasport)", fNat:"Kewarganegaraan", fBorn:"Tarikh lahir", fPass:"No. pasport", fExp:"Pasport sah sehingga", fBlood:"Jenis darah", fAll:"Alahan / keadaan kesihatan / ubat harian", fEm:"Kenalan kecemasan (nama)", fEmP:"Nombor kenalan kecemasan", idsPriv:"🔒 Semua data ini hanya disimpan dalam telefon ini. Dihantar hanya apabila anda menekan Kongsi.",
+ trMt:"🤖 terjemahan mesin", shareSaved:"Gambar kad sedia. Tekan lama gambar untuk menyimpan, atau salin teksnya.", copyTxt:"📋 Salin teks", copied:"✓ Disalin", tripStatusMe:"Status saya", tripGroup:"Rombongan", tripStay:"Menginap di", tripPlan:"Rancangan", tripMembers:"Ahli", stWith:"bersama rombongan", stLostW:"TERPISAH", stHosp:"di hospital", noData:"(belum diisi)"});
+CATS.splice(CATS.findIndex(c => c.k === "chat") + 1, 0, {k:"ids", ic:"🪪", cls:"", id:"Kartu & dokumen", en:"Cards & documents", ms:"Kad & dokumen", jv:"Kartu & dokumen", su:"Kartu & dokumen", zh:"证件与卡片"});
+(function(){ const v = catVisible; catVisible = c => c.k === "ids" || v(c); })();
+
+/* label kartu identitas: [judul, nama, kewarganegaraan, lahir, paspor, berlaku, gol. darah, alergi, kontak darurat, menginap, ketua, kalimat minta tolong, rencana, status] */
+const IDL = {
+ id:["IDENTITAS","Nama","Kewarganegaraan","Tanggal lahir","No. paspor","Berlaku sampai","Golongan darah","Alergi / kesehatan","Kontak darurat","Menginap di","Ketua rombongan","Saya tidak bisa berbahasa setempat. Mohon bantuan Anda.","Rencana perjalanan","Status"],
+ en:["IDENTIFICATION","Name","Nationality","Date of birth","Passport no.","Valid until","Blood type","Allergies / health","Emergency contact","Staying at","Group leader","I do not speak the local language. Please help me.","Travel plan","Status"],
+ ja:["身分情報","氏名","国籍","生年月日","旅券番号","有効期限","血液型","アレルギー・健康状態","緊急連絡先","宿泊先","グループの代表者","日本語が話せません。助けてください。","旅程","状況"],
+ zh:["身份信息","姓名","国籍","出生日期","护照号码","有效期至","血型","过敏 / 健康状况","紧急联系人","住宿地址","团队负责人","我不会说当地语言，请帮帮我。","行程","状态"],
+ ko:["신원 정보","이름","국적","생년월일","여권 번호","유효기간","혈액형","알레르기 / 건강 상태","비상 연락처","숙소","일행 대표","한국어를 못 해요. 도와주세요.","여행 일정","상태"],
+ ar:["بيانات الهوية","الاسم","الجنسية","تاريخ الميلاد","رقم جواز السفر","صالح حتى","فصيلة الدم","الحساسية / الحالة الصحية","جهة اتصال للطوارئ","مكان الإقامة","قائد المجموعة","لا أتكلم اللغة المحلية. من فضلك ساعدني.","خطة الرحلة","الحالة"],
+ es:["IDENTIFICACIÓN","Nombre","Nacionalidad","Fecha de nacimiento","N.º de pasaporte","Válido hasta","Grupo sanguíneo","Alergias / salud","Contacto de emergencia","Alojamiento","Responsable del grupo","No hablo el idioma local. Por favor, ayúdeme.","Itinerario","Estado"],
+ fr:["IDENTITÉ","Nom","Nationalité","Date de naissance","N° de passeport","Valable jusqu'au","Groupe sanguin","Allergies / santé","Contact d'urgence","Hébergement","Responsable du groupe","Je ne parle pas la langue locale. Aidez-moi, s'il vous plaît.","Itinéraire","Situation"],
+ ru:["ДАННЫЕ ЛИЧНОСТИ","Имя","Гражданство","Дата рождения","Номер паспорта","Действителен до","Группа крови","Аллергия / здоровье","Экстренный контакт","Где живу","Руководитель группы","Я не говорю на местном языке. Пожалуйста, помогите мне.","Маршрут","Статус"],
+ ms:["IDENTITI","Nama","Kewarganegaraan","Tarikh lahir","No. pasport","Sah sehingga","Jenis darah","Alahan / kesihatan","Kenalan kecemasan","Menginap di","Ketua rombongan","Saya tidak boleh bercakap bahasa tempatan. Tolong bantu saya.","Rancangan perjalanan","Status"],
+ th:["ข้อมูลประจำตัว","ชื่อ","สัญชาติ","วันเกิด","เลขที่หนังสือเดินทาง","ใช้ได้ถึง","กรุ๊ปเลือด","อาการแพ้ / สุขภาพ","ผู้ติดต่อฉุกเฉิน","ที่พัก","หัวหน้ากลุ่ม","ฉันพูดภาษาท้องถิ่นไม่ได้ กรุณาช่วยฉันด้วย","แผนการเดินทาง","สถานะ"],
+ de:["AUSWEISDATEN","Name","Staatsangehörigkeit","Geburtsdatum","Reisepassnummer","Gültig bis","Blutgruppe","Allergien / Gesundheit","Notfallkontakt","Unterkunft","Gruppenleitung","Ich spreche die Landessprache nicht. Bitte helfen Sie mir.","Reiseplan","Status"],
+ cy:["MANYLION ADNABOD","Enw","Cenedligrwydd","Dyddiad geni","Rhif pasbort","Dilys tan","Grŵp gwaed","Alergeddau / iechyd","Cyswllt brys","Yn aros yn","Arweinydd y grŵp","Dw i ddim yn siarad yr iaith leol. Helpwch fi, os gwelwch yn dda.","Cynllun teithio","Statws"]};
+const IDLk = L => IDL[L] ? L : ({jv:"id", su:"id", mad:"id"})[L] || "en";
+const TOOLS = window.TINTools || null;
+let ID = {}; try { ID = JSON.parse(localStorage.getItem("bt_id") || "{}"); } catch(e){}
+let DOCS = []; try { DOCS = JSON.parse(localStorage.getItem("bt_docs") || "[]"); } catch(e){}
+const saveID = () => { try { localStorage.setItem("bt_id", JSON.stringify(ID)); } catch(e){} };
+const saveDOCS = () => { try { localStorage.setItem("bt_docs", JSON.stringify(DOCS)); } catch(e){ toast("⚠️ Memori penuh: hapus dokumen lama."); } };
+const natDefault = () => ID.nat || natName || (NATN[homeC] ? (NATN[homeC][IDLk(my)] || NATN[homeC].en || "") : "");
+
+/* ---------- terjemahan teks bebas (alergi, catatan) ke bahasa lawan bicara ---------- */
+const TRC = {}; let trSeq = 0; const trWait = {};
+function trText(text, src, tgt, cb){
+  const k = src + ">" + tgt + ":" + text; if (TRC[k] !== undefined) return TRC[k];
+  if (!window.TINLens || !text || src === tgt){ TRC[k] = ""; return ""; }
+  const id = "t" + (++trSeq); trWait[id] = {k, cb}; TRC[k] = "";
+  try { TINLens.translateText(id, text, src, tgt); } catch(e){}
+  return "";
+}
+window.trOut = (id, r) => { const w = trWait[id]; if (!w) return; delete trWait[id]; TRC[w.k] = r || ""; if (r && w.cb) w.cb(); };
+const trSrc = () => ({jv:"id", su:"id", mad:"id"})[my] || my;
+
+/* ---------- pelukis kartu (gambar PNG untuk dibagikan) ---------- */
+function wrapLines(g, text, w){
+  const out = []; String(text || "").split("\n").forEach(par => {
+    let line = ""; const toks = /[　-鿿가-힯฀-๿]/.test(par) ? [...par] : par.split(/(\s+)/);
+    toks.forEach(t => { const tryL = line + t; if (g.measureText(tryL).width > w && line.trim()){ out.push(line.trim()); line = t.trimStart(); } else line = tryL; });
+    out.push(line.trim());
+  }); return out;
+}
+function loadImg(src){ return new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; }); }
+async function paintCard(sp){
+  const W = 1080, P = 56, cv = document.createElement("canvas"); cv.width = W; cv.height = 4000;
+  const g = cv.getContext("2d"), F = "system-ui,-apple-system,'Noto Sans JP','Noto Sans','Segoe UI',sans-serif";
+  g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, 4000);
+  g.fillStyle = sp.color || "#1f6f78"; g.fillRect(0, 0, W, 170);
+  g.fillStyle = "#fff"; g.font = `800 58px ${F}`; g.fillText(sp.title, P, 92);
+  if (sp.sub){ g.font = `600 30px ${F}`; g.fillText(sp.sub, P, 140); }
+  let y = 220; const img = await loadImg(sp.photo);
+  if (img){ const ph = 380, pw = Math.min(W - 2 * P, img.width * ph / img.height); g.drawImage(img, (W - pw) / 2, y, pw, ph); y += ph + 30; }
+  if (sp.big){ g.fillStyle = "#17262b"; g.font = `800 54px ${F}`; wrapLines(g, sp.big, W - 2 * P).forEach(l => { g.fillText(l, P, y + 50); y += 66; }); y += 16; }
+  (sp.rows || []).forEach(r => {
+    if (!r[2]) return;
+    g.fillStyle = "#5b6b70"; g.font = `600 28px ${F}`; wrapLines(g, r[0] + (r[1] && r[1] !== r[0] ? " · " + r[1] : ""), W - 2 * P).forEach(l => { g.fillText(l, P, y + 30); y += 38; });
+    g.fillStyle = "#17262b"; g.font = `700 40px ${F}`; wrapLines(g, r[2], W - 2 * P).forEach(l => { g.fillText(l, P, y + 44); y += 52; });
+    if (r[3]){ g.fillStyle = "#1f6f78"; g.font = `600 32px ${F}`; wrapLines(g, r[3], W - 2 * P).forEach(l => { g.fillText(l, P, y + 40); y += 46; }); }
+    y += 18; g.fillStyle = "#e3ebeb"; g.fillRect(P, y, W - 2 * P, 2); y += 22;
+  });
+  if (sp.foot){ g.fillStyle = sp.footColor || "#c62828"; g.font = `800 40px ${F}`; wrapLines(g, sp.foot, W - 2 * P).forEach(l => { g.fillText(l, P, y + 46); y += 56; }); y += 10; }
+  if (sp.foot2){ g.fillStyle = "#5b6b70"; g.font = `500 28px ${F}`; wrapLines(g, sp.foot2, W - 2 * P).forEach(l => { g.fillText(l, P, y + 34); y += 40; }); }
+  y += 40; g.fillStyle = "#9aa6a8"; g.font = `500 24px ${F}`; g.fillText("TalkItNow · " + new Date().toLocaleString(), P, y); y += 30;
+  const out = document.createElement("canvas"); out.width = W; out.height = y + 20; out.getContext("2d").drawImage(cv, 0, 0);
+  return out.toDataURL("image/png");
+}
+async function shareCard(sp, text, name){
+  const url = await paintCard(sp);
+  if (TOOLS){ try { TOOLS.share(text, url, name); return; } catch(e){} }
+  try { const b = await (await fetch(url)).blob(), f = new File([b], (name || "kartu") + ".png", {type:"image/png"}); if (navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], text}); return; } } catch(e){}
+  ovPlain(`<img src="${url}" style="width:100%;border-radius:12px" alt=""><p class="small">${T("shareSaved")}</p><textarea class="tin" id="shtxt" rows="6">${esc(text)}</textarea><button class="b wide" data-act="cptxt">${T("copyTxt")}</button>`);
+}
+
+/* ---------- kartu identitas saya ---------- */
+function idRows(L){
+  const a = IDL[IDLk(L)], b = IDL[IDLk(my)], al = ID.all || "", tr = al ? trText(al, trSrc(), IDLk(L), () => { if (view === "ids") render(); }) : "";
+  const lead = RB.grp && !isLead() ? (memOf(RB.grp.lid) || {}) : null;
+  return [[a[1], b[1], ID.name], [a[2], b[2], natDefault()], [a[3], b[3], ID.born], [a[4], b[4], ID.pass], [a[5], b[5], ID.exp], [a[6], b[6], ID.blood],
+    [a[7], b[7], al, tr && tr !== al ? tr : ""], [a[8], b[8], [ID.em, ID.emP].filter(Boolean).join(" · ")], [a[9], b[9], RB.me.stay || ""],
+    [a[10], b[10], lead ? [lead.name, lead.phone].filter(Boolean).join(" · ") : ""]];
+}
+function idCardHTML(){
+  const L = IDLk(tl), a = IDL[L], b = IDL[IDLk(my)];
+  const rows = idRows(tl).filter(r => r[2]);
+  return `<div class="mcard" lang="${tl}"><div class="mtitle">${a[0]}${b[0] !== a[0] ? ` <small>· ${b[0]}</small>` : ""}</div>` +
+    (rows.length ? rows.map(r => `<div class="crow"><span>${r[0]}${r[1] !== r[0] ? ` · ${r[1]}` : ""}</span><b>${esc(r[2]).replace(/\n/g,"<br>")}</b>${r[3] ? `<div class="small">${esc(r[3])} <i>${T("trMt")}</i></div>` : ""}</div>`).join("") : `<p>${T("noData")}</p>`) +
+    `<div class="mhelp">${a[11]} ${spk(a[11])}</div></div>`;
+}
+function shareID(){
+  const L = IDLk(tl), a = IDL[L], b = IDL[IDLk(my)], rows = idRows(tl);
+  const text = `${a[0]} / ${b[0]}\n` + rows.filter(r => r[2]).map(r => `${r[0]}${r[1] !== r[0] ? " / " + r[1] : ""}: ${r[2]}${r[3] ? " (" + r[3] + ")" : ""}`).join("\n") + `\n\n${a[11]}`;
+  shareCard({color:"#1f6f78", title:a[0], sub:b[0] !== a[0] ? b[0] : "", rows, foot:a[11], footColor:"#1f6f78"}, text, "identitas");
+}
+function openIdEdit(){
+  const f = (k, l, ph, t) => `<label class="flab">${T(l)}</label><input id="id_${k}" class="tin1" ${t ? `type="${t}"` : ""} value="${esc(k === "nat" ? natDefault() : ID[k] || "")}" placeholder="${ph || ""}">`;
+  ovPlain(`<h2>${T("idsMe")}</h2><p class="small">${T("idsPriv")}</p>` + f("name", "fName") + f("nat", "fNat") + f("born", "fBorn", "1990-12-31") + f("pass", "fPass") + f("exp", "fExp", "2030-12-31") +
+    f("blood", "fBlood", "A / B / AB / O") + `<label class="flab">${T("fAll")}</label><textarea id="id_all" class="tin">${esc(ID.all || "")}</textarea>` + f("em", "fEm") + f("emP", "fEmP", "+62…", "tel") +
+    `<button class="b wide" data-act="idsave">${T("rbSave")}</button>`);
+}
+
+/* ---------- dokumen: foto + baca otomatis (MRZ paspor/visa/ID) ---------- */
+const ISO3 = {IDN:"Indonesia", MYS:"Malaysia", SGP:"Singapore", BRN:"Brunei", THA:"Thailand", PHL:"Philippines", VNM:"Viet Nam", JPN:"Japan", KOR:"Korea", CHN:"China", IND:"India", SAU:"Saudi Arabia", GBR:"United Kingdom", USA:"United States", AUS:"Australia", NLD:"Netherlands", DEU:"Germany", FRA:"France", ESP:"Spain", RUS:"Russia", TLS:"Timor-Leste"};
+function mrzDate(s, future){ if (!/^\d{6}$/.test(s)) return ""; let y = +s.slice(0, 2); const now = new Date().getFullYear() % 100; y += future ? 2000 : (y > now ? 1900 : 2000); return `${y}-${s.slice(2, 4)}-${s.slice(4, 6)}`; }
+function parseMRZ(text){
+  const L = String(text || "").toUpperCase().replace(/[«‹]/g, "<").split(/\n/).map(l => l.replace(/\s+/g, "")).filter(l => /^[A-Z0-9<]{28,46}$/.test(l) && (l.match(/</g) || []).length >= 2);
+  const nm = s => { const [sur, giv] = s.split("<<"); return [(giv || "").replace(/<+/g, " ").trim(), (sur || "").replace(/<+/g, " ").trim()].filter(Boolean).join(" "); };
+  for (let i = 0; i < L.length - 1; i++){
+    const a = L[i], b = L[i + 1];
+    if (/^[PV][A-Z<]/.test(a) && b.length >= 36){
+      return {kind:a[0] === "P" ? "pass" : "visa", name:nm(a.slice(5)), country:ISO3[a.slice(2, 5).replace(/</g, "")] || a.slice(2, 5).replace(/</g, ""),
+        no:b.slice(0, 9).replace(/</g, ""), nat:ISO3[b.slice(10, 13).replace(/</g, "")] || b.slice(10, 13).replace(/</g, ""), born:mrzDate(b.slice(13, 19)), sex:b[20], exp:mrzDate(b.slice(21, 27), true)};
+    }
+    if (/^[IAC][A-Z<]/.test(a) && a.length === 30 && L[i + 2]){
+      return {kind:"id", no:a.slice(5, 14).replace(/</g, ""), country:ISO3[a.slice(2, 5).replace(/</g, "")] || a.slice(2, 5), born:mrzDate(b.slice(0, 6)), sex:b[7], exp:mrzDate(b.slice(8, 14), true), nat:ISO3[b.slice(15, 18).replace(/</g, "")] || b.slice(15, 18).replace(/</g, ""), name:nm(L[i + 2])};
+    }
+  }
+  return null;
+}
+let docOwner = "me", ocrWait = {};
+function idsDocsHTML(){
+  const opts = [["me", T("docMe")]].concat(RB.m.map((m, i) => [String(i), m.name || T("unnamed")]));
+  let h = `<p class="small">${T("idsDocsTip")}</p>` + (RB.m.length ? `<label class="small">${T("docOwner")}: <select id="docown">${opts.map(o => `<option value="${o[0]}"${docOwner === o[0] ? " selected" : ""}>${esc(o[1])}</option>`).join("")}</select></label>` : "") +
+    `<div class="qrbtns">${[["pass","scanPass"],["id","scanId"],["visa","scanVisa"]].map(x => `<label class="b sec">${T(x[1])}<input type="file" accept="image/*" capture="environment" class="docin" data-t="${x[0]}" hidden></label>`).join("")}</div>`;
+  h += DOCS.slice().reverse().map(d => {
+    const who = d.owner === "me" ? T("docMe") : ((RB.m[+d.owner] || {}).name || "—"), z = d.mrz;
+    return `<div class="ph docit"><img src="${d.img}" alt="" data-act="docimg" data-id="${d.id}"><div><b>${T(d.t === "pass" ? "docPass" : d.t === "visa" ? "docVisa" : "docId")}</b> · ${esc(who)}` +
+      (z ? `<div class="small">${esc([z.name, z.no, z.nat, z.exp ? "⏳ " + z.exp : ""].filter(Boolean).join(" · "))}</div>` : d.st === "read" ? `<div class="small">⏳ ${T("docRead")}</div>` : (d.t !== "id" ? `<div class="small">${T("docNoMrz")}</div>` : "")) +
+      `<div class="acts">` + (z && d.owner === "me" ? `<button class="chip" data-act="docfill" data-id="${d.id}">${T("docFill")}</button>` : "") + (z && d.owner !== "me" ? `<button class="chip" data-act="docfillm" data-id="${d.id}">${T("docFill")}</button>` : "") +
+      `<button class="chip" data-act="docshare" data-id="${d.id}">${T("idsShare")}</button><button class="chip" data-act="docdel" data-id="${d.id}">🗑️</button></div></div></div>`;
+  }).join("");
+  return h;
+}
+function docAdd(file, t){
+  const img = new Image(); img.onload = () => {
+    const k = Math.min(1, 1400 / Math.max(img.width, img.height)), cv = document.createElement("canvas");
+    cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k); cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    URL.revokeObjectURL(img.src);
+    const full = cv.toDataURL("image/jpeg", .85), d = {id:"d" + Date.now(), t, owner:docOwner, img:"", ts:Date.now(), st:"read"};
+    const k2 = Math.min(1, 1000 / Math.max(cv.width, cv.height)), c2 = document.createElement("canvas"); c2.width = Math.round(cv.width * k2); c2.height = Math.round(cv.height * k2); c2.getContext("2d").drawImage(cv, 0, 0, c2.width, c2.height);
+    d.img = c2.toDataURL("image/jpeg", .7);
+    DOCS.push(d); saveDOCS(); render();
+    if (window.TINLens){ ocrWait[d.id] = 1; try { TINLens.ocr(d.id, full, "en"); } catch(e){ d.st = ""; saveDOCS(); render(); } } else { d.st = ""; saveDOCS(); render(); }
+  };
+  img.src = URL.createObjectURL(file);
+}
+window.ocrOut = (id, text) => {
+  if (!ocrWait[id]) return; delete ocrWait[id];
+  const d = DOCS.find(x => x.id === id); if (!d) return;
+  d.st = ""; d.text = String(text || "").slice(0, 2000); d.mrz = parseMRZ(text); saveDOCS();
+  if (d.mrz && d.owner === "me" && !ID.name){ fillFromDoc(d); toast(T("docFilled")); }
+  if (view === "ids") render();
+};
+function fillFromDoc(d){ const z = d.mrz; if (!z) return; if (z.name) ID.name = z.name; if (z.nat) ID.nat = z.nat; if (z.born) ID.born = z.born; if (z.kind === "pass"){ if (z.no) ID.pass = z.no; if (z.exp) ID.exp = z.exp; } saveID(); }
+function ageFrom(b){ const d = new Date(b); if (isNaN(d)) return ""; return String(Math.floor((Date.now() - d) / 31557600000)); }
+
+/* ---------- kartu anggota (gambar) ---------- */
+function shareMember(i, kind){
+  const m = RB.m[i]; if (!m) return;
+  const L = L16(tl), c = CARDL[L] || CARDL.en, cm = CARDL[L16(my)] || CARDL.en;
+  const cl = [m.top ? `${c[5]}: ${colN(m.top, L)}` : "", m.bot ? `${c[6]}: ${colN(m.bot, L)}` : "", m.clothes || ""].filter(Boolean).join(" · ");
+  const lost = kind === "lost" || m.st === "lost", nm = (m.rel ? relN(m.rel, L) + " · " : "") + (m.name || "");
+  const noteTr = m.note ? trText(m.note, trSrc(), IDLk(tl)) : "";
+  const rows = [[c[2], cm[2], m.age ? `${m.age} ${c[3]}` : ""], [c[4], cm[4], cl], [c[7], cm[7], [m.t && lost ? hm(m.t) : "", m.where || ""].filter(Boolean).join(" · ")], [c[11], cm[11], m.note || "", noteTr && noteTr !== m.note ? noteTr : ""], [c[8], cm[8], RB.me.phone || ""], [c[10], cm[10], RB.me.stay || ""]];
+  const text = `${lost ? c[0] : nm}\n${nm}\n` + rows.filter(r => r[2]).map(r => `${r[0]}: ${r[2]}`).join("\n") + (lost ? `\n\n${c[1]}` : "");
+  shareCard({color:lost ? "#c62828" : "#1f6f78", title:lost ? c[0] : nm, sub:lost && cm[0] !== c[0] ? cm[0] : "", photo:m.photo, big:lost ? nm : "", rows, foot:lost ? c[1] : "", foot2:lost && cm[1] !== c[1] ? cm[1] : ""}, text, lost ? "orang-hilang" : "kartu-anggota");
+}
+
+/* ---------- ringkasan perjalanan ---------- */
+function stTxt(st){ return st === "lost" ? "🔴 " + T("stLostW") : st === "hosp" ? "🏥 " + T("stHosp") : "✅ " + T("stWith"); }
+function tripText(){
+  const g = RB.grp, lines = [`🧳 ${T("idsTrip")} · ${new Date().toLocaleString()}`];
+  lines.push(`👤 ${ID.name || RB.me.name || ""}${RB.me.phone ? " · " + RB.me.phone : ""}`);
+  if (lastPos) lines.push(`📍 ${lastPos.latitude.toFixed(5)}, ${lastPos.longitude.toFixed(5)} · https://maps.google.com/?q=${lastPos.latitude.toFixed(5)},${lastPos.longitude.toFixed(5)}`);
+  if (RB.me.stay) lines.push(`🏨 ${T("tripStay")}: ${RB.me.stay.replace(/\n/g, ", ")}`);
+  if (g){
+    lines.push(`\n👥 ${T("tripGroup")}: ${g.name || "—"} · ${T("qrLeadBy")}: ${g.by || "—"}`);
+    if (g.ann) lines.push(`📢 ${g.ann}`);
+    if (g.plan && g.plan.length){ lines.push(`\n🗺️ ${T("tripPlan")}:`); g.plan.forEach((x, i) => lines.push(`${i + 1}. ${x.p || ""}${x.t ? " · " + x.t : ""}${x.a ? "\n   " + x.a.replace(/\n/g, ", ") : ""}`)); }
+  }
+  if (RB.m.length){ lines.push(`\n👨‍👩‍👧 ${T("tripMembers")}:`); RB.m.forEach(m => lines.push(`• ${m.name || T("unnamed")}${m.age ? " (" + m.age + ")" : ""} — ${stTxt(m.st)}${m.loc ? ` · 📍 ${(+m.loc.lat).toFixed(4)}, ${(+m.loc.lon).toFixed(4)} (${agoTxt(m.loc.t)})` : ""}`)); }
+  return lines.join("\n");
+}
+function tripHTML(){ return `<pre class="trip">${esc(tripText())}</pre>`; }
+
+/* ---------- halaman Kartu & dokumen ---------- */
+function idsHTML(){
+  let h = `<div class="tip">${T("idsPriv")}</div>`;
+  h += `<h3>${T("idsMe")}</h3><p class="small">${T("idsMeTip")}</p>${idCardHTML()}<div class="acts"><button class="b" data-act="idshare">${T("idsShare")}</button><button class="b sec" data-act="idedit">${T("idsEdit")}</button></div>`;
+  h += `<h3>${T("idsDocs")}</h3>` + idsDocsHTML();
+  h += `<h3>${T("idsMem")}</h3>` + (RB.m.length ? RB.m.map((m, i) => `<div class="posrow${m.st === "lost" ? " lost" : ""}"><div>${m.photo ? `<img class="mthumb" src="${m.photo}" alt="">` : ""}<b>${esc(m.name || T("unnamed"))}</b><div class="small">${stTxt(m.st)}</div></div>` +
+    `<div class="acts" style="margin:0;flex-wrap:wrap;justify-content:flex-end"><button class="chip" data-act="rbcard" data-i="${i}">${T("idsView")}</button><button class="chip" data-act="memshare" data-i="${i}" data-k="card">${T("idsShare")}</button><button class="chip" data-act="memshare" data-i="${i}" data-k="lost">${T("idsLost")}</button><button class="chip" data-act="rbpocket" data-i="${i}">${T("idsPocket")}</button></div></div>`).join("") : `<p class="small">${T("idsMemNone")}</p>`);
+  h += `<h3>${T("idsTrip")}</h3><p class="small">${T("idsTripTip")}</p>${tripHTML()}<div class="acts"><button class="b" data-act="tripshare">${T("idsShare")}</button></div>`;
+  return h;
+}
+document.addEventListener("change", e => {
+  if (e.target.classList && e.target.classList.contains("docin") && e.target.files[0]){ const f = e.target.files[0], t = e.target.dataset.t; e.target.value = ""; docAdd(f, t); }
+  else if (e.target.id === "docown") docOwner = e.target.value;
+});
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act;
+  if (a === "idedit") openIdEdit();
+  else if (a === "idsave"){ ["name","nat","born","pass","exp","blood","all","em","emP"].forEach(k => { const x = $("#id_" + k); if (x) ID[k] = x.value.trim(); }); saveID(); closeShow(); render(); toast("✓"); }
+  else if (a === "idshare") shareID();
+  else if (a === "tripshare"){ const t = tripText(); if (TOOLS) TOOLS.share(t, "", ""); else if (navigator.share) navigator.share({text:t}).catch(() => {}); else ovPlain(`<textarea class="tin" id="shtxt" rows="12">${esc(t)}</textarea><button class="b wide" data-act="cptxt">${T("copyTxt")}</button>`); }
+  else if (a === "memshare") shareMember(+el.dataset.i, el.dataset.k);
+  else if (a === "docfill"){ const d = DOCS.find(x => x.id === el.dataset.id); if (d){ fillFromDoc(d); render(); toast(T("docFilled")); } }
+  else if (a === "docfillm"){ const d = DOCS.find(x => x.id === el.dataset.id), m = d && RB.m[+d.owner]; if (m && d.mrz){ if (d.mrz.name) m.name = d.mrz.name; if (d.mrz.born) m.age = ageFrom(d.mrz.born); saveRB(); render(); toast("✓"); } }
+  else if (a === "docdel"){ if (confirm(T("docDel"))){ DOCS = DOCS.filter(x => x.id !== el.dataset.id); saveDOCS(); render(); } }
+  else if (a === "docimg"){ const d = DOCS.find(x => x.id === el.dataset.id); if (d) ovPlain(`<img src="${d.img}" style="width:100%;border-radius:12px" alt="">${d.text ? `<pre class="trip">${esc(d.text)}</pre>` : ""}`); }
+  else if (a === "docshare"){ const d = DOCS.find(x => x.id === el.dataset.id); if (!d) return; const z = d.mrz, t = z ? [z.name, z.no, z.nat, z.born, z.exp].filter(Boolean).join(" · ") : ""; if (TOOLS) TOOLS.share(t, d.img, "dokumen"); else ovPlain(`<img src="${d.img}" style="width:100%;border-radius:12px" alt=""><p class="small">${T("shareSaved")}</p>`); }
+  else if (a === "cptxt"){ const t = $("#shtxt"); if (t){ t.select(); try { navigator.clipboard.writeText(t.value); } catch(x){ document.execCommand("copy"); } toast(T("copied")); } }
+});
+
+/* ---------- pintasan ikon & mode siaga ---------- */
+window.openView = v => { if (v === "sos" || CATS.some(c => c.k === v)){ closeShow && !$("#ov").hidden && closeShow(); view = v; render(); } };
+let siagaOn = null;
+setInterval(() => { const want = !!(TOOLS && RB.grp && (nearOn() || wsOK)); if (want !== siagaOn){ siagaOn = want; try { TOOLS.keepAlive(want); } catch(e){} } }, 5000);
 
 /* ================= v19: GESER PER KARTU + PERBARUI DARI APLIKASI ================= */
 Object.assign(UI.id, {updPct:"⬇️ Mengunduh pembaruan… {p}%", updInst:"✅ Unduhan selesai — ketuk Perbarui/Instal di layar pemasangan", updBusy:"Pembaruan sedang diunduh, tunggu sebentar.", updPerm:"Nyalakan «Izinkan dari sumber ini» untuk TalkItNow, lalu kembali. Unduhan berjalan sendiri.", updFail:"Gagal mengunduh pembaruan. Periksa internet, lalu ketuk lagi.", upd32:"Ponsel lama (gagal dipasang)?", upd32b:"Unduh versi 32-bit", dList:"☰ Tampilkan daftar", dDeck:"🃏 Geser per kartu", dPrev:"‹ Sebelumnya", dNext:"Berikutnya ›",

@@ -102,6 +102,28 @@ public class Lens {
             .addOnFailureListener(e -> js("lensReady", "fail"));
     }
 
+    /** Baca seluruh tulisan (baris utuh) dari foto dokumen, mis. baris MRZ paspor/visa. Hasil: window.ocrOut(id, teks). */
+    @JavascriptInterface public void ocr(String id, String dataUrl, String src) {
+        Bitmap bm;
+        try {
+            byte[] b = Base64.decode(dataUrl.substring(dataUrl.indexOf(',') + 1), Base64.DEFAULT);
+            bm = BitmapFactory.decodeByteArray(b, 0, b.length);
+        } catch (Exception e) { js2("ocrOut", id, ""); return; }
+        if (bm == null) { js2("ocrOut", id, ""); return; }
+        recognizer(src == null ? "en" : src).process(InputImage.fromBitmap(bm, 0))
+            .addOnSuccessListener(t -> js2("ocrOut", id, t.getText()))
+            .addOnFailureListener(e -> js2("ocrOut", id, ""));
+    }
+
+    /** Terjemahkan teks pendek (mis. catatan alergi) tanpa internet bila paket sudah ada. Hasil: window.trOut(id, teks). */
+    @JavascriptInterface public void translateText(String id, String text, String src, String tgt) {
+        Translator tr = translator(src, tgt);
+        if (tr == null) { js2("trOut", id, ""); return; }
+        tr.downloadModelIfNeeded(new DownloadConditions.Builder().build())
+            .addOnFailureListener(e -> js2("trOut", id, ""))
+            .addOnSuccessListener(v -> tr.translate(text).addOnSuccessListener(r -> js2("trOut", id, r)).addOnFailureListener(e -> js2("trOut", id, "")));
+    }
+
     static String err(String why) { return "{\"err\":\"" + why + "\"}"; }
 
     static String result(List<String> parts, List<Rect> boxes, List<String> tr, int W, int H, boolean model) {
