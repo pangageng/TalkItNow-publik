@@ -6,8 +6,8 @@ android {
         applicationId 'id.talkitnow.app'
         minSdk 24
         targetSdk 35
-        versionCode 17
-        versionName '17'
+        versionCode 18
+        versionName '18'
     }
     signingConfigs {
         uji { storeFile file('uji.keystore'); storePassword 'talkitnow'; keyAlias 'uji'; keyPassword 'talkitnow' }

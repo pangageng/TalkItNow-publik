@@ -25,6 +25,7 @@ public class MainActivity extends Activity {
 
     WebView web;
     Mesh mesh;
+    Speak speak;
     ValueCallback<Uri[]> fileCb;
     PermissionRequest camReq;
     GeolocationPermissions.Callback geoCb;
@@ -83,6 +84,8 @@ public class MainActivity extends Activity {
         });
         mesh = new Mesh(this, web);
         web.addJavascriptInterface(mesh, "TINMesh");
+        speak = new Speak(this, web);
+        web.addJavascriptInterface(speak, "TINSpeak");
         web.loadUrl("https://" + HOST + "/assets/www/index.html");
     }
 
@@ -114,5 +117,5 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onDestroy() { mesh.stop(); super.onDestroy(); }
+    protected void onDestroy() { mesh.stop(); speak.shutdown(); super.onDestroy(); }
 }

@@ -227,6 +227,20 @@ canvas{display:block;width:100%;height:52vh;touch-action:none}
 <div id="ov" hidden></div>
 
 <script>
+/* Aplikasi Android: suara lewat mesin suara ponsel (WebView tidak punya speechSynthesis) */
+if (window.TINSpeak) (function(){
+  var cb = {}, vs = null;
+  function U(t){ this.text = t; this.lang = ""; this.rate = 1; this.voice = null; }
+  window.__tts = function(id, e){ var u = cb[id]; if (!u) return; if (e === "start"){ if (u.onstart) u.onstart({}); return; } delete cb[id]; var f = e === "end" ? u.onend : u.onerror; if (f) f({}); };
+  var S = {
+    getVoices: function(){ if (!vs || !vs.length){ try { vs = JSON.parse(TINSpeak.voices()).map(function(l){ return {lang:l, name:l}; }); } catch(e){ vs = []; } } return vs; },
+    speak: function(u){ var id = "u" + Date.now() + Math.random().toString(36).slice(2, 6), lang = (u.voice && u.voice.lang) || u.lang; cb[id] = u;
+      if (!TINSpeak.speak(id, String(u.text), lang, u.rate || 1)){ delete cb[id]; if (u.onerror) u.onerror({}); if (window.toast) toast("🔇 " + lang); } },
+    cancel: function(){ try { TINSpeak.stop(); } catch(e){} }, onvoiceschanged: null };
+  try { Object.defineProperty(window, "speechSynthesis", {value:S, configurable:true}); Object.defineProperty(window, "SpeechSynthesisUtterance", {value:U, configurable:true}); } catch(e){}
+})();
+</script>
+<script>
 // Copyright (c) 2009 Kazuhiko Arase
 // Licensed under the MIT license:
 //  http://www.opensource.org/licenses/mit-license.php
@@ -276,7 +290,7 @@ const UI = {
     searchPh:"Ketik kata… misal: toilet, paspor, lapar, kereta", sPlaces:"Menu / tahap terkait", sPhrases:"Kalimat yang bisa Anda pakai", sHear:"Pertanyaan yang mungkin Anda dengar", sWords:"Kata & rambu",
     sNone:"Belum ada yang cocok. Coba kata lain, misalnya: makan, sakit, polisi, hotel, bagasi.",
     taxi:"Tunjukkan ke sopir taksi atau polisi:",
-    foot:"Versi 17 · Contoh awal (prototipe). Alamat dan nomor telepon perlu diperiksa ulang secara berkala.",
+    foot:"Versi 18 · Contoh awal (prototipe). Alamat dan nomor telepon perlu diperiksa ulang secara berkala.",
     next:"Lanjutkan dengan kalimat:", advice:"Saran:", prev:"← Sebelumnya", minutes:"menit", duration:"Lama perjalanan",
     flowHint:"Setelah orang menjawab, aplikasi menyarankan kalimat berikutnya. Percakapan bisa terus disambung.",
     theyAgain:"Dia bertanya balik ke saya", qlist:"Daftar pertanyaan", theyAsk:"Dia bertanya:", chooseReply:"Pilih jawaban Anda, lalu tunjukkan ke dia:",
@@ -469,7 +483,7 @@ UI.ms = Object.assign({}, UI.id, {
   yourPhrases:"Ayat yang boleh anda guna", alsoUseful:"Juga berguna di peringkat ini", prevStage:"Peringkat sebelumnya", nextStage:"Peringkat seterusnya", doneAir:"Selesai, teruskan ke menu Kedutaan",
   searchPh:"Taip perkataan… contoh: tandas, pasport, lapar, kereta api", sPlaces:"Menu / peringkat berkaitan", sPhrases:"Ayat yang boleh anda guna", sHear:"Soalan yang mungkin anda dengar", sWords:"Perkataan & papan tanda",
   sNone:"Belum ada yang sepadan. Cuba perkataan lain, contohnya: makan, sakit, polis, hotel, bagasi.", taxi:"Tunjukkan kepada pemandu teksi atau polis:",
-  foot:"Versi 17 · Contoh awal (prototaip). Alamat dan nombor telefon perlu disemak semula dari semasa ke semasa.",
+  foot:"Versi 18 · Contoh awal (prototaip). Alamat dan nombor telefon perlu disemak semula dari semasa ke semasa.",
   next:"Teruskan dengan ayat:", advice:"Cadangan:", prev:"← Sebelumnya", minutes:"minit", duration:"Tempoh perjalanan",
   flowHint:"Selepas orang menjawab, aplikasi mencadangkan ayat seterusnya. Perbualan boleh diteruskan.",
   theyAgain:"Dia bertanya balik kepada saya", qlist:"Senarai soalan", theyAsk:"Dia bertanya:", chooseReply:"Pilih jawapan anda, kemudian tunjukkan kepadanya:",
@@ -498,7 +512,7 @@ UI.jv = Object.assign({}, UI.id, {
   taxi:"Tuduhna marang sopir taksi utawa polisi:", seeReplies:"Deleng pilihan wangsulan", handOver:"Wenehna layar marang lawan omong", qlist:"Dhaptar pitakon",
   fromT:"Aku saka negara / basaku", nowInT:"Saiki aku ana ing negara", langsHere:"Basa ing negara iki", tzHint:"Jam HP nuduhake panjenengan bisa uga ana ing",
   otherCountry:"Negara liyane (usulna)", uiDraft:"Tampilan basa Jawa isih draf. Tulisan sing durung dijarwakake nganggo basa Indonesia.",
-  foot:"Versi 17 · Conto wiwitan (prototipe)."
+  foot:"Versi 18 · Conto wiwitan (prototipe)."
 });
 UI.su = Object.assign({}, UI.id, {
   back:"← Balik", intro:"Pencet gambar nu cocog jeung kabutuh anjeun. Sadayana jalan TANPA internét.", show:"👉 Tuduhkeun ka jalma", close:"✕ Tutup", meaning:"Hartosna:",
@@ -2338,7 +2352,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "17";
+const APP_VER = "18";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
