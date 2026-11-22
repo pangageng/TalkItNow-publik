@@ -6,6 +6,9 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.provider.MediaStore;
+import java.io.File;
+import androidx.core.content.FileProvider;
 import android.webkit.GeolocationPermissions;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
@@ -21,11 +24,15 @@ import androidx.webkit.WebViewAssetLoader;
 /** Membungkus aplikasi web TalkItNow (assets/www) dan menyediakan jembatan TINMesh. */
 public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
-    static final int RQ_CAM = 1, RQ_GEO = 2, RQ_FILE = 3, RQ_MESH = 4;
+    static final int RQ_CAM = 1, RQ_GEO = 2, RQ_FILE = 3, RQ_MESH = 4, RQ_CAMFILE = 5;
+    Uri camUri;
+    WebChromeClient.FileChooserParams pendingParams;
 
     WebView web;
     Mesh mesh;
     Speak speak;
+    Compass compass;
+    CallAudio callAudio;
     ValueCallback<Uri[]> fileCb;
     PermissionRequest camReq;
     GeolocationPermissions.Callback geoCb;
@@ -82,8 +89,11 @@ public class MainActivity extends Activity {
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (fileCb != null) fileCb.onReceiveValue(null);
                 fileCb = cb;
-                try { startActivityForResult(p.createIntent(), RQ_FILE); }
-                catch (Exception e) { fileCb = null; return false; }
+                boolean img = false;
+                for (String t : p.getAcceptTypes()) if (t != null && t.startsWith("image")) img = true;
+                // foto: kamera dulu (izin kamera diminta bila belum ada), galeri tetap bisa dipilih
+                if (img && !has(Manifest.permission.CAMERA)) { pendingParams = p; requestPermissions(new String[]{Manifest.permission.CAMERA}, RQ_CAMFILE); return true; }
+                openChooser(p, img);
                 return true;
             }
         });
@@ -93,7 +103,31 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(speak, "TINSpeak");
         web.addJavascriptInterface(new AppUpdate(this), "TINApp");
         web.addJavascriptInterface(new Lens(this, web), "TINLens");
+        compass = new Compass(this, web);
+        web.addJavascriptInterface(compass, "TINCompass");
+        callAudio = new CallAudio(this);
+        web.addJavascriptInterface(callAudio, "TINCall");
         web.loadUrl("https://" + HOST + "/assets/www/index.html");
+    }
+
+    void openChooser(WebChromeClient.FileChooserParams p, boolean img) {
+        camUri = null;
+        Intent cam = null;
+        if (img && has(Manifest.permission.CAMERA)) {
+            try {
+                File f = new File(getCacheDir(), "foto/" + System.currentTimeMillis() + ".jpg");
+                f.getParentFile().mkdirs();
+                camUri = FileProvider.getUriForFile(this, getPackageName() + ".foto", f);
+                cam = new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, camUri)
+                        .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (Exception e) { cam = null; camUri = null; }
+        }
+        Intent go;
+        if (cam != null && p.isCaptureEnabled()) go = cam;
+        else if (cam != null) { go = Intent.createChooser(p.createIntent(), null); go.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{cam}); }
+        else go = p.createIntent();
+        try { startActivityForResult(go, RQ_FILE); }
+        catch (Exception e) { if (fileCb != null) fileCb.onReceiveValue(null); fileCb = null; }
     }
 
     boolean has(String p) { return checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED; }
@@ -106,12 +140,15 @@ public class MainActivity extends Activity {
             if (all) camReq.grant(camReq.getResources()); else camReq.deny(); camReq = null; }
         else if (code == RQ_GEO && geoCb != null) { geoCb.invoke(geoOrigin, ok, false); geoCb = null; }
         else if (code == RQ_MESH) mesh.afterPermissions();
+        else if (code == RQ_CAMFILE && pendingParams != null) { WebChromeClient.FileChooserParams p = pendingParams; pendingParams = null; openChooser(p, true); }
     }
 
     @Override
     protected void onActivityResult(int code, int result, Intent data) {
         if (code == RQ_FILE && fileCb != null) {
-            fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+            Uri[] got = WebChromeClient.FileChooserParams.parseResult(result, data);
+            if (got == null && result == RESULT_OK && camUri != null) got = new Uri[]{camUri};
+            fileCb.onReceiveValue(got);
             fileCb = null;
         } else super.onActivityResult(code, result, data);
     }
@@ -126,5 +163,5 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onDestroy() { mesh.stop(); speak.shutdown(); super.onDestroy(); }
+    protected void onDestroy() { mesh.stop(); speak.shutdown(); compass.stop(); callAudio.end(); super.onDestroy(); }
 }
