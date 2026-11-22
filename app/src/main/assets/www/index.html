@@ -259,6 +259,23 @@ header .title{display:flex;align-items:center;gap:8px;font-size:18px}
 .mthumb{width:40px;height:40px;object-fit:cover;border-radius:50%;float:left;margin-right:8px}
 pre.trip{white-space:pre-wrap;background:#fff;border-radius:14px;padding:12px;font:15px/1.5 system-ui,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.06)}
 .mtitle small{font-size:60%;opacity:.8}
+/* ---- v29: obrolan ala aplikasi chat ---- */
+.chathead{position:sticky;top:70px;z-index:4;display:flex;align-items:center;gap:8px;background:#fff;border-radius:18px;padding:8px 10px;box-shadow:0 2px 10px rgba(23,60,70,.1);margin:0 0 10px}
+.chtl{flex:1;min-width:0;cursor:pointer}.chtl b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chtl small{display:block;color:var(--mut);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hic{border:0;background:#eaf5f3;border-radius:50%;width:48px;height:48px;font-size:22px;flex:0 0 auto}
+.chat .cm{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08);border-radius:16px}.chat .cm.me{background:#d9f2ec}.cm .ct{display:block;text-align:right;opacity:.55;font-size:12px;margin-top:2px}.cempty{text-align:center}
+.cpad{height:96px}
+.composer,.recbar{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#f1f5f5 30%);max-width:680px;margin:0 auto}
+.recbar{align-items:center;background:#fff;box-shadow:0 -2px 10px rgba(0,0,0,.1)}.recbar #rectime{font-weight:800;font-size:18px;color:#c62828}.recbar .small{flex:1;margin:0}
+.cfield{flex:1;display:flex;align-items:flex-end;background:#fff;border-radius:24px;padding:4px 4px 4px 16px;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.cfield textarea{flex:1;border:0;outline:0;resize:none;font:17px/1.35 system-ui,sans-serif;max-height:120px;background:transparent;padding:9px 0;min-height:22px}
+.cin-cam{font-size:22px;padding:8px 10px;cursor:pointer}
+.cbtn{border:0;border-radius:50%;width:50px;height:50px;font-size:24px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.14);flex:0 0 auto;color:var(--pri);font-weight:800}
+.cbtn.main{background:var(--pri);color:#fff;touch-action:none;-webkit-user-select:none;user-select:none}
+#csheet{position:fixed;left:0;right:0;bottom:72px;z-index:6;max-width:680px;margin:0 auto;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);padding:16px 14px;max-height:62vh;overflow:auto}
+#csheet h4{margin:16px 2px 6px;font-size:15px;color:var(--mut)}
+.sgrid2{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px}.sit{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;font-weight:600;text-align:center;cursor:pointer;padding:0}
+.sic{width:58px;height:58px;border-radius:50%;background:#eaf5f3;display:flex;align-items:center;justify-content:center;font-size:27px}.sit.red .sic{background:#fdecea}
 </style>
 </head>
 <body>
@@ -334,7 +351,7 @@ const UI = {
     searchPh:"Ketik kata… misal: toilet, paspor, lapar, kereta", sPlaces:"Menu / tahap terkait", sPhrases:"Kalimat yang bisa Anda pakai", sHear:"Pertanyaan yang mungkin Anda dengar", sWords:"Kata & rambu",
     sNone:"Belum ada yang cocok. Coba kata lain, misalnya: makan, sakit, polisi, hotel, bagasi.",
     taxi:"Tunjukkan ke sopir taksi atau polisi:",
-    foot:"Versi 28 · Contoh awal (prototipe). Alamat dan nomor telepon perlu diperiksa ulang secara berkala.",
+    foot:"Versi 29 · Contoh awal (prototipe). Alamat dan nomor telepon perlu diperiksa ulang secara berkala.",
     next:"Lanjutkan dengan kalimat:", advice:"Saran:", prev:"← Sebelumnya", minutes:"menit", duration:"Lama perjalanan",
     flowHint:"Setelah orang menjawab, aplikasi menyarankan kalimat berikutnya. Percakapan bisa terus disambung.",
     theyAgain:"Dia bertanya balik ke saya", qlist:"Daftar pertanyaan", theyAsk:"Dia bertanya:", chooseReply:"Pilih jawaban Anda, lalu tunjukkan ke dia:",
@@ -527,7 +544,7 @@ UI.ms = Object.assign({}, UI.id, {
   yourPhrases:"Ayat yang boleh anda guna", alsoUseful:"Juga berguna di peringkat ini", prevStage:"Peringkat sebelumnya", nextStage:"Peringkat seterusnya", doneAir:"Selesai, teruskan ke menu Kedutaan",
   searchPh:"Taip perkataan… contoh: tandas, pasport, lapar, kereta api", sPlaces:"Menu / peringkat berkaitan", sPhrases:"Ayat yang boleh anda guna", sHear:"Soalan yang mungkin anda dengar", sWords:"Perkataan & papan tanda",
   sNone:"Belum ada yang sepadan. Cuba perkataan lain, contohnya: makan, sakit, polis, hotel, bagasi.", taxi:"Tunjukkan kepada pemandu teksi atau polis:",
-  foot:"Versi 28 · Contoh awal (prototaip). Alamat dan nombor telefon perlu disemak semula dari semasa ke semasa.",
+  foot:"Versi 29 · Contoh awal (prototaip). Alamat dan nombor telefon perlu disemak semula dari semasa ke semasa.",
   next:"Teruskan dengan ayat:", advice:"Cadangan:", prev:"← Sebelumnya", minutes:"minit", duration:"Tempoh perjalanan",
   flowHint:"Selepas orang menjawab, aplikasi mencadangkan ayat seterusnya. Perbualan boleh diteruskan.",
   theyAgain:"Dia bertanya balik kepada saya", qlist:"Senarai soalan", theyAsk:"Dia bertanya:", chooseReply:"Pilih jawapan anda, kemudian tunjukkan kepadanya:",
@@ -556,7 +573,7 @@ UI.jv = Object.assign({}, UI.id, {
   taxi:"Tuduhna marang sopir taksi utawa polisi:", seeReplies:"Deleng pilihan wangsulan", handOver:"Wenehna layar marang lawan omong", qlist:"Dhaptar pitakon",
   fromT:"Aku saka negara / basaku", nowInT:"Saiki aku ana ing negara", langsHere:"Basa ing negara iki", tzHint:"Jam HP nuduhake panjenengan bisa uga ana ing",
   otherCountry:"Negara liyane (usulna)", uiDraft:"Tampilan basa Jawa isih draf. Tulisan sing durung dijarwakake nganggo basa Indonesia.",
-  foot:"Versi 28 · Conto wiwitan (prototipe)."
+  foot:"Versi 29 · Conto wiwitan (prototipe)."
 });
 UI.su = Object.assign({}, UI.id, {
   back:"← Balik", intro:"Pencet gambar nu cocog jeung kabutuh anjeun. Sadayana jalan TANPA internét.", show:"👉 Tuduhkeun ka jalma", close:"✕ Tutup", meaning:"Hartosna:",
@@ -905,7 +922,7 @@ function render(){
   const c = CATS.find(x => x.k === view);
   $("#hTitle").textContent = c.ic + " " + M(c);
   if (view !== "usul") lastMenu = c.id;
-  let h = (view === "lang" ? "" : barHTML()) + `<h2><span>${c.ic}</span>${M(c)}</h2>`;
+  let h = view === "chat" ? "" : (view === "lang" ? "" : barHTML()) + `<h2><span>${c.ic}</span>${M(c)}</h2>`;
   if (view === "day"){
     h += dayHTML();
   } else if (view === "lang"){
@@ -2399,7 +2416,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "28";
+const APP_VER = "29";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -3848,7 +3865,7 @@ async function meshSend(t, d){
   if (!hasGrpKey() || (!nearOn() && !wsOK)) { if (t !== "grp" && t !== "pos") toast(T("meshIdle")); return; }
   const o = {f:RB.me.id, n:RB.me.name || "", ts:Date.now(), t, d}, id = Math.random().toString(36).slice(2, 12);
   SEEN.add(id); if (t !== "grp" && t !== "call" && t !== "pos"){ CH.push(Object.assign({id, me:1}, o)); saveCH(); }
-  if (view === "chat") render();
+  if (view === "chat") chatRefresh();
   let body; try { body = await enc(o); } catch(e){ return; }
   const gid = RB.grp.gid;
   if (body.length <= PART) pushLine(`${id}|${gid}|${body}`);
@@ -3890,7 +3907,7 @@ window.meshIn = async (line, src) => {
     if (o.t === "voice" && RB.autoPlay !== false) playVoice(o.d);
     try { MESH.notify(o.n || T("unnamed"), msgText(o)); } catch(e){}
   }
-  if (["chat","group","sos"].includes(view)) render();
+  if (view === "chat") chatRefresh(); else if (["group","sos"].includes(view)) render();
 };
 function mergeGroup(o){
   const gid = RB.grp && RB.grp.gid, key = RB.grp && RB.grp.k;
@@ -3921,21 +3938,22 @@ async function pttStart(){
   rec.onstop = () => {
     recStream.getTracks().forEach(t => t.stop());
     const dur = Date.now() - recT0, blob = new Blob(recChunks, {type:rec.mimeType || "audio/webm"}); rec = null;
+    if (recDrop) return;
     if (dur < 600){ toast(T("pttShort")); return; }
     const fr = new FileReader(); fr.onload = () => meshSend("voice", fr.result); fr.readAsDataURL(blob);
   };
-  recT0 = Date.now(); rec.start(); beep(660);
+  recT0 = Date.now(); rec.start(); beep(660); recDrop = false;
   try { navigator.vibrate && navigator.vibrate(40); } catch(e){}
-  const b = $("#ptt"); if (b){ b.classList.add("rec"); b.textContent = T("pttRec"); }
+  if (typeof recShow === "function") recShow();
   recTimer = setTimeout(pttStop, 30000);
 }
-function pttStop(){ clearTimeout(recTimer); const b = $("#ptt"); if (b){ b.classList.remove("rec"); b.textContent = T("ptt"); } if (rec && rec.state === "recording") rec.stop(); }
-document.addEventListener("pointerdown", e => { if (e.target.closest("#ptt")){ e.preventDefault(); pttStart(); } });
-["pointerup", "pointercancel"].forEach(ev => document.addEventListener(ev, () => { if (rec) pttStop(); }));
-document.addEventListener("contextmenu", e => { if (e.target.closest("#ptt")) e.preventDefault(); });
+let recDrop = false;
+function pttStop(cancel){ clearTimeout(recTimer); recMode = ""; if (cancel) recDrop = true; if (typeof recHide === "function") recHide(); if (rec && rec.state === "recording") rec.stop(); }
+document.addEventListener("contextmenu", e => { if (e.target.closest("#cmain")) e.preventDefault(); });
 /* ---------- foto: diperkecil dulu supaya cepat terkirim ---------- */
 document.addEventListener("change", e => {
-  if (e.target.id !== "chimg" || !e.target.files[0]) return;
+  if ((e.target.id !== "chimg" && e.target.id !== "chimg2") || !e.target.files[0]) return;
+  sheetOpen = false; const sh = $("#csheet"); if (sh) sh.hidden = true;
   const f = e.target.files[0]; e.target.value = "";
   const img = new Image(); img.onload = () => {
     const k = Math.min(1, 900 / Math.max(img.width, img.height)), cv = document.createElement("canvas");
@@ -3971,22 +3989,81 @@ function jalurInfo(){
   if (a) a.textContent = !netWanted() ? T("jOff") : wsOK ? T("jOn") : navigator.onLine ? T("jWait") : T("jNoNet");
   if (b) b.textContent = !RB.mesh ? T("jOff") : T("jPeers").replace("{n}", meshPeerN) + (meshPeerN && meshQ ? " · " + (meshQ === "bt" ? T("jBt") : T("jWifi")) : "");
 }
+/* ---------- tampilan obrolan ala aplikasi chat: kepala ringkas, kotak ketik menempel di bawah, tombol ＋ berisi semua fitur ---------- */
+function chatListHTML(){
+  return CH.length ? CH.slice(-80).map(x => `<div class="cm ${x.me ? "me" : ""} ${x.t === "alert" ? "al" : ""}">${x.me ? "" : `<b>${esc(x.n || T("unnamed"))}${roleOf(x.f) ? " " + roleOf(x.f) : ""}</b>`}<div>${msgBody(x)}</div><small class="ct">${hm(x.ts)}</small></div>`).join("")
+    : `<p class="small cempty">${T("chatEmpty")}</p>`;
+}
+function chatStatusTxt(){
+  const s = [];
+  s.push(wsOK ? "🌐 " + T("jOn") : netWanted() ? "🌐 " + (navigator.onLine ? T("jWait") : T("jNoNet")) : "🌐 " + T("jOff"));
+  if (MESH) s.push("📡 " + (RB.mesh ? T("jPeers").replace("{n}", meshPeerN) : T("jOff")));
+  if (lsActive()) s.push("📍");
+  return s.join(" · ");
+}
 function chatHTML(){
   if (!RB.grp) return `<div class="tip">${T("meshNoGrp")}</div><button class="chip" data-act="cat" data-k="group">👨‍👩‍👧 ${T("qrT")}</button>`;
   if (!RB.grp.k) return `<div class="tip warn">${T("meshNoGrp")}</div>`;
-  let h = (MESH ? "" : `<div class="tip">${T("meshWeb")}</div>` + (/Android/i.test(navigator.userAgent) ? `<a class="updb" href="${SITE}/unduh/TalkItNow.apk" download>${T("updGet")}</a>` : "")) + jalurHTML();
-  h += lsBarHTML() + `<div class="qrbtns"><button class="b" data-act="callbtn">${T("callBtn")}</button><button class="b sec" data-act="radar">${T("posT")}</button></div>`;
-  h += `<details class="steps"><summary>ℹ️</summary><p class="small">${T("meshTip")}</p><p class="small">${T("meshKeep")}</p></details>`;
-  h += `<div class="qrbtns"><button class="b sec" data-act="mst" data-v="safe">${T("stSafeMe")}</button><button class="b sec" data-act="mst" data-v="lost">${T("stLostMe")}</button><button class="b sec" data-act="mloc">${T("sendLoc")}</button>` +
-    (isBoss(RB.me.id) ? `<button class="b" data-act="malert">${T("alertBtn")}</button>` : "") + `</div>`;
-  h += `<div class="chat">` + (CH.length ? CH.slice(-80).map(x => `<div class="cm ${x.me ? "me" : ""} ${x.t === "alert" ? "al" : ""}"><b>${x.me ? "" : esc(x.n || T("unnamed"))}${roleOf(x.f) ? " " + roleOf(x.f) : ""}</b> <small>${hm(x.ts)}</small><div>${msgBody(x)}</div>` +
-`</div>`).join("") : `<p class="small">${T("chatEmpty")}</p>`) + `</div>`;
-  h += `<div class="cin"><textarea id="chin" class="tin" rows="2" placeholder="${T("chatPh")}"></textarea><button class="b" data-act="msend">${T("send")}</button></div>`;
-  h += `<div class="cin2"><label class="b sec">${T("photo")}<input type="file" id="chimg" accept="image/*" hidden></label><button class="b ptt" id="ptt" type="button">${T("ptt")}</button></div>`;
-  h += `<label class="small"><input type="checkbox" id="jauto" ${RB.autoPlay !== false ? "checked" : ""}> ${T("autoPlay")}</label>`;
-  setTimeout(() => { jalurInfo(); const c = document.querySelector(".chat"); if (c && c.lastElementChild && c.lastElementChild.scrollIntoView) c.lastElementChild.scrollIntoView({block:"nearest"}); }, 0);
+  const n = RB.m.filter(x => x.pid).length + 1;
+  let h = `<div class="chathead"><div class="chtl" data-act="csheet"><b>${esc(RB.grp.name || T("chatTitle"))}</b><small id="chst">${T("qrInfo").replace("{n}", n)} · ${chatStatusTxt()}</small></div>` +
+    `<button class="hic" data-act="radar" title="${T("posT")}">🗺️</button><button class="hic" data-act="callbtn" title="${T("callBtn")}">📞</button></div>`;
+  if (!wsOK && !nearOn()) h += `<div class="tip warn small" data-act="csheet">${T("meshIdle")} <b>＋ → ${T("cJalur")}</b></div>`;
+  h += `<div class="chat" id="chatlist">${chatListHTML()}</div><div class="cpad"></div>`;
+  h += `<div id="csheet" ${sheetOpen ? "" : "hidden"}>${chatSheetHTML()}</div>`;
+  h += `<div class="composer" id="composer"><button class="cbtn" data-act="csheet" aria-label="＋">＋</button>` +
+    `<div class="cfield"><textarea id="chin" rows="1" placeholder="${T("chatPh")}">${esc(chatDraft)}</textarea>` +
+    `<label class="cin-cam" aria-label="${T("photo")}">📷<input type="file" id="chimg" accept="image/*" capture="environment" hidden></label></div>` +
+    `<button class="cbtn main" id="cmain" type="button" aria-label="mic">${chatDraft.trim() ? "➤" : "🎙️"}</button></div>` +
+    `<div class="recbar" id="recbar" hidden><button class="cbtn" data-act="reccancel">✕</button><span id="rectime">🔴 0:00</span><span class="small">${T("recTip")}</span><button class="cbtn main" data-act="recsend">➤</button></div>`;
+  setTimeout(() => { jalurInfo(); chatScroll(); }, 0);
   return h;
 }
+function chatSheetHTML(){
+  const it = (ic, lab, act, extra, cls) => `<button class="sit ${cls || ""}" data-act="${act}" ${extra || ""}><span class="sic">${ic}</span><span>${lab}</span></button>`;
+  let h = `<div class="sgrid2">` +
+    `<label class="sit"><span class="sic">🖼️</span><span>${T("cGal")}</span><input type="file" id="chimg2" accept="image/*" hidden></label>` +
+    it("📍", T("sendLoc").replace("📍 ", ""), "mloc") + it("✅", T("stSafeMe").replace("✅ ", ""), "mst", `data-v="safe"`) + it("🔴", T("stLostMe").replace("🔴 ", ""), "mst", `data-v="lost"`) +
+    (isBoss(RB.me.id) ? it("📢", T("alertBtn").replace("📢 ", ""), "malert", "", "red") : "") +
+    it("📞", T("callBtn").replace("📞 ", ""), "callbtn") + it("🗺️", T("posT").replace("🗺️ ", ""), "radar") + it("🪪", T("idsT"), "cat", `data-k="ids"`) + `</div>`;
+  h += `<h4>${T("cJalur")}</h4>` + jalurHTML() + lsBarHTML() + `<label class="small"><input type="checkbox" id="jauto" ${RB.autoPlay !== false ? "checked" : ""}> ${T("autoPlay")}</label>` +
+    `<details class="steps"><summary>ℹ️</summary><p class="small">${T("meshTip")}</p><p class="small">${T("meshKeep")}</p></details>` +
+    (MESH ? "" : `<div class="tip small">${T("meshWeb")}</div>`);
+  return h;
+}
+let chatDraft = "";
+function chatScroll(){ const c = $("#chatlist"); if (c && c.lastElementChild && c.lastElementChild.scrollIntoView) c.lastElementChild.scrollIntoView({block:"end"}); }
+function chatRefresh(){ const c = $("#chatlist"); if (!c) return; c.innerHTML = chatListHTML(); const s = $("#chst"); if (s) s.textContent = T("qrInfo").replace("{n}", RB.m.filter(x => x.pid).length + 1) + " · " + chatStatusTxt(); chatScroll(); }
+function mainBtn(){ const b = $("#cmain"), t = $("#chin"); if (b && t) b.textContent = t.value.trim() ? "➤" : "🎙️"; }
+document.addEventListener("input", e => { if (e.target.id === "chin"){ chatDraft = e.target.value; e.target.style.height = "auto"; e.target.style.height = Math.min(120, e.target.scrollHeight) + "px"; mainBtn(); } });
+/* tombol utama: ada teks → kirim; kosong → mikrofon (ketuk = mulai, ketuk lagi = kirim; tahan = bicara, lepas = kirim) */
+let recMode = "", recPressT = 0;
+document.addEventListener("pointerdown", e => {
+  if (!e.target.closest("#cmain")) return;
+  const t = $("#chin");
+  if (t && t.value.trim()) return;
+  e.preventDefault(); recPressT = Date.now(); recMode = "hold"; pttStart();
+});
+document.addEventListener("pointerup", e => {
+  if (e.target.closest("#cmain")){
+    const t = $("#chin");
+    if (t && t.value.trim()){ const v = t.value.trim(); t.value = ""; chatDraft = ""; t.style.height = "auto"; mainBtn(); meshSend("msg", v.slice(0, 1000)); return; }
+  }
+  if (recMode === "hold"){ if (Date.now() - recPressT > 600) pttStop(); else recMode = "tap"; }   // ditahan → lepas = kirim; diketuk → terus merekam sampai ➤ atau ✕
+});
+let sheetOpen = false;
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act, sh = $("#csheet");
+  if (a === "csheet"){ sheetOpen = !sheetOpen; if (sh) sh.hidden = !sheetOpen; return; }
+  if (a === "recsend"){ if (Date.now() - recPressT > 700) pttStop(); return; }
+  if (a === "reccancel"){ pttStop(true); return; }
+  if (sh && sh.contains(el) && ["mloc","mst","malert","callbtn","radar","cat"].includes(a)){ sheetOpen = false; sh.hidden = true; }
+});
+const recUI = on => { const c = $("#composer"), r = $("#recbar"); if (c) c.hidden = on; if (r) r.hidden = !on; };
+let recClock = null;
+function recShow(){ recUI(true); clearInterval(recClock); recClock = setInterval(() => { const s = Math.floor((Date.now() - recT0) / 1000), e = $("#rectime"); if (e) e.textContent = `🔴 ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }, 300); }
+function recHide(){ clearInterval(recClock); recUI(false); }
+
 function meshStart(){ if (!MESH || !hasGrpKey()) return; RB.mesh = true; saveRB(); try { MESH.start(RB.grp.gid, RB.me.id, RB.me.name || "", !!RB.lowPow); } catch(e){ try { MESH.start(RB.grp.gid, RB.me.id, RB.me.name || ""); } catch(e2){} } sentVer = -1; }
 setInterval(() => { if ((nearOn() || wsOK) && hasGrpKey() && isLead() && (RB.grp.ver || 0) > sentVer){ sentVer = RB.grp.ver || 0; meshSend("grp", groupRec()); } }, 4000);
 setInterval(() => { const t = Date.now() - 120000; Object.keys(PARTS).forEach(k => { if (PARTS[k].t < t) delete PARTS[k]; }); }, 60000);
@@ -4081,13 +4158,13 @@ document.addEventListener("click", e => {
 });
 
 /* ================= v25: TELEPON ROMBONGAN (internet, atau Wi‑Fi/hotspot yang sama tanpa internet) ================= */
-Object.assign(UI.id, {callHint:"Panggilan masuk bila aplikasi anggota terbuka atau sedang siaga (ada notifikasi «TalkItNow siaga rombongan»).", callBtn:"📞 Telepon anggota", callPick:"Pilih anggota yang ditelepon", callNoPid:"Belum ada anggota yang tersambung lewat kode QR.", callTel:"📱 telepon biasa", calling:"Memanggil {n}…", callIn:"📞 {n} menelepon", callAns:"✅ Angkat", callDec:"❌ Tolak", callEnd:"Tutup telepon",
+Object.assign(UI.id, {cJalur:"Jalur sambungan", cGal:"Galeri", recTip:"Ketuk ➤ untuk kirim, ✕ untuk batal", callHint:"Panggilan masuk bila aplikasi anggota terbuka atau sedang siaga (ada notifikasi «TalkItNow siaga rombongan»).", callBtn:"📞 Telepon anggota", callPick:"Pilih anggota yang ditelepon", callNoPid:"Belum ada anggota yang tersambung lewat kode QR.", callTel:"📱 telepon biasa", calling:"Memanggil {n}…", callIn:"📞 {n} menelepon", callAns:"✅ Angkat", callDec:"❌ Tolak", callEnd:"Tutup telepon",
  callMute:"🔇 Bisu", callUnmute:"🎙️ Bicara", callSpk:"🔊 Pengeras", callEar:"👂 Telinga", callBusy:"{n} sedang di telepon lain.", callNoAns:"Tidak dijawab.", callDeclined:"Panggilan ditolak.", callEnded:"Telepon selesai.", callFail:"Sambungan telepon gagal. Telepon butuh internet, atau Wi‑Fi/hotspot yang sama. Bila hanya lewat Bluetooth, pakai 🎙️ HT.",
  callNeed:"Nyalakan dulu salah satu jalur (Internet atau Sekitar) di menu Obrolan.", callConn:"Menyambungkan…"});
-Object.assign(UI.en, {callHint:"The call reaches the member if their app is open or on standby (notification «TalkItNow standby»).", callBtn:"📞 Call a member", callPick:"Choose who to call", callNoPid:"No member connected by QR code yet.", callTel:"📱 regular call", calling:"Calling {n}…", callIn:"📞 {n} is calling", callAns:"✅ Answer", callDec:"❌ Decline", callEnd:"Hang up",
+Object.assign(UI.en, {cJalur:"Connection routes", cGal:"Gallery", recTip:"Tap ➤ to send, ✕ to cancel", callHint:"The call reaches the member if their app is open or on standby (notification «TalkItNow standby»).", callBtn:"📞 Call a member", callPick:"Choose who to call", callNoPid:"No member connected by QR code yet.", callTel:"📱 regular call", calling:"Calling {n}…", callIn:"📞 {n} is calling", callAns:"✅ Answer", callDec:"❌ Decline", callEnd:"Hang up",
  callMute:"🔇 Mute", callUnmute:"🎙️ Unmute", callSpk:"🔊 Speaker", callEar:"👂 Earpiece", callBusy:"{n} is on another call.", callNoAns:"No answer.", callDeclined:"Call declined.", callEnded:"Call ended.", callFail:"The call couldn't connect. Calls need internet, or the same Wi‑Fi/hotspot. Over Bluetooth only, use 🎙️ walkie-talkie.",
  callNeed:"Turn on a route first (Internet or Nearby) in the Chat menu.", callConn:"Connecting…"});
-Object.assign(UI.ms, {callHint:"Panggilan sampai jika aplikasi ahli dibuka atau dalam mod siaga (ada pemberitahuan «TalkItNow siaga rombongan»).", callBtn:"📞 Telefon ahli", callPick:"Pilih ahli yang hendak ditelefon", callNoPid:"Belum ada ahli yang disambungkan melalui kod QR.", callTel:"📱 panggilan biasa", calling:"Memanggil {n}…", callIn:"📞 {n} menelefon", callAns:"✅ Jawab", callDec:"❌ Tolak", callEnd:"Tamatkan panggilan",
+Object.assign(UI.ms, {cJalur:"Laluan sambungan", cGal:"Galeri", recTip:"Ketik ➤ untuk hantar, ✕ untuk batal", callHint:"Panggilan sampai jika aplikasi ahli dibuka atau dalam mod siaga (ada pemberitahuan «TalkItNow siaga rombongan»).", callBtn:"📞 Telefon ahli", callPick:"Pilih ahli yang hendak ditelefon", callNoPid:"Belum ada ahli yang disambungkan melalui kod QR.", callTel:"📱 panggilan biasa", calling:"Memanggil {n}…", callIn:"📞 {n} menelefon", callAns:"✅ Jawab", callDec:"❌ Tolak", callEnd:"Tamatkan panggilan",
  callMute:"🔇 Senyap", callUnmute:"🎙️ Bercakap", callSpk:"🔊 Pembesar suara", callEar:"👂 Telinga", callBusy:"{n} sedang dalam panggilan lain.", callNoAns:"Tidak dijawab.", callDeclined:"Panggilan ditolak.", callEnded:"Panggilan tamat.", callFail:"Panggilan gagal disambungkan. Panggilan perlukan internet, atau Wi‑Fi/hotspot yang sama. Jika hanya Bluetooth, guna 🎙️ walkie-talkie.",
  callNeed:"Hidupkan dahulu satu laluan (Internet atau Berdekatan) dalam menu Sembang.", callConn:"Menyambung…"});
 const CALLN = window.TINCall || null;
