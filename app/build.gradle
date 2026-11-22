@@ -25,4 +25,10 @@ android {
 dependencies {
     implementation 'com.google.android.gms:play-services-nearby:19.3.0'
     implementation 'androidx.webkit:webkit:1.12.1'
+    // baca tulisan di foto (model diambil lewat layanan Google, APK tetap kecil) + terjemahan tanpa internet
+    implementation 'com.google.android.gms:play-services-mlkit-text-recognition:19.0.1'
+    implementation 'com.google.android.gms:play-services-mlkit-text-recognition-japanese:16.0.1'
+    implementation 'com.google.android.gms:play-services-mlkit-text-recognition-chinese:16.0.1'
+    implementation 'com.google.android.gms:play-services-mlkit-text-recognition-korean:16.0.1'
+    implementation 'com.google.mlkit:translate:17.0.3'
 }

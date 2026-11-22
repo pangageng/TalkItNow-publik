@@ -53,7 +53,7 @@ h3{font-size:17px;margin:20px 4px 8px}
 .chip.on{background:#1b1b1b;color:#fff}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .sg{border:0;border-radius:14px;background:var(--card);padding:12px 8px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.12);border-top:8px solid #999}
-.sg .k{font-size:34px;font-weight:800;line-height:1.2}
+.sg{position:relative;padding-top:44px!important}.sg .k{font-size:34px;font-weight:800;line-height:1.2;word-break:break-all}
 .sg .r{font-size:14px;color:var(--blu);font-weight:600}
 .sg .m{font-size:15px;font-weight:700;margin-top:2px}
 .g-red{border-top-color:var(--red)}.g-grn{border-top-color:var(--grn)}.g-blu{border-top-color:var(--blu)}.g-wc{border-top-color:#8e24aa}.g-shop{border-top-color:var(--yel)}
@@ -224,6 +224,9 @@ canvas{display:block;width:100%;height:52vh;touch-action:none}
 .jalur{background:#f1f5f4;border-radius:12px;padding:8px 10px;margin:8px 0}.jl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0}
 .cin2{display:flex;gap:8px;margin:6px 0}.cin2 .b{margin:0;flex:1;text-align:center}.ptt{flex:2!important;touch-action:none;user-select:none;-webkit-user-select:none}.ptt.rec{background:var(--red,#c62828);color:#fff}
 .cimg{max-width:100%;border-radius:10px;display:block;margin-top:4px}.cm audio{width:100%;margin-top:4px}
+.lens{position:relative;margin:8px 0;border-radius:12px;overflow:hidden}.lens img{width:100%;display:block}.lens .x{position:absolute;top:6px;right:6px}
+.lb{position:absolute;border:3px solid #FFD27A;border-radius:6px;box-shadow:0 0 0 2px rgba(0,0,0,.35)}.lb i{position:absolute;top:-12px;left:-12px;background:#FFD27A;color:#111;font-style:normal;font-weight:800;border-radius:50%;width:24px;height:24px;line-height:24px;text-align:center;font-size:14px}
+.lensit .ln{display:inline-block;background:#FFD27A;border-radius:50%;width:26px;height:26px;line-height:26px;text-align:center;font-size:14px;margin-right:4px}
 </style>
 </head>
 <body>
@@ -299,7 +302,7 @@ const UI = {
     searchPh:"Ketik kata… misal: toilet, paspor, lapar, kereta", sPlaces:"Menu / tahap terkait", sPhrases:"Kalimat yang bisa Anda pakai", sHear:"Pertanyaan yang mungkin Anda dengar", sWords:"Kata & rambu",
     sNone:"Belum ada yang cocok. Coba kata lain, misalnya: makan, sakit, polisi, hotel, bagasi.",
     taxi:"Tunjukkan ke sopir taksi atau polisi:",
-    foot:"Versi 22 · Contoh awal (prototipe). Alamat dan nomor telepon perlu diperiksa ulang secara berkala.",
+    foot:"Versi 23 · Contoh awal (prototipe). Alamat dan nomor telepon perlu diperiksa ulang secara berkala.",
     next:"Lanjutkan dengan kalimat:", advice:"Saran:", prev:"← Sebelumnya", minutes:"menit", duration:"Lama perjalanan",
     flowHint:"Setelah orang menjawab, aplikasi menyarankan kalimat berikutnya. Percakapan bisa terus disambung.",
     theyAgain:"Dia bertanya balik ke saya", qlist:"Daftar pertanyaan", theyAsk:"Dia bertanya:", chooseReply:"Pilih jawaban Anda, lalu tunjukkan ke dia:",
@@ -492,7 +495,7 @@ UI.ms = Object.assign({}, UI.id, {
   yourPhrases:"Ayat yang boleh anda guna", alsoUseful:"Juga berguna di peringkat ini", prevStage:"Peringkat sebelumnya", nextStage:"Peringkat seterusnya", doneAir:"Selesai, teruskan ke menu Kedutaan",
   searchPh:"Taip perkataan… contoh: tandas, pasport, lapar, kereta api", sPlaces:"Menu / peringkat berkaitan", sPhrases:"Ayat yang boleh anda guna", sHear:"Soalan yang mungkin anda dengar", sWords:"Perkataan & papan tanda",
   sNone:"Belum ada yang sepadan. Cuba perkataan lain, contohnya: makan, sakit, polis, hotel, bagasi.", taxi:"Tunjukkan kepada pemandu teksi atau polis:",
-  foot:"Versi 22 · Contoh awal (prototaip). Alamat dan nombor telefon perlu disemak semula dari semasa ke semasa.",
+  foot:"Versi 23 · Contoh awal (prototaip). Alamat dan nombor telefon perlu disemak semula dari semasa ke semasa.",
   next:"Teruskan dengan ayat:", advice:"Cadangan:", prev:"← Sebelumnya", minutes:"minit", duration:"Tempoh perjalanan",
   flowHint:"Selepas orang menjawab, aplikasi mencadangkan ayat seterusnya. Perbualan boleh diteruskan.",
   theyAgain:"Dia bertanya balik kepada saya", qlist:"Senarai soalan", theyAsk:"Dia bertanya:", chooseReply:"Pilih jawapan anda, kemudian tunjukkan kepadanya:",
@@ -521,7 +524,7 @@ UI.jv = Object.assign({}, UI.id, {
   taxi:"Tuduhna marang sopir taksi utawa polisi:", seeReplies:"Deleng pilihan wangsulan", handOver:"Wenehna layar marang lawan omong", qlist:"Dhaptar pitakon",
   fromT:"Aku saka negara / basaku", nowInT:"Saiki aku ana ing negara", langsHere:"Basa ing negara iki", tzHint:"Jam HP nuduhake panjenengan bisa uga ana ing",
   otherCountry:"Negara liyane (usulna)", uiDraft:"Tampilan basa Jawa isih draf. Tulisan sing durung dijarwakake nganggo basa Indonesia.",
-  foot:"Versi 22 · Conto wiwitan (prototipe)."
+  foot:"Versi 23 · Conto wiwitan (prototipe)."
 });
 UI.su = Object.assign({}, UI.id, {
   back:"← Balik", intro:"Pencet gambar nu cocog jeung kabutuh anjeun. Sadayana jalan TANPA internét.", show:"👉 Tuduhkeun ka jalma", close:"✕ Tutup", meaning:"Hartosna:",
@@ -894,7 +897,8 @@ function render(){
       h += `<h3>${M(LQG[g])}</h3>` + LQ.map((q,i) => q.g === g ? `<div class="ph"><div class="ja" lang="ja" style="font-size:22px">${q.ja}</div><div class="ro">${q.ro}</div><div class="mean">${M(q)}</div><div class="acts"><button class="b show" data-act="lq" data-i="${i}">${T("seeReplies")}</button></div></div>` : "").join("");
     });
   } else if (view === "signs"){
-    h += `<label class="b camb">${T("photoBtn")}<input type="file" accept="image/*" capture="environment" id="camIn" hidden></label>`;
+    if (window.TINLens) h += lensBtnHTML() + lensHTML();
+    h += `<label class="b camb${window.TINLens ? " sec" : ""}">${T("photoBtn")}<input type="file" accept="image/*" capture="environment" id="camIn" hidden></label>`;
     if (photoURL) h += `<div class="photo"><img src="${photoURL}" alt=""><button class="hbtn x" data-act="nophoto">✕</button></div><p class="small">${T("photoHelp")}</p>`;
     else h += `<p class="small">${T("tapBig")}</p>`;
     h += `<div class="chips"><button class="chip${signFilter==="all"?" on":""}" data-act="sf" data-g="all">${T("all")}</button>` +
@@ -2361,7 +2365,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "22";
+const APP_VER = "23";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -3942,6 +3946,75 @@ document.addEventListener("click", e => {
 });
 setTimeout(() => { if (RB.mesh && MESH && hasGrpKey()) meshStart(); netStart(); }, 800);
 setInterval(() => netStart(), 20000);
+
+/* ================= v23: FOTO PAPAN → LANGSUNG DITERJEMAHKAN (aplikasi Android) ================= */
+Object.assign(UI.id, {lensBtn:"📷 Foto papan — langsung diterjemahkan", lensWork:"Membaca tulisan di foto…", lensNone:"Tidak ada tulisan yang terbaca. Foto lebih dekat, tegak, dan terang.", lensErr:"Foto tidak bisa dibaca. Coba foto ulang.",
+ lensMt:"🤖 Terjemahan mesin, bisa keliru. Untuk hal penting, tunjukkan ke petugas.", lensDict:"✅ Arti dari kamus TalkItNow", lensNoModel:"Tulisan sudah terbaca, tapi paket terjemahan belum ada di ponsel. Unduh sekali saat ada internet, setelah itu bisa tanpa internet.",
+ lensGet:"⬇️ Unduh paket terjemahan (± 30 MB, sekali saja)", lensReady:"✓ Paket terjemahan siap dipakai tanpa internet", lensFail:"Gagal mengunduh. Sambungkan internet lalu coba lagi.", lensPrep:"⬇️ Siapkan terjemahan foto tanpa internet",
+ lensScript:"Huruf bahasa ini belum bisa dibaca otomatis. Pakai cara cocokkan bentuk di bawah.", lensOrig:"Tulisan", lensTr:"Artinya", lensMatch:"Cocokkan manual dengan daftar di bawah"});
+Object.assign(UI.en, {lensBtn:"📷 Photo a sign — translated instantly", lensWork:"Reading the text in the photo…", lensNone:"No text could be read. Shoot closer, straight on, and in good light.", lensErr:"Couldn't read the photo. Try again.",
+ lensMt:"🤖 Machine translation, may be wrong. For important matters, show it to staff.", lensDict:"✅ Meaning from the TalkItNow dictionary", lensNoModel:"The text was read, but the translation pack isn't on this phone yet. Download it once with internet; after that it works offline.",
+ lensGet:"⬇️ Download translation pack (± 30 MB, once)", lensReady:"✓ Translation pack ready for offline use", lensFail:"Download failed. Connect to the internet and try again.", lensPrep:"⬇️ Prepare offline photo translation",
+ lensScript:"This language's script can't be read automatically yet. Use the shape matching below.", lensOrig:"Text", lensTr:"Meaning", lensMatch:"Match manually with the list below"});
+Object.assign(UI.ms, {lensBtn:"📷 Foto papan — terus diterjemahkan", lensWork:"Membaca tulisan dalam foto…", lensNone:"Tiada tulisan yang terbaca. Ambil foto lebih dekat, lurus dan terang.", lensErr:"Foto tidak dapat dibaca. Cuba ambil semula.",
+ lensMt:"🤖 Terjemahan mesin, mungkin silap. Untuk perkara penting, tunjukkan kepada petugas.", lensDict:"✅ Maksud daripada kamus TalkItNow", lensNoModel:"Tulisan sudah dibaca, tetapi pakej terjemahan belum ada dalam telefon. Muat turun sekali semasa ada internet, selepas itu boleh tanpa internet.",
+ lensGet:"⬇️ Muat turun pakej terjemahan (± 30 MB, sekali sahaja)", lensReady:"✓ Pakej terjemahan sedia digunakan tanpa internet", lensFail:"Gagal memuat turun. Sambungkan internet dan cuba lagi.", lensPrep:"⬇️ Sediakan terjemahan foto tanpa internet",
+ lensScript:"Huruf bahasa ini belum boleh dibaca secara automatik. Gunakan cara padanan bentuk di bawah.", lensOrig:"Tulisan", lensTr:"Maksud", lensMatch:"Padankan secara manual dengan senarai di bawah"});
+const LENS = window.TINLens || null;
+/* huruf yang bisa dibaca otomatis: Latin, Jepang, Mandarin, Korea */
+const LENS_OK = ["ja","zh","ko","en","es","fr","de","ms","id","cy","jv","su","mad"];
+const lensTgt = () => ({jv:"id", su:"id", mad:"id"})[my] || my;
+let lensState = null; /* {id, url, st:"work"|"done", res} */
+function lensBtnHTML(){
+  return `<label class="b camb">${T("lensBtn")}<input type="file" accept="image/*" capture="environment" id="lensIn" hidden></label>`;
+}
+const normT = s => String(s || "").replace(/[\s・。、.!！]/g, "").toLowerCase();
+function lensDictHit(t){
+  const n = normT(t); if (!n) return null;
+  return SIGNS.find(s => normT(s.ja) === n) || null;
+}
+function lensHTML(){
+  const L = lensState; if (!L) return "";
+  if (!LENS_OK.includes(tl)) return `<div class="tip warn">${T("lensScript")}</div>`;
+  let h = `<div class="lens"><img src="${L.url}" alt="">`;
+  const r = L.res;
+  if (r && r.lines) h += r.lines.map((x, i) => x.w ? `<span class="lb" style="left:${x.x / r.W * 100}%;top:${x.y / r.H * 100}%;width:${x.w / r.W * 100}%;height:${x.h / r.H * 100}%"><i>${i + 1}</i></span>` : "").join("");
+  h += `<button class="hbtn x" data-act="lensx">✕</button></div>`;
+  if (L.st === "work") return h + `<div class="tip">⏳ ${T("lensWork")}</div>`;
+  if (!r || r.err) return h + `<div class="tip warn">${T("lensErr")}</div>`;
+  if (!r.lines.length) return h + `<div class="tip warn">${T("lensNone")}</div>`;
+  if (!r.model) h += `<div class="tip warn">${T("lensNoModel")}</div><button class="b wide" data-act="lensget">${T("lensGet")}</button>`;
+  h += r.lines.map((x, i) => { const d = lensDictHit(x.t);
+    return `<div class="ph lensit"><div class="ja" lang="${tl}"><b class="ln">${i + 1}</b> ${esc(x.t)} ${spk(x.t)}</div>` +
+      (d ? `<div class="mean">${T("lensDict")}: <b>${esc(M(d))}</b></div>` : "") +
+      (x.tr && !(d && normT(x.tr) === normT(M(d))) ? `<div class="mean">${d ? "🤖 " : ""}${esc(x.tr)}</div>` : "") + `</div>`; }).join("");
+  if (r.model) h += `<p class="small">${T("lensMt")}</p>`;
+  return h + `<p class="small">⬇️ ${T("lensMatch")}</p>`;
+}
+function lensRun(file){
+  const id = "L" + Date.now(), url = URL.createObjectURL(file);
+  lensState = {id, url, st:"work", res:null}; render();
+  if (!LENS_OK.includes(tl)) return;
+  const img = new Image(); img.onload = () => {
+    const k = Math.min(1, 1600 / Math.max(img.width, img.height)), cv = document.createElement("canvas");
+    cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k); cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    try { LENS.read(id, cv.toDataURL("image/jpeg", .85), tl, lensTgt()); } catch(e){ lensState.st = "done"; lensState.res = {err:1}; render(); }
+  };
+  img.onerror = () => { lensState.st = "done"; lensState.res = {err:1}; render(); };
+  img.src = url;
+}
+window.lensOut = (id, json) => {
+  if (!lensState || lensState.id !== id) return;
+  try { lensState.res = JSON.parse(json); } catch(e){ lensState.res = {err:1}; }
+  lensState.st = "done"; if (view === "signs") render();
+};
+window.lensReady = s => { toast(s === "fail" ? T("lensFail") : T("lensReady")); if (s !== "fail" && lensState && lensState.res && !lensState.res.model && view === "signs"){ /* ulangi terjemahan dengan paket baru */ } };
+document.addEventListener("change", e => { if (e.target.id === "lensIn" && e.target.files[0]){ const f = e.target.files[0]; e.target.value = ""; lensRun(f); } });
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  if (el.dataset.act === "lensx"){ if (lensState) URL.revokeObjectURL(lensState.url); lensState = null; render(); }
+  else if (el.dataset.act === "lensget"){ toast("⬇️ …"); try { LENS.prepare(tl, lensTgt()); } catch(x){} }
+});
 
 /* ================= v19: GESER PER KARTU + PERBARUI DARI APLIKASI ================= */
 Object.assign(UI.id, {dList:"☰ Tampilkan daftar", dDeck:"🃏 Geser per kartu", dPrev:"‹ Sebelumnya", dNext:"Berikutnya ›",

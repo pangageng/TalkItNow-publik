@@ -1,0 +1,129 @@
+package id.talkitnow.app;
+
+import android.app.Activity;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Rect;
+import android.util.Base64;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
+
+import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
+import com.google.mlkit.common.model.DownloadConditions;
+import com.google.mlkit.nl.translate.TranslateLanguage;
+import com.google.mlkit.nl.translate.Translation;
+import com.google.mlkit.nl.translate.Translator;
+import com.google.mlkit.nl.translate.TranslatorOptions;
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.Text;
+import com.google.mlkit.vision.text.TextRecognition;
+import com.google.mlkit.vision.text.TextRecognizer;
+import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions;
+import com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions;
+import com.google.mlkit.vision.text.korean.KoreanTextRecognizerOptions;
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Foto papan → tulisan terbaca (ML Kit, di dalam ponsel) → diterjemahkan ke Bahasa Saya (ML Kit Translate,
+ * tanpa internet setelah paket bahasa diunduh sekali). Hasil dikirim ke halaman lewat window.lensOut.
+ */
+public class Lens {
+    final Activity act;
+    final WebView web;
+
+    Lens(Activity a, WebView w) { act = a; web = w; }
+
+    static TextRecognizer recognizer(String src) {
+        switch (src) {
+            case "ja": return TextRecognition.getClient(new JapaneseTextRecognizerOptions.Builder().build());
+            case "zh": return TextRecognition.getClient(new ChineseTextRecognizerOptions.Builder().build());
+            case "ko": return TextRecognition.getClient(new KoreanTextRecognizerOptions.Builder().build());
+            default: return TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
+        }
+    }
+
+    static Translator translator(String src, String tgt) {
+        String s = TranslateLanguage.fromLanguageTag(src), t = TranslateLanguage.fromLanguageTag(tgt);
+        if (s == null || t == null || s.equals(t)) return null;
+        return Translation.getClient(new TranslatorOptions.Builder().setSourceLanguage(s).setTargetLanguage(t).build());
+    }
+
+    /** Membaca foto (dataURL) lalu menerjemahkan setiap bagian tulisan. */
+    @JavascriptInterface public void read(String id, String dataUrl, String src, String tgt) {
+        Bitmap bm;
+        try {
+            byte[] b = Base64.decode(dataUrl.substring(dataUrl.indexOf(',') + 1), Base64.DEFAULT);
+            bm = BitmapFactory.decodeByteArray(b, 0, b.length);
+        } catch (Exception e) { out(id, err("foto")); return; }
+        if (bm == null) { out(id, err("foto")); return; }
+        final int W = bm.getWidth(), H = bm.getHeight();
+        final boolean cjk = src.equals("ja") || src.equals("zh") || src.equals("ko");
+        recognizer(src).process(InputImage.fromBitmap(bm, 0))
+            .addOnFailureListener(e -> out(id, err("baca")))
+            .addOnSuccessListener(text -> {
+                List<String> parts = new ArrayList<>();
+                List<Rect> boxes = new ArrayList<>();
+                for (Text.TextBlock bl : text.getTextBlocks()) {
+                    String s = bl.getText().replace("\n", cjk ? "" : " ").trim();
+                    if (s.isEmpty()) continue;
+                    parts.add(s);
+                    boxes.add(bl.getBoundingBox());
+                }
+                Translator tr = translator(src, tgt);
+                if (parts.isEmpty() || tr == null) { out(id, result(parts, boxes, null, W, H, tr != null)); return; }
+                // tanpa internet: dipakai bila paket bahasa sudah ada; bila belum, kembalikan tulisan saja
+                tr.downloadModelIfNeeded(new DownloadConditions.Builder().build())
+                    .addOnFailureListener(e -> out(id, result(parts, boxes, null, W, H, false)))
+                    .addOnSuccessListener(v -> {
+                        List<Task<String>> jobs = new ArrayList<>();
+                        for (String p : parts) jobs.add(tr.translate(p));
+                        Tasks.whenAllComplete(jobs).addOnCompleteListener(all -> {
+                            List<String> res = new ArrayList<>();
+                            for (Task<String> j : jobs) res.add(j.isSuccessful() ? j.getResult() : "");
+                            out(id, result(parts, boxes, res, W, H, true));
+                        });
+                    });
+            });
+    }
+
+    /** Unduh paket terjemahan lebih dulu (butuh internet sekali), agar nanti bisa dipakai tanpa internet. */
+    @JavascriptInterface public void prepare(String src, String tgt) {
+        Translator tr = translator(src, tgt);
+        if (tr == null) { js("lensReady", "skip"); return; }
+        tr.downloadModelIfNeeded(new DownloadConditions.Builder().build())
+            .addOnSuccessListener(v -> js("lensReady", "ok"))
+            .addOnFailureListener(e -> js("lensReady", "fail"));
+    }
+
+    static String err(String why) { return "{\"err\":\"" + why + "\"}"; }
+
+    static String result(List<String> parts, List<Rect> boxes, List<String> tr, int W, int H, boolean model) {
+        try {
+            JSONArray a = new JSONArray();
+            for (int i = 0; i < parts.size(); i++) {
+                Rect r = boxes.get(i);
+                JSONObject o = new JSONObject().put("t", parts.get(i)).put("tr", tr == null ? "" : tr.get(i));
+                if (r != null) o.put("x", r.left).put("y", r.top).put("w", r.width()).put("h", r.height());
+                a.put(o);
+            }
+            return new JSONObject().put("lines", a).put("W", W).put("H", H).put("model", model).toString();
+        } catch (Exception e) { return err("hasil"); }
+    }
+
+    void out(String id, String json) { js2("lensOut", id, json); }
+
+    void js(String fn, String arg) {
+        web.post(() -> web.evaluateJavascript("window." + fn + "&&window." + fn + "(" + JSONObject.quote(arg) + ")", null));
+    }
+
+    void js2(String fn, String a, String b) {
+        web.post(() -> web.evaluateJavascript("window." + fn + "&&window." + fn + "(" + JSONObject.quote(a) + "," + JSONObject.quote(b) + ")", null));
+    }
+}
