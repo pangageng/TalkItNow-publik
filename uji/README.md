@@ -3,5 +3,6 @@
     npm install puppeteer-core
     node uji/obrolan.js      # ketik & kirim, ketuk/tahan mikrofon, geser batal, menu ＋, pesan masuk saat mengetik
     node uji/semua-menu.js   # semua menu terbuka tanpa galat
+    node uji/kartu-geser.js  # semua kartu kalimat berupa kartu geser, geser jari, tombol ‹ ›, mode daftar
 
 Jalankan sebelum setiap terbitan. Semua baris harus `true` / `ok`.

@@ -292,6 +292,15 @@ body.inchat #toast.show{bottom:96px}
 .composer,.recbar{box-sizing:border-box;width:100%}
 .vdur{font-weight:700;color:var(--pri);font-size:14px}.chat .cm audio{display:block;width:250px;max-width:62vw;height:44px}
 .composer.rec .cbtn.main{background:#e53935;transform:scale(1.12);transition:transform .1s}.composer.lock .cbtn.main{background:var(--pri);transform:none}
+/* ---- v33: kartu geser seragam ---- */
+.dk{margin:4px 0 16px}
+.deck{transition:height .2s ease;align-items:flex-start}
+.dfoot{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 2px}
+.dfoot .dots{margin:0}
+.dbtn{border:0;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.14);font-size:26px;line-height:1;color:var(--pri);font-weight:800}
+.dbtn:disabled{opacity:.3}
+.deckbar .dpos{font-size:14px;color:var(--mut);font-weight:700;background:#fff;border-radius:999px;padding:4px 10px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.dmode{font-size:13px!important;min-height:36px!important;padding:6px 12px!important}
 </style>
 </head>
 <body>
@@ -367,7 +376,7 @@ const UI = {
     searchPh:"Ketik kata… misal: toilet, paspor, lapar, kereta", sPlaces:"Menu / tahap terkait", sPhrases:"Kalimat yang bisa Anda pakai", sHear:"Pertanyaan yang mungkin Anda dengar", sWords:"Kata & rambu",
     sNone:"Belum ada yang cocok. Coba kata lain, misalnya: makan, sakit, polisi, hotel, bagasi.",
     taxi:"Tunjukkan ke sopir taksi atau polisi:",
-    foot:"Versi 32 · Contoh awal (prototipe). Alamat dan nomor telepon perlu diperiksa ulang secara berkala.",
+    foot:"TalkItNow versi {v} · Berfungsi tanpa internet · Nomor & alamat darurat diperbarui berkala — selalu utamakan petunjuk petugas setempat.",
     next:"Lanjutkan dengan kalimat:", advice:"Saran:", prev:"← Sebelumnya", minutes:"menit", duration:"Lama perjalanan",
     flowHint:"Setelah orang menjawab, aplikasi menyarankan kalimat berikutnya. Percakapan bisa terus disambung.",
     theyAgain:"Dia bertanya balik ke saya", qlist:"Daftar pertanyaan", theyAsk:"Dia bertanya:", chooseReply:"Pilih jawaban Anda, lalu tunjukkan ke dia:",
@@ -419,7 +428,7 @@ const UI = {
     searchPh:"Type a word… e.g. toilet, passport, hungry, train", sPlaces:"Related menus / stages", sPhrases:"Phrases you can use", sHear:"Questions you may hear", sWords:"Words & signs",
     sNone:"Nothing matched yet. Try another word, e.g. food, sick, police, hotel, baggage.",
     taxi:"Show this to a taxi driver or police officer:",
-    foot:"Version 15 · Early prototype. Addresses and phone numbers should be checked regularly.",
+    foot:"TalkItNow version {v} · Works offline · Emergency numbers & addresses are updated regularly — always follow local officials\u2019 instructions.",
     next:"Continue with:", advice:"Tip:", prev:"← Previous", minutes:"minutes", duration:"Travel time",
     flowHint:"After the person answers, the app suggests your next sentence. Keep the conversation going.",
     theyAgain:"They are asking me something", qlist:"Question list", theyAsk:"They are asking:", chooseReply:"Choose your answer, then show it to them:",
@@ -560,7 +569,7 @@ UI.ms = Object.assign({}, UI.id, {
   yourPhrases:"Ayat yang boleh anda guna", alsoUseful:"Juga berguna di peringkat ini", prevStage:"Peringkat sebelumnya", nextStage:"Peringkat seterusnya", doneAir:"Selesai, teruskan ke menu Kedutaan",
   searchPh:"Taip perkataan… contoh: tandas, pasport, lapar, kereta api", sPlaces:"Menu / peringkat berkaitan", sPhrases:"Ayat yang boleh anda guna", sHear:"Soalan yang mungkin anda dengar", sWords:"Perkataan & papan tanda",
   sNone:"Belum ada yang sepadan. Cuba perkataan lain, contohnya: makan, sakit, polis, hotel, bagasi.", taxi:"Tunjukkan kepada pemandu teksi atau polis:",
-  foot:"Versi 32 · Contoh awal (prototaip). Alamat dan nombor telefon perlu disemak semula dari semasa ke semasa.",
+  foot:"TalkItNow versi {v} · Berfungsi tanpa internet · Nombor & alamat kecemasan dikemas kini berkala — sentiasa ikut arahan petugas tempatan.",
   next:"Teruskan dengan ayat:", advice:"Cadangan:", prev:"← Sebelumnya", minutes:"minit", duration:"Tempoh perjalanan",
   flowHint:"Selepas orang menjawab, aplikasi mencadangkan ayat seterusnya. Perbualan boleh diteruskan.",
   theyAgain:"Dia bertanya balik kepada saya", qlist:"Senarai soalan", theyAsk:"Dia bertanya:", chooseReply:"Pilih jawapan anda, kemudian tunjukkan kepadanya:",
@@ -589,7 +598,7 @@ UI.jv = Object.assign({}, UI.id, {
   taxi:"Tuduhna marang sopir taksi utawa polisi:", seeReplies:"Deleng pilihan wangsulan", handOver:"Wenehna layar marang lawan omong", qlist:"Dhaptar pitakon",
   fromT:"Aku saka negara / basaku", nowInT:"Saiki aku ana ing negara", langsHere:"Basa ing negara iki", tzHint:"Jam HP nuduhake panjenengan bisa uga ana ing",
   otherCountry:"Negara liyane (usulna)", uiDraft:"Tampilan basa Jawa isih draf. Tulisan sing durung dijarwakake nganggo basa Indonesia.",
-  foot:"Versi 32 · Conto wiwitan (prototipe)."
+  foot:"TalkItNow vérsi {v} · Saged dipun-ginakaken tanpa internet."
 });
 UI.su = Object.assign({}, UI.id, {
   back:"← Balik", intro:"Pencet gambar nu cocog jeung kabutuh anjeun. Sadayana jalan TANPA internét.", show:"👉 Tuduhkeun ka jalma", close:"✕ Tutup", meaning:"Hartosna:",
@@ -599,7 +608,7 @@ UI.su = Object.assign({}, UI.id, {
   taxi:"Tuduhkeun ka supir taksi atanapi pulisi:", seeReplies:"Tingali pilihan waleran", handOver:"Pasihkeun layar ka lawan nyarios", qlist:"Daptar patarosan",
   fromT:"Abdi ti nagara / basa abdi", nowInT:"Ayeuna abdi aya di nagara", langsHere:"Basa di nagara ieu", tzHint:"Jam HP nuduhkeun anjeun panginten aya di",
   otherCountry:"Nagara séjén (usulkeun)", uiDraft:"Tampilan basa Sunda masih draf. Téks nu can ditarjamahkeun nganggo basa Indonésia.",
-  foot:"Vérsi 15 · Conto awal (prototipe)."
+  foot:"TalkItNow vérsi {v} · Tiasa dianggo tanpa internét."
 });
 UI.zh = Object.assign({}, UI.en, {
   back:"← 返回", intro:"点击符合您需要的图片。全部功能无需网络。", show:"👉 给对方看", close:"✕ 关闭", meaning:"意思：",
@@ -609,7 +618,7 @@ UI.zh = Object.assign({}, UI.en, {
   taxi:"给出租车司机或警察看：", seeReplies:"查看回答选项", handOver:"把屏幕交给对方", qlist:"问题列表",
   fromT:"我来自 / 我的语言", nowInT:"我现在所在的国家", langsHere:"该国使用的语言", tzHint:"根据手机时间，您可能在",
   otherCountry:"其他国家（建议）", uiDraft:"中文界面仍是草稿。尚未翻译的内容以英文显示。",
-  foot:"版本 15 · 早期原型。"
+  foot:"TalkItNow 版本 {v} · 无需网络即可使用。"
 });
 /* bahasa cadangan untuk arti kalimat: Jawa, Sunda, Melayu → Indonesia; Mandarin → Inggris */
 const MFB = {ms:"id", jv:"id", su:"id", zh:"en", en:"en", id:"id"};
@@ -933,7 +942,7 @@ function render(){
       CATS.filter(catVisible).filter(c => c.k !== "lang").map(c => c.k === "lang"
         ? `<button class="tile lang" data-act="golang"><span class="ic">⚙️</span><span>${M(c)}</span></button>`
         : `<button class="tile ${c.cls||""}" data-act="cat" data-k="${c.k}"><span class="ic">${c.ic}</span><span>${M(c)}</span></button>`).join("") +
-      `</div>${typeof updHTML === "function" ? updHTML() : ""}<p class="foot">${T("foot")}</p>`;
+      `</div>${typeof updHTML === "function" ? updHTML() : ""}<p class="foot">${T("foot").replace("{v}", APP_VER)}</p>`;
     window.scrollTo(0,0); return;
   }
   const c = CATS.find(x => x.k === view);
@@ -2433,7 +2442,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "32";
+const APP_VER = "33";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -4814,26 +4823,56 @@ Object.assign(UI.ms, {updPct:"⬇️ Memuat turun kemas kini… {p}%", updInst:"
 
 /* ---------- geser per kartu (seperti geser foto Instagram), bisa diganti ke daftar ---------- */
 let deckOn = true; try { deckOn = localStorage.getItem("bt_deck") !== "0"; } catch(e){}
-function deckWrap(cards){
-  if (cards.length < 2) return cards.join("");
-  const sw = `<button class="chip" data-act="dmode">${deckOn ? T("dList") : T("dDeck")}</button>`;
-  if (!deckOn) return `<div class="deckbar"><span></span>${sw}</div>` + cards.join("");
-  const n = cards.length;
-  return `<div class="deckbar"><span class="dpos" id="dpos">1 / ${n}</span>${sw}</div><div class="deck" id="deck">${cards.join("")}</div>` +
-    `<div class="dots" id="dots">${cards.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` +
-    `<div class="dnav"><button class="b sec" data-act="dgo" data-d="-1">${T("dPrev")}</button><button class="b sec" data-act="dgo" data-d="1">${T("dNext")}</button></div>`;
+/* Kartu geser SERAGAM di semua menu: setiap rangkaian kartu kalimat (≥2) otomatis jadi kartu geser,
+   per bagian (mis. Pagi / Siang / Malam), dengan penanda 3/12, titik posisi, tombol Sebelumnya/Berikutnya.
+   Tinggi wadah mengikuti kartu yang sedang tampil (tidak ada ruang kosong). */
+function deckWrap(cards){ return cards.join(""); }
+const DECK_SKIP = ["ids", "group", "chat", "usul", "lang", "home"];
+function deckifyAll(){
+  const app = $("#app"); if (!app || DECK_SKIP.includes(view)) return;
+  const runs = [];
+  app.querySelectorAll(".ph").forEach(c => {
+    if (c.closest(".deck") || c.closest("#ov") || c.matches(".docit,.lensit,.monit")) return;
+    const prev = c.previousElementSibling;
+    if (prev && prev.classList.contains("ph") && runs.length && runs[runs.length - 1].includes(prev)) runs[runs.length - 1].push(c);
+    else runs.push([c]);
+  });
+  let first = true;
+  runs.filter(r => r.length >= 2).forEach(r => {
+    const sw = first ? `<button class="chip dmode" data-act="dmode">${deckOn ? T("dList") : T("dDeck")}</button>` : "";
+    if (!deckOn){ if (first){ const bar = document.createElement("div"); bar.className = "deckbar"; bar.innerHTML = `<span></span>${sw}`; r[0].before(bar); } first = false; return; }
+    const wrap = document.createElement("div"); wrap.className = "dk";
+    wrap.innerHTML = `<div class="deckbar"><span class="dpos">1 / ${r.length}</span>${sw}</div><div class="deck"></div>` +
+      `<div class="dfoot"><button class="dbtn" data-act="dgo" data-d="-1" aria-label="${T("dPrev")}">‹</button><div class="dots">${r.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div><button class="dbtn" data-act="dgo" data-d="1" aria-label="${T("dNext")}">›</button></div>`;
+    r[0].before(wrap);
+    const d = wrap.querySelector(".deck"); r.forEach(c => d.appendChild(c));
+    first = false;
+    requestAnimationFrame(() => deckFit(d));
+  });
 }
 const deckIdx = d => Math.round(d.scrollLeft / Math.max(1, d.clientWidth + 12));
-document.addEventListener("scroll", e => {
-  const d = e.target; if (!d || d.id !== "deck") return;
-  const i = deckIdx(d), n = d.children.length, p = $("#dpos"); if (p) p.textContent = `${i + 1} / ${n}`;
-  document.querySelectorAll("#dots i").forEach((x, k) => x.className = k === i ? "on" : "");
-}, true);
+function deckFit(d){ const c = d.children[deckIdx(d)]; if (c) d.style.height = (c.offsetHeight + 8) + "px"; }
+function deckSync(d){
+  const k = d.closest(".dk"); if (!k) return;
+  const i = deckIdx(d), n = d.children.length;
+  k.querySelector(".dpos").textContent = `${i + 1} / ${n}`;
+  k.querySelectorAll(".dots i").forEach((x, j) => x.className = j === i ? "on" : "");
+  const b = k.querySelectorAll(".dbtn"); if (b.length){ b[0].disabled = i === 0; b[1].disabled = i === n - 1; }
+  deckFit(d);
+}
+let deckT = null;
+document.addEventListener("scroll", e => { const d = e.target; if (!d || !d.classList || !d.classList.contains("deck")) return; clearTimeout(deckT); deckT = setTimeout(() => deckSync(d), 60); }, true);
+window.addEventListener("resize", () => document.querySelectorAll(".deck").forEach(deckFit));
+/* isi kartu berubah (mis. pilihan jawaban dibuka) → tinggi wadah menyesuaikan */
+document.addEventListener("click", e => { const d = e.target.closest && e.target.closest(".deck"); if (d){ setTimeout(() => deckFit(d), 60); setTimeout(() => deckFit(d), 400); } });
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   if (el.dataset.act === "dmode"){ deckOn = !deckOn; try { localStorage.setItem("bt_deck", deckOn ? "1" : "0"); } catch(x){} render(); }
-  else if (el.dataset.act === "dgo"){ const d = $("#deck"); if (!d) return; const i = Math.min(d.children.length - 1, Math.max(0, deckIdx(d) + (+el.dataset.d))); d.scrollTo({left:i * (d.clientWidth + 12), behavior:"smooth"}); }
+  else if (el.dataset.act === "dgo"){ const d = el.closest(".dk") && el.closest(".dk").querySelector(".deck"); if (!d) return; const i = Math.min(d.children.length - 1, Math.max(0, deckIdx(d) + (+el.dataset.d))); d.scrollTo({left:i * (d.clientWidth + 12), behavior:"smooth"}); }
 });
+/* semua halaman: kartu geser dipasang setelah halaman digambar */
+(function(){ const r0 = render; render = function(){ r0.apply(this, arguments); try { deckifyAll(); } catch(e){} }; })();
+
 
 /* ---------- pembaruan ---------- */
 const SITE = "https://talkitnow.pangageng.workers.dev";
