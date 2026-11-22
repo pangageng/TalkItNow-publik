@@ -276,6 +276,9 @@ pre.trip{white-space:pre-wrap;background:#fff;border-radius:14px;padding:12px;fo
 #csheet h4{margin:16px 2px 6px;font-size:15px;color:var(--mut)}
 .sgrid2{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px}.sit{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;font-weight:600;text-align:center;cursor:pointer;padding:0}
 .sic{width:58px;height:58px;border-radius:50%;background:#eaf5f3;display:flex;align-items:center;justify-content:center;font-size:27px}.sit.red .sic{background:#fdecea}
+.trn{font-size:12.5px;color:var(--mut);margin-top:4px}.lnk{border:0;background:none;color:var(--pri);font-weight:700;padding:0;font-size:12.5px;text-decoration:underline}
+#monfloat{position:fixed;top:70px;left:0;right:0;z-index:8;max-width:680px;margin:0 auto;padding:0 10px}.monbar{background:#4a148c;color:#fff;border-radius:14px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;box-shadow:0 3px 12px rgba(0,0,0,.25)}
+.monit .cimg{max-width:70%}
 </style>
 </head>
 <body>
@@ -351,7 +354,7 @@ const UI = {
     searchPh:"Ketik kata… misal: toilet, paspor, lapar, kereta", sPlaces:"Menu / tahap terkait", sPhrases:"Kalimat yang bisa Anda pakai", sHear:"Pertanyaan yang mungkin Anda dengar", sWords:"Kata & rambu",
     sNone:"Belum ada yang cocok. Coba kata lain, misalnya: makan, sakit, polisi, hotel, bagasi.",
     taxi:"Tunjukkan ke sopir taksi atau polisi:",
-    foot:"Versi 29 · Contoh awal (prototipe). Alamat dan nomor telepon perlu diperiksa ulang secara berkala.",
+    foot:"Versi 30 · Contoh awal (prototipe). Alamat dan nomor telepon perlu diperiksa ulang secara berkala.",
     next:"Lanjutkan dengan kalimat:", advice:"Saran:", prev:"← Sebelumnya", minutes:"menit", duration:"Lama perjalanan",
     flowHint:"Setelah orang menjawab, aplikasi menyarankan kalimat berikutnya. Percakapan bisa terus disambung.",
     theyAgain:"Dia bertanya balik ke saya", qlist:"Daftar pertanyaan", theyAsk:"Dia bertanya:", chooseReply:"Pilih jawaban Anda, lalu tunjukkan ke dia:",
@@ -544,7 +547,7 @@ UI.ms = Object.assign({}, UI.id, {
   yourPhrases:"Ayat yang boleh anda guna", alsoUseful:"Juga berguna di peringkat ini", prevStage:"Peringkat sebelumnya", nextStage:"Peringkat seterusnya", doneAir:"Selesai, teruskan ke menu Kedutaan",
   searchPh:"Taip perkataan… contoh: tandas, pasport, lapar, kereta api", sPlaces:"Menu / peringkat berkaitan", sPhrases:"Ayat yang boleh anda guna", sHear:"Soalan yang mungkin anda dengar", sWords:"Perkataan & papan tanda",
   sNone:"Belum ada yang sepadan. Cuba perkataan lain, contohnya: makan, sakit, polis, hotel, bagasi.", taxi:"Tunjukkan kepada pemandu teksi atau polis:",
-  foot:"Versi 29 · Contoh awal (prototaip). Alamat dan nombor telefon perlu disemak semula dari semasa ke semasa.",
+  foot:"Versi 30 · Contoh awal (prototaip). Alamat dan nombor telefon perlu disemak semula dari semasa ke semasa.",
   next:"Teruskan dengan ayat:", advice:"Cadangan:", prev:"← Sebelumnya", minutes:"minit", duration:"Tempoh perjalanan",
   flowHint:"Selepas orang menjawab, aplikasi mencadangkan ayat seterusnya. Perbualan boleh diteruskan.",
   theyAgain:"Dia bertanya balik kepada saya", qlist:"Senarai soalan", theyAsk:"Dia bertanya:", chooseReply:"Pilih jawapan anda, kemudian tunjukkan kepadanya:",
@@ -573,7 +576,7 @@ UI.jv = Object.assign({}, UI.id, {
   taxi:"Tuduhna marang sopir taksi utawa polisi:", seeReplies:"Deleng pilihan wangsulan", handOver:"Wenehna layar marang lawan omong", qlist:"Dhaptar pitakon",
   fromT:"Aku saka negara / basaku", nowInT:"Saiki aku ana ing negara", langsHere:"Basa ing negara iki", tzHint:"Jam HP nuduhake panjenengan bisa uga ana ing",
   otherCountry:"Negara liyane (usulna)", uiDraft:"Tampilan basa Jawa isih draf. Tulisan sing durung dijarwakake nganggo basa Indonesia.",
-  foot:"Versi 29 · Conto wiwitan (prototipe)."
+  foot:"Versi 30 · Conto wiwitan (prototipe)."
 });
 UI.su = Object.assign({}, UI.id, {
   back:"← Balik", intro:"Pencet gambar nu cocog jeung kabutuh anjeun. Sadayana jalan TANPA internét.", show:"👉 Tuduhkeun ka jalma", close:"✕ Tutup", meaning:"Hartosna:",
@@ -2416,7 +2419,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "29";
+const APP_VER = "30";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -3623,7 +3626,7 @@ const isLead = () => !!RB.grp && RB.grp.lid === RB.me.id;
 const isAdm = () => !!RB.grp && (RB.grp.adm || []).includes(RB.me.id);
 const bumpG = () => { if (RB.grp) RB.grp.ver = (RB.grp.ver || 0) + 1; };
 const roleOf = pid => !RB.grp || !pid ? "" : pid === RB.grp.lid ? T("roleLead") : (RB.grp.adm || []).includes(pid) ? T("roleAdm") : "";
-const groupRec = () => ({v:1, t:"g", g:RB.grp.gid, l:RB.grp.lid, ad:RB.grp.adm || [], ver:RB.grp.ver || 0, k:RB.grp.k || "", ls:RB.grp.ls ? 1 : 0, n:RB.grp.name, an:RB.grp.ann || "", pl:RB.grp.plan.map(x => [x.p, x.a, x.t]), m:RB.grp.meet ? [RB.grp.meet.lat, RB.grp.meet.lon, RB.grp.meet.name || ""] : 0,
+const groupRec = () => ({v:1, t:"g", g:RB.grp.gid, l:RB.grp.lid, ad:RB.grp.adm || [], ver:RB.grp.ver || 0, k:RB.grp.k || "", ls:RB.grp.ls ? 1 : 0, mon:RB.grp.mon ? 1 : 0, n:RB.grp.name, an:RB.grp.ann || "", pl:RB.grp.plan.map(x => [x.p, x.a, x.t]), m:RB.grp.meet ? [RB.grp.meet.lat, RB.grp.meet.lon, RB.grp.meet.name || ""] : 0,
   pp:[meRec()].concat(RB.m.filter(x => x.pid).map(x => [x.pid, x.name || "", x.phone || "", x.age || "", x.note || ""]))});
 /* ---------- gambar kode QR (berganti otomatis bila beberapa bagian) ---------- */
 let qrTimer = null;
@@ -3700,10 +3703,10 @@ function applyQR(o){
   if (o.t === "p"){ const x = upsertPerson(o.p); if (isLead()) bumpG(); saveRB(); closeShow(); applyLang(); view = "group"; render(); if (x) toast(T("qrAdded").replace("{p}", x.name || T("unnamed"))); return; }
   if (o.t === "g"){
     if (RB.grp && RB.grp.gid === o.g && (o.ver || 0) < (RB.grp.ver || 0)){ toast(T("oldCode")); stopScan(); closeShow(); return; }
-    RB.grp = {gid:o.g, k:o.k || (RB.grp && RB.grp.gid === o.g ? RB.grp.k : "") || "", ls:o.ls ? 1 : 0, lid:o.l, adm:o.ad || [], ver:o.ver || 0, name:o.n || "", ann:o.an || "", plan:(o.pl || []).map(a => ({p:a[0], a:a[1], t:a[2]})), meet:o.m ? {lat:o.m[0], lon:o.m[1], name:o.m[2]} : null, by:((o.pp || []).find(r => r[0] === o.l) || [])[1] || ""};
+    RB.grp = {gid:o.g, k:o.k || (RB.grp && RB.grp.gid === o.g ? RB.grp.k : "") || "", ls:o.ls ? 1 : 0, mon:o.mon ? 1 : 0, lid:o.l, adm:o.ad || [], ver:o.ver || 0, name:o.n || "", ann:o.an || "", plan:(o.pl || []).map(a => ({p:a[0], a:a[1], t:a[2]})), meet:o.m ? {lat:o.m[0], lon:o.m[1], name:o.m[2]} : null, by:((o.pp || []).find(r => r[0] === o.l) || [])[1] || ""};
     (o.pp || []).forEach(upsertPerson);
     if (RB.grp.meet) RB.pt = {lat:RB.grp.meet.lat, lon:RB.grp.meet.lon, name:RB.grp.meet.name || T("meetT").replace("📍 ",""), t:Date.now()};
-    saveRB(); closeShow(); applyLang(); view = "group"; render(); toast(T("qrJoined").replace("{g}", RB.grp.name)); setTimeout(lsConsent, 300); return;
+    saveRB(); closeShow(); applyLang(); view = "group"; render(); toast(T("qrJoined").replace("{g}", RB.grp.name)); setTimeout(() => { lsConsent(); monConsent(); }, 300); return;
   }
   toast(T("qrBad"));
 }
@@ -3717,14 +3720,14 @@ function qrSectionHTML(){
     (g && isLead() ? `<button class="b sec" data-act="qrplan">${T("qrPlanEdit")}</button><button class="b sec" data-act="admset">${T("admSet")}</button><button class="b sec" data-act="handover">${T("handT")}</button>` : "") +
     (g && !isLead() ? `<button class="b ${isAdm() ? "" : "sec"}" data-act="takeover">${T("takeT")}</button>` : "") + `</div>`;
   h += `<details class="steps"><summary>❓ ${uiId() ? "Caranya" : "How to"}</summary><div class="tip">${T("qrSteps")}</div><div class="tip">${T("qrStuck")}</div><p class="small">ℹ️ ${T("qrLimit")}</p></details>`;
-  if (g) h += lsBarHTML() + `<button class="b wide" data-act="radar">${T("posT")}</button>`;
+  if (g) h += lsBarHTML() + monStatusHTML() + `<button class="b wide" data-act="radar">${T("posT")}</button>` + (isBoss(RB.me.id) && g.mon ? `<button class="b wide" data-act="monopen">${T("monT")}</button>` : "");
   if (g) h += `<p><button class="b sec" data-act="qrleave">${T("qrLeave")}</button></p>`;
   return h;
 }
 /* ---------- rencana perjalanan (diisi ketua) ---------- */
 let planDraft = null;
 function openPlan(){
-  if (!RB.grp) RB.grp = {gid:Math.random().toString(36).slice(2, 8), lid:RB.me.id, adm:[], ver:0, ls:1, k:b64u(crypto.getRandomValues(new Uint8Array(16))), name:"", plan:[], meet:null, by:RB.me.name || ""};
+  if (!RB.grp) RB.grp = {gid:Math.random().toString(36).slice(2, 8), lid:RB.me.id, adm:[], ver:0, ls:1, mon:1, k:b64u(crypto.getRandomValues(new Uint8Array(16))), name:"", plan:[], meet:null, by:RB.me.name || ""};
   planDraft = JSON.parse(JSON.stringify(RB.grp));
   drawPlan();
 }
@@ -3735,13 +3738,13 @@ function drawPlan(){
       <textarea class="tin pp" data-i="${i}" data-f="a" placeholder="${T("planAddr")}">${esc(x.a || "")}</textarea>
       <input class="tin1 pp" data-i="${i}" data-f="t" placeholder="${T("planTime")}" value="${esc(x.t || "")}"><button class="b sec" data-act="plandel" data-i="${i}">🗑️</button></div>`).join("") +
     `<button class="b sec" data-act="planadd">${T("planAdd")}</button><h3>${T("annT")}</h3><textarea id="gann" class="tin" placeholder="${T("annPh")}">${esc(d.ann || "")}</textarea>
-    <label class="small lsopt"><input type="checkbox" id="gls" ${d.ls ? "checked" : ""}> ${T("lsOpt")}</label>
+    <label class="small lsopt"><input type="checkbox" id="gls" ${d.ls ? "checked" : ""}> ${T("lsOpt")}</label><label class="small lsopt"><input type="checkbox" id="gmon" ${d.mon ? "checked" : ""}> ${T("monOpt")}</label>
     <h3>${T("meetT")}</h3><div class="small">${d.meet ? `📌 ${d.meet.lat.toFixed(5)}, ${d.meet.lon.toFixed(5)}` : T("meetNone")}</div><button class="b sec" data-act="planmeet">${T("meetUse")}</button>
     <button class="b wide" data-act="plansave">${T("rbSave")}</button>`);
 }
 function readPlan(){
   if (!planDraft) return;
-  if ($("#gname")) planDraft.name = $("#gname").value.trim(); if ($("#gann")) planDraft.ann = $("#gann").value.trim(); if ($("#gls")) planDraft.ls = $("#gls").checked ? 1 : 0;
+  if ($("#gname")) planDraft.name = $("#gname").value.trim(); if ($("#gann")) planDraft.ann = $("#gann").value.trim(); if ($("#gls")) planDraft.ls = $("#gls").checked ? 1 : 0; if ($("#gmon")) planDraft.mon = $("#gmon").checked ? 1 : 0;
   document.querySelectorAll("#ov .pp").forEach(el => { planDraft.plan[+el.dataset.i][el.dataset.f] = el.value.trim(); });
 }
 const annHTML = () => RB.grp && RB.grp.ann ? `<div class="tip warn">${T("annT")}: ${esc(RB.grp.ann).replace(/\n/g,"<br>")}</div>` : "";
@@ -3862,9 +3865,9 @@ function pushLine(line){
   if (wsOK) try { WS.send(line); } catch(e){}
 }
 async function meshSend(t, d){
-  if (!hasGrpKey() || (!nearOn() && !wsOK)) { if (t !== "grp" && t !== "pos") toast(T("meshIdle")); return; }
-  const o = {f:RB.me.id, n:RB.me.name || "", ts:Date.now(), t, d}, id = Math.random().toString(36).slice(2, 12);
-  SEEN.add(id); if (t !== "grp" && t !== "call" && t !== "pos"){ CH.push(Object.assign({id, me:1}, o)); saveCH(); }
+  if (!hasGrpKey() || (!nearOn() && !wsOK)) { if (!["grp","pos","mon","monr"].includes(t)) toast(T("meshIdle")); return; }
+  const o = {f:RB.me.id, n:RB.me.name || "", ts:Date.now(), t, d, lg:typeof trSrc === "function" ? trSrc() : my}, id = Math.random().toString(36).slice(2, 12);
+  SEEN.add(id); if (!["grp","call","pos","mon","monr"].includes(t)){ CH.push(Object.assign({id, me:1}, o)); saveCH(); }
   if (view === "chat") chatRefresh();
   let body; try { body = await enc(o); } catch(e){ return; }
   const gid = RB.grp.gid;
@@ -3895,9 +3898,12 @@ window.meshIn = async (line, src) => {
   if (o.t === "grp"){ const g = o.d; if (g.ver > (RB.grp.ver || 0) && g.l === o.f && (known || (g.pp || []).some(r => r[0] === RB.me.id))){ mergeGroup(g); toast(T("newVer")); if (["group","trip","chat"].includes(view)) render(); } return; }
   if (!known) return;
   if (o.t === "call"){ if (typeof callIn === "function") callIn(o); return; }
+  if (o.t === "mon"){ monIn(o); return; }
+  if (o.t === "monr"){ monResIn(o); return; }
   const m = memOf(o.f);
   if (o.t === "pos"){ if (m){ m.loc = {lat:o.d[0], lon:o.d[1], acc:o.d[2], t:o.ts}; m.locoff = 0; saveRB(); if (document.getElementById("radar")) drawRadar(); } return; }
   if (o.t === "st" && o.d === "locoff" && m){ m.locoff = o.ts; saveRB(); }
+  if (o.t === "st" && (o.d === "monok" || o.d === "monoff") && m){ m.monok = o.d === "monok"; saveRB(); }
   if (o.t === "st" && m){ if (o.d === "safe"){ m.st = "with"; m.t = 0; } else if (o.d === "lost"){ m.st = "lost"; m.t = o.ts; } else if (o.d === "off") m.off = o.ts; if (o.d !== "off") m.off = 0; saveRB(); }
   if (o.t === "loc" && m){ m.loc = {lat:o.d[0], lon:o.d[1], acc:o.d[2], t:o.ts}; saveRB(); }
   if (o.t === "alert" && !isBoss(o.f)) return;
@@ -3911,18 +3917,19 @@ window.meshIn = async (line, src) => {
 };
 function mergeGroup(o){
   const gid = RB.grp && RB.grp.gid, key = RB.grp && RB.grp.k;
-  RB.grp = {gid:o.g, k:o.k || (gid === o.g ? key : ""), ls:o.ls ? 1 : 0, lid:o.l, adm:o.ad || [], ver:o.ver || 0, name:o.n || "", ann:o.an || "", plan:(o.pl || []).map(a => ({p:a[0], a:a[1], t:a[2]})), meet:o.m ? {lat:o.m[0], lon:o.m[1], name:o.m[2]} : null, by:((o.pp || []).find(r => r[0] === o.l) || [])[1] || ""};
+  RB.grp = {gid:o.g, k:o.k || (gid === o.g ? key : ""), ls:o.ls ? 1 : 0, mon:o.mon ? 1 : 0, lid:o.l, adm:o.ad || [], ver:o.ver || 0, name:o.n || "", ann:o.an || "", plan:(o.pl || []).map(a => ({p:a[0], a:a[1], t:a[2]})), meet:o.m ? {lat:o.m[0], lon:o.m[1], name:o.m[2]} : null, by:((o.pp || []).find(r => r[0] === o.l) || [])[1] || ""};
   (o.pp || []).forEach(upsertPerson);
   if (RB.grp.meet) RB.pt = {lat:RB.grp.meet.lat, lon:RB.grp.meet.lon, name:RB.grp.meet.name || T("meetT").replace("📍 ",""), t:Date.now()};
   saveRB(); sentVer = RB.grp.ver;
-  setTimeout(lsConsent, 300);
+  setTimeout(() => { lsConsent(); monConsent(); }, 300);
 }
 function beep(f, s){ try { const a = new (window.AudioContext || window.webkitAudioContext)(); (s || [0]).forEach(t => { const g = a.createGain(), v = a.createOscillator(); v.frequency.value = f; v.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.35, a.currentTime + t); v.start(a.currentTime + t); v.stop(a.currentTime + t + .18); }); } catch(e){} }
 function showAlert(o){
   try { navigator.vibrate && navigator.vibrate([500,200,500,200,900]); } catch(e){}
   beep(880, [0, .45, .9]);
   try { MESH.notify(T("alertFrom").replace("{n}", o.n || ""), o.d, true); } catch(e){}
-  ovPlain(`<div class="alertbig"><h2>${T("alertFrom").replace("{n}", esc(o.n || ""))}</h2><p>${esc(o.d).replace(/\n/g,"<br>")}</p><small>${hm(o.ts)}</small></div><button class="b wide" data-act="close">${T("okGot")}</button>`);
+  if (o.lg && o.lg !== trSrc() && window.TINLens) trText(o.d, o.lg, trSrc(), () => { const e = $("#altr"), k = o.lg + ">" + trSrc() + ":" + o.d; if (e && TRC[k]) e.textContent = TRC[k]; });
+  ovPlain(`<div class="alertbig"><h2>${T("alertFrom").replace("{n}", esc(o.n || ""))}</h2><p id="altr" style="font-weight:800">${esc((o.lg && TRC[o.lg + ">" + trSrc() + ":" + o.d]) || "")}</p><p>${esc(o.d).replace(/\n/g,"<br>")}</p><small>${hm(o.ts)}</small></div><button class="b wide" data-act="close">${T("okGot")}</button>`);
 }
 /* ---------- HT: pesan suara diputar berurutan ---------- */
 const vq = []; let vPlaying = false;
@@ -3962,7 +3969,7 @@ document.addEventListener("change", e => {
   };
   img.src = URL.createObjectURL(f);
 });
-const msgText = x => x.t === "st" && x.d === "locoff" ? "📍 " + T("lsStopped") : x.t === "st" ? (x.d === "safe" ? "✅ " + T("isSafe") : x.d === "lost" ? "🔴 " + T("isLost") : "⏹️ " + T("stopShare")) : x.t === "loc" ? "📍 " + T("locMsg") : x.t === "voice" ? T("voiceMsg") : x.t === "img" ? T("photoMsg") : String(x.d);
+const msgText = x => x.t === "st" && x.d === "monoff" ? T("monStopped") : x.t === "st" && x.d === "monok" ? T("monOn") : x.t === "st" && x.d === "locoff" ? "📍 " + T("lsStopped") : x.t === "st" ? (x.d === "safe" ? "✅ " + T("isSafe") : x.d === "lost" ? "🔴 " + T("isLost") : "⏹️ " + T("stopShare")) : x.t === "loc" ? "📍 " + T("locMsg") : x.t === "voice" ? T("voiceMsg") : x.t === "img" ? T("photoMsg") : String(x.d);
 const mapURL = (lat, lon, n) => window.TINMesh ? `geo:${lat},${lon}?q=${lat},${lon}(${encodeURIComponent(n || "")})` : `https://maps.google.com/?q=${lat},${lon}`;
 function locBody(x){
   const [lat, lon, acc] = x.d || []; if (lat == null) return "📍 " + T("locMsg");
@@ -3973,6 +3980,7 @@ function locBody(x){
 }
 function msgBody(x){
   if (x.t === "loc") return locBody(x);
+  if ((x.t === "msg" || x.t === "alert") && typeof trBody === "function") return trBody(x);
   if (x.t === "img") return x.d ? `<img class="cimg" src="${x.d}" data-act="cimg" alt="">` : T("photoMsg");
   if (x.t === "voice") return x.d ? `<audio controls preload="none" src="${x.d}"></audio>` : T("voiceMsg");
   return esc(msgText(x)).replace(/\n/g,"<br>");
@@ -4024,8 +4032,9 @@ function chatSheetHTML(){
     `<label class="sit"><span class="sic">🖼️</span><span>${T("cGal")}</span><input type="file" id="chimg2" accept="image/*" hidden></label>` +
     it("📍", T("sendLoc").replace("📍 ", ""), "mloc") + it("✅", T("stSafeMe").replace("✅ ", ""), "mst", `data-v="safe"`) + it("🔴", T("stLostMe").replace("🔴 ", ""), "mst", `data-v="lost"`) +
     (isBoss(RB.me.id) ? it("📢", T("alertBtn").replace("📢 ", ""), "malert", "", "red") : "") +
-    it("📞", T("callBtn").replace("📞 ", ""), "callbtn") + it("🗺️", T("posT").replace("🗺️ ", ""), "radar") + it("🪪", T("idsT"), "cat", `data-k="ids"`) + `</div>`;
-  h += `<h4>${T("cJalur")}</h4>` + jalurHTML() + lsBarHTML() + `<label class="small"><input type="checkbox" id="jauto" ${RB.autoPlay !== false ? "checked" : ""}> ${T("autoPlay")}</label>` +
+    it("📞", T("callBtn").replace("📞 ", ""), "callbtn") + (isBoss(RB.me.id) && RB.grp.mon ? it("🛡️", T("monT").replace("🛡️ ", ""), "monopen", "", "red") : "") + it("🗺️", T("posT").replace("🗺️ ", ""), "radar") + it("🪪", T("idsT"), "cat", `data-k="ids"`) + `</div>`;
+  h += `<label class="small"><input type="checkbox" id="jtr" ${trOn() ? "checked" : ""}> ${T("trOpt")}</label>${window.TINLens ? "" : `<p class="small">${T("trWeb")}</p>`}`;
+  h += `<h4>${T("cJalur")}</h4>` + jalurHTML() + lsBarHTML() + monStatusHTML() + `<label class="small"><input type="checkbox" id="jauto" ${RB.autoPlay !== false ? "checked" : ""}> ${T("autoPlay")}</label>` +
     `<details class="steps"><summary>ℹ️</summary><p class="small">${T("meshTip")}</p><p class="small">${T("meshKeep")}</p></details>` +
     (MESH ? "" : `<div class="tip small">${T("meshWeb")}</div>`);
   return h;
@@ -4339,7 +4348,7 @@ function drawRadar(){
     L.innerHTML = `<p class="small" style="text-align:center">${T("posNorth")} · ${T("posRadius").replace("{d}", fmtDist(far))} · ±${Math.round(lastPos.accuracy)} m</p>`;
   }
   L.innerHTML += rows.length ? rows.map(r => `<div class="posrow${r.x.st === "lost" ? " lost" : ""}"><div><b>${esc(r.x.name || T("unnamed"))}</b>${roleOf(r.x.pid) ? " " + roleOf(r.x.pid) : ""}${r.x.st === "lost" ? " 🔴" : ""}<div class="small">${r.d != null ? `<b>${fmtDist(r.d)}</b> · ${cardinal(r.b)} · ` : ""}${agoTxt(r.x.loc.t)} · ±${r.x.loc.acc || "?"} m</div></div>` +
-    `<div class="acts" style="margin:0"><button class="chip" data-act="mgo" data-lat="${r.x.loc.lat}" data-lon="${r.x.loc.lon}" data-n="${esc(r.x.name || "")}">🧭</button><a class="chip" href="${mapURL(r.x.loc.lat, r.x.loc.lon, r.x.name)}" target="_blank" rel="noopener">🗺️</a></div></div>`).join("")
+    `<div class="acts" style="margin:0">${isBoss(RB.me.id) && RB.grp.mon ? `<button class="chip" data-act="monopen" data-p="${r.x.pid}">🛡️</button>` : ""}<button class="chip" data-act="mgo" data-lat="${r.x.loc.lat}" data-lon="${r.x.loc.lon}" data-n="${esc(r.x.name || "")}">🧭</button><a class="chip" href="${mapURL(r.x.loc.lat, r.x.loc.lon, r.x.name)}" target="_blank" rel="noopener">🗺️</a></div></div>`).join("")
     : `<div class="tip">${T("posNone")}</div>`;
 }
 document.addEventListener("click", e => {
@@ -4591,6 +4600,164 @@ document.addEventListener("click", e => {
 window.openView = v => { if (v === "sos" || CATS.some(c => c.k === v)){ closeShow && !$("#ov").hidden && closeShow(); view = v; render(); } };
 let siagaOn = null;
 setInterval(() => { const want = !!(TOOLS && RB.grp && (nearOn() || wsOK)); if (want !== siagaOn){ siagaOn = want; try { TOOLS.keepAlive(want); } catch(e){} } }, 5000);
+
+/* ================= v30: TERJEMAHAN OTOMATIS OBROLAN + PANTAUAN DARURAT OLEH KETUA ================= */
+Object.assign(UI.id, {trFrom:"🌐 diterjemahkan dari {l}", trOrig:"lihat asli", trHide:"lihat terjemahan", trNeed:"⬇️ Unduh paket terjemahan {l}", trOpt:"🌐 Terjemahkan pesan ke Bahasa Saya", trWeb:"Terjemahan otomatis ada di aplikasi Android.",
+ monOpt:"🛡️ Ketua & wakil boleh meminta lokasi langsung, foto, dan suara anggota saat darurat", monAsk:"Ketua rombongan «{g}» mengaktifkan PANTAUAN DARURAT.\n\nBila Anda setujui, ketua atau wakil bisa meminta dari ponsel Anda:\n• lokasi langsung\n• foto kamera depan/belakang\n• rekaman suara singkat\n\nSetiap permintaan terlihat di layar Anda dan bisa dihentikan kapan saja. Hasilnya hanya tampil untuk ketua dan wakil.\n\nSetuju?",
+ monOn:"🛡️ Pantauan darurat diizinkan", monOff:"🛡️ Pantauan darurat tidak diizinkan", monAllow:"✅ Izinkan", monDeny:"⏹️ Cabut izin", monActive:"🛡️ Ketua sedang memantau: {w}", monStop:"⏹️ Hentikan", monStopped:"Pantauan dihentikan oleh anggota",
+ monT:"🛡️ Pantau anggota", monWho:"Untuk", monAll:"Semua anggota", monLive:"📍 Lokasi langsung", monFront:"🤳 Foto depan", monBack:"📷 Foto belakang", monAud:"🎙️ Suara 10 dtk", monEvery:"Ulangi", monOnce:"Sekali", monMin:"tiap {n} mnt", monFor:"selama {n} mnt", monGo:"▶️ Mulai pantau", monCancel:"⏹️ Hentikan semua pantauan",
+ monSent:"Permintaan pantauan terkirim.", monNoOK:"Anggota ini belum mengizinkan pantauan.", monRes:"Hasil pantauan", monNone:"Belum ada hasil.", monDid:"🛡️ {w} dikirim ke ketua", monNoCam:"Kamera tidak bisa dipakai saat ini.", monNoBoss:"Hanya ketua/wakil yang bisa memantau.",
+ wLoc:"lokasi", wPhoto:"foto", wAud:"suara"});
+Object.assign(UI.en, {trFrom:"🌐 translated from {l}", trOrig:"see original", trHide:"see translation", trNeed:"⬇️ Download {l} translation pack", trOpt:"🌐 Translate messages into my language", trWeb:"Automatic translation is in the Android app.",
+ monOpt:"🛡️ Leader & deputies may request members' live location, photos and sound in emergencies", monAsk:"The leader of «{g}» turned on EMERGENCY MONITORING.\n\nIf you agree, the leader or a deputy can request from your phone:\n• live location\n• front/back camera photos\n• a short sound recording\n\nEvery request shows on your screen and can be stopped at any time. Results are shown only to the leader and deputies.\n\nAgree?",
+ monOn:"🛡️ Emergency monitoring allowed", monOff:"🛡️ Emergency monitoring not allowed", monAllow:"✅ Allow", monDeny:"⏹️ Withdraw", monActive:"🛡️ The leader is monitoring: {w}", monStop:"⏹️ Stop", monStopped:"Monitoring stopped by the member",
+ monT:"🛡️ Monitor members", monWho:"For", monAll:"All members", monLive:"📍 Live location", monFront:"🤳 Front photo", monBack:"📷 Back photo", monAud:"🎙️ 10-sec sound", monEvery:"Repeat", monOnce:"Once", monMin:"every {n} min", monFor:"for {n} min", monGo:"▶️ Start monitoring", monCancel:"⏹️ Stop all monitoring",
+ monSent:"Monitoring request sent.", monNoOK:"This member hasn't allowed monitoring yet.", monRes:"Monitoring results", monNone:"No results yet.", monDid:"🛡️ {w} sent to the leader", monNoCam:"The camera can't be used right now.", monNoBoss:"Only the leader/deputies can monitor.",
+ wLoc:"location", wPhoto:"photo", wAud:"sound"});
+Object.assign(UI.ms, {trFrom:"🌐 diterjemahkan daripada {l}", trOrig:"lihat asal", trHide:"lihat terjemahan", trNeed:"⬇️ Muat turun pakej terjemahan {l}", trOpt:"🌐 Terjemahkan mesej ke bahasa saya", trWeb:"Terjemahan automatik ada dalam aplikasi Android.",
+ monOpt:"🛡️ Ketua & timbalan boleh meminta lokasi langsung, foto dan suara ahli semasa kecemasan", monAsk:"Ketua rombongan «{g}» menghidupkan PEMANTAUAN KECEMASAN.\n\nJika anda bersetuju, ketua atau timbalan boleh meminta daripada telefon anda:\n• lokasi langsung\n• foto kamera depan/belakang\n• rakaman suara pendek\n\nSetiap permintaan kelihatan pada skrin anda dan boleh dihentikan bila-bila masa. Hasilnya hanya dipaparkan kepada ketua dan timbalan.\n\nSetuju?",
+ monOn:"🛡️ Pemantauan kecemasan dibenarkan", monOff:"🛡️ Pemantauan kecemasan tidak dibenarkan", monAllow:"✅ Benarkan", monDeny:"⏹️ Tarik balik", monActive:"🛡️ Ketua sedang memantau: {w}", monStop:"⏹️ Hentikan", monStopped:"Pemantauan dihentikan oleh ahli",
+ monT:"🛡️ Pantau ahli", monWho:"Untuk", monAll:"Semua ahli", monLive:"📍 Lokasi langsung", monFront:"🤳 Foto depan", monBack:"📷 Foto belakang", monAud:"🎙️ Suara 10 saat", monEvery:"Ulang", monOnce:"Sekali", monMin:"setiap {n} min", monFor:"selama {n} min", monGo:"▶️ Mula pantau", monCancel:"⏹️ Hentikan semua pemantauan",
+ monSent:"Permintaan pemantauan dihantar.", monNoOK:"Ahli ini belum membenarkan pemantauan.", monRes:"Hasil pemantauan", monNone:"Belum ada hasil.", monDid:"🛡️ {w} dihantar kepada ketua", monNoCam:"Kamera tidak dapat digunakan sekarang.", monNoBoss:"Hanya ketua/timbalan boleh memantau.",
+ wLoc:"lokasi", wPhoto:"foto", wAud:"suara"});
+
+/* ---------- 1. terjemahan otomatis: setiap pesan membawa kode bahasa pengirim; penerima melihatnya dalam Bahasa Saya ---------- */
+const trOn = () => RB.chatTr !== false;
+const lgName = c => { const i = MYINFO(c); return (i.flag ? i.flag + " " : "") + (M(i) || c); };
+const showOrig = new Set();
+function trMsg(x){
+  if (!x.lg || x.me || !trOn() || typeof x.d !== "string" || !x.d) return null;
+  const tgt = trSrc(); if (x.lg === tgt) return null;
+  x.tr = x.tr || {};
+  if (x.tr[tgt]) return x.tr[tgt];
+  if (!window.TINLens) return null;
+  trText(x.d, x.lg, tgt, () => { const k = x.lg + ">" + tgt + ":" + x.d; if (TRC[k]){ x.tr[tgt] = TRC[k]; saveCH(); if (view === "chat") chatRefresh(); } else x.trMiss = 1; });
+  return "";
+}
+function trBody(x){
+  const t = trMsg(x), orig = esc(x.d).replace(/\n/g, "<br>");
+  if (t === null) return orig;
+  if (t === ""){ return orig + `<div class="trn">⏳ ${T("trFrom").replace("{l}", lgName(x.lg))}${x.trMiss ? ` · <button class="lnk" data-act="trget" data-l="${x.lg}">${T("trNeed").replace("{l}", lgName(x.lg))}</button>` : ""}</div>`; }
+  const so = showOrig.has(x.id);
+  return (so ? orig : esc(t).replace(/\n/g, "<br>")) + `<div class="trn">${T("trFrom").replace("{l}", lgName(x.lg))} · <button class="lnk" data-act="trtog" data-id="${x.id}">${so ? T("trHide") : T("trOrig")}</button></div>`;
+}
+
+/* ---------- 2. pantauan darurat ---------- */
+const monActive = {}; /* di ponsel anggota: {kind: {timer, until}} */
+let MONR = []; try { MONR = JSON.parse(localStorage.getItem("bt_monr") || "[]"); } catch(e){}
+const saveMONR = () => { MONR = MONR.slice(-40); try { localStorage.setItem("bt_monr", JSON.stringify(MONR)); } catch(e){ MONR = MONR.slice(-10); try { localStorage.setItem("bt_monr", JSON.stringify(MONR)); } catch(x){} } };
+const monOK = () => !!(RB.grp && RB.grp.mon && RB.monOK === RB.grp.gid);
+function monConsent(){
+  if (!RB.grp || !RB.grp.mon || RB.monAsked === RB.grp.gid || isLead()) return;
+  RB.monAsked = RB.grp.gid;
+  if (confirm(T("monAsk").replace("{g}", RB.grp.name || ""))){ RB.monOK = RB.grp.gid; saveRB(); monWarmPerms(); }
+  else { RB.monOK = ""; saveRB(); }
+}
+/* minta izin kamera & mikrofon sekarang (saat aplikasi terbuka), supaya nanti bisa dipakai saat darurat */
+async function monWarmPerms(){ try { const s = await navigator.mediaDevices.getUserMedia({audio:true, video:true}); s.getTracks().forEach(t => t.stop()); } catch(e){} try { if (window.TINTools && siagaOn){ TINTools.keepAlive(false); setTimeout(() => TINTools.keepAlive(true), 600); } } catch(e){} }
+async function snapPhoto(face){
+  const s = await navigator.mediaDevices.getUserMedia({video:{facingMode:face === "front" ? "user" : {ideal:"environment"}, width:{ideal:1280}}, audio:false});
+  try {
+    const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.srcObject = s; await v.play().catch(() => {});
+    await new Promise(r => setTimeout(r, 900));
+    const w = v.videoWidth || 640, h = v.videoHeight || 480, k = Math.min(1, 720 / Math.max(w, h)), c = document.createElement("canvas");
+    c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", .55);
+  } finally { s.getTracks().forEach(t => t.stop()); }
+}
+async function recClip(ms){
+  const s = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false}});
+  const mt = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/webm", "audio/mp4"].find(x => window.MediaRecorder && MediaRecorder.isTypeSupported(x)) || "";
+  return new Promise((ok, no) => {
+    let r; try { r = new MediaRecorder(s, mt ? {mimeType:mt, audioBitsPerSecond:16000} : {}); } catch(e){ s.getTracks().forEach(t => t.stop()); return no(e); }
+    const ch = []; r.ondataavailable = e => e.data.size && ch.push(e.data);
+    r.onstop = () => { s.getTracks().forEach(t => t.stop()); const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(new Blob(ch, {type:r.mimeType || "audio/webm"})); };
+    r.start(); setTimeout(() => { try { r.stop(); } catch(e){} }, ms);
+  });
+}
+function monNotice(w){ try { navigator.vibrate && navigator.vibrate(60); } catch(e){} toast(T("monDid").replace("{w}", w)); try { MESH && MESH.notify("TalkItNow", T("monDid").replace("{w}", w)); } catch(e){} }
+async function monDo(kinds, by){
+  if (!monOK()) return;
+  for (const k of kinds){
+    try {
+      if (k === "live"){ await new Promise(ok => navigator.geolocation.getCurrentPosition(p => { lastPos = p.coords; meshSend("monr", {to:by, k:"loc", d:[+p.coords.latitude.toFixed(6), +p.coords.longitude.toFixed(6), Math.round(p.coords.accuracy)]}); meshSend("pos", [+p.coords.latitude.toFixed(6), +p.coords.longitude.toFixed(6), Math.round(p.coords.accuracy)]); ok(); }, () => ok(), {enableHighAccuracy:true, timeout:20000, maximumAge:5000})); }
+      else if (k === "front" || k === "back"){ const img = await snapPhoto(k); meshSend("monr", {to:by, k:"img", face:k, d:img}); monNotice(T("wPhoto")); }
+      else if (k === "aud"){ const a = await recClip(10000); meshSend("monr", {to:by, k:"aud", d:a}); monNotice(T("wAud")); }
+    } catch(e){ if (k !== "live") meshSend("monr", {to:by, k:"err", d:k}); }
+  }
+}
+function monBarHTML(){
+  const ks = Object.keys(monActive); if (!ks.length) return "";
+  const w = ks.map(k => k === "live" ? T("wLoc") : k === "aud" ? T("wAud") : T("wPhoto")).filter((v, i, a) => a.indexOf(v) === i).join(", ");
+  return `<div class="monbar">${T("monActive").replace("{w}", w)} <button class="chip" data-act="monme_stop">${T("monStop")}</button></div>`;
+}
+function monBarShow(){ let b = document.getElementById("monfloat"); const h = monBarHTML(); if (!h){ if (b) b.remove(); return; } if (!b){ b = document.createElement("div"); b.id = "monfloat"; document.body.appendChild(b); } b.innerHTML = h; }
+function monStopAll(tell){ Object.values(monActive).forEach(a => clearInterval(a.timer)); Object.keys(monActive).forEach(k => delete monActive[k]); monBarShow(); if (tell) meshSend("st", "monoff"); }
+/* permintaan dari ketua/wakil */
+function monIn(o){
+  const d = o.d || {}; if (!isBoss(o.f)) return;
+  if (d.to !== "all" && d.to !== RB.me.id) return;
+  if (Date.now() - o.ts > 120000) return;
+  if (d.k === "stop"){ monStopAll(false); return; }
+  if (!monOK()){ meshSend("monr", {to:o.f, k:"deny"}); return; }
+  const kinds = d.kinds || [], every = +d.every || 0, until = Date.now() + (+d.dur || 15) * 60000;
+  monDo(kinds, o.f);
+  if (every > 0){
+    kinds.forEach(k => { if (monActive[k]) clearInterval(monActive[k].timer); });
+    const tm = setInterval(() => { if (Date.now() > until || !monOK()){ kinds.forEach(k => delete monActive[k]); clearInterval(tm); monBarShow(); return; } monDo(kinds, o.f); }, every * 1000);
+    kinds.forEach(k => monActive[k] = {timer:tm, until});
+  }
+  monBarShow();
+}
+/* hasil yang diterima ketua/wakil */
+function monResIn(o){
+  const d = o.d || {}; if (d.to !== RB.me.id) return;
+  MONR.push({f:o.f, n:o.n, ts:o.ts, k:d.k, d:d.d, face:d.face}); saveMONR();
+  const m = memOf(o.f);
+  if (d.k === "loc" && m){ m.loc = {lat:d.d[0], lon:d.d[1], acc:d.d[2], t:o.ts}; saveRB(); }
+  if (d.k === "deny") toast(`${o.n || ""}: ${T("monNoOK")}`);
+  if (document.getElementById("monres")) document.getElementById("monres").innerHTML = monResHTML();
+  if (document.getElementById("radar")) drawRadar();
+}
+function monResHTML(){
+  if (!MONR.length) return `<p class="small">${T("monNone")}</p>`;
+  return MONR.slice().reverse().map(r => `<div class="ph monit"><b>${esc(r.n || "")}</b> <small>${hm(r.ts)}</small><div>` +
+    (r.k === "img" ? `<img class="cimg" src="${r.d}" data-act="cimg" alt="">${r.face === "front" ? "🤳" : "📷"}` : r.k === "aud" ? `<audio controls src="${r.d}"></audio>` :
+     r.k === "loc" ? `📍 ${r.d[0].toFixed(5)}, ${r.d[1].toFixed(5)} ±${r.d[2]} m <a class="chip" href="${mapURL(r.d[0], r.d[1], r.n)}" target="_blank" rel="noopener">🗺️</a> <button class="chip" data-act="mgo" data-lat="${r.d[0]}" data-lon="${r.d[1]}" data-n="${esc(r.n || "")}">🧭</button>` :
+     r.k === "deny" ? `⛔ ${T("monNoOK")}` : `⚠️ ${T("monNoCam")}`) + `</div></div>`).join("");
+}
+let monSel = {who:"all", kinds:["live"], every:0, dur:30};
+function openMon(who){
+  if (!isBoss(RB.me.id)){ toast(T("monNoBoss")); return; }
+  if (who) monSel.who = who;
+  const L = RB.m.filter(x => x.pid), ch = (k, lab) => `<button class="chip${monSel.kinds.includes(k) ? " on" : ""}" data-act="monk" data-k="${k}">${lab}</button>`;
+  ovPlain(`<h2>${T("monT")}</h2><label class="flab">${T("monWho")}</label><select id="monwho" class="tin1"><option value="all">${T("monAll")}</option>${L.map(x => `<option value="${x.pid}"${monSel.who === x.pid ? " selected" : ""}>${esc(x.name || T("unnamed"))}</option>`).join("")}</select>
+    <div class="chips" style="margin-top:10px">${ch("live", T("monLive"))}${ch("front", T("monFront"))}${ch("back", T("monBack"))}${ch("aud", T("monAud"))}</div>
+    <label class="flab">${T("monEvery")}</label><div class="chips">${[[0, T("monOnce")], [60, T("monMin").replace("{n}", 1)], [300, T("monMin").replace("{n}", 5)], [900, T("monMin").replace("{n}", 15)]].map(x => `<button class="chip${monSel.every === x[0] ? " on" : ""}" data-act="monev" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>` +
+    (monSel.every ? `<div class="chips">${[15, 30, 60, 180].map(n => `<button class="chip${monSel.dur === n ? " on" : ""}" data-act="mondur" data-v="${n}">${T("monFor").replace("{n}", n)}</button>`).join("")}</div>` : "") +
+    `<button class="b wide" data-act="mongo">${T("monGo")}</button><button class="b sec wide" data-act="monstop">${T("monCancel")}</button>` +
+    `<p class="small">${L.map(x => `${esc(x.name || "?")}: ${x.monok ? "✅" : "—"}`).join(" · ")}</p><h3>${T("monRes")}</h3><div id="monres">${monResHTML()}</div>`);
+}
+function monStatusHTML(){
+  if (!RB.grp || !RB.grp.mon || isLead()) return "";
+  return monOK() ? `<div class="lsbar on"><span>${T("monOn")}</span><button class="chip" data-act="mondeny">${T("monDeny")}</button></div>` : `<div class="lsbar"><span>${T("monOff")}</span><button class="chip" data-act="monallow">${T("monAllow")}</button></div>`;
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act;
+  if (a === "trtog"){ const id = el.dataset.id; if (showOrig.has(id)) showOrig.delete(id); else showOrig.add(id); chatRefresh(); }
+  else if (a === "trget"){ try { TINLens.prepare(el.dataset.l, trSrc()); toast("⬇️ …"); } catch(x){} }
+  else if (a === "monopen") openMon(el.dataset.p);
+  else if (a === "monk"){ const k = el.dataset.k, s = monSel.kinds; const i = s.indexOf(k); if (i < 0) s.push(k); else s.splice(i, 1); monSel.who = $("#monwho").value; openMon(); }
+  else if (a === "monev"){ monSel.every = +el.dataset.v; monSel.who = $("#monwho").value; openMon(); }
+  else if (a === "mondur"){ monSel.dur = +el.dataset.v; monSel.who = $("#monwho").value; openMon(); }
+  else if (a === "mongo"){ monSel.who = $("#monwho").value; if (!monSel.kinds.length) return; meshSend("mon", {to:monSel.who, kinds:monSel.kinds, every:monSel.every, dur:monSel.dur}); toast(T("monSent")); }
+  else if (a === "monstop"){ meshSend("mon", {to:"all", k:"stop"}); toast("⏹️"); }
+  else if (a === "monme_stop") monStopAll(true);
+  else if (a === "monallow"){ if (RB.grp){ RB.monOK = RB.grp.gid; RB.monAsked = RB.grp.gid; saveRB(); monWarmPerms(); meshSend("st", "monok"); } render(); }
+  else if (a === "mondeny"){ RB.monOK = ""; saveRB(); monStopAll(true); render(); }
+});
+document.addEventListener("change", e => { if (e.target.id === "jtr"){ RB.chatTr = e.target.checked; saveRB(); chatRefresh(); } });
 
 /* ================= v19: GESER PER KARTU + PERBARUI DARI APLIKASI ================= */
 Object.assign(UI.id, {updPct:"⬇️ Mengunduh pembaruan… {p}%", updInst:"✅ Unduhan selesai — ketuk Perbarui/Instal di layar pemasangan", updBusy:"Pembaruan sedang diunduh, tunggu sebentar.", updPerm:"Nyalakan «Izinkan dari sumber ini» untuk TalkItNow, lalu kembali. Unduhan berjalan sendiri.", updFail:"Gagal mengunduh pembaruan. Periksa internet, lalu ketuk lagi.", upd32:"Ponsel lama (gagal dipasang)?", upd32b:"Unduh versi 32-bit", dList:"☰ Tampilkan daftar", dDeck:"🃏 Geser per kartu", dPrev:"‹ Sebelumnya", dNext:"Berikutnya ›",

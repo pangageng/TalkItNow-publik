@@ -26,14 +26,24 @@ public class Siaga extends Service {
          .setContentText("Pesan, peringatan dan telepon rombongan tetap masuk. Ketuk untuk membuka.")
          .setOngoing(true).setContentIntent(pi);
         Notification n = b.build();
-        try {
-            if (Build.VERSION.SDK_INT >= 34) {
-                boolean bt = checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) == android.content.pm.PackageManager.PERMISSION_GRANTED;
-                startForeground(7, n, bt ? ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE : ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
-            } else startForeground(7, n);
-        } catch (Exception e) { stopSelf(); }
+        // jenis layanan: sambungan + (bila izinnya sudah diberikan) lokasi, kamera, mikrofon — untuk pantauan darurat
+        int base = 0;
+        if (Build.VERSION.SDK_INT >= 29) {
+            boolean bt = Build.VERSION.SDK_INT < 31 || ok(android.Manifest.permission.BLUETOOTH_CONNECT);
+            base = bt ? ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE : ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC;
+            int full = base;
+            if (ok(android.Manifest.permission.ACCESS_FINE_LOCATION)) full |= ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION;
+            if (Build.VERSION.SDK_INT >= 30 && ok(android.Manifest.permission.CAMERA)) full |= ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA;
+            if (Build.VERSION.SDK_INT >= 30 && ok(android.Manifest.permission.RECORD_AUDIO)) full |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
+            try { startForeground(7, n, full); }
+            catch (Exception e) { try { startForeground(7, n, base); } catch (Exception e2) { stopSelf(); } }
+        } else {
+            try { startForeground(7, n); } catch (Exception e) { stopSelf(); }
+        }
         return START_STICKY;
     }
+
+    boolean ok(String p) { return checkSelfPermission(p) == android.content.pm.PackageManager.PERMISSION_GRANTED; }
 
     @Override public IBinder onBind(Intent i) { return null; }
 }
