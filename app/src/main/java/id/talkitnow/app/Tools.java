@@ -14,6 +14,7 @@ import android.webkit.JavascriptInterface;
 import androidx.core.content.FileProvider;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 
 /** Alat bantu: bagikan kartu/teks ke aplikasi lain, mode siaga, dan tampilan panggilan masuk. */
@@ -23,6 +24,26 @@ public class Tools {
     Tools(Activity a) { act = a; }
 
     /** Bagikan teks, dan gambar kartu (dataURL PNG/JPEG) bila ada, lewat menu Bagikan Android. */
+    /** Kirim file aplikasi ini sendiri ke HP lain (Quick Share / Bluetooth), tanpa internet. */
+    @JavascriptInterface public void shareApk() {
+        new Thread(() -> {
+            try {
+                File src = new File(act.getApplicationInfo().sourceDir);
+                File dir = new File(act.getCacheDir(), "foto"); dir.mkdirs();
+                File f = new File(dir, "TalkItNow.apk");
+                try (FileInputStream in = new FileInputStream(src); FileOutputStream o = new FileOutputStream(f)) {
+                    byte[] b = new byte[65536]; int n; while ((n = in.read(b)) > 0) o.write(b, 0, n);
+                }
+                Uri u = FileProvider.getUriForFile(act, act.getPackageName() + ".foto", f);
+                Intent s = new Intent(Intent.ACTION_SEND);
+                s.setType("application/vnd.android.package-archive");
+                s.putExtra(Intent.EXTRA_STREAM, u);
+                s.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                act.runOnUiThread(() -> { try { act.startActivity(Intent.createChooser(s, "TalkItNow")); } catch (Exception e) { } });
+            } catch (Exception e) { }
+        }).start();
+    }
+
     @JavascriptInterface public void share(String text, String dataUrl, String fileName) {
         act.runOnUiThread(() -> {
             try {
