@@ -279,6 +279,19 @@ pre.trip{white-space:pre-wrap;background:#fff;border-radius:14px;padding:12px;fo
 .trn{font-size:12.5px;color:var(--mut);margin-top:4px}.lnk{border:0;background:none;color:var(--pri);font-weight:700;padding:0;font-size:12.5px;text-decoration:underline}
 #monfloat{position:fixed;top:70px;left:0;right:0;z-index:8;max-width:680px;margin:0 auto;padding:0 10px}.monbar{background:#4a148c;color:#fff;border-radius:14px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;box-shadow:0 3px 12px rgba(0,0,0,.25)}
 .monit .cimg{max-width:70%}
+/* ---- v32: perbaikan obrolan ---- */
+[hidden]{display:none!important}
+#toast{pointer-events:none}
+body.inchat #toast.show{bottom:96px}
+.recinfo{display:none;flex:1;align-items:center;gap:8px;padding:9px 4px;min-height:22px}
+.composer.rec textarea,.composer.rec .cin-cam{display:none}.composer.rec .recinfo{display:flex}
+.rdot{width:12px;height:12px;border-radius:50%;background:#e53935;animation:rblink 1s infinite;flex:0 0 auto}@keyframes rblink{50%{opacity:.25}}
+#rectime{font-variant-numeric:tabular-nums;color:#c62828}.rhint{flex:1;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcan{display:none;font-size:15px}.composer.lock .rcan{display:inline}.composer.lock .rhint{display:none}
+.cfield{min-width:0}.cfield textarea{width:100%;min-width:0}
+.composer,.recbar{box-sizing:border-box;width:100%}
+.vdur{font-weight:700;color:var(--pri);font-size:14px}.chat .cm audio{display:block;width:250px;max-width:62vw;height:44px}
+.composer.rec .cbtn.main{background:#e53935;transform:scale(1.12);transition:transform .1s}.composer.lock .cbtn.main{background:var(--pri);transform:none}
 </style>
 </head>
 <body>
@@ -354,7 +367,7 @@ const UI = {
     searchPh:"Ketik kata… misal: toilet, paspor, lapar, kereta", sPlaces:"Menu / tahap terkait", sPhrases:"Kalimat yang bisa Anda pakai", sHear:"Pertanyaan yang mungkin Anda dengar", sWords:"Kata & rambu",
     sNone:"Belum ada yang cocok. Coba kata lain, misalnya: makan, sakit, polisi, hotel, bagasi.",
     taxi:"Tunjukkan ke sopir taksi atau polisi:",
-    foot:"Versi 31 · Contoh awal (prototipe). Alamat dan nomor telepon perlu diperiksa ulang secara berkala.",
+    foot:"Versi 32 · Contoh awal (prototipe). Alamat dan nomor telepon perlu diperiksa ulang secara berkala.",
     next:"Lanjutkan dengan kalimat:", advice:"Saran:", prev:"← Sebelumnya", minutes:"menit", duration:"Lama perjalanan",
     flowHint:"Setelah orang menjawab, aplikasi menyarankan kalimat berikutnya. Percakapan bisa terus disambung.",
     theyAgain:"Dia bertanya balik ke saya", qlist:"Daftar pertanyaan", theyAsk:"Dia bertanya:", chooseReply:"Pilih jawaban Anda, lalu tunjukkan ke dia:",
@@ -547,7 +560,7 @@ UI.ms = Object.assign({}, UI.id, {
   yourPhrases:"Ayat yang boleh anda guna", alsoUseful:"Juga berguna di peringkat ini", prevStage:"Peringkat sebelumnya", nextStage:"Peringkat seterusnya", doneAir:"Selesai, teruskan ke menu Kedutaan",
   searchPh:"Taip perkataan… contoh: tandas, pasport, lapar, kereta api", sPlaces:"Menu / peringkat berkaitan", sPhrases:"Ayat yang boleh anda guna", sHear:"Soalan yang mungkin anda dengar", sWords:"Perkataan & papan tanda",
   sNone:"Belum ada yang sepadan. Cuba perkataan lain, contohnya: makan, sakit, polis, hotel, bagasi.", taxi:"Tunjukkan kepada pemandu teksi atau polis:",
-  foot:"Versi 31 · Contoh awal (prototaip). Alamat dan nombor telefon perlu disemak semula dari semasa ke semasa.",
+  foot:"Versi 32 · Contoh awal (prototaip). Alamat dan nombor telefon perlu disemak semula dari semasa ke semasa.",
   next:"Teruskan dengan ayat:", advice:"Cadangan:", prev:"← Sebelumnya", minutes:"minit", duration:"Tempoh perjalanan",
   flowHint:"Selepas orang menjawab, aplikasi mencadangkan ayat seterusnya. Perbualan boleh diteruskan.",
   theyAgain:"Dia bertanya balik kepada saya", qlist:"Senarai soalan", theyAsk:"Dia bertanya:", chooseReply:"Pilih jawapan anda, kemudian tunjukkan kepadanya:",
@@ -576,7 +589,7 @@ UI.jv = Object.assign({}, UI.id, {
   taxi:"Tuduhna marang sopir taksi utawa polisi:", seeReplies:"Deleng pilihan wangsulan", handOver:"Wenehna layar marang lawan omong", qlist:"Dhaptar pitakon",
   fromT:"Aku saka negara / basaku", nowInT:"Saiki aku ana ing negara", langsHere:"Basa ing negara iki", tzHint:"Jam HP nuduhake panjenengan bisa uga ana ing",
   otherCountry:"Negara liyane (usulna)", uiDraft:"Tampilan basa Jawa isih draf. Tulisan sing durung dijarwakake nganggo basa Indonesia.",
-  foot:"Versi 31 · Conto wiwitan (prototipe)."
+  foot:"Versi 32 · Conto wiwitan (prototipe)."
 });
 UI.su = Object.assign({}, UI.id, {
   back:"← Balik", intro:"Pencet gambar nu cocog jeung kabutuh anjeun. Sadayana jalan TANPA internét.", show:"👉 Tuduhkeun ka jalma", close:"✕ Tutup", meaning:"Hartosna:",
@@ -907,6 +920,7 @@ function tipBox(k){ const t = TIPS[k]; if (!t || (!isWNI() && wniText(t)) || (k 
 
 function render(){
   document.documentElement.lang = lang;
+  document.body.classList.toggle("inchat", view === "chat");
   $("#langBtn").textContent = "⚙️ " + T("setBtn");
   const back = $("#backBtn");
   back.hidden = view === "home";
@@ -2419,7 +2433,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "31";
+const APP_VER = "32";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -3864,9 +3878,9 @@ function pushLine(line){
   if (nearOn()) try { MESH.send(line); } catch(e){}
   if (wsOK) try { WS.send(line); } catch(e){}
 }
-async function meshSend(t, d){
+async function meshSend(t, d, extra){
   if (!hasGrpKey() || (!nearOn() && !wsOK)) { if (!["grp","pos","mon","monr"].includes(t)) toast(T("meshIdle")); return; }
-  const o = {f:RB.me.id, n:RB.me.name || "", ts:Date.now(), t, d, lg:typeof trSrc === "function" ? trSrc() : my}, id = Math.random().toString(36).slice(2, 12);
+  const o = Object.assign({f:RB.me.id, n:RB.me.name || "", ts:Date.now(), t, d, lg:typeof trSrc === "function" ? trSrc() : my}, extra || {}), id = Math.random().toString(36).slice(2, 12);
   SEEN.add(id); if (!["grp","call","pos","mon","monr"].includes(t)){ CH.push(Object.assign({id, me:1}, o)); saveCH(); }
   if (view === "chat") chatRefresh();
   let body; try { body = await enc(o); } catch(e){ return; }
@@ -3938,7 +3952,7 @@ function nextVoice(){ const d = vq.shift(); if (!d){ vPlaying = false; return; }
 let rec = null, recChunks = [], recT0 = 0, recStream = null, recTimer = null;
 async function pttStart(){
   if (rec) return;
-  try { recStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}}); } catch(e){ toast(T("micErr")); return; }
+  try { recStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}}); } catch(e){ toast(T("micErr")); if (typeof recHide === "function") recHide(); return; }
   const mt = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/webm", "audio/mp4"].find(x => window.MediaRecorder && MediaRecorder.isTypeSupported(x)) || "";
   try { rec = new MediaRecorder(recStream, mt ? {mimeType:mt, audioBitsPerSecond:16000} : {}); } catch(e){ toast(T("micErr")); recStream.getTracks().forEach(t => t.stop()); return; }
   recChunks = []; rec.ondataavailable = e => e.data.size && recChunks.push(e.data);
@@ -3947,7 +3961,7 @@ async function pttStart(){
     const dur = Date.now() - recT0, blob = new Blob(recChunks, {type:rec.mimeType || "audio/webm"}); rec = null;
     if (recDrop) return;
     if (dur < 600){ toast(T("pttShort")); return; }
-    const fr = new FileReader(); fr.onload = () => meshSend("voice", fr.result); fr.readAsDataURL(blob);
+    const fr = new FileReader(); fr.onload = () => meshSend("voice", fr.result, {sec:Math.max(1, Math.round(dur / 1000))}); fr.readAsDataURL(blob);
   };
   recT0 = Date.now(); rec.start(); beep(660); recDrop = false;
   try { navigator.vibrate && navigator.vibrate(40); } catch(e){}
@@ -3955,7 +3969,8 @@ async function pttStart(){
   recTimer = setTimeout(pttStop, 30000);
 }
 let recDrop = false;
-function pttStop(cancel){ clearTimeout(recTimer); recMode = ""; if (cancel) recDrop = true; if (typeof recHide === "function") recHide(); if (rec && rec.state === "recording") rec.stop(); }
+let recPending = "";
+function pttStop(cancel){ clearTimeout(recTimer); if (!rec){ recPending = cancel ? "drop" : "send"; if (cancel && typeof recHide === "function") recHide(); return; } if (cancel) recDrop = true; if (typeof recHide === "function") recHide(); if (rec.state === "recording") rec.stop(); }
 document.addEventListener("contextmenu", e => { if (e.target.closest("#cmain")) e.preventDefault(); });
 /* ---------- foto: diperkecil dulu supaya cepat terkirim ---------- */
 document.addEventListener("change", e => {
@@ -3982,7 +3997,7 @@ function msgBody(x){
   if (x.t === "loc") return locBody(x);
   if ((x.t === "msg" || x.t === "alert") && typeof trBody === "function") return trBody(x);
   if (x.t === "img") return x.d ? `<img class="cimg" src="${x.d}" data-act="cimg" alt="">` : T("photoMsg");
-  if (x.t === "voice") return x.d ? `<audio controls preload="none" src="${x.d}"></audio>` : T("voiceMsg");
+  if (x.t === "voice") return x.d ? `<div class="vdur">🎙️ ${x.sec ? Math.floor(x.sec / 60) + ":" + String(x.sec % 60).padStart(2, "0") : ""}</div><audio controls preload="none" src="${x.d}"></audio>` : T("voiceMsg");
   return esc(msgText(x)).replace(/\n/g,"<br>");
 }
 function jalurHTML(){
@@ -3993,6 +4008,8 @@ function jalurHTML(){
   return h + `</div>`;
 }
 function jalurInfo(){
+  const w = $("#cwarn"); if (w) w.hidden = !!(wsOK || nearOn());
+  const s = $("#chst"); if (s && typeof chatStatusTxt === "function") s.textContent = T("qrInfo").replace("{n}", RB.m.filter(x => x.pid).length + 1) + " · " + chatStatusTxt();
   const a = $("#jnet"), b = $("#jnear");
   if (a) a.textContent = !netWanted() ? T("jOff") : wsOK ? T("jOn") : navigator.onLine ? T("jWait") : T("jNoNet");
   if (b) b.textContent = !RB.mesh ? T("jOff") : T("jPeers").replace("{n}", meshPeerN) + (meshPeerN && meshQ ? " · " + (meshQ === "bt" ? T("jBt") : T("jWifi")) : "");
@@ -4015,14 +4032,14 @@ function chatHTML(){
   const n = RB.m.filter(x => x.pid).length + 1;
   let h = `<div class="chathead"><div class="chtl" data-act="csheet"><b>${esc(RB.grp.name || T("chatTitle"))}</b><small id="chst">${T("qrInfo").replace("{n}", n)} · ${chatStatusTxt()}</small></div>` +
     `<button class="hic" data-act="radar" title="${T("posT")}">🗺️</button><button class="hic" data-act="callbtn" title="${T("callBtn")}">📞</button></div>`;
-  if (!wsOK && !nearOn()) h += `<div class="tip warn small" data-act="csheet">${T("meshIdle")} <b>＋ → ${T("cJalur")}</b></div>`;
+  h += `<div class="tip warn small" id="cwarn" data-act="csheet" ${wsOK || nearOn() ? "hidden" : ""}>${T("meshIdle")} <b>＋ → ${T("cJalur")}</b></div>`;
   h += `<div class="chat" id="chatlist">${chatListHTML()}</div><div class="cpad"></div>`;
   h += `<div id="csheet" ${sheetOpen ? "" : "hidden"}>${chatSheetHTML()}</div>`;
   h += `<div class="composer" id="composer"><button class="cbtn" data-act="csheet" aria-label="＋">＋</button>` +
     `<div class="cfield"><textarea id="chin" rows="1" placeholder="${T("chatPh")}">${esc(chatDraft)}</textarea>` +
-    `<label class="cin-cam" aria-label="${T("photo")}">📷<input type="file" id="chimg" accept="image/*" capture="environment" hidden></label></div>` +
-    `<button class="cbtn main" id="cmain" type="button" aria-label="mic">${chatDraft.trim() ? "➤" : "🎙️"}</button></div>` +
-    `<div class="recbar" id="recbar" hidden><button class="cbtn" data-act="reccancel">✕</button><span id="rectime">🔴 0:00</span><span class="small">${T("recTip")}</span><button class="cbtn main" data-act="recsend">➤</button></div>`;
+    `<label class="cin-cam" aria-label="${T("photo")}">📷<input type="file" id="chimg" accept="image/*" capture="environment" hidden></label>` +
+    `<div class="recinfo"><span class="rdot"></span><b id="rectime">0:00</b><span class="rhint" id="rhint">${T("recHold")}</span><button class="lnk rcan" data-act="reccancel">✕ ${T("recCancel")}</button></div></div>` +
+    `<button class="cbtn main" id="cmain" type="button" aria-label="mic">${chatDraft.trim() ? "➤" : "🎙️"}</button></div>`;
   setTimeout(() => { jalurInfo(); chatScroll(); }, 0);
   return h;
 }
@@ -4044,34 +4061,55 @@ function chatScroll(){ const c = $("#chatlist"); if (c && c.lastElementChild && 
 function chatRefresh(){ const c = $("#chatlist"); if (!c) return; c.innerHTML = chatListHTML(); const s = $("#chst"); if (s) s.textContent = T("qrInfo").replace("{n}", RB.m.filter(x => x.pid).length + 1) + " · " + chatStatusTxt(); chatScroll(); }
 function mainBtn(){ const b = $("#cmain"), t = $("#chin"); if (b && t) b.textContent = t.value.trim() ? "➤" : "🎙️"; }
 document.addEventListener("input", e => { if (e.target.id === "chin"){ chatDraft = e.target.value; e.target.style.height = "auto"; e.target.style.height = Math.min(120, e.target.scrollHeight) + "px"; mainBtn(); } });
-/* tombol utama: ada teks → kirim; kosong → mikrofon (ketuk = mulai, ketuk lagi = kirim; tahan = bicara, lepas = kirim) */
-let recMode = "", recPressT = 0;
+/* ---------- tombol utama ala WhatsApp/Telegram ----------
+   • ada teks  → ketuk ➤ = kirim (papan ketik tetap terbuka)
+   • kosong    → TAHAN 🎙️ = merekam, LEPAS = kirim, GESER KE KIRI = batal
+               → KETUK 🎙️ = merekam tanpa menahan (terkunci); ketuk ➤ = kirim, ✕ Batal = buang
+   Kotak ketik tidak pernah ditukar; saat merekam isinya berubah jadi 🔴 0:05. */
+let recMode = "", recPressT = 0, recX0 = 0, recHoldT = null, recStopAsap = false;
+const recSetUI = () => {
+  const c = $("#composer"), b = $("#cmain"), h = $("#rhint"); if (!c) return;
+  const on = !!recMode && recMode !== "";
+  c.classList.toggle("rec", on); c.classList.toggle("lock", recMode === "lock");
+  if (b) b.textContent = recMode === "lock" ? "➤" : on ? "🎙️" : ($("#chin") && $("#chin").value.trim() ? "➤" : "🎙️");
+  if (h) h.textContent = recMode === "lock" ? "" : T("recHold");
+};
+function sendText(){ const t = $("#chin"); if (!t) return; const v = t.value.trim(); if (!v) return; t.value = ""; chatDraft = ""; t.style.height = "auto"; mainBtn(); meshSend("msg", v.slice(0, 1000)); }
 document.addEventListener("pointerdown", e => {
-  if (!e.target.closest("#cmain")) return;
+  const b = e.target.closest("#cmain"); if (!b) return;
+  e.preventDefault();                                   // jangan tutup papan ketik
   const t = $("#chin");
-  if (t && t.value.trim()) return;
-  e.preventDefault(); recPressT = Date.now(); recMode = "hold"; pttStart();
+  if (recMode === "lock"){ recMode = "locksend"; return; }
+  if (recMode || (t && t.value.trim())) return;         // ada teks → dikirim saat dilepas
+  try { b.setPointerCapture(e.pointerId); } catch(x){}
+  recMode = "press"; recPressT = Date.now(); recX0 = e.clientX; recStopAsap = false;
+  recSetUI(); pttStart();
+  clearTimeout(recHoldT); recHoldT = setTimeout(() => { if (recMode === "press"){ recMode = "hold"; recSetUI(); } }, 300);
+});
+document.addEventListener("pointermove", e => {
+  if (recMode !== "hold" && recMode !== "press") return;
+  if (recX0 - e.clientX > 90){ pttStop(true); toast("✕"); }   // geser ke kiri = batal
 });
 document.addEventListener("pointerup", e => {
-  if (e.target.closest("#cmain")){
-    const t = $("#chin");
-    if (t && t.value.trim()){ const v = t.value.trim(); t.value = ""; chatDraft = ""; t.style.height = "auto"; mainBtn(); meshSend("msg", v.slice(0, 1000)); return; }
-  }
-  if (recMode === "hold"){ if (Date.now() - recPressT > 600) pttStop(); else recMode = "tap"; }   // ditahan → lepas = kirim; diketuk → terus merekam sampai ➤ atau ✕
+  const onMain = !!e.target.closest("#cmain");
+  if (!recMode){ if (onMain) sendText(); return; }
+  clearTimeout(recHoldT);
+  if (recMode === "press"){ recMode = "lock"; recSetUI(); return; }          // ketukan singkat → terkunci
+  if (recMode === "hold" || recMode === "locksend") pttStop();               // lepas tahan / ketuk ➤ → kirim
 });
+document.addEventListener("pointercancel", () => { if (recMode === "hold") pttStop(); });
 let sheetOpen = false;
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   const a = el.dataset.act, sh = $("#csheet");
   if (a === "csheet"){ sheetOpen = !sheetOpen; if (sh) sh.hidden = !sheetOpen; return; }
-  if (a === "recsend"){ if (Date.now() - recPressT > 700) pttStop(); return; }
   if (a === "reccancel"){ pttStop(true); return; }
-  if (sh && sh.contains(el) && ["mloc","mst","malert","callbtn","radar","cat"].includes(a)){ sheetOpen = false; sh.hidden = true; }
+  if (sh && sh.contains(el) && ["mloc","mst","malert","callbtn","radar","cat","monopen"].includes(a)){ sheetOpen = false; sh.hidden = true; }
 });
-const recUI = on => { const c = $("#composer"), r = $("#recbar"); if (c) c.hidden = on; if (r) r.hidden = !on; };
 let recClock = null;
-function recShow(){ recUI(true); clearInterval(recClock); recClock = setInterval(() => { const s = Math.floor((Date.now() - recT0) / 1000), e = $("#rectime"); if (e) e.textContent = `🔴 ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }, 300); }
-function recHide(){ clearInterval(recClock); recUI(false); }
+function recShow(){ if (recPending){ const p = recPending; recPending = ""; pttStop(p === "drop"); return; } clearInterval(recClock); recClock = setInterval(() => { const s = Math.floor((Date.now() - recT0) / 1000), e = $("#rectime"); if (e) e.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }, 300); }
+function recHide(){ clearInterval(recClock); recMode = ""; recSetUI(); const e = $("#rectime"); if (e) e.textContent = "0:00"; }
+
 
 function meshStart(){ if (!MESH || !hasGrpKey()) return; RB.mesh = true; saveRB(); try { MESH.start(RB.grp.gid, RB.me.id, RB.me.name || "", !!RB.lowPow); } catch(e){ try { MESH.start(RB.grp.gid, RB.me.id, RB.me.name || ""); } catch(e2){} } sentVer = -1; }
 setInterval(() => { if ((nearOn() || wsOK) && hasGrpKey() && isLead() && (RB.grp.ver || 0) > sentVer){ sentVer = RB.grp.ver || 0; meshSend("grp", groupRec()); } }, 4000);
@@ -4167,13 +4205,13 @@ document.addEventListener("click", e => {
 });
 
 /* ================= v25: TELEPON ROMBONGAN (internet, atau Wi‑Fi/hotspot yang sama tanpa internet) ================= */
-Object.assign(UI.id, {cJalur:"Jalur sambungan", cGal:"Galeri", recTip:"Ketuk ➤ untuk kirim, ✕ untuk batal", callHint:"Panggilan masuk bila aplikasi anggota terbuka atau sedang siaga (ada notifikasi «TalkItNow siaga rombongan»).", callBtn:"📞 Telepon anggota", callPick:"Pilih anggota yang ditelepon", callNoPid:"Belum ada anggota yang tersambung lewat kode QR.", callTel:"📱 telepon biasa", calling:"Memanggil {n}…", callIn:"📞 {n} menelepon", callAns:"✅ Angkat", callDec:"❌ Tolak", callEnd:"Tutup telepon",
+Object.assign(UI.id, {recHold:"‹ geser untuk batal · lepas untuk kirim", recCancel:"Batal", cJalur:"Jalur sambungan", cGal:"Galeri", recTip:"Ketuk ➤ untuk kirim, ✕ untuk batal", callHint:"Panggilan masuk bila aplikasi anggota terbuka atau sedang siaga (ada notifikasi «TalkItNow siaga rombongan»).", callBtn:"📞 Telepon anggota", callPick:"Pilih anggota yang ditelepon", callNoPid:"Belum ada anggota yang tersambung lewat kode QR.", callTel:"📱 telepon biasa", calling:"Memanggil {n}…", callIn:"📞 {n} menelepon", callAns:"✅ Angkat", callDec:"❌ Tolak", callEnd:"Tutup telepon",
  callMute:"🔇 Bisu", callUnmute:"🎙️ Bicara", callSpk:"🔊 Pengeras", callEar:"👂 Telinga", callBusy:"{n} sedang di telepon lain.", callNoAns:"Tidak dijawab.", callDeclined:"Panggilan ditolak.", callEnded:"Telepon selesai.", callFail:"Sambungan telepon gagal. Telepon butuh internet, atau Wi‑Fi/hotspot yang sama. Bila hanya lewat Bluetooth, pakai 🎙️ HT.",
  callNeed:"Nyalakan dulu salah satu jalur (Internet atau Sekitar) di menu Obrolan.", callConn:"Menyambungkan…"});
-Object.assign(UI.en, {cJalur:"Connection routes", cGal:"Gallery", recTip:"Tap ➤ to send, ✕ to cancel", callHint:"The call reaches the member if their app is open or on standby (notification «TalkItNow standby»).", callBtn:"📞 Call a member", callPick:"Choose who to call", callNoPid:"No member connected by QR code yet.", callTel:"📱 regular call", calling:"Calling {n}…", callIn:"📞 {n} is calling", callAns:"✅ Answer", callDec:"❌ Decline", callEnd:"Hang up",
+Object.assign(UI.en, {recHold:"‹ slide to cancel · release to send", recCancel:"Cancel", cJalur:"Connection routes", cGal:"Gallery", recTip:"Tap ➤ to send, ✕ to cancel", callHint:"The call reaches the member if their app is open or on standby (notification «TalkItNow standby»).", callBtn:"📞 Call a member", callPick:"Choose who to call", callNoPid:"No member connected by QR code yet.", callTel:"📱 regular call", calling:"Calling {n}…", callIn:"📞 {n} is calling", callAns:"✅ Answer", callDec:"❌ Decline", callEnd:"Hang up",
  callMute:"🔇 Mute", callUnmute:"🎙️ Unmute", callSpk:"🔊 Speaker", callEar:"👂 Earpiece", callBusy:"{n} is on another call.", callNoAns:"No answer.", callDeclined:"Call declined.", callEnded:"Call ended.", callFail:"The call couldn't connect. Calls need internet, or the same Wi‑Fi/hotspot. Over Bluetooth only, use 🎙️ walkie-talkie.",
  callNeed:"Turn on a route first (Internet or Nearby) in the Chat menu.", callConn:"Connecting…"});
-Object.assign(UI.ms, {cJalur:"Laluan sambungan", cGal:"Galeri", recTip:"Ketik ➤ untuk hantar, ✕ untuk batal", callHint:"Panggilan sampai jika aplikasi ahli dibuka atau dalam mod siaga (ada pemberitahuan «TalkItNow siaga rombongan»).", callBtn:"📞 Telefon ahli", callPick:"Pilih ahli yang hendak ditelefon", callNoPid:"Belum ada ahli yang disambungkan melalui kod QR.", callTel:"📱 panggilan biasa", calling:"Memanggil {n}…", callIn:"📞 {n} menelefon", callAns:"✅ Jawab", callDec:"❌ Tolak", callEnd:"Tamatkan panggilan",
+Object.assign(UI.ms, {recHold:"‹ leret untuk batal · lepaskan untuk hantar", recCancel:"Batal", cJalur:"Laluan sambungan", cGal:"Galeri", recTip:"Ketik ➤ untuk hantar, ✕ untuk batal", callHint:"Panggilan sampai jika aplikasi ahli dibuka atau dalam mod siaga (ada pemberitahuan «TalkItNow siaga rombongan»).", callBtn:"📞 Telefon ahli", callPick:"Pilih ahli yang hendak ditelefon", callNoPid:"Belum ada ahli yang disambungkan melalui kod QR.", callTel:"📱 panggilan biasa", calling:"Memanggil {n}…", callIn:"📞 {n} menelefon", callAns:"✅ Jawab", callDec:"❌ Tolak", callEnd:"Tamatkan panggilan",
  callMute:"🔇 Senyap", callUnmute:"🎙️ Bercakap", callSpk:"🔊 Pembesar suara", callEar:"👂 Telinga", callBusy:"{n} sedang dalam panggilan lain.", callNoAns:"Tidak dijawab.", callDeclined:"Panggilan ditolak.", callEnded:"Panggilan tamat.", callFail:"Panggilan gagal disambungkan. Panggilan perlukan internet, atau Wi‑Fi/hotspot yang sama. Jika hanya Bluetooth, guna 🎙️ walkie-talkie.",
  callNeed:"Hidupkan dahulu satu laluan (Internet atau Berdekatan) dalam menu Sembang.", callConn:"Menyambung…"});
 const CALLN = window.TINCall || null;
