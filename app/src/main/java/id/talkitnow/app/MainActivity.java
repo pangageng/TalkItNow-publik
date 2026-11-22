@@ -32,6 +32,7 @@ public class MainActivity extends Activity {
     Mesh mesh;
     Speak speak;
     Compass compass;
+    AppUpdate appUpdate;
     CallAudio callAudio;
     ValueCallback<Uri[]> fileCb;
     PermissionRequest camReq;
@@ -101,7 +102,8 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(mesh, "TINMesh");
         speak = new Speak(this, web);
         web.addJavascriptInterface(speak, "TINSpeak");
-        web.addJavascriptInterface(new AppUpdate(this), "TINApp");
+        appUpdate = new AppUpdate(this, web);
+        web.addJavascriptInterface(appUpdate, "TINApp");
         web.addJavascriptInterface(new Lens(this, web), "TINLens");
         compass = new Compass(this, web);
         web.addJavascriptInterface(compass, "TINCompass");
@@ -160,6 +162,14 @@ public class MainActivity extends Activity {
                 "var b=document.getElementById('backBtn');if(b&&!b.hidden){b.click();return 1}return 0})()", v -> {
             if ("0".equals(v)) moveTaskToBack(true);
         });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (appUpdate != null) appUpdate.onResume();
+        // halaman memeriksa versi baru setiap kali aplikasi kembali tampil
+        if (web != null) web.evaluateJavascript("window.checkUpd&&window.checkUpd(true)", null);
     }
 
     @Override
