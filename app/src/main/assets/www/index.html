@@ -277,6 +277,7 @@ pre.trip{white-space:pre-wrap;background:#fff;border-radius:14px;padding:12px;fo
 .sgrid2{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px}.sit{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;font-weight:600;text-align:center;cursor:pointer;padding:0}
 .sic{width:58px;height:58px;border-radius:50%;background:#eaf5f3;display:flex;align-items:center;justify-content:center;font-size:27px}.sit.red .sic{background:#fdecea}
 .trn{font-size:12.5px;color:var(--mut);margin-top:4px}.lnk{border:0;background:none;color:var(--pri);font-weight:700;padding:0;font-size:12.5px;text-decoration:underline}
+.monbar.sos{background:#b71c1c}.monbar.jr{background:#0d47a1}#monfloat .monbar+.monbar{margin-top:6px}.sosact{display:flex;gap:6px;align-items:center;flex:none}.sosbtn{background:#fff;color:#b71c1c;border:0;border-radius:50%;width:40px;height:40px;font-size:20px;flex:none;animation:sospulse 1.4s infinite}@keyframes sospulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.8)}70%{box-shadow:0 0 0 12px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}.sosbig{background:#b71c1c!important;color:#fff!important}.sgl{padding-left:22px}.sgl li{margin:8px 0}.sgl p{margin:0 0 4px}.gcode{letter-spacing:2px;font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace}a.b{text-decoration:none;display:block;text-align:center}.monbar .chip{background:#fff;color:#111;border-color:#fff}.gsrow{display:flex;gap:8px}.gsrow input{flex:1;min-width:0}
 #monfloat{position:fixed;top:70px;left:0;right:0;z-index:8;max-width:680px;margin:0 auto;padding:0 10px}.monbar{background:#4a148c;color:#fff;border-radius:14px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;box-shadow:0 3px 12px rgba(0,0,0,.25)}
 .monit .cimg{max-width:70%}
 /* ---- v32: perbaikan obrolan ---- */
@@ -2456,7 +2457,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "34";
+const APP_VER = "35";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -3659,6 +3660,8 @@ async function unpackQR(flag, body){
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 const meRec = () => [RB.me.id, RB.me.name || "", RB.me.phone || "", RB.me.age || "", RB.me.note || ""];
+/* kode grup tanpa huruf/angka yang mirip (i l 1 o 0) supaya mudah dibacakan */
+const gidNew = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
 const isLead = () => !!RB.grp && RB.grp.lid === RB.me.id;
 const isAdm = () => !!RB.grp && (RB.grp.adm || []).includes(RB.me.id);
 const bumpG = () => { if (RB.grp) RB.grp.ver = (RB.grp.ver || 0) + 1; };
@@ -3750,21 +3753,21 @@ function applyQR(o){
 /* ---------- tampilan di menu Rombongan ---------- */
 function qrSectionHTML(){
   const g = RB.grp;
-  let h = `<h3>${T("qrT")}</h3>`;
+  let h = `<h3>${T("qrT")}</h3>` + joinStatusHTML();
   if (g) h += `<div class="tip">👥 <b>${esc(g.name || "—")}</b> · ${T("qrInfo").replace("{n}", RB.m.filter(x => x.pid).length + 1)} · ${isLead() ? T("qrLeadMe") : T("qrLeadBy") + ": " + esc(g.by || "—")}</div>` + annHTML();
   h += `<div class="qrbtns">` + (g ? `<button class="b" data-act="qrgroup">${T("qrGroup")}</button>` : `<button class="b" data-act="qrlead">${T("qrLead")}</button>`) +
-    `<button class="b" data-act="qrscan">${T("qrScan")}</button><button class="b sec" data-act="qrmine">${T("qrMine")}</button>` +
+    `<button class="b" data-act="qrscan">${T("qrScan")}</button>` + (g ? `<button class="b" data-act="gshare">${T("gsT")}</button>` : "") + `<button class="b sec" data-act="gjopen">${T("gjT")}</button><button class="b sec" data-act="qrmine">${T("qrMine")}</button>` +
     (g && isLead() ? `<button class="b sec" data-act="qrplan">${T("qrPlanEdit")}</button><button class="b sec" data-act="admset">${T("admSet")}</button><button class="b sec" data-act="handover">${T("handT")}</button>` : "") +
     (g && !isLead() ? `<button class="b ${isAdm() ? "" : "sec"}" data-act="takeover">${T("takeT")}</button>` : "") + `</div>`;
   h += `<details class="steps"><summary>❓ ${uiId() ? "Caranya" : "How to"}</summary><div class="tip">${T("qrSteps")}</div><div class="tip">${T("qrStuck")}</div><p class="small">ℹ️ ${T("qrLimit")}</p></details>`;
-  if (g) h += lsBarHTML() + monStatusHTML() + `<button class="b wide" data-act="radar">${T("posT")}</button>` + (isBoss(RB.me.id) && g.mon ? `<button class="b wide" data-act="monopen">${T("monT")}</button>` : "");
+  if (g) h += lsBarHTML() + monStatusHTML() + `<button class="b wide" data-act="radar">${T("posT")}</button>` + (isBoss(RB.me.id) ? `<button class="b wide" data-act="monopen">${T("monT")}</button>` : "") + `<button class="b sec wide" data-act="bkopen">${T("bkT")}</button><button class="b sec wide" data-act="sosguide">${T("lsGuide")}</button>`;
   if (g) h += `<p><button class="b sec" data-act="qrleave">${T("qrLeave")}</button></p>`;
   return h;
 }
 /* ---------- rencana perjalanan (diisi ketua) ---------- */
 let planDraft = null;
 function openPlan(){
-  if (!RB.grp) RB.grp = {gid:Math.random().toString(36).slice(2, 8), lid:RB.me.id, adm:[], ver:0, ls:1, mon:1, k:b64u(crypto.getRandomValues(new Uint8Array(16))), name:"", plan:[], meet:null, by:RB.me.name || ""};
+  if (!RB.grp) RB.grp = {gid:gidNew(), lid:RB.me.id, adm:[], ver:0, ls:1, mon:1, k:b64u(crypto.getRandomValues(new Uint8Array(16))), name:"", plan:[], meet:null, by:RB.me.name || ""};
   planDraft = JSON.parse(JSON.stringify(RB.grp));
   drawPlan();
 }
@@ -3902,9 +3905,9 @@ function pushLine(line){
   if (wsOK) try { WS.send(line); } catch(e){}
 }
 async function meshSend(t, d, extra){
-  if (!hasGrpKey() || (!nearOn() && !wsOK)) { if (!["grp","pos","mon","monr"].includes(t)) toast(T("meshIdle")); return; }
+  if (!hasGrpKey() || (!nearOn() && !wsOK)) { if (!["grp","pos","mon","monr","hi","stf"].includes(t)) toast(T("meshIdle")); return; }
   const o = Object.assign({f:RB.me.id, n:RB.me.name || "", ts:Date.now(), t, d, lg:typeof trSrc === "function" ? trSrc() : my}, extra || {}), id = Math.random().toString(36).slice(2, 12);
-  SEEN.add(id); if (!["grp","call","pos","mon","monr"].includes(t)){ CH.push(Object.assign({id, me:1}, o)); saveCH(); }
+  SEEN.add(id); if (!["grp","call","pos","mon","monr","hi","stf"].includes(t)){ CH.push(Object.assign({id, me:1}, o)); saveCH(); }
   if (view === "chat") chatRefresh();
   let body; try { body = await enc(o); } catch(e){ return; }
   const gid = RB.grp.gid;
@@ -3931,17 +3934,19 @@ window.meshIn = async (line, src) => {
   }
   let o; try { o = await dec(cipher); } catch(e){ return; }
   if (!o.f || o.f === RB.me.id) return;
+  if (o.t === "hi"){ if (Array.isArray(o.d) && o.d[0] === o.f){ const nw = !memOf(o.f); upsertPerson(o.d); if (isLead() && nw) bumpG(); saveRB(); if (nw) toast(T("jrHi").replace("{p}", o.d[1] || "")); if (view === "group") render(); } return; }
   const known = o.f === RB.grp.lid || !!memOf(o.f);
   if (o.t === "grp"){ const g = o.d; if (g.ver > (RB.grp.ver || 0) && g.l === o.f && (known || (g.pp || []).some(r => r[0] === RB.me.id))){ mergeGroup(g); toast(T("newVer")); if (["group","trip","chat"].includes(view)) render(); } return; }
   if (!known) return;
   if (o.t === "call"){ if (typeof callIn === "function") callIn(o); return; }
   if (o.t === "mon"){ monIn(o); return; }
   if (o.t === "monr"){ monResIn(o); return; }
+  if (o.t === "stf"){ if (isBoss(o.f)) sosFoundIn(String(o.d)); return; }
   const m = memOf(o.f);
   if (o.t === "pos"){ if (m){ m.loc = {lat:o.d[0], lon:o.d[1], acc:o.d[2], t:o.ts}; m.locoff = 0; saveRB(); if (document.getElementById("radar")) drawRadar(); } return; }
   if (o.t === "st" && o.d === "locoff" && m){ m.locoff = o.ts; saveRB(); }
   if (o.t === "st" && (o.d === "monok" || o.d === "monoff") && m){ m.monok = o.d === "monok"; saveRB(); }
-  if (o.t === "st" && m){ if (o.d === "safe"){ m.st = "with"; m.t = 0; } else if (o.d === "lost"){ m.st = "lost"; m.t = o.ts; } else if (o.d === "off") m.off = o.ts; if (o.d !== "off") m.off = 0; saveRB(); }
+  if (o.t === "st" && m){ if (o.d === "safe"){ m.st = "with"; m.t = 0; } else if (o.d === "lost"){ const was = m.st === "lost"; m.st = "lost"; m.t = o.ts; if (!was) lostIn(m); } else if (o.d === "off") m.off = o.ts; if (o.d !== "off") m.off = 0; saveRB(); floatShow(); }
   if (o.t === "loc" && m){ m.loc = {lat:o.d[0], lon:o.d[1], acc:o.d[2], t:o.ts}; saveRB(); }
   if (o.t === "alert" && !isBoss(o.f)) return;
   CH.push(Object.assign({id:mid}, o)); saveCH();
@@ -4072,7 +4077,7 @@ function chatSheetHTML(){
     `<label class="sit"><span class="sic">🖼️</span><span>${T("cGal")}</span><input type="file" id="chimg2" accept="image/*" hidden></label>` +
     it("📍", T("sendLoc").replace("📍 ", ""), "mloc") + it("✅", T("stSafeMe").replace("✅ ", ""), "mst", `data-v="safe"`) + it("🔴", T("stLostMe").replace("🔴 ", ""), "mst", `data-v="lost"`) +
     (isBoss(RB.me.id) ? it("📢", T("alertBtn").replace("📢 ", ""), "malert", "", "red") : "") +
-    it("📞", T("callBtn").replace("📞 ", ""), "callbtn") + (isBoss(RB.me.id) && RB.grp.mon ? it("🛡️", T("monT").replace("🛡️ ", ""), "monopen", "", "red") : "") + it("🗺️", T("posT").replace("🗺️ ", ""), "radar") + it("🪪", T("idsT"), "cat", `data-k="ids"`) + `</div>`;
+    it("📞", T("callBtn").replace("📞 ", ""), "callbtn") + it("⏱️", T("bkT").replace("⏱️ ", ""), "bkopen") + (isBoss(RB.me.id) ? it("🛡️", T("monT").replace("🛡️ ", ""), "monopen", "", "red") : "") + it("🗺️", T("posT").replace("🗺️ ", ""), "radar") + it("🔗", T("gsT").replace("🔗 ", ""), "gshare") + it("🆘", T("lsGuide").replace("🆘 ", ""), "sosguide", "", "red") + it("🪪", T("idsT"), "cat", `data-k="ids"`) + `</div>`;
   h += `<label class="small"><input type="checkbox" id="jtr" ${trOn() ? "checked" : ""}> ${T("trOpt")}</label>${window.TINLens ? "" : `<p class="small">${T("trWeb")}</p>`}`;
   h += `<h4>${T("cJalur")}</h4>` + jalurHTML() + lsBarHTML() + monStatusHTML() + `<label class="small"><input type="checkbox" id="jauto" ${RB.autoPlay !== false ? "checked" : ""}> ${T("autoPlay")}</label>` +
     `<details class="steps"><summary>ℹ️</summary><p class="small">${T("meshTip")}</p><p class="small">${T("meshKeep")}</p></details>` +
@@ -4127,7 +4132,7 @@ document.addEventListener("click", e => {
   const a = el.dataset.act, sh = $("#csheet");
   if (a === "csheet"){ sheetOpen = !sheetOpen; if (sh) sh.hidden = !sheetOpen; return; }
   if (a === "reccancel"){ pttStop(true); return; }
-  if (sh && sh.contains(el) && ["mloc","mst","malert","callbtn","radar","cat","monopen"].includes(a)){ sheetOpen = false; sh.hidden = true; }
+  if (sh && sh.contains(el) && ["mloc","mst","malert","callbtn","radar","cat","monopen","bkopen","gshare","sosguide"].includes(a)){ sheetOpen = false; sh.hidden = true; }
 });
 let recClock = null;
 function recShow(){ if (recPending){ const p = recPending; recPending = ""; pttStop(p === "drop"); return; } clearInterval(recClock); recClock = setInterval(() => { const s = Math.floor((Date.now() - recT0) / 1000), e = $("#rectime"); if (e) e.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }, 300); }
@@ -4718,14 +4723,13 @@ function trBody(x){
 }
 
 /* ---------- 2. pantauan darurat ---------- */
-const monActive = {}; /* di ponsel anggota: {kind: {timer, until}} */
 let MONR = []; try { MONR = JSON.parse(localStorage.getItem("bt_monr") || "[]"); } catch(e){}
 const saveMONR = () => { MONR = MONR.slice(-40); try { localStorage.setItem("bt_monr", JSON.stringify(MONR)); } catch(e){ MONR = MONR.slice(-10); try { localStorage.setItem("bt_monr", JSON.stringify(MONR)); } catch(x){} } };
 const monOK = () => !!(RB.grp && RB.grp.mon && RB.monOK === RB.grp.gid);
 function monConsent(){
   if (!RB.grp || !RB.grp.mon || RB.monAsked === RB.grp.gid || isLead()) return;
   RB.monAsked = RB.grp.gid;
-  if (confirm(T("monAsk").replace("{g}", RB.grp.name || ""))){ RB.monOK = RB.grp.gid; saveRB(); monWarmPerms(); }
+  if (confirm(T("monAsk").replace("{g}", RB.grp.name || ""))){ RB.monOK = RB.grp.gid; saveRB(); monWarmPerms(); let n = 0; const tell = () => { if (!monOK()) return; if (nearOn() || wsOK) meshSend("st", "monok"); else if (n++ < 30) setTimeout(tell, 10000); }; setTimeout(tell, 3000); }
   else { RB.monOK = ""; saveRB(); }
 }
 /* minta izin kamera & mikrofon sekarang (saat aplikasi terbuka), supaya nanti bisa dipakai saat darurat */
@@ -4751,39 +4755,6 @@ async function recClip(ms){
   });
 }
 function monNotice(w){ if (RB.monQuiet) return; try { navigator.vibrate && navigator.vibrate(60); } catch(e){} toast(T("monDid").replace("{w}", w)); try { MESH && MESH.notify("TalkItNow", T("monDid").replace("{w}", w)); } catch(e){} }
-async function monDo(kinds, by){
-  if (!monOK()) return;
-  for (const k of kinds){
-    try {
-      if (k === "live"){ await new Promise(ok => navigator.geolocation.getCurrentPosition(p => { lastPos = p.coords; meshSend("monr", {to:by, k:"loc", d:[+p.coords.latitude.toFixed(6), +p.coords.longitude.toFixed(6), Math.round(p.coords.accuracy)]}); meshSend("pos", [+p.coords.latitude.toFixed(6), +p.coords.longitude.toFixed(6), Math.round(p.coords.accuracy)]); ok(); }, () => ok(), {enableHighAccuracy:true, timeout:20000, maximumAge:5000})); }
-      else if (k === "front" || k === "back"){ const img = await snapPhoto(k); meshSend("monr", {to:by, k:"img", face:k, d:img}); monNotice(T("wPhoto")); }
-      else if (k === "aud"){ const a = await recClip(10000); meshSend("monr", {to:by, k:"aud", d:a}); monNotice(T("wAud")); }
-    } catch(e){ if (k !== "live") meshSend("monr", {to:by, k:"err", d:k}); }
-  }
-}
-function monBarHTML(){
-  const ks = Object.keys(monActive); if (!ks.length) return "";
-  const w = ks.map(k => k === "live" ? T("wLoc") : k === "aud" ? T("wAud") : T("wPhoto")).filter((v, i, a) => a.indexOf(v) === i).join(", ");
-  return `<div class="monbar">${T("monActive").replace("{w}", w)} <button class="chip" data-act="monme_stop">${T("monStop")}</button></div>`;
-}
-function monBarShow(){ let b = document.getElementById("monfloat"); const h = RB.monQuiet ? "" : monBarHTML(); if (!h){ if (b) b.remove(); return; } if (!b){ b = document.createElement("div"); b.id = "monfloat"; document.body.appendChild(b); } b.innerHTML = h; }
-function monStopAll(tell){ Object.values(monActive).forEach(a => clearInterval(a.timer)); Object.keys(monActive).forEach(k => delete monActive[k]); monBarShow(); if (tell) meshSend("st", "monoff"); }
-/* permintaan dari ketua/wakil */
-function monIn(o){
-  const d = o.d || {}; if (!isBoss(o.f)) return;
-  if (d.to !== "all" && d.to !== RB.me.id) return;
-  if (Date.now() - o.ts > 120000) return;
-  if (d.k === "stop"){ monStopAll(false); return; }
-  if (!monOK()){ meshSend("monr", {to:o.f, k:"deny"}); return; }
-  const kinds = d.kinds || [], every = +d.every || 0, until = Date.now() + (+d.dur || 15) * 60000;
-  monDo(kinds, o.f);
-  if (every > 0){
-    kinds.forEach(k => { if (monActive[k]) clearInterval(monActive[k].timer); });
-    const tm = setInterval(() => { if (Date.now() > until || !monOK()){ kinds.forEach(k => delete monActive[k]); clearInterval(tm); monBarShow(); return; } monDo(kinds, o.f); }, every * 1000);
-    kinds.forEach(k => monActive[k] = {timer:tm, until});
-  }
-  monBarShow();
-}
 /* hasil yang diterima ketua/wakil */
 function monResIn(o){
   const d = o.d || {}; if (d.to !== RB.me.id) return;
@@ -4801,35 +4772,12 @@ function monResHTML(){
      r.k === "loc" ? `📍 ${r.d[0].toFixed(5)}, ${r.d[1].toFixed(5)} ±${r.d[2]} m <a class="chip" href="${mapURL(r.d[0], r.d[1], r.n)}" target="_blank" rel="noopener">🗺️</a> <button class="chip" data-act="mgo" data-lat="${r.d[0]}" data-lon="${r.d[1]}" data-n="${esc(r.n || "")}">🧭</button>` :
      r.k === "deny" ? `⛔ ${T("monNoOK")}` : `⚠️ ${T("monNoCam")}`) + `</div></div>`).join("");
 }
-let monSel = {who:"all", kinds:["live"], every:0, dur:30};
-function openMon(who){
-  if (!isBoss(RB.me.id)){ toast(T("monNoBoss")); return; }
-  if (who) monSel.who = who;
-  const L = RB.m.filter(x => x.pid), ch = (k, lab) => `<button class="chip${monSel.kinds.includes(k) ? " on" : ""}" data-act="monk" data-k="${k}">${lab}</button>`;
-  ovPlain(`<h2>${T("monT")}</h2><label class="flab">${T("monWho")}</label><select id="monwho" class="tin1"><option value="all">${T("monAll")}</option>${L.map(x => `<option value="${x.pid}"${monSel.who === x.pid ? " selected" : ""}>${esc(x.name || T("unnamed"))}</option>`).join("")}</select>
-    <div class="chips" style="margin-top:10px">${ch("live", T("monLive"))}${ch("front", T("monFront"))}${ch("back", T("monBack"))}${ch("aud", T("monAud"))}</div>
-    <label class="flab">${T("monEvery")}</label><div class="chips">${[[0, T("monOnce")], [60, T("monMin").replace("{n}", 1)], [300, T("monMin").replace("{n}", 5)], [900, T("monMin").replace("{n}", 15)]].map(x => `<button class="chip${monSel.every === x[0] ? " on" : ""}" data-act="monev" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>` +
-    (monSel.every ? `<div class="chips">${[15, 30, 60, 180].map(n => `<button class="chip${monSel.dur === n ? " on" : ""}" data-act="mondur" data-v="${n}">${T("monFor").replace("{n}", n)}</button>`).join("")}</div>` : "") +
-    `<button class="b wide" data-act="mongo">${T("monGo")}</button><button class="b sec wide" data-act="monstop">${T("monCancel")}</button>` +
-    `<p class="small">${L.map(x => `${esc(x.name || "?")}: ${x.monok ? "✅" : "—"}`).join(" · ")}</p><h3>${T("monRes")}</h3><div id="monres">${monResHTML()}</div>`);
-}
-function monStatusHTML(){
-  if (!RB.grp || !RB.grp.mon || isLead()) return "";
-  if (!monOK()) return `<div class="lsbar"><span>${T("monOff")}</span><button class="chip" data-act="monallow">${T("monAllow")}</button></div>`;
-  return `<div class="lsbar on"><span>${RB.monQuiet ? T("monQuietOn") : T("monOn")}</span><button class="chip" data-act="mondeny">${T("monDeny")}</button></div>` +
-    `<label class="small"><input type="checkbox" id="monquiet" ${RB.monQuiet ? "checked" : ""}> ${T("monQuiet")}</label>` +
-    (Object.keys(monActive).length ? `<button class="b sec wide" data-act="monme_stop">${T("monStop")}</button>` : "");
-}
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   const a = el.dataset.act;
   if (a === "trtog"){ const id = el.dataset.id; if (showOrig.has(id)) showOrig.delete(id); else showOrig.add(id); chatRefresh(); }
   else if (a === "trget"){ try { TINLens.prepare(el.dataset.l, trSrc()); toast("⬇️ …"); } catch(x){} }
   else if (a === "monopen") openMon(el.dataset.p);
-  else if (a === "monk"){ const k = el.dataset.k, s = monSel.kinds; const i = s.indexOf(k); if (i < 0) s.push(k); else s.splice(i, 1); monSel.who = $("#monwho").value; openMon(); }
-  else if (a === "monev"){ monSel.every = +el.dataset.v; monSel.who = $("#monwho").value; openMon(); }
-  else if (a === "mondur"){ monSel.dur = +el.dataset.v; monSel.who = $("#monwho").value; openMon(); }
-  else if (a === "mongo"){ monSel.who = $("#monwho").value; if (!monSel.kinds.length) return; meshSend("mon", {to:monSel.who, kinds:monSel.kinds, every:monSel.every, dur:monSel.dur}); toast(T("monSent")); }
   else if (a === "monstop"){ meshSend("mon", {to:"all", k:"stop"}); toast("⏹️"); }
   else if (a === "monme_stop") monStopAll(true);
   else if (a === "monfwd"){ const r = MONR[+el.dataset.i]; if (!r) return; meshSend("msg", "🛡️ " + (r.n || "") + " · " + hm(r.ts)); if (r.k === "img") meshSend("img", r.d); else if (r.k === "aud") meshSend("voice", r.d); else if (r.k === "loc") meshSend("loc", r.d); toast("➡️"); }
@@ -4935,6 +4883,508 @@ setTimeout(() => checkUpd(true), 2000);
 window.addEventListener("online", () => checkUpd(true));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpd(); });
 setInterval(() => checkUpd(true), 15 * 60000);
+
+
+/* ===================== v35: kirim berkala · bagikan grup · siaga terpisah ===================== */
+Object.assign(UI.id, {
+ bkT:"⏱️ Kirim berkala", bkTip:"Lokasi, foto, atau suara Anda dikirim otomatis ke obrolan grup. Cocok saat terpisah, berjalan sendiri, atau berada di tempat rawan.",
+ bkWhat:"Yang dikirim", bkAud:"🎙️ Suara", bkLen:"Panjang tiap bagian suara", bkEvery:"Seberapa sering", bkUntil:"Sampai kapan",
+ bkOnce:"Sekali saja", bkCont:"Terus-menerus", bkContTip:"Terus-menerus: suara direkam sambung-menyambung per bagian, lokasi tiap 30 detik, foto tiap 1 menit.",
+ bkSec:"{n} dtk", bkMin:"{n} mnt", bkHour:"{n} jam", bkAt:"Sampai pukul…", bkForever:"Selamanya", bkForeverTip:"Selamanya = terus berjalan sampai Anda menekan Hentikan.",
+ bkGo:"▶️ Mulai kirim", bkStop:"⏹️ Hentikan kirim berkala", bkOn:"⏱️ Kirim berkala: {w}{u}", bkTill:" · sampai {t}", bkNeed:"Pilih minimal satu yang dikirim.",
+ bkStarted:"⏱️ Kirim berkala dimulai", bkEnded:"⏹️ Kirim berkala berhenti", bkNoGrp:"Gabung grup dulu supaya ada yang menerima.",
+ monOffG:"Pantauan darurat belum aktif di grup ini. Bila diaktifkan, setiap anggota diminta persetujuan di HP-nya sendiri.", monTurnOn:"🛡️ Aktifkan pantauan darurat",
+ monAskLead:"Hanya ketua yang bisa mengaktifkannya. Minta ketua membuka menu ini.", monOnDone:"✓ Diaktifkan. Anggota akan diminta persetujuan saat HP-nya tersambung.",
+ gsT:"🔗 Bagikan grup", gsCode:"Kode grup", gsQR:"🔳 Tunjukkan kode QR (tanpa internet)", gsApp:"📤 Kirim lewat aplikasi lain", gsLink:"🔗 Salin tautan", gsChat:"💬 Kirim ke obrolan grup",
+ gsInv:"👤 Undang lewat ID pribadi", gsInvPh:"ID pribadi calon anggota", gsInvGo:"Kirim", gsInvSent:"✓ Undangan terkirim. Ia akan melihatnya saat HP-nya tersambung internet.", gsInvBad:"ID pribadi tidak sah. Minta ia membuka Rombongan → Gabung pakai kode, lalu menyalin ID pribadinya.",
+ gsTip:"Kode QR: langsung masuk, tanpa internet. Tautan, kode grup, dan ID pribadi: calon anggota mengirim permintaan, lalu ketua atau wakil menyetujui (perlu internet).",
+ gsMsg:"Ayo gabung grup perjalanan «{g}» di TalkItNow.\n👉 {u}\nKode grup: {c}\nBelum punya aplikasinya? Buka tautan di atas, sekaligus untuk mengunduhnya.",
+ gjT:"🔢 Gabung pakai kode", gjPh:"mis. K7Q2ZP", gjName:"Nama Anda", gjGo:"🙋 Minta bergabung", gjWait:"⏳ Menunggu persetujuan ketua «{g}». Biarkan HP tersambung internet.", gjCancel:"Batalkan",
+ gjBad:"Kode grup terdiri dari 6 huruf/angka.", gjNet:"Perlu internet untuk bergabung lewat kode atau tautan. Tanpa internet, pindai kode QR ketua.", gjOK:"✓ Diterima! Selamat bergabung di «{g}».", gjNo:"Permintaan bergabung ditolak.", gjMine:"ID pribadi saya",
+ jrAsk:"🙋 {p} ingin bergabung", jrYes:"✅ Terima", jrNo:"✕ Tolak", jrDone:"✓ {p} diterima", jrHi:"👋 {p} bergabung ke grup",
+ ivT:"👥 Undangan bergabung", ivFrom:"Grup «{g}» · Ketua: {b}", ivOpen:"📲 Buka di aplikasi TalkItNow", ivGet:"⬇️ Belum punya? Unduh aplikasi Android",
+ ivSteps:"1. Unduh dan pasang aplikasinya (izinkan «sumber ini» bila diminta).\n2. Buka lagi tautan undangan ini, atau masukkan kode grup di menu Rombongan.", ivWeb:"Bisa juga langsung memakai versi web ini. iPhone: tekan Bagikan → Tambahkan ke Layar Utama.",
+ ivIn:"Anda sudah ada di grup ini.", ivLeave:"Anda masih di grup «{g}». Bila diterima, Anda pindah ke grup baru.",
+ lsT:"🔴 {p} terpisah dari rombongan", lsSince:"Sejak {t}", lsLast:"Lokasi terakhir: {a}", lsNoLoc:"Belum ada lokasi terakhir.", lsKeep:"Peringatan ini tetap tampil di semua HP sampai {p} menekan ✅ Saya aman.",
+ lsGuide:"🆘 Panduan langkah pencarian", lsOffer:"Ketuk 🆘 kapan saja untuk panduan pencarian dan penyebaran informasi.", lsFound:"✅ Sudah ditemukan (tandai aman)", lsFoundAsk:"Tandai {p} sudah ditemukan? Peringatan di semua HP akan berhenti.",
+ lsFoundMsg:"✅ {p} sudah ditemukan", lsMeBar:"🔴 Status Anda: TERPISAH", lsMeAuto:"Kirim lokasi Anda otomatis tiap 1 menit ke rombongan, sampai Anda menekan ✅ Saya aman?", lsCard:"🪪 Kartu orang hilang", lsCall:"📞 Telepon", lsMap:"🗺️ Peta rombongan",
+ sgT:"🆘 Panduan saat anggota terpisah", sgFind:"Untuk yang mencari", sgLost:"Untuk yang terpisah", sgEnd:"Bila sudah bertemu: minta ia menekan ✅ Saya aman, supaya peringatan berhenti di semua HP.",
+ sg1:"Tenang. Ketua atau wakil yang mengatur; yang lain jangan menyebar sendiri-sendiri.", sg2:"Hubungi dulu: telepon, HT, dan pesan di obrolan.", sg3:"Lihat lokasi terakhirnya di peta rombongan.",
+ sg4:"Satu orang menunggu di titik kumpul atau tempat terakhir bertemu. Orang yang terpisah sering kembali ke sana.", sg5:"Cari berpasangan, jangan sendirian. Bagi wilayah dan sepakati jam kembali, mis. 30 menit.",
+ sg6:"Tanya petugas terdekat (keamanan, informasi, stasiun, hotel) sambil menunjukkan kartu orang hilang dalam bahasa setempat.", sg7:"Sebarkan kartu orang hilang lewat aplikasi lain ke hotel, pemandu, dan kontak setempat.",
+ sg8:"Anak, lansia, atau yang sakit: segera lapor polisi setempat. Orang dewasa: bila 1 jam belum ketemu. Hubungi juga kedutaan negara Anda.", sg9:"Ketua/wakil: minta lokasi, foto, dan suara berkala (bila anggota sudah setuju).",
+ sl1:"Berhenti. Tetap di tempat yang ramai, terang, dan aman; jangan terus berjalan.", sl2:"Kirim lokasi berkala ke rombongan.", sl3:"Telepon atau HT ketua rombongan.",
+ sl4:"Minta tolong petugas resmi (polisi, satpam, petugas stasiun atau toko) sambil menunjukkan kartu identitas Anda.", sl5:"Jangan ikut orang asing yang menawarkan antar. Hemat baterai: kecilkan terang layar.", sl6:"Setelah bertemu rombongan, tekan ✅ Saya aman.",
+ sgEmerg:"🚨 Nomor darurat", sgChat:"💬 Obrolan", sgShare:"📤 Bagikan kartu", sgIds:"🪪 Kartu identitas saya"
+});
+Object.assign(UI.en, {
+ bkT:"⏱️ Send periodically", bkTip:"Your location, photos or sound are sent automatically to the group chat. Useful when separated, walking alone, or somewhere unsafe.",
+ bkWhat:"What to send", bkAud:"🎙️ Sound", bkLen:"Length of each sound part", bkEvery:"How often", bkUntil:"Until when",
+ bkOnce:"Just once", bkCont:"Continuously", bkContTip:"Continuously: sound is recorded part after part, location every 30 seconds, photos every minute.",
+ bkSec:"{n} s", bkMin:"{n} min", bkHour:"{n} h", bkAt:"Until…", bkForever:"Forever", bkForeverTip:"Forever = keeps running until you tap Stop.",
+ bkGo:"▶️ Start sending", bkStop:"⏹️ Stop periodic sending", bkOn:"⏱️ Sending periodically: {w}{u}", bkTill:" · until {t}", bkNeed:"Pick at least one thing to send.",
+ bkStarted:"⏱️ Periodic sending started", bkEnded:"⏹️ Periodic sending stopped", bkNoGrp:"Join a group first so someone receives it.",
+ monOffG:"Emergency monitoring is not on in this group. When turned on, each member is asked for consent on their own phone.", monTurnOn:"🛡️ Turn on emergency monitoring",
+ monAskLead:"Only the leader can turn it on. Ask the leader to open this menu.", monOnDone:"✓ Turned on. Members will be asked for consent when their phone connects.",
+ gsT:"🔗 Share group", gsCode:"Group code", gsQR:"🔳 Show QR code (no internet)", gsApp:"📤 Send via another app", gsLink:"🔗 Copy link", gsChat:"💬 Send to group chat",
+ gsInv:"👤 Invite by personal ID", gsInvPh:"Personal ID of the new member", gsInvGo:"Send", gsInvSent:"✓ Invitation sent. They will see it when their phone is online.", gsInvBad:"Invalid personal ID. Ask them to open Group → Join with code and copy their personal ID.",
+ gsTip:"QR code: joins at once, no internet. Link, group code and personal ID: the new member sends a request, then the leader or a deputy approves (internet needed).",
+ gsMsg:"Join the travel group «{g}» on TalkItNow.\n👉 {u}\nGroup code: {c}\nDon't have the app yet? Open the link above to download it.",
+ gjT:"🔢 Join with code", gjPh:"e.g. K7Q2ZP", gjName:"Your name", gjGo:"🙋 Ask to join", gjWait:"⏳ Waiting for the leader of «{g}» to approve. Keep the phone online.", gjCancel:"Cancel",
+ gjBad:"The group code has 6 letters/digits.", gjNet:"Internet is needed to join by code or link. Without internet, scan the leader's QR code.", gjOK:"✓ Approved! Welcome to «{g}».", gjNo:"Your request to join was declined.", gjMine:"My personal ID",
+ jrAsk:"🙋 {p} wants to join", jrYes:"✅ Accept", jrNo:"✕ Decline", jrDone:"✓ {p} accepted", jrHi:"👋 {p} joined the group",
+ ivT:"👥 Invitation to join", ivFrom:"Group «{g}» · Leader: {b}", ivOpen:"📲 Open in the TalkItNow app", ivGet:"⬇️ Don't have it? Download the Android app",
+ ivSteps:"1. Download and install the app (allow «this source» if asked).\n2. Open this invitation link again, or enter the group code in the Group menu.", ivWeb:"You can also use this web version right away. iPhone: tap Share → Add to Home Screen.",
+ ivIn:"You are already in this group.", ivLeave:"You are still in the group «{g}». If accepted, you move to the new group.",
+ lsT:"🔴 {p} is separated from the group", lsSince:"Since {t}", lsLast:"Last location: {a}", lsNoLoc:"No last location yet.", lsKeep:"This alert stays on every phone until {p} taps ✅ I'm safe.",
+ lsGuide:"🆘 Search steps guide", lsOffer:"Tap 🆘 any time for the search and information-sharing guide.", lsFound:"✅ Found (mark safe)", lsFoundAsk:"Mark {p} as found? The alert stops on every phone.",
+ lsFoundMsg:"✅ {p} has been found", lsMeBar:"🔴 Your status: SEPARATED", lsMeAuto:"Send your location to the group automatically every minute until you tap ✅ I'm safe?", lsCard:"🪪 Missing person card", lsCall:"📞 Call", lsMap:"🗺️ Group map",
+ sgT:"🆘 Guide when a member is separated", sgFind:"For those searching", sgLost:"For the separated person", sgEnd:"Once you meet: ask them to tap ✅ I'm safe so the alert stops on every phone.",
+ sg1:"Stay calm. The leader or a deputy coordinates; others should not scatter on their own.", sg2:"Try to reach them first: call, walkie-talkie and chat messages.", sg3:"Check their last location on the group map.",
+ sg4:"One person waits at the meeting point or the last place you were together. Separated people often go back there.", sg5:"Search in pairs, never alone. Split the area and agree a time to come back, e.g. 30 minutes.",
+ sg6:"Ask the nearest staff (security, information desk, station, hotel) and show the missing person card in the local language.", sg7:"Share the missing person card through other apps with the hotel, guides and local contacts.",
+ sg8:"Child, elderly or ill: report to local police at once. Adults: if not found within 1 hour. Also contact your country's embassy.", sg9:"Leader/deputy: request periodic location, photos and sound (if the member has agreed).",
+ sl1:"Stop. Stay somewhere busy, well lit and safe; do not keep walking.", sl2:"Send your location to the group periodically.", sl3:"Call or walkie-talkie the group leader.",
+ sl4:"Ask official staff for help (police, security, station or shop staff) and show your ID card.", sl5:"Do not go with strangers who offer to take you. Save battery: lower screen brightness.", sl6:"Once you are back with the group, tap ✅ I'm safe.",
+ sgEmerg:"🚨 Emergency numbers", sgChat:"💬 Chat", sgShare:"📤 Share card", sgIds:"🪪 My ID card"
+});
+Object.assign(UI.ms, {
+ bkT:"⏱️ Hantar berkala", bkTip:"Lokasi, foto atau suara anda dihantar automatik ke sembang kumpulan. Sesuai semasa terpisah, berjalan seorang diri atau di tempat berisiko.",
+ bkWhat:"Yang dihantar", bkAud:"🎙️ Suara", bkLen:"Panjang setiap bahagian suara", bkEvery:"Kekerapan", bkUntil:"Sehingga bila",
+ bkOnce:"Sekali sahaja", bkCont:"Berterusan", bkContTip:"Berterusan: suara dirakam bahagian demi bahagian, lokasi setiap 30 saat, foto setiap 1 minit.",
+ bkSec:"{n} saat", bkMin:"{n} min", bkHour:"{n} jam", bkAt:"Sehingga pukul…", bkForever:"Selamanya", bkForeverTip:"Selamanya = berjalan terus sehingga anda tekan Henti.",
+ bkGo:"▶️ Mula hantar", bkStop:"⏹️ Henti hantar berkala", bkOn:"⏱️ Hantar berkala: {w}{u}", bkTill:" · sehingga {t}", bkNeed:"Pilih sekurang-kurangnya satu.",
+ bkStarted:"⏱️ Hantar berkala bermula", bkEnded:"⏹️ Hantar berkala berhenti", bkNoGrp:"Sertai kumpulan dahulu supaya ada yang menerima.",
+ monOffG:"Pemantauan kecemasan belum aktif dalam kumpulan ini. Jika dihidupkan, setiap ahli diminta persetujuan pada telefon masing-masing.", monTurnOn:"🛡️ Hidupkan pemantauan kecemasan",
+ monAskLead:"Hanya ketua boleh menghidupkannya. Minta ketua membuka menu ini.", monOnDone:"✓ Dihidupkan. Ahli akan diminta persetujuan apabila telefon mereka bersambung.",
+ gsT:"🔗 Kongsi kumpulan", gsCode:"Kod kumpulan", gsQR:"🔳 Tunjukkan kod QR (tanpa internet)", gsApp:"📤 Hantar melalui aplikasi lain", gsLink:"🔗 Salin pautan", gsChat:"💬 Hantar ke sembang kumpulan",
+ gsInv:"👤 Jemput melalui ID peribadi", gsInvPh:"ID peribadi bakal ahli", gsInvGo:"Hantar", gsInvSent:"✓ Jemputan dihantar. Dia akan melihatnya apabila telefonnya bersambung internet.", gsInvBad:"ID peribadi tidak sah. Minta dia membuka Rombongan → Sertai dengan kod, kemudian salin ID peribadinya.",
+ gsTip:"Kod QR: terus masuk, tanpa internet. Pautan, kod kumpulan dan ID peribadi: bakal ahli menghantar permintaan, kemudian ketua atau timbalan meluluskan (perlu internet).",
+ gsMsg:"Jom sertai kumpulan perjalanan «{g}» di TalkItNow.\n👉 {u}\nKod kumpulan: {c}\nBelum ada aplikasinya? Buka pautan di atas untuk memuat turun.",
+ gjT:"🔢 Sertai dengan kod", gjPh:"cth. K7Q2ZP", gjName:"Nama anda", gjGo:"🙋 Minta menyertai", gjWait:"⏳ Menunggu kelulusan ketua «{g}». Biarkan telefon bersambung internet.", gjCancel:"Batal",
+ gjBad:"Kod kumpulan terdiri daripada 6 huruf/angka.", gjNet:"Perlu internet untuk menyertai dengan kod atau pautan. Tanpa internet, imbas kod QR ketua.", gjOK:"✓ Diluluskan! Selamat datang ke «{g}».", gjNo:"Permintaan menyertai ditolak.", gjMine:"ID peribadi saya",
+ jrAsk:"🙋 {p} ingin menyertai", jrYes:"✅ Terima", jrNo:"✕ Tolak", jrDone:"✓ {p} diterima", jrHi:"👋 {p} menyertai kumpulan",
+ ivT:"👥 Jemputan menyertai", ivFrom:"Kumpulan «{g}» · Ketua: {b}", ivOpen:"📲 Buka dalam aplikasi TalkItNow", ivGet:"⬇️ Belum ada? Muat turun aplikasi Android",
+ ivSteps:"1. Muat turun dan pasang aplikasinya (benarkan «sumber ini» jika diminta).\n2. Buka semula pautan jemputan ini, atau masukkan kod kumpulan di menu Rombongan.", ivWeb:"Boleh juga terus guna versi web ini. iPhone: tekan Kongsi → Tambah ke Skrin Utama.",
+ ivIn:"Anda sudah berada dalam kumpulan ini.", ivLeave:"Anda masih dalam kumpulan «{g}». Jika diterima, anda berpindah ke kumpulan baharu.",
+ lsT:"🔴 {p} terpisah daripada rombongan", lsSince:"Sejak {t}", lsLast:"Lokasi terakhir: {a}", lsNoLoc:"Belum ada lokasi terakhir.", lsKeep:"Amaran ini kekal pada semua telefon sehingga {p} menekan ✅ Saya selamat.",
+ lsGuide:"🆘 Panduan langkah pencarian", lsOffer:"Ketik 🆘 bila-bila masa untuk panduan pencarian dan penyebaran maklumat.", lsFound:"✅ Sudah dijumpai (tanda selamat)", lsFoundAsk:"Tanda {p} sudah dijumpai? Amaran pada semua telefon akan berhenti.",
+ lsFoundMsg:"✅ {p} sudah dijumpai", lsMeBar:"🔴 Status anda: TERPISAH", lsMeAuto:"Hantar lokasi anda automatik setiap 1 minit kepada rombongan sehingga anda menekan ✅ Saya selamat?", lsCard:"🪪 Kad orang hilang", lsCall:"📞 Telefon", lsMap:"🗺️ Peta rombongan",
+ sgT:"🆘 Panduan apabila ahli terpisah", sgFind:"Untuk yang mencari", sgLost:"Untuk yang terpisah", sgEnd:"Apabila sudah bertemu: minta dia menekan ✅ Saya selamat supaya amaran berhenti pada semua telefon.",
+ sg1:"Bertenang. Ketua atau timbalan yang mengatur; yang lain jangan berpecah sendiri-sendiri.", sg2:"Hubungi dahulu: telefon, walkie-talkie dan mesej sembang.", sg3:"Lihat lokasi terakhirnya pada peta rombongan.",
+ sg4:"Seorang menunggu di titik berkumpul atau tempat terakhir bertemu. Orang yang terpisah selalunya kembali ke sana.", sg5:"Cari berpasangan, jangan seorang diri. Bahagikan kawasan dan setuju masa kembali, cth. 30 minit.",
+ sg6:"Tanya petugas terdekat (keselamatan, kaunter maklumat, stesen, hotel) sambil menunjukkan kad orang hilang dalam bahasa tempatan.", sg7:"Sebarkan kad orang hilang melalui aplikasi lain kepada hotel, pemandu dan kenalan tempatan.",
+ sg8:"Kanak-kanak, warga emas atau yang sakit: segera lapor polis tempatan. Dewasa: jika 1 jam belum dijumpai. Hubungi juga kedutaan negara anda.", sg9:"Ketua/timbalan: minta lokasi, foto dan suara berkala (jika ahli sudah bersetuju).",
+ sl1:"Berhenti. Kekal di tempat yang ramai, terang dan selamat; jangan terus berjalan.", sl2:"Hantar lokasi berkala kepada rombongan.", sl3:"Telefon atau walkie-talkie ketua rombongan.",
+ sl4:"Minta bantuan petugas rasmi (polis, pengawal, petugas stesen atau kedai) sambil menunjukkan kad identiti anda.", sl5:"Jangan ikut orang asing yang menawarkan hantar. Jimat bateri: kurangkan kecerahan skrin.", sl6:"Selepas bertemu rombongan, tekan ✅ Saya selamat.",
+ sgEmerg:"🚨 Nombor kecemasan", sgChat:"💬 Sembang", sgShare:"📤 Kongsi kad", sgIds:"🪪 Kad identiti saya"
+});
+
+/* ---------- penolong umum ---------- */
+const tunda = ms => new Promise(r => setTimeout(r, ms));
+const uniq = a => a.filter((v, i) => a.indexOf(v) === i);
+const ambilPos = () => new Promise(ok => { if (!navigator.geolocation) return ok(null); navigator.geolocation.getCurrentPosition(p => { lastPos = p.coords; ok(p.coords); }, () => ok(null), {enableHighAccuracy:true, timeout:20000, maximumAge:5000}); });
+const kindW = k => k === "live" ? T("wLoc") : k === "aud" ? T("wAud") : T("wPhoto");
+function salin(t){ const ok = () => toast(T("copied")); try { navigator.clipboard.writeText(t).then(ok, () => { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); ok(); } catch(e){} a.remove(); }); } catch(e){} }
+function bagiTeks(t){ if (TOOLS){ try { TOOLS.share(t, null, ""); return; } catch(e){} } if (navigator.share){ navigator.share({text:t}).catch(() => {}); return; } salin(t); }
+
+/* ---------- 1. penjadwal kirim berkala (milik sendiri & permintaan ketua/wakil) ----------
+   tugas = {id, to:"chat"|pid ketua, kinds:[live,front,back,aud], every:detik (0 sekali, -1 terus-menerus), len:detik tiap bagian suara, until:ms (0 = selamanya)} */
+const JOBS = {};
+const jobLive = j => !j.until || Date.now() < j.until;
+const jobOK = j => !!RB.grp && jobLive(j) && (j.to === "chat" || monOK());
+function jobsSave(){ RB.jobs = Object.values(JOBS).map(x => x.j); saveRB(); }
+async function jobAud(j){
+  const sec = Math.max(5, Math.min(120, +j.len || 10)), a = await recClip(sec * 1000);
+  if (j.every !== 0 && !JOBS[j.id]) return;
+  if (j.to === "chat") meshSend("voice", a, {sec}); else { meshSend("monr", {to:j.to, k:"aud", d:a, sec}); monNotice(T("wAud")); }
+}
+async function jobSend(j, kinds){
+  for (const k of kinds){
+    if (j.every !== 0 && !JOBS[j.id]) return;
+    try {
+      if (k === "live"){
+        const p = await ambilPos(); if (!p) continue;
+        const d = [+p.latitude.toFixed(6), +p.longitude.toFixed(6), Math.round(p.accuracy)];
+        if (j.to === "chat") meshSend("loc", d); else { meshSend("monr", {to:j.to, k:"loc", d}); meshSend("pos", d); }
+      } else if (k === "front" || k === "back"){
+        const img = await snapPhoto(k); if (j.every !== 0 && !JOBS[j.id]) return;
+        if (j.to === "chat") meshSend("img", img); else { meshSend("monr", {to:j.to, k:"img", face:k, d:img}); monNotice(T("wPhoto")); }
+      } else if (k === "aud") await jobAud(j);
+    } catch(e){ if (j.to !== "chat" && k !== "live") meshSend("monr", {to:j.to, k:"err", d:k}); }
+  }
+}
+async function jobAudLoop(j){ while (JOBS[j.id] && jobOK(j)){ try { await jobAud(j); } catch(e){ await tunda(5000); } } }
+function jobStart(j){
+  jobStop(j.id, true);
+  if (!j.kinds || !j.kinds.length) return;
+  if (j.every === 0){ jobSend(j, j.kinds); return; }
+  const x = JOBS[j.id] = {j, iv:null, end:null, busy:false};
+  const loopAud = j.every < 0 && j.kinds.includes("aud"), other = loopAud ? j.kinds.filter(k => k !== "aud") : j.kinds;
+  const tick = () => {
+    if (JOBS[j.id] !== x) return; if (!jobOK(j)) return jobStop(j.id);
+    if (x.busy) return; x.busy = true; jobSend(j, other).finally(() => { x.busy = false; });
+  };
+  if (other.length){ tick(); x.iv = setInterval(tick, 1000 * (j.every > 0 ? j.every : other.some(k => k !== "live") ? 60 : 30)); }
+  if (loopAud) jobAudLoop(j);
+  if (j.until) x.end = setTimeout(() => jobStop(j.id), Math.max(1000, j.until - Date.now()));
+  jobsSave(); floatShow();
+}
+function jobStop(id, quiet){
+  const x = JOBS[id]; if (!x) return;
+  clearInterval(x.iv); clearTimeout(x.end); delete JOBS[id];
+  jobsSave(); floatShow();
+  if (!quiet && x.j.to === "chat") toast(T("bkEnded"));
+}
+/* dilanjutkan sendiri setelah aplikasi dibuka ulang */
+setTimeout(() => { (RB.jobs || []).forEach(j => { if (jobLive(j)) jobStart(j); }); if ((RB.jobs || []).length !== Object.keys(JOBS).length) jobsSave(); }, 4000);
+
+/* ---------- bilah melayang: orang terpisah · permintaan gabung · kirim berkala ---------- */
+function monBarHTML(){
+  const L = Object.values(JOBS).map(x => x.j); if (!L.length) return "";
+  const me = L.find(j => j.to === "chat"), mon = L.filter(j => j.to !== "chat");
+  let h = "";
+  if (me) h += `<div class="monbar"><span>${T("bkOn").replace("{w}", uniq(me.kinds.map(kindW)).join(", ")).replace("{u}", me.until ? T("bkTill").replace("{t}", hm(me.until)) : "")}</span><button class="chip" data-act="bkstop">⏹️</button></div>`;
+  if (mon.length) h += `<div class="monbar"><span>${T("monActive").replace("{w}", uniq(mon.flatMap(j => j.kinds).map(kindW)).join(", "))}</span><button class="chip" data-act="monme_stop">${T("monStop")}</button></div>`;
+  return h;
+}
+function sosStripHTML(){
+  let h = (RB.grp ? RB.m : []).map((m, i) => m.st === "lost" ? `<div class="monbar sos"><span>🔴 <b>${esc(mLabel(m))}</b> ${T("stLostW")}${m.t ? " · " + hm(m.t) : ""}</span><button class="sosbtn" data-act="sosopen" data-i="${i}" aria-label="SOS">🆘</button></div>` : "").join("");
+  if (RB.meLost) h += `<div class="monbar sos"><span>${T("lsMeBar")}</span><span class="sosact"><button class="chip" data-act="mst" data-v="safe">${T("stSafeMe")}</button><button class="sosbtn" data-act="sosguide" data-me="1" aria-label="SOS">🆘</button></span></div>`;
+  return h;
+}
+let JREQ = {};
+const jreqHTML = () => Object.values(JREQ).map(r => `<div class="monbar jr"><span>${T("jrAsk").replace("{p}", esc(r.p[1] || "?"))}</span><span class="sosact"><button class="chip" data-act="jryes" data-r="${r.rid}">${T("jrYes")}</button><button class="chip" data-act="jrno" data-r="${r.rid}">${T("jrNo")}</button></span></div>`).join("");
+function floatShow(){
+  let b = document.getElementById("monfloat");
+  const h = sosStripHTML() + jreqHTML() + (RB.monQuiet ? "" : monBarHTML());
+  if (!h){ if (b) b.remove(); return; }
+  if (!b){ b = document.createElement("div"); b.id = "monfloat"; document.body.appendChild(b); }
+  b.innerHTML = h;
+}
+function monBarShow(){ floatShow(); }
+function monStopAll(tell){ Object.keys(JOBS).filter(k => k.startsWith("m-")).forEach(k => jobStop(k, true)); floatShow(); if (tell) meshSend("st", "monoff"); }
+setTimeout(floatShow, 1200);
+
+/* ---------- formulir kirim berkala (dipakai sendiri & oleh ketua) ---------- */
+let bkSel = Object.assign({kinds:["live"], every:300, len:30, dur:60, at:""}, RB.bkSel || {});
+let monSel = {who:"all", kinds:["live"], every:0, len:10, dur:30, at:""};
+const defAt = () => { const d = new Date(Date.now() + 2 * 3600000); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+function untilOf(s){
+  if (s.every === 0) return 0;
+  if (s.dur === "t"){ const [h, m] = String(s.at || defAt()).split(":").map(Number); const d = new Date(); d.setHours(h || 0, m || 0, 0, 0); if (+d <= Date.now()) d.setDate(d.getDate() + 1); return +d; }
+  return s.dur > 0 ? Date.now() + s.dur * 60000 : 0;
+}
+const readAt = (w, s) => { const el = document.getElementById(w + "at"); if (el && el.value) s.at = el.value; };
+function bkFormHTML(s, w){
+  const c = (f, v, lab) => `<button class="chip${(f === "kinds" ? s.kinds.includes(v) : s[f] === v) ? " on" : ""}" data-act="bkf" data-w="${w}" data-f="${f}" data-v="${v}">${lab}</button>`;
+  let h = `<label class="flab">${T("bkWhat")}</label><div class="chips">${c("kinds", "live", T("monLive"))}${c("kinds", "front", T("monFront"))}${c("kinds", "back", T("monBack"))}${c("kinds", "aud", T("bkAud"))}</div>`;
+  if (s.kinds.includes("aud")) h += `<label class="flab">${T("bkLen")}</label><div class="chips">${[10, 30, 60, 120].map(n => c("len", n, n < 60 ? T("bkSec").replace("{n}", n) : T("bkMin").replace("{n}", n / 60))).join("")}</div>`;
+  h += `<label class="flab">${T("bkEvery")}</label><div class="chips">${c("every", 0, T("bkOnce"))}${[60, 300, 900, 1800].map(n => c("every", n, T("bkMin").replace("{n}", n / 60))).join("")}${c("every", -1, T("bkCont"))}</div>`;
+  if (s.every < 0) h += `<p class="small">${T("bkContTip")}</p>`;
+  if (s.every !== 0) h += `<label class="flab">${T("bkUntil")}</label><div class="chips">${c("dur", 15, T("bkMin").replace("{n}", 15))}${c("dur", 60, T("bkHour").replace("{n}", 1))}${c("dur", 180, T("bkHour").replace("{n}", 3))}${c("dur", "t", T("bkAt"))}${c("dur", 0, T("bkForever"))}</div>` +
+    (s.dur === "t" ? `<input type="time" class="tin1" id="${w}at" value="${s.at || defAt()}">` : "") + (s.dur === 0 ? `<p class="small">${T("bkForeverTip")}</p>` : "");
+  return h;
+}
+function openBk(){
+  if (!RB.grp){ toast(T("bkNoGrp")); return; }
+  const on = JOBS.me && JOBS.me.j;
+  ovPlain(`<h2>${T("bkT")}</h2><p class="small">${T("bkTip")}</p>` +
+    (on ? `<div class="lsbar on"><span>${T("bkOn").replace("{w}", uniq(on.kinds.map(kindW)).join(", ")).replace("{u}", on.until ? T("bkTill").replace("{t}", hm(on.until)) : "")}</span></div><button class="b sec wide" data-act="bkstop">${T("bkStop")}</button>` : "") +
+    bkFormHTML(bkSel, "bk") + `<button class="b wide" data-act="bkgo">${T("bkGo")}</button>` +
+    `<label class="small"><input type="checkbox" id="monquiet" ${RB.monQuiet ? "checked" : ""}> ${T("monQuiet")}</label>`);
+}
+async function bkGo(){
+  readAt("bk", bkSel);
+  if (!bkSel.kinds.length){ toast(T("bkNeed")); return; }
+  RB.bkSel = bkSel; saveRB();
+  const cam = bkSel.kinds.some(k => k === "front" || k === "back"), mic = bkSel.kinds.includes("aud");
+  if (cam || mic){ try { const s = await navigator.mediaDevices.getUserMedia({audio:mic, video:cam}); s.getTracks().forEach(t => t.stop()); } catch(e){} }
+  jobStart({id:"me", to:"chat", kinds:bkSel.kinds.slice(), every:bkSel.every, len:bkSel.len, until:untilOf(bkSel)});
+  closeShow(); toast(T("bkStarted"));
+}
+
+/* ---------- 2. pantauan darurat oleh ketua/wakil ---------- */
+function monIn(o){
+  const d = o.d || {}; if (!isBoss(o.f)) return;
+  if (d.to !== "all" && d.to !== RB.me.id) return;
+  if (Date.now() - o.ts > 120000) return;
+  if (d.k === "stop"){ monStopAll(false); return; }
+  if (!monOK()){ meshSend("monr", {to:o.f, k:"deny"}); return; }
+  const dur = d.dur == null ? 15 : +d.dur || 0;
+  const j = {id:"m-" + o.f, to:o.f, kinds:(d.kinds || []).filter(k => ["live", "front", "back", "aud"].includes(k)), every:+d.every || 0, len:Math.min(120, +d.len || 10), until:dur > 0 ? Date.now() + dur * 60000 : 0};
+  jobStart(j);
+}
+function openMon(who){
+  if (!isBoss(RB.me.id)){ toast(T("monNoBoss")); return; }
+  if (who) monSel.who = who;
+  if (!RB.grp.mon){ ovPlain(`<h2>${T("monT")}</h2><p>${T("monOffG")}</p>` + (isLead() ? `<button class="b wide" data-act="monturnon">${T("monTurnOn")}</button>` : `<p class="small">${T("monAskLead")}</p>`)); return; }
+  const L = RB.m.filter(x => x.pid);
+  ovPlain(`<h2>${T("monT")}</h2><label class="flab">${T("monWho")}</label><select id="monwho" class="tin1"><option value="all">${T("monAll")}</option>${L.map(x => `<option value="${x.pid}"${monSel.who === x.pid ? " selected" : ""}>${esc(x.name || T("unnamed"))}</option>`).join("")}</select>` +
+    bkFormHTML(monSel, "mon") + `<button class="b wide" data-act="mongo">${T("monGo")}</button><button class="b sec wide" data-act="monstop">${T("monCancel")}</button>` +
+    `<p class="small">${L.map(x => `${esc(x.name || "?")}: ${x.monok ? "✅" : "—"}`).join(" · ")}</p><h3>${T("monRes")}</h3><div id="monres">${monResHTML()}</div>`);
+}
+function monStatusHTML(){
+  if (!RB.grp || !RB.grp.mon || isLead()) return "";
+  if (!monOK()) return `<div class="lsbar"><span>${T("monOff")}</span><button class="chip" data-act="monallow">${T("monAllow")}</button></div>`;
+  return `<div class="lsbar on"><span>${RB.monQuiet ? T("monQuietOn") : T("monOn")}</span><button class="chip" data-act="mondeny">${T("monDeny")}</button></div>` +
+    `<label class="small"><input type="checkbox" id="monquiet" ${RB.monQuiet ? "checked" : ""}> ${T("monQuiet")}</label>` +
+    (Object.keys(JOBS).some(k => k.startsWith("m-")) ? `<button class="b sec wide" data-act="monme_stop">${T("monStop")}</button>` : "");
+}
+/* anggota langsung ditanya persetujuan saat ketua baru mengaktifkan pantauan */
+(function(){ const mg = mergeGroup; mergeGroup = function(o){ const r = mg.apply(this, arguments); setTimeout(() => { try { monConsent(); } catch(e){} }, 600); return r; }; })();
+
+/* ---------- 3. bagikan grup & gabung lewat kode / tautan / ID pribadi ---------- */
+const gCode = g => String(g || "").toUpperCase();
+const roomOf = async s => b64u(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))).slice(0, 32);
+const leadName = () => isLead() ? (RB.me.name || "") : (RB.grp.by || "");
+const joinLink = () => SITE + "/gabung#g=" + RB.grp.gid + "&n=" + encodeURIComponent(RB.grp.name || "") + "&b=" + encodeURIComponent(leadName());
+const joinMsg = () => T("gsMsg").replace("{g}", RB.grp.name || "TalkItNow").replace("{u}", joinLink()).replace("{c}", gCode(RB.grp.gid));
+async function zpack(obj){
+  const raw = new TextEncoder().encode(JSON.stringify(obj));
+  if (window.CompressionStream){ try { return "Z" + b64u(new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer())); } catch(e){} }
+  return "J" + b64u(raw);
+}
+const ecdhNew = () => crypto.subtle.generateKey({name:"ECDH", namedCurve:"P-256"}, true, ["deriveKey"]);
+const ecdhPub = async k => b64u(new Uint8Array(await crypto.subtle.exportKey("raw", k.publicKey)));
+async function ecdhAes(priv, pubB64){
+  const pub = await crypto.subtle.importKey("raw", ub64u(pubB64), {name:"ECDH", namedCurve:"P-256"}, false, []);
+  return crypto.subtle.deriveKey({name:"ECDH", public:pub}, priv, {name:"AES-GCM", length:256}, false, ["encrypt", "decrypt"]);
+}
+const jsonB64 = o => b64u(new TextEncoder().encode(JSON.stringify(o)));
+const b64Json = s => { try { return JSON.parse(new TextDecoder().decode(ub64u(s))); } catch(e){ return null; } };
+const markDone = rid => { RB.jdone = (RB.jdone || []).filter(x => x !== rid).concat(rid).slice(-80); saveRB(); };
+
+/* saluran tambahan di perantara internet: ruang gabung grup & kotak masuk pribadi */
+const AUX = {};
+async function auxOpen(name, room, onLine){
+  const a = AUX[name]; if (a && a.room === room) return a;
+  auxClose(name);
+  const o = AUX[name] = {room, ws:null, q:[], t:null};
+  const go = () => {
+    if (AUX[name] !== o) return;
+    try { o.ws = new WebSocket(SITE.replace(/^http/, "ws") + "/relay?r=" + room); } catch(e){ o.t = setTimeout(go, 15000); return; }
+    o.ws.onopen = () => { o.q.splice(0).forEach(l => { try { o.ws.send(l); } catch(e){} }); };
+    o.ws.onmessage = e => { if (typeof e.data === "string") e.data.split("\n").forEach(l => { if (l) try { onLine(l); } catch(x){} }); };
+    o.ws.onclose = () => { if (AUX[name] === o) o.t = setTimeout(go, navigator.onLine ? 8000 : 25000); };
+    o.ws.onerror = () => {};
+  };
+  go(); return o;
+}
+function auxSend(name, line){ const o = AUX[name]; if (!o) return; if (o.ws && o.ws.readyState === 1) o.ws.send(line); else o.q.push(line); }
+function auxClose(name){ const o = AUX[name]; if (!o) return; delete AUX[name]; clearTimeout(o.t); if (o.ws){ o.ws.onclose = null; try { o.ws.close(); } catch(e){} } }
+
+/* calon anggota */
+async function joinReq(g, n, inv){
+  const kp = await ecdhNew(), pk = await ecdhPub(kp), priv = await crypto.subtle.exportKey("jwk", kp.privateKey);
+  const rid = Math.random().toString(36).slice(2, 10);
+  RB.jpend = {rid, g, n:n || "", priv, ts:Date.now()}; saveRB();
+  await joinListen(); auxSend("jn", `jq|${rid}|${jsonB64({g, p:meRec(), pk, ts:Date.now(), inv:inv ? 1 : 0})}`);
+  closeShow(); toast(T("gjWait").replace("{g}", n || gCode(g))); render();
+}
+async function joinListen(){
+  const p = RB.jpend; if (!p){ auxClose("jn"); return; }
+  if (Date.now() - p.ts > 3 * 86400000){ RB.jpend = null; saveRB(); auxClose("jn"); return; }
+  await auxOpen("jn", await roomOf("join|" + p.g), joinerLine);
+}
+async function joinerLine(l){
+  const [k, rid, body] = l.split("|"), p = RB.jpend; if (!p || rid !== p.rid) return;
+  if (k === "jx"){ RB.jpend = null; saveRB(); auxClose("jn"); toast(T("gjNo")); render(); return; }
+  if (k !== "ja" || !body) return;
+  try {
+    const [lpk, iv, ct] = body.split(".");
+    const priv = await crypto.subtle.importKey("jwk", p.priv, {name:"ECDH", namedCurve:"P-256"}, false, ["deriveKey"]);
+    const key = await ecdhAes(priv, lpk);
+    const z = new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM", iv:ub64u(iv)}, key, ub64u(ct)));
+    const o = await unpackQR(z[0], z.slice(1));
+    if (!o || o.t !== "g" || o.g !== p.g) return;
+    RB.jpend = null; saveRB(); auxClose("jn");
+    applyQR(o); toast(T("gjOK").replace("{g}", o.n || ""));
+    [5000, 20000, 60000].forEach(t => setTimeout(() => { if (RB.grp && RB.grp.gid === o.g) meshSend("hi", meRec()); }, t));
+  } catch(e){}
+}
+/* ketua & wakil */
+async function bossListen(){
+  if (!RB.grp || !isBoss(RB.me.id) || !netWanted()){ auxClose("jl"); return; }
+  await auxOpen("jl", await roomOf("join|" + RB.grp.gid), bossLine);
+}
+function bossLine(l){
+  const [k, rid, body] = l.split("|");
+  if (k === "ja" || k === "jx"){ const r = JREQ[rid]; markDone(rid); if (r){ delete JREQ[rid]; if (k === "ja"){ const nw = !memOf(r.p[0]); upsertPerson(r.p); if (isLead() && nw) bumpG(); saveRB(); } floatShow(); } return; }
+  if (k !== "jq" || !RB.grp || (RB.jdone || []).includes(rid) || JREQ[rid]) return;
+  const r = b64Json(body);
+  if (!r || r.g !== RB.grp.gid || !Array.isArray(r.p) || !r.p[0] || !r.pk || Date.now() - (r.ts || 0) > 3 * 86400000) return;
+  r.rid = rid; JREQ[rid] = r;
+  if (r.inv && (RB.inv || []).includes(r.p[0])){ jrAnswer(rid, true); return; }
+  const tx = T("jrAsk").replace("{p}", r.p[1] || "?");
+  toast(tx); if (!RB.monQuiet) try { navigator.vibrate && navigator.vibrate([80, 60, 80]); MESH && MESH.notify("TalkItNow", tx); } catch(e){}
+  floatShow();
+}
+async function jrAnswer(rid, yes){
+  const r = JREQ[rid]; if (!r) return; delete JREQ[rid]; markDone(rid);
+  if (!yes){ auxSend("jl", `jx|${rid}|no`); floatShow(); return; }
+  const nw = !memOf(r.p[0]); upsertPerson(r.p); if (isLead() && nw) bumpG(); saveRB();
+  const kp = await ecdhNew(), pk = await ecdhPub(kp), key = await ecdhAes(kp.privateKey, r.pk);
+  const iv = crypto.getRandomValues(new Uint8Array(12)), z = await zpack(groupRec());
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, new TextEncoder().encode(z)));
+  auxSend("jl", `ja|${rid}|${pk}.${b64u(iv)}.${b64u(ct)}`);
+  toast(T("jrDone").replace("{p}", r.p[1] || "")); floatShow(); if (view === "group") render();
+}
+/* kotak masuk pribadi (undangan lewat ID pribadi) */
+async function meListen(){ if (RB.me.id) await auxOpen("me", await roomOf("user|" + RB.me.id), meLine); }
+function meLine(l){
+  const [k, rid, body] = l.split("|"); if (k !== "ji" || (RB.jdone || []).includes(rid)) return;
+  const r = b64Json(body); if (!r || !/^[a-z0-9]{6}$/.test(r.g || "") || Date.now() - (r.ts || 0) > 3 * 86400000) return;
+  markDone(rid);
+  if (RB.grp && RB.grp.gid === r.g) return;
+  openInvite({g:r.g, n:r.n, b:r.b, inv:1});
+  if (!RB.monQuiet) try { MESH && MESH.notify("TalkItNow", T("ivT") + " · " + (r.n || "")); } catch(e){}
+}
+async function sendInvite(pid){
+  pid = String(pid || "").trim().toLowerCase();
+  if (!/^[a-z0-9]{4,12}$/.test(pid) || pid === RB.me.id){ toast(T("gsInvBad")); return; }
+  RB.inv = (RB.inv || []).filter(x => x !== pid).concat(pid).slice(-30); saveRB();
+  const rid = Math.random().toString(36).slice(2, 10);
+  await auxOpen("iv", await roomOf("user|" + pid), () => {});
+  auxSend("iv", `ji|${rid}|${jsonB64({g:RB.grp.gid, n:RB.grp.name || "", b:leadName(), ts:Date.now()})}`);
+  setTimeout(() => auxClose("iv"), 10000); toast(T("gsInvSent"));
+  const f = document.getElementById("gsinv"); if (f) f.value = "";
+}
+function auxTick(){ if (!navigator.onLine) return; joinListen(); bossListen(); meListen(); }
+setTimeout(auxTick, 3000); setInterval(auxTick, 30000);
+window.addEventListener("online", () => setTimeout(auxTick, 1000));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) auxTick(); });
+
+/* tampilan bagikan & gabung */
+function openGShare(){
+  if (!RB.grp){ openJoinCode(); return; }
+  const g = RB.grp;
+  ovPlain(`<h2>${T("gsT")}</h2><div class="tip">👥 <b>${esc(g.name || "—")}</b><br>${T("gsCode")}: <b class="gcode">${gCode(g.gid)}</b> <button class="chip" data-act="gscopy" data-v="code">📋</button></div>` +
+    `<button class="b wide" data-act="qrgroup">${T("gsQR")}</button><button class="b wide" data-act="gsapp">${T("gsApp")}</button>` +
+    `<button class="b sec wide" data-act="gscopy" data-v="link">${T("gsLink")}</button><button class="b sec wide" data-act="gschat">${T("gsChat")}</button>` +
+    (isBoss(RB.me.id) ? `<label class="flab">${T("gsInv")}</label><div class="gsrow"><input id="gsinv" class="tin1" placeholder="${T("gsInvPh")}" autocapitalize="none" autocomplete="off"><button class="b" data-act="gsinv">${T("gsInvGo")}</button></div>` : "") +
+    `<p class="small">ℹ️ ${T("gsTip")}</p>`);
+}
+function openJoinCode(p){
+  p = p || {}; const pend = RB.jpend;
+  ovPlain(`<h2>${T("gjT")}</h2>` + (pend ? `<div class="tip">${T("gjWait").replace("{g}", esc(pend.n || gCode(pend.g)))} <button class="chip" data-act="gjcancel">${T("gjCancel")}</button></div>` : "") +
+    `<label class="flab">${T("gsCode")}</label><input id="gjcode" class="tin1 gcode" maxlength="6" placeholder="${T("gjPh")}" value="${esc(gCode(p.g || ""))}" autocapitalize="characters" autocomplete="off">` +
+    `<label class="flab">${T("gjName")}</label><input id="gjname" class="tin1" value="${esc(RB.me.name || "")}">` +
+    `<button class="b wide" data-act="gjgo">${T("gjGo")}</button>` +
+    `<p class="small">${T("gjMine")}: <b class="gcode">${esc(RB.me.id)}</b> <button class="chip" data-act="gscopy" data-v="me">📋</button></p><p class="small">ℹ️ ${T("gsTip")}</p>`);
+}
+function openInvite(p){
+  if (!p || !/^[a-z0-9]{6}$/.test(p.g || "")) return;
+  const inApp = !!window.TINMesh, android = /Android/i.test(navigator.userAgent);
+  const q = "g=" + p.g + "&n=" + encodeURIComponent(p.n || "") + "&b=" + encodeURIComponent(p.b || "");
+  let h = `<h2>${T("ivT")}</h2><div class="tip">${T("ivFrom").replace("{g}", esc(p.n || "—")).replace("{b}", esc(p.b || "—"))}<br>${T("gsCode")}: <b class="gcode">${gCode(p.g)}</b></div>`;
+  if (RB.grp && RB.grp.gid === p.g){ ovPlain(h + `<p>${T("ivIn")}</p>`); return; }
+  if (!inApp && android) h += `<a class="b wide" href="intent://gabung?${q}#Intent;scheme=talkitnow;package=id.talkitnow.app;S.browser_fallback_url=${encodeURIComponent(SITE + "/unduh/TalkItNow.apk")};end">${T("ivOpen")}</a>` +
+    `<a class="b sec wide" href="${SITE}/unduh/TalkItNow.apk" download>${T("ivGet")}</a><p class="small">${T("upd32")} <a href="${SITE}/unduh/TalkItNow-32bit.apk" download>${T("upd32b")}</a></p><div class="tip small">${esc(T("ivSteps")).replace(/\n/g, "<br>")}</div>`;
+  if (!inApp) h += `<p class="small">${T("ivWeb")}</p>`;
+  h += `<label class="flab">${T("gjName")}</label><input id="gjname" class="tin1" value="${esc(RB.me.name || "")}">` +
+    `<button class="b wide" data-act="ivgo" data-g="${p.g}" data-n="${esc(p.n || "")}" data-inv="${p.inv ? 1 : ""}">${T("gjGo")}</button>` +
+    (RB.grp ? `<p class="small">⚠️ ${T("ivLeave").replace("{g}", esc(RB.grp.name || ""))}</p>` : "");
+  ovPlain(h);
+}
+/* tautan undangan: situs …/gabung#g=…, atau talkitnow://gabung?g=… dari aplikasi */
+window.openJoin = u => { try { const url = new URL(u, location.href), s = new URLSearchParams((url.hash || "").replace(/^#/, "") || (url.search || "").replace(/^\?/, "")), g = (s.get("g") || "").toLowerCase(); if (g) setTimeout(() => openInvite({g, n:s.get("n") || "", b:s.get("b") || ""}), 400); } catch(e){} };
+if (/^\/gabung/.test(location.pathname) || /^#g=/.test(location.hash)){ window.openJoin(location.href); try { history.replaceState(null, "", "/"); } catch(e){} }
+function joinStatusHTML(){ const p = RB.jpend; return p ? `<div class="tip">${T("gjWait").replace("{g}", esc(p.n || gCode(p.g)))} <button class="chip" data-act="gjcancel">${T("gjCancel")}</button></div>` : ""; }
+
+/* ---------- 4. siaga anggota terpisah ---------- */
+function sosAlert(m, auto){
+  if (!m || m.st !== "lost") return;
+  const i = RB.m.indexOf(m), nm = esc(mLabel(m));
+  const loc = m.loc ? `${T("lsLast").replace("{a}", agoTxt(m.loc.t))} <a class="chip" href="${mapURL(m.loc.lat, m.loc.lon, m.name)}" target="_blank" rel="noopener">🗺️</a> <button class="chip" data-act="mgo" data-lat="${m.loc.lat}" data-lon="${m.loc.lon}" data-n="${nm}">🧭</button>` : T("lsNoLoc");
+  ovPlain(`<div class="sosbox" data-sos="${i}"><h2>${T("lsT").replace("{p}", nm)}</h2><div class="tip warn">${m.t ? T("lsSince").replace("{t}", hm(m.t)) + "<br>" : ""}${loc}</div>` +
+    `<button class="b wide sosbig" data-act="sosguide">${T("lsGuide")}</button><p class="small">${T("lsOffer")}</p>` +
+    `<div class="chips">${m.pid ? `<button class="chip" data-act="callto" data-p="${m.pid}">${T("lsCall")}</button>` : ""}<button class="chip" data-act="radar">${T("lsMap")}</button><button class="chip" data-act="soscard" data-i="${i}">${T("lsCard")}</button>${isBoss(RB.me.id) && m.pid ? `<button class="chip" data-act="monopen" data-p="${m.pid}">🛡️</button>` : ""}</div>` +
+    `<p class="small">${T("lsKeep").replace("{p}", nm)}</p>` + (isBoss(RB.me.id) && m.pid ? `<button class="b sec wide" data-act="sosfound" data-p="${m.pid}">${T("lsFound")}</button>` : "") + `</div>`);
+  if (auto && !RB.monQuiet) try { navigator.vibrate && navigator.vibrate([300, 120, 300, 120, 300]); MESH && MESH.notify("TalkItNow", T("lsT").replace("{p}", m.name || "")); } catch(e){}
+}
+/* dipanggil saat status "terpisah" pertama kali diterima */
+function lostIn(m){
+  floatShow();
+  setTimeout(() => { if (m.st !== "lost") return; const ov = $("#ov"); if (ov && !ov.hidden) { toast(T("lsT").replace("{p}", m.name || "")); try { if (!RB.monQuiet) navigator.vibrate && navigator.vibrate([300, 120, 300]); } catch(e){} return; } sosAlert(m, true); }, 1500);
+}
+function sosFoundIn(pid){
+  if (pid === RB.me.id){ RB.meLost = 0; if (JOBS.me && JOBS.me.j.lost) jobStop("me", true); }
+  else { const m = memOf(pid); if (m){ m.st = "with"; m.t = 0; } }
+  saveRB(); floatShow();
+  const b = document.querySelector("#ov .sosbox"); if (b) closeShow();
+  if (["group", "chat", "sos"].includes(view)) render();
+}
+function sosGuide(me){
+  const lost = RB.m.find(m => m.st === "lost"), li = lost ? RB.m.indexOf(lost) : -1;
+  const b = (act, lab, ex) => `<button class="chip" data-act="${act}" ${ex || ""}>${lab}</button>`;
+  const st = (txt, btns) => `<li><p>${txt}</p>${btns ? `<div class="chips">${btns}</div>` : ""}</li>`;
+  const find = `<h3>${T("sgFind")}</h3><ol class="sgl">` + st(T("sg1")) +
+    st(T("sg2"), (lost && lost.pid ? b("callto", T("lsCall"), `data-p="${lost.pid}"`) : b("callbtn", T("lsCall"))) + b("goview", T("sgChat"), `data-k="chat"`)) +
+    st(T("sg3"), b("radar", T("lsMap"))) + st(T("sg4")) + st(T("sg5")) +
+    st(T("sg6"), li >= 0 ? b("soscard", T("lsCard"), `data-i="${li}"`) : "") + st(T("sg7"), li >= 0 ? b("soscard", T("sgShare"), `data-i="${li}"`) : "") +
+    st(T("sg8"), b("goview", T("sgEmerg"), `data-k="sos"`)) +
+    (isBoss(RB.me.id) ? st(T("sg9"), b("monopen", T("monT"), lost && lost.pid ? `data-p="${lost.pid}"` : "")) : "") + `</ol><div class="tip">${T("sgEnd")}</div>`;
+  const self = `<h3>${T("sgLost")}</h3><ol class="sgl">` + st(T("sl1")) + st(T("sl2"), b("bkopen", T("bkT"))) + st(T("sl3"), b("callbtn", T("lsCall"))) +
+    st(T("sl4"), b("goview", T("sgIds"), `data-k="ids"`)) + st(T("sl5")) + st(T("sl6"), b("mst", T("stSafeMe"), `data-v="safe"`)) + `</ol>`;
+  ovPlain(`<h2>${T("sgT")}</h2>` + (me ? self + find : find + self));
+}
+
+/* ---------- tombol-tombol v35 ---------- */
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act;
+  if (a === "bkopen") openBk();
+  else if (a === "bkgo") bkGo();
+  else if (a === "bkstop"){ jobStop("me"); if (document.querySelector("#ov [data-act=bkgo]")) openBk(); }
+  else if (a === "bkf"){
+    const w = el.dataset.w, s = w === "bk" ? bkSel : monSel, f = el.dataset.f; let v = el.dataset.v; if (/^-?\d+$/.test(v)) v = +v;
+    readAt(w, s); if (w === "mon" && $("#monwho")) s.who = $("#monwho").value;
+    if (f === "kinds"){ const i = s.kinds.indexOf(v); if (i < 0) s.kinds.push(v); else s.kinds.splice(i, 1); } else s[f] = v;
+    if (w === "bk") openBk(); else openMon();
+  }
+  else if (a === "mongo"){
+    if ($("#monwho")) monSel.who = $("#monwho").value; readAt("mon", monSel);
+    if (!monSel.kinds.length){ toast(T("bkNeed")); return; }
+    const u = untilOf(monSel), dur = monSel.every === 0 ? 0 : u ? Math.max(1, Math.round((u - Date.now()) / 60000)) : 0;
+    meshSend("mon", {to:monSel.who, kinds:monSel.kinds.slice(), every:monSel.every, len:monSel.len, dur}); toast(T("monSent"));
+  }
+  else if (a === "monturnon"){ if (isLead()){ RB.grp.mon = 1; bumpG(); saveRB(); toast(T("monOnDone")); openMon(); } }
+  else if (a === "gshare") openGShare();
+  else if (a === "gjopen") openJoinCode();
+  else if (a === "gscopy"){ const v = el.dataset.v; salin(v === "code" ? gCode(RB.grp.gid) : v === "me" ? RB.me.id : joinLink()); }
+  else if (a === "gsapp") bagiTeks(joinMsg());
+  else if (a === "gschat"){ meshSend("msg", joinMsg()); toast("✓"); }
+  else if (a === "gsinv"){ const f = $("#gsinv"); if (f) sendInvite(f.value); }
+  else if (a === "gjgo" || a === "ivgo"){
+    const code = (a === "ivgo" ? el.dataset.g : ($("#gjcode") || {}).value || "").trim().toLowerCase(), nm = (($("#gjname") || {}).value || "").trim();
+    if (!/^[a-z0-9]{6}$/.test(code)){ toast(T("gjBad")); return; }
+    if (RB.grp && RB.grp.gid === code){ toast(T("ivIn")); return; }
+    if (!nm){ toast(T("qrNeedMe")); const f = $("#gjname"); if (f) f.focus(); return; }
+    if (!navigator.onLine){ toast(T("gjNet")); return; }
+    RB.me.name = nm; saveRB(); joinReq(code, a === "ivgo" ? el.dataset.n : "", a === "ivgo" && el.dataset.inv);
+  }
+  else if (a === "gjcancel"){ RB.jpend = null; saveRB(); auxClose("jn"); if (!$("#ov").hidden) closeShow(); render(); }
+  else if (a === "jryes" || a === "jrno") jrAnswer(el.dataset.r, a === "jryes");
+  else if (a === "sosopen"){ const m = RB.m[+el.dataset.i]; if (m) sosAlert(m); }
+  else if (a === "sosguide") sosGuide(!!el.dataset.me || (!!RB.meLost && !RB.m.some(m => m.st === "lost")));
+  else if (a === "soscard"){ const i = +el.dataset.i; if (RB.m[i]) shareMember(i, "lost"); }
+  else if (a === "sosfound"){
+    const p = el.dataset.p, m = memOf(p); if (!m) return;
+    if (!confirm(T("lsFoundAsk").replace("{p}", m.name || ""))) return;
+    meshSend("stf", p); meshSend("msg", T("lsFoundMsg").replace("{p}", m.name || "")); sosFoundIn(p);
+  }
+  else if (a === "goview"){ if (!$("#ov").hidden) closeShow(); view = el.dataset.k; render(); }
+  else if (a === "mst"){
+    if (el.dataset.v === "lost"){
+      RB.meLost = Date.now(); saveRB(); floatShow();
+      setTimeout(() => { if (RB.grp && !JOBS.me && confirm(T("lsMeAuto"))) jobStart({id:"me", to:"chat", kinds:["live"], every:60, len:10, until:0, lost:1}); }, 400);
+    } else if (el.dataset.v === "safe"){
+      RB.meLost = 0; saveRB(); if (JOBS.me && JOBS.me.j.lost) jobStop("me", true); floatShow();
+      if (document.querySelector("#ov .sgl")) closeShow();
+    }
+  }
+});
 
 
 applyLang();

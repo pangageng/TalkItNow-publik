@@ -138,7 +138,15 @@ public class MainActivity extends Activity {
     /** Pintasan ikon (tekan lama ikon aplikasi): talkitnow://buka/<menu> */
     String pendingView = null;
     void handleIntent(Intent i) {
-        if (i == null || i.getData() == null || !"talkitnow".equals(i.getData().getScheme())) return;
+        if (i == null || i.getData() == null) return;
+        android.net.Uri d = i.getData();
+        /* undangan grup: talkitnow://gabung?g=… atau https://…/gabung#g=… */
+        if ("gabung".equals(d.getHost()) || (d.getPath() != null && d.getPath().startsWith("/gabung"))) {
+            final String u = org.json.JSONObject.quote(d.toString());
+            web.postDelayed(() -> web.evaluateJavascript("window.openJoin&&window.openJoin(" + u + ")", null), 1200);
+            return;
+        }
+        if (!"talkitnow".equals(d.getScheme())) return;
         String v = i.getData().getLastPathSegment();
         if (v == null || !v.matches("[a-z]+")) return;
         pendingView = v;

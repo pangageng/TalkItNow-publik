@@ -4,7 +4,7 @@
 // sebentar supaya anggota yang baru tersambung ikut menerima.
 import { DurableObject } from "cloudflare:workers";
 
-const MAX_LINE = 40000, HIST_N = 120, HIST_BYTES = 200000, HIST_LINE = 4000;
+const MAX_LINE = 40000, HIST_N = 120, HIST_BYTES = 200000, HIST_LINE = 12000;
 
 export class Room extends DurableObject {
   async fetch(req) {
@@ -38,6 +38,12 @@ export default {
       if (!/^[A-Za-z0-9_-]{16,64}$/.test(r)) return new Response("Ruang tidak sah", { status: 400 });
       return env.ROOM.get(env.ROOM.idFromName(r)).fetch(req);
     }
+    if (u.pathname === "/.well-known/assetlinks.json") {
+      return Response.json([{ relation: ["delegate_permission/common.handle_all_urls"], target: { namespace: "android_app", package_name: "id.talkitnow.app",
+        sha256_cert_fingerprints: ["92:78:FA:05:3B:0D:84:C3:4E:4A:70:4D:F2:BA:A7:95:A3:16:F6:87:8E:0A:15:99:92:10:35:6C:EE:C7:46:E6"] } }]);
+    }
+    // tautan undangan grup: …/gabung#g=… → halaman aplikasi yang sama
+    if (u.pathname === "/gabung" || u.pathname === "/gabung/") return env.ASSETS.fetch(new Request(new URL("/", u), req));
     return env.ASSETS.fetch(req);
   },
 };

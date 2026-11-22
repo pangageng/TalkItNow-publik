@@ -13,12 +13,13 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
     await p.emulate({viewport:{width:412, height:860, deviceScaleFactor:2, isMobile:true, hasTouch:true}, userAgent:"Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36"});
     p.on("pageerror", e => log.push(name + " ERROR: " + e.message));
     p.on("console", m => { if (m.type() === "error") log.push(name + " console: " + m.text()); });
-    await p.exposeFunction("__relay", m => pages.filter(x => x.p !== p).forEach(x => x.p.evaluate(mm => window.__wsIn && window.__wsIn(mm), m).catch(() => {})));
+    await p.exposeFunction("__relay", (r, m) => pages.filter(x => x.p !== p).forEach(x => x.p.evaluate((rr, mm) => window.__wsIn && window.__wsIn(rr, mm), r, m).catch(() => {})));
     await p.evaluateOnNewDocument(() => {
       window.fetch = async () => ({json: async () => ({v:0})});
-      class FakeWS { constructor(){ this.readyState = 0; window.__ws = this; setTimeout(() => { this.readyState = 1; this.onopen && this.onopen(); }, 30); }
-        send(m){ window.__relay(m); } close(){ this.readyState = 3; } }
-      window.__wsIn = m => { const w = window.__ws; w && w.onmessage && w.onmessage({data:m}); };
+      /* perantara ditiru per ruang (grup, ruang gabung, kotak masuk pribadi), seperti di Cloudflare */
+      class FakeWS { constructor(url){ this.room = new URL(url).searchParams.get("r"); this.readyState = 0; (window.__wss = window.__wss || []).push(this); setTimeout(() => { if (this.readyState === 3) return; this.readyState = 1; this.onopen && this.onopen(); }, 30); }
+        send(m){ window.__relay(this.room, m); } close(){ this.readyState = 3; window.__wss = (window.__wss || []).filter(x => x !== this); } }
+      window.__wsIn = (r, m) => (window.__wss || []).filter(w => w.room === r && w.readyState === 1).forEach(w => w.onmessage && w.onmessage({data:m}));
       window.WebSocket = FakeWS;
       window.__tones = []; const st0 = OscillatorNode.prototype.start; OscillatorNode.prototype.start = function(t){ window.__tones.push(Math.round(this.frequency.value)); return st0.apply(this, arguments); };
     });

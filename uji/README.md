@@ -5,5 +5,6 @@
     node uji/semua-menu.js   # semua menu terbuka tanpa galat
     node uji/kartu-geser.js  # semua kartu kalimat berupa kartu geser, geser jari, tombol ‹ ›, mode daftar
     node uji/telepon.js      # telepon sungguhan antar 2 HP: Memanggil → Berdering (+nada tunggu) → bicara → Panggilan berakhir; ditolak (nada sibuk); tidak terjangkau
+    node uji/berkala-gabung.js  # bagikan grup (tautan, kode, ID pribadi), kirim berkala dari ＋, pantauan ketua, siaga terpisah sampai «Saya aman»
 
 Jalankan sebelum setiap terbitan. Semua baris harus `true` / `ok`.
