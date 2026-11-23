@@ -49,7 +49,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class Mesh {
     static final String SVC = "id.talkitnow.mesh";
-    static final int HIST = 200, MAXB = 30000;
+    static final int HIST = 400, MAXB = 30000;
 
     final Activity act;
     final WebView web;

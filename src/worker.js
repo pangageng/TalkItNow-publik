@@ -92,6 +92,8 @@ export class Direktori extends DurableObject {
       }
       return new Response("tidak ada", { status: 404 });
     }
+    /* 🛍️ Cari Layanan: usaha yang ditambahkan pengguna, ulasan, klaim pemilik */
+    if (u.pathname.startsWith("/lay/")) return this.lay(u.pathname.slice(5), b, sql, okS);
     if (u.pathname === "/hapus") { if (okS(b.pid, 40)) sql.exec("DELETE FROM d WHERE pid = ?", b.pid); return Response.json({ ok: 1 }); }
     if (u.pathname === "/cari") {
       const hs = Array.isArray(b.h) ? b.h.filter(x => okS(x, 64)).slice(0, 2000) : [], r = [];
@@ -100,6 +102,72 @@ export class Direktori extends DurableObject {
         for (const x of sql.exec(`SELECT h, pid, n, pk FROM d WHERE h IN (${part.map(() => "?").join(",")})`, ...part)) r.push({ h: x.h, pid: x.pid, n: x.n, pk: x.pk });
       }
       return Response.json({ r });
+    }
+    return new Response("tidak ada", { status: 404 });
+  }
+  async lay(op, b, sql, okS) {
+    sql.exec("CREATE TABLE IF NOT EXISTS lay (id TEXT PRIMARY KEY, cat TEXT, cx TEXT, n TEXT, d TEXT, mp TEXT, la REAL, lo REAL, kt TEXT, by TEXT, own TEXT, ts INTEGER, rp INTEGER DEFAULT 0)");
+    sql.exec("CREATE TABLE IF NOT EXISTS rv (id TEXT, pid TEXT, n TEXT, st INTEGER, tx TEXT, rep TEXT, ts INTEGER, rp INTEGER DEFAULT 0, PRIMARY KEY (id, pid))");
+    sql.exec("CREATE TABLE IF NOT EXISTS au (pid TEXT PRIMARY KEY, sh TEXT, ts INTEGER)");
+    sql.exec("CREATE TABLE IF NOT EXISTS lp (id TEXT, to_ TEXT, pid TEXT, PRIMARY KEY (id, to_, pid))");
+    const CATS = ["hotel", "inap", "makan", "sewa", "alat", "paket", "pandu", "juru", "uang", "klinik", "wni", "lain"];
+    const one = (q, ...a) => { for (const x of sql.exec(q, ...a)) return x; return null; };
+    const str = (x, m) => String(x == null ? "" : x).trim().slice(0, m);
+    const num = (x, lim) => typeof x === "number" && isFinite(x) && Math.abs(x) <= lim ? x : null;
+    const km = (a, c, d, e) => { const R = 6371, r = Math.PI / 180, dl = (d - a) * r, dn = (e - c) * r, h = Math.sin(dl / 2) ** 2 + Math.cos(a * r) * Math.cos(d * r) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+    const HOLD = 86400000, now = Date.now();
+    const visible = id => { const L = []; for (const r of sql.exec("SELECT rv.pid, rv.n, rv.st, rv.tx, rv.rep, rv.ts FROM rv JOIN au ON au.pid = rv.pid WHERE rv.id = ? AND rv.rp < 5 AND au.ts < ? ORDER BY rv.ts DESC LIMIT 100", id, now - HOLD)) L.push(r); return L; };
+    const stat = id => { const x = one("SELECT COUNT(*) AS n, AVG(rv.st) AS a FROM rv JOIN au ON au.pid = rv.pid WHERE rv.id = ? AND rv.rp < 5 AND au.ts < ?", id, now - HOLD); return { rn: x ? x.n : 0, av: x && x.a ? Math.round(x.a * 10) / 10 : 0 }; };
+    const pub = x => ({ id: x.id, cat: x.cat, cx: x.cx, n: x.n, d: x.d, mp: x.mp, la: x.la, lo: x.lo, kt: x.kt, own: x.own || "" });
+    if (op === "cari") {
+      const la = num(b.la, 90), lo = num(b.lo, 180), cat = CATS.includes(b.cat) ? b.cat : "", q = str(b.q, 60).toLowerCase();
+      let L = []; const args = []; let w = "rp < 5";
+      if (cat) { w += " AND cat = ?"; args.push(cat); }
+      if (q) { w += " AND (lower(n) LIKE ? OR lower(d) LIKE ? OR lower(cx) LIKE ?)"; args.push("%" + q + "%", "%" + q + "%", "%" + q + "%"); }
+      if (la != null && lo != null) { const dl = b.mirip ? 0.02 : 0.5; w += " AND la BETWEEN ? AND ? AND lo BETWEEN ? AND ?"; args.push(la - dl, la + dl, lo - dl * 1.5, lo + dl * 1.5); }
+      for (const x of sql.exec(`SELECT * FROM lay WHERE ${w} ORDER BY ts DESC LIMIT 200`, ...args)) L.push(x);
+      L = L.map(x => Object.assign(pub(x), stat(x.id), la != null && x.la != null ? { km: Math.round(km(la, lo, x.la, x.lo) * 100) / 100 } : {}));
+      if (la != null) L.sort((a, c) => (a.km ?? 1e9) - (c.km ?? 1e9));
+      return Response.json({ r: L.slice(0, b.mirip ? 5 : 60) });
+    }
+    if (op === "lihat") {
+      const x = one("SELECT * FROM lay WHERE id = ? AND rp < 5", str(b.id, 20)); if (!x) return Response.json({});
+      const mine = okS(b.pid, 40) ? one("SELECT st, tx FROM rv WHERE id = ? AND pid = ?", x.id, b.pid) : null;
+      return Response.json({ x: Object.assign(pub(x), stat(x.id), { rv: visible(x.id), mine }) });
+    }
+    /* yang mengubah data wajib membuktikan pemilik ID (rahasia di HP; hanya hash yang disimpan) */
+    if (!okS(b.pid, 40) || !okS(b.s, 80)) return new Response("tidak sah", { status: 400 });
+    const sh = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("tin-au|" + b.s)))].map(v => v.toString(16).padStart(2, "0")).join("");
+    const au = one("SELECT sh FROM au WHERE pid = ?", b.pid);
+    if (!au) sql.exec("INSERT INTO au (pid, sh, ts) VALUES (?, ?, ?)", b.pid, sh, now);
+    else if (au.sh !== sh) return Response.json({ err: "bukan pemilik" }, { status: 403 });
+    if (op === "tambah") {
+      const n = str(b.n, 80), cat = CATS.includes(b.cat) ? b.cat : ""; if (!n || !cat) return new Response("tidak sah", { status: 400 });
+      const c = one("SELECT COUNT(*) AS k FROM lay WHERE by = ? AND ts > ?", b.pid, now - 86400000); if (c && c.k >= 20) return Response.json({ err: "batas" }, { status: 429 });
+      const mp = /^https?:\/\//i.test(String(b.mp || "")) ? str(b.mp, 300) : "", id = [...crypto.getRandomValues(new Uint8Array(8))].map(v => v.toString(16).padStart(2, "0")).join("");
+      sql.exec("INSERT INTO lay (id, cat, cx, n, d, mp, la, lo, kt, by, own, ts, rp) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, 0)", id, cat, cat === "lain" ? str(b.cx, 40) : "", n, str(b.d, 400), mp, num(b.la, 90), num(b.lo, 180), str(b.kt, 160), b.pid, now);
+      return Response.json({ id });
+    }
+    const x = one("SELECT * FROM lay WHERE id = ?", str(b.id, 20)); if (!x) return Response.json({ err: "tidak ada" }, { status: 404 });
+    if (op === "ulas") {
+      const st = Math.round(+b.st); if (!(st >= 1 && st <= 5) || x.own === b.pid) return new Response("tidak sah", { status: 400 });
+      sql.exec("INSERT INTO rv (id, pid, n, st, tx, rep, ts, rp) VALUES (?, ?, ?, ?, ?, '', ?, 0) ON CONFLICT(id, pid) DO UPDATE SET n = excluded.n, st = excluded.st, tx = excluded.tx, ts = excluded.ts", x.id, b.pid, str(b.un, 40), st, str(b.tx, 600), now);
+      return Response.json({ ok: 1 });
+    }
+    if (op === "klaim") { if (x.own && x.own !== b.pid) return Response.json({ err: "sudah" }, { status: 409 }); sql.exec("UPDATE lay SET own = ? WHERE id = ?", b.pid, x.id); return Response.json({ ok: 1 }); }
+    if (op === "ubah") {
+      if (x.own !== b.pid) return Response.json({ err: "bukan pemilik" }, { status: 403 });
+      const cat = CATS.includes(b.cat) ? b.cat : x.cat, mp = /^https?:\/\//i.test(String(b.mp || "")) ? str(b.mp, 300) : x.mp;
+      sql.exec("UPDATE lay SET n = ?, cat = ?, cx = ?, d = ?, mp = ?, kt = ?, la = COALESCE(?, la), lo = COALESCE(?, lo) WHERE id = ?", str(b.n, 80) || x.n, cat, cat === "lain" ? str(b.cx, 40) : "", str(b.d, 400), mp, str(b.kt, 160), num(b.la, 90), num(b.lo, 180), x.id);
+      return Response.json({ ok: 1 });
+    }
+    if (op === "balas") { if (x.own !== b.pid || !okS(b.to, 40)) return Response.json({ err: "bukan pemilik" }, { status: 403 }); sql.exec("UPDATE rv SET rep = ? WHERE id = ? AND pid = ?", str(b.tx, 400), x.id, b.to); return Response.json({ ok: 1 }); }
+    if (op === "lapor") {
+      const to = okS(b.to, 40) ? b.to : "";
+      if (one("SELECT 1 AS k FROM lp WHERE id = ? AND to_ = ? AND pid = ?", x.id, to, b.pid)) return Response.json({ ok: 1 });
+      sql.exec("INSERT INTO lp (id, to_, pid) VALUES (?, ?, ?)", x.id, to, b.pid);
+      if (to) sql.exec("UPDATE rv SET rp = rp + 1 WHERE id = ? AND pid = ?", x.id, to); else sql.exec("UPDATE lay SET rp = rp + 1 WHERE id = ?", x.id);
+      return Response.json({ ok: 1 });
     }
     return new Response("tidak ada", { status: 404 });
   }

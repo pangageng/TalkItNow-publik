@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- widget layar utama: 4 jalan pintas tanpa membuka menu aplikasi -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="horizontal" android:padding="6dp" android:background="@drawable/widget_bg">
+    <TextView android:id="@+id/w_sos" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:layout_margin="3dp" android:gravity="center" android:background="@drawable/widget_sos" android:textColor="#FFFFFF"
+        android:textSize="13sp" android:textStyle="bold" android:text="@string/w_sos" />
+    <TextView android:id="@+id/w_cari" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:layout_margin="3dp" android:gravity="center" android:background="@drawable/widget_btn" android:textColor="#FFFFFF"
+        android:textSize="13sp" android:textStyle="bold" android:text="@string/w_cari" />
+    <TextView android:id="@+id/w_dengar" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:layout_margin="3dp" android:gravity="center" android:background="@drawable/widget_btn" android:textColor="#FFFFFF"
+        android:textSize="13sp" android:textStyle="bold" android:text="@string/w_dengar" />
+    <TextView android:id="@+id/w_alamat" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:layout_margin="3dp" android:gravity="center" android:background="@drawable/widget_btn" android:textColor="#FFFFFF"
+        android:textSize="13sp" android:textStyle="bold" android:text="@string/w_alamat" />
+</LinearLayout>
