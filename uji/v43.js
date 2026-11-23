@@ -221,7 +221,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   ok("13_profil_fotoInfo", await A.evaluate(() => !!$("#avin") && !!$("#meab")));
   await A.evaluate(() => { setPg = "priv"; render(); });
   ok("13_privasi_sekitar_nomorHP", await A.evaluate(() => !!document.querySelector("[data-act=nbvis]") && !!$("#dirOn")));
-  ok("13_versi43", await A.evaluate(() => APP_VER === "43"));
+  ok("13_versi43", await A.evaluate(() => +APP_VER >= 43));
 
   console.log(JSON.stringify(R, null, 1));
   const bad = Object.keys(R).filter(k => R[k] !== true);

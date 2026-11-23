@@ -339,6 +339,7 @@ body.inchat #toast.show{bottom:96px}
 .stbody{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}.stbody img,.stbody video{max-width:100%;max-height:100%}.sttx{align-self:stretch;width:100%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;text-align:center;padding:24px;line-height:1.35;white-space:pre-wrap;word-break:break-word}.stmed{font-size:30px}
 .stnav{position:absolute;top:0;bottom:0;width:35%;border:0;background:none}.stnav.l{left:0}.stnav.r{right:0}.stfoot{display:flex;justify-content:center;gap:10px;padding:12px}.stfoot .chip{background:rgba(255,255,255,.2);color:#fff}
 .sttin{min-height:200px;font-size:22px;font-weight:700;text-align:center;border-radius:14px}.stcol{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #999}
+.imbox{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}.imtbl{max-height:46vh;overflow:auto;margin:8px 0;border:1px solid var(--line);border-radius:12px}.imrow{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-bottom:1px solid var(--line)}.imrow.bad{background:#fff3e0}.imrow small{color:var(--mut)}.imrow span{font-size:13px;font-weight:700}
 </style>
 </head>
 <body>
@@ -2483,7 +2484,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "43";
+const APP_VER = "44";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -3917,9 +3918,9 @@ function pushLine(line){
 async function meshSend(t, d, extra){
   if (extra && extra._g){ extra = Object.assign({}, extra); delete extra._g; }
   else if (DMTO && view === "chat" && ["msg", "img", "voice", "loc", "file"].includes(t) && !(extra && extra.auto)) return dmSend(DMTO, t, d, extra);
-  if (!hasGrpKey() || (!nearOn() && !wsOK)) { if (!["grp","pos","mon","monr","hi","stf","dm","edit","del","gce","pin","av","sts","sv","sub","subreq","subjoin","chart","subnew"].includes(t)) toast(T("meshIdle")); return; }
+  if (!hasGrpKey() || (!nearOn() && !wsOK)) { if (!["grp","pos","mon","monr","hi","stf","dm","edit","del","gce","pin","av","sts","sv","sub","subreq","subjoin","chart","subnew","claim"].includes(t)) toast(T("meshIdle")); return; }
   const o = Object.assign({f:RB.me.id, n:RB.me.name || "", ts:Date.now(), t, d, lg:typeof trSrc === "function" ? trSrc() : my}, extra || {}), id = Math.random().toString(36).slice(2, 12);
-  SEEN.add(id); if (!["grp","call","pos","mon","monr","hi","stf","dm","edit","del","gce","pin","av","sts","sv","sub","subreq","subjoin","chart","subnew"].includes(t)){ CH.push(Object.assign({id, me:1}, o, t === "file" ? {d:fileMine(id, d)} : {})); saveCH(); }
+  SEEN.add(id); if (!["grp","call","pos","mon","monr","hi","stf","dm","edit","del","gce","pin","av","sts","sv","sub","subreq","subjoin","chart","subnew","claim"].includes(t)){ CH.push(Object.assign({id, me:1}, o, t === "file" ? {d:fileMine(id, d)} : {})); saveCH(); }
   if (view === "chat") chatRefresh();
   let body; try { body = await enc(o); } catch(e){ return; }
   const gid = RB.grp.gid;
@@ -5340,6 +5341,7 @@ const urlParams = u => { const url = new URL(u, location.href); return new URLSe
 const leadOf = o => ((o.pp || []).find(r => r[0] === o.l) || [])[1] || "";
 async function qRec(u){ try { const q = urlParams(u).get("q"); if (!q) return null; const o = await unpackQR(q[0], q.slice(1)); return o && o.t === "g" && /^[a-z0-9]{6}$/.test(o.g || "") ? Object.assign(o, {_q:q}) : null; } catch(e){ return null; } }
 window.openJoin = async u => { try {
+  const uq = urlParams(u).get("u"); if (uq){ setTimeout(() => invOpen(uq), 400); return; }
   const o = await qRec(u); if (o){ setTimeout(() => openInvite({g:o.g, n:o.n, b:leadOf(o), rec:o}), 400); return; }
   const s = urlParams(u), g = (s.get("g") || "").toLowerCase(); if (g) setTimeout(() => openInvite({g, n:s.get("n") || "", b:s.get("b") || ""}), 400);
 } catch(e){} };
@@ -6437,8 +6439,7 @@ function bgLight(G, o){
   else if (t === "grp" && d && d.g === G.grp.gid && o.f === G.grp.lid && (d.ver || 0) > (G.grp.ver || 0)) bgMerge(G, d);
   else if (t === "stf" && isBossIn(G.grp, o.f)){ const x = (G.mem || []).find(y => y.pid === String(d)); if (x) x.st = "with"; if (String(d) === RB.me.id){ RB.meLost = 0; } floatShow(); }
   else if (t === "pin" && isBossIn(G.grp, o.f) && d && d.id){ let P = (G.grp.pins || []).filter(x => x.id !== d.id); if (d.on) P = P.concat({id:d.id, d:String(d.d || "").slice(0, 500), by:o.f, ts:Date.now()}).slice(-3); G.grp.pins = P; }
-  if (typeof hierIn === "function") hierIn(G.grp, o);
-  if (typeof netIn === "function") netIn(G.grp, o);
+  (window.BGH || []).forEach(f => { try { f(G.grp, o); } catch(e){} });
   if (["msg", "img", "voice", "loc", "file", "alert", "gcall"].includes(t) && !o.auto){
     G.unread = (G.unread || 0) + 1; G.last = {n:o.n || "", x:msgText(o).slice(0, 90), ts:o.ts};
     if (t === "alert") bgNotify(G, o, true); else if (t !== "gcall") bgNotify(G, o);
@@ -7453,6 +7454,341 @@ document.addEventListener("click", e => {
   const el = e.target.closest("[data-act=mst]"); if (!el || !["lost", "safe"].includes(el.dataset.v)) return;
   Object.keys(RB.gs || {}).forEach(g => grpSend(g, "st", el.dataset.v));
 });
+
+
+/* ===================== v44 · IMPOR PESERTA (Excel/CSV), TAMBAH PESERTA MANUAL, UNDANGAN PRIBADI =====================
+   Ketua/admin mengimpor daftar peserta → kelompok bertingkat dibuat otomatis → tiap peserta dapat tautan/QR pribadi.
+   Peserta membuka tautannya → langsung masuk grup & kelompoknya → data dari biro dikirim terkunci khusus untuknya
+   (lewat pesan pribadi), lalu ia memeriksa & menyetujui sebelum mengisi profilnya. */
+Object.assign(UI.id, {
+ imT:"📥 Impor peserta dari Excel", imAdd:"➕ Tambah peserta satu per satu", imList:"🎫 Peserta & undangan ({n})", imTpl:"📄 Unduh template Excel",
+ imPick:"Pilih berkas Excel (.xlsx) atau CSV yang dibuat dari template.", imFile:"📂 Pilih berkas", imReading:"Membaca berkas…",
+ imBad:"Berkas tidak bisa dibaca. Pastikan memakai template TalkItNow (sheet \"Peserta\"), atau simpan sebagai CSV lalu coba lagi.", imOld:"HP ini belum bisa membuka .xlsx. Simpan berkas sebagai CSV (Excel → Simpan Sebagai → CSV), lalu impor lagi.",
+ imNoHead:"Kolom \"Nama lengkap\" tidak ditemukan. Pakai template TalkItNow.", imSum:"{a} siap · {b} perlu diperbaiki · {c} contoh dilewati",
+ imGroups:"Kelompok yang akan dibuat otomatis:", imNoGroups:"Tidak ada kelompok baru — semua peserta masuk grup ini.", imGo:"✅ Impor {n} peserta", imFix:"Perbaiki baris bertanda ⚠️ di Excel lalu impor lagi, atau lanjutkan hanya yang ✅.",
+ imDone:"✅ {n} peserta diimpor. Kirim undangan pribadinya dari daftar Peserta & undangan.", imLvMax:"⚠️ \"{p}\" melebihi 5 tingkat — dimasukkan ke kelompok terdalam yang diizinkan.",
+ imOnly:"Impor hanya untuk ketua & admin.", imDup:"⚠️ Nomor HP sama dengan baris {r}",
+ eNeedName:"⚠️ Nama wajib", eNeedPh:"⚠️ Nomor HP wajib", ePlus:"⚠️ Nomor HP harus diawali +kode negara", eLv:"⚠️ Kelompok maksimal 5 tingkat", eLead:"⚠️ Ketua perlu kolom Kelompok", ok:"✅ Siap",
+ ivPT:"🎫 Undangan pribadi", ivPFor:"Undangan pribadi untuk <b>{n}</b>", ivPGrp:"Anda akan masuk:", ivPGo:"✅ Gabung sekarang", ivPNot:"Bukan saya",
+ ivPJoined:"✅ Bergabung. Data dari panitia akan dikirim untuk Anda periksa.", ivPWa:"💬 Kirim lewat WhatsApp", ivPShare:"📤 Bagikan tautan", ivPQR:"🔳 Tampilkan QR",
+ ivPMsg:"Halo {n}, ini undangan pribadi TalkItNow untuk rombongan \"{g}\". Buka tautan ini di HP Anda (jangan diteruskan ke orang lain):\n{u}",
+ ivPSt0:"⏳ belum bergabung", ivPSt1:"✅ sudah bergabung", ivPSafe:"🔒 Tautan ini khusus untuk satu orang. Jangan dibagikan ke grup umum.",
+ prT:"📋 Data dari panitia", prAsk:"Panitia rombongan mengirim data Anda. Periksa dulu — bila benar, data ini mengisi Kartu identitas Anda (bisa diubah kapan saja).", prOk:"✅ Benar, simpan", prNo:"Nanti saja", prSaved:"✅ Kartu identitas terisi.",
+ mfName:"Nama lengkap (sesuai paspor) *", mfPh:"Nomor HP (+kode negara) *", mfPath:"Kelompok (pisah dengan >)", mfRole:"Peran", mfMore:"Data lain (boleh dikosongkan)", mfSave:"💾 Simpan & buat undangan",
+ rAng:"Anggota", rAdm:"Admin", rKet:"Ketua", ldGot:"👑 Anda sekarang ketua \"{g}\"."
+});
+Object.assign(UI.en, {
+ imT:"📥 Import participants from Excel", imAdd:"➕ Add participants one by one", imList:"🎫 Participants & invitations ({n})", imTpl:"📄 Download Excel template",
+ imPick:"Choose an Excel (.xlsx) or CSV file made from the template.", imFile:"📂 Choose file", imReading:"Reading file…",
+ imBad:"The file can't be read. Make sure it uses the TalkItNow template (sheet \"Peserta\"), or save it as CSV and try again.", imOld:"This phone can't open .xlsx yet. Save the file as CSV (Excel → Save As → CSV) and import again.",
+ imNoHead:"Column \"Nama lengkap\" not found. Use the TalkItNow template.", imSum:"{a} ready · {b} need fixing · {c} examples skipped",
+ imGroups:"Sub-groups that will be created automatically:", imNoGroups:"No new sub-groups — everyone goes into this group.", imGo:"✅ Import {n} participants", imFix:"Fix rows marked ⚠️ in Excel and import again, or continue with the ✅ rows only.",
+ imDone:"✅ {n} participants imported. Send their personal invitations from Participants & invitations.", imLvMax:"⚠️ \"{p}\" exceeds 5 levels — placed in the deepest allowed sub-group.",
+ imOnly:"Import is for leaders & admins.", imDup:"⚠️ Same phone number as row {r}",
+ eNeedName:"⚠️ Name required", eNeedPh:"⚠️ Phone number required", ePlus:"⚠️ Phone number must start with +country code", eLv:"⚠️ Max 5 group levels", eLead:"⚠️ A leader needs a Kelompok", ok:"✅ Ready",
+ ivPT:"🎫 Personal invitation", ivPFor:"Personal invitation for <b>{n}</b>", ivPGrp:"You will join:", ivPGo:"✅ Join now", ivPNot:"Not me",
+ ivPJoined:"✅ Joined. The organiser's data will be sent for you to check.", ivPWa:"💬 Send via WhatsApp", ivPShare:"📤 Share link", ivPQR:"🔳 Show QR",
+ ivPMsg:"Hello {n}, this is your personal TalkItNow invitation for the group \"{g}\". Open this link on your phone (please don't forward it):\n{u}",
+ ivPSt0:"⏳ not joined yet", ivPSt1:"✅ joined", ivPSafe:"🔒 This link is for one person only. Don't share it in public groups.",
+ prT:"📋 Data from the organiser", prAsk:"The group organiser sent your data. Check it first — if correct, it fills your ID card (you can change it anytime).", prOk:"✅ Correct, save", prNo:"Later", prSaved:"✅ ID card filled.",
+ mfName:"Full name (as in passport) *", mfPh:"Phone number (+country code) *", mfPath:"Sub-group (separate with >)", mfRole:"Role", mfMore:"Other data (optional)", mfSave:"💾 Save & create invitation",
+ rAng:"Member", rAdm:"Admin", rKet:"Leader", ldGot:"👑 You are now the leader of \"{g}\"."
+});
+/* ---------- penyimpanan daftar peserta (hanya di HP pengimpor) ---------- */
+let ROS = {}; try { ROS = JSON.parse(localStorage.getItem("bt_ros") || "{}"); } catch(e){}
+const saveROS = () => { try { localStorage.setItem("bt_ros", JSON.stringify(ROS)); } catch(e){} };
+const rosOf = gid => (ROS[gid] = ROS[gid] || []);
+const IMF = [
+ ["n", /nama lengkap|full name/i], ["nn", /panggilan|nickname/i], ["ph", /nomor hp|phone/i], ["wa", /whatsapp/i], ["sx", /jenis kelamin|gender/i], ["born", /tanggal lahir|birth/i],
+ ["nat", /kewarganegaraan|national/i], ["pass", /nomor paspor|passport no/i], ["exp", /berlaku|valid/i], ["blood", /golongan darah|blood/i], ["all", /alergi|kesehatan|allerg/i],
+ ["emN", /darurat: nama|emergency.*name/i], ["emP", /darurat: nomor|emergency.*(no|phone)/i], ["emR", /hubungan|relation/i], ["stay", /hotel|kamar|room/i],
+ ["path", /kelompok|sub-?group/i], ["role", /peran|role/i], ["lang", /bahasa|language/i], ["note", /catatan|note/i]
+];
+/* ---------- pembaca .xlsx sederhana (tanpa pustaka luar) ---------- */
+async function unzipXlsx(buf){
+  const d = new DataView(buf), u8 = new Uint8Array(buf); let e = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 70000); i--) if (d.getUint32(i, true) === 0x06054b50){ e = i; break; }
+  if (e < 0) throw new Error("zip");
+  const n = d.getUint16(e + 10, true); let p = d.getUint32(e + 16, true); const out = {}, dec = new TextDecoder();
+  for (let k = 0; k < n; k++){
+    if (d.getUint32(p, true) !== 0x02014b50) break;
+    const meth = d.getUint16(p + 10, true), cs = d.getUint32(p + 20, true), fl = d.getUint16(p + 28, true), xl = d.getUint16(p + 30, true), cl = d.getUint16(p + 32, true), off = d.getUint32(p + 42, true);
+    const name = dec.decode(u8.subarray(p + 46, p + 46 + fl)); p += 46 + fl + xl + cl;
+    if (!/\.(xml|rels)$/.test(name)) continue;
+    const lo = off + 30 + d.getUint16(off + 26, true) + d.getUint16(off + 28, true), raw = u8.subarray(lo, lo + cs);
+    out[name] = async () => {
+      if (meth === 0) return dec.decode(raw);
+      if (!window.DecompressionStream) throw new Error("old");
+      return await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+    };
+  }
+  return out;
+}
+async function readXlsx(buf){
+  const z = await unzipXlsx(buf), P = s => new DOMParser().parseFromString(s, "application/xml");
+  const wb = P(await z["xl/workbook.xml"]()), rels = P(await z["xl/_rels/workbook.xml.rels"]());
+  const sheets = [...wb.getElementsByTagName("sheet")];
+  const sh = sheets.find(s => /peserta/i.test(s.getAttribute("name"))) || sheets[0]; if (!sh) throw new Error("sheet");
+  const rid = sh.getAttribute("r:id") || sh.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+  const rel = [...rels.getElementsByTagName("Relationship")].find(r => r.getAttribute("Id") === rid);
+  let tgt = rel.getAttribute("Target").replace(/^\//, ""); if (!tgt.startsWith("xl/")) tgt = "xl/" + tgt;
+  const ss = z["xl/sharedStrings.xml"] ? [...P(await z["xl/sharedStrings.xml"]()).getElementsByTagName("si")].map(si => [...si.getElementsByTagName("t")].map(t => t.textContent).join("")) : [];
+  const doc = P(await z[tgt]()), rows = [];
+  const colN = ref => { let n = 0; for (const ch of ref.replace(/\d+/g, "")) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+  for (const r of doc.getElementsByTagName("row")){
+    const arr = [];
+    for (const c of r.getElementsByTagName("c")){
+      const t = c.getAttribute("t"), v = c.getElementsByTagName("v")[0], i = colN(c.getAttribute("r") || "A");
+      let val = "";
+      if (t === "s") val = ss[+((v || {}).textContent)] || "";
+      else if (t === "inlineStr") val = [...c.getElementsByTagName("t")].map(x => x.textContent).join("");
+      else if (v) val = v.textContent;
+      arr[i] = val;
+    }
+    rows.push(arr);
+  }
+  return rows;
+}
+function readCsv(text){
+  const first = text.split(/\r?\n/).find(l => /nama/i.test(l)) || text.split(/\r?\n/)[0] || "", sep = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ";" : ",";
+  const rows = []; let row = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if (q){ if (ch === '"' && text[i + 1] === '"'){ cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
+    else if (ch === '"') q = true; else if (ch === sep){ row.push(cur); cur = ""; }
+    else if (ch === "\n"){ row.push(cur.replace(/\r$/, "")); rows.push(row); row = []; cur = ""; } else cur += ch;
+  }
+  if (cur || row.length){ row.push(cur); rows.push(row); }
+  return rows;
+}
+/* baris mentah → data peserta + pemeriksaan (aturan sama dengan kolom Status di template) */
+const xDate = v => { v = String(v || "").trim(); if (/^\d{4,6}(\.\d+)?$/.test(v) && +v > 2000 && +v < 80000){ const d = new Date(Date.UTC(1899, 11, 30) + Math.round(+v) * 86400000); return d.toISOString().slice(0, 10); } return v; };
+function imParse(rows){
+  const hi = rows.findIndex(r => (r || []).some(c => /nama lengkap|full name/i.test(c || "")));
+  if (hi < 0) return {err:T("imNoHead")};
+  const head = rows[hi].map(c => String(c || "")), map = {};
+  IMF.forEach(([k, re]) => { const i = head.findIndex((h, j) => re.test(h) && !Object.values(map).includes(j)); if (i >= 0) map[k] = i; });
+  const out = [], seenPh = {};
+  rows.slice(hi + 1).forEach((r, k) => {
+    const g = key => map[key] === undefined ? "" : String((r || [])[map[key]] == null ? "" : r[map[key]]).trim();
+    const x = {}; IMF.forEach(([key]) => x[key] = g(key));
+    if (!x.n) return;
+    x.row = hi + k + 2; imNorm(x);
+    imCheck(x, seenPh);
+    out.push(x);
+  });
+  return {rows:out};
+}
+function imCheck(x, seenPh){
+  if (/^CONTOH/i.test(x.n)) x.st = "ex";
+  else if (!x.n) x.st = T("eNeedName");
+  else if (!x.ph) x.st = T("eNeedPh");
+  else if (x.ph[0] !== "+") x.st = T("ePlus");
+  else if (x.path.split(">").filter(s => s.trim()).length > 4) x.st = T("eLv");
+  else if (x.role === "Ketua" && !x.path) x.st = T("eLead");
+  else if (seenPh[x.ph]) x.st = T("imDup").replace("{r}", seenPh[x.ph]);
+  else { x.st = "ok"; seenPh[x.ph] = x.row; }
+  return x;
+}
+function imNorm(x){
+  x.born = xDate(x.born); x.exp = xDate(x.exp);
+  ["ph", "wa", "emP"].forEach(f => { x[f] = String(x[f] || ""); if (/^\d{8,}(\.0+)?$/.test(x[f])) x[f] = "+" + x[f].replace(/\.0+$/, ""); x[f] = x[f].replace(/^'/, "").replace(/[\s-]/g, ""); });
+  x.role = /ketua|leader/i.test(x.role) ? "Ketua" : /admin/i.test(x.role) ? "Admin" : "Anggota";
+  x.path = String(x.path || "").split(">").map(s => s.trim()).filter(Boolean).join(" > ");
+  return x;
+}
+/* ---------- buat kelompok bawah tanpa formulir (dipakai impor) ---------- */
+function hrCreate(P, name){
+  if (lvOf(P) >= 5) return null;
+  const ex = kidsOf(P.gid).find(k => (k.name || "").trim().toLowerCase() === name.trim().toLowerCase()); if (ex) return ex;
+  const gid = gidNew(), k = b64u(crypto.getRandomValues(new Uint8Array(16)));
+  const g = {gid, k, lid:RB.me.id, adm:[], ver:1, name, par:P.gid, lv:lvOf(P) + 1, cv:0, plan:[], ann:""};
+  const rec = recOf(g, [{pid:RB.me.id, name:RB.me.name || "", phone:RB.me.phone || "", pk:(RB.me.dk || {}).pub || ""}]);
+  hrStore(rec, false); hrSpread(rec, []);
+  return grpOf(gid);
+}
+function pathGroup(root, path){
+  let g = root;
+  for (const seg of (path || "").split(">").map(s => s.trim()).filter(Boolean)){ const n = hrCreate(g, seg); if (!n){ toast(T("imLvMax").replace("{p}", path)); break; } g = n; }
+  return g;
+}
+/* ---------- undangan pribadi ---------- */
+const tok = () => b64u(crypto.getRandomValues(new Uint8Array(9)));
+function chainOf(g){ return ancOf(g).reverse().concat([g]); }
+function slimRec(g){ const r = recOf(g, []); r.pp = [[RB.me.id, RB.me.name || "", RB.me.phone || "", "", "", (RB.me.dk || {}).pub || ""]]; r.pl = []; r.an = ""; return r; }
+async function invLink(root, x){
+  const tg = grpOf(x.gid) || root;
+  const gs = chainOf(tg).filter(g => g.gid === root.gid || ancOf(g).some(a => a.gid === root.gid)).map(slimRec);
+  return SITE + "/gabung#u=" + await zpack({v:1, t:"inv", tk:x.tk, n:x.n, gs});
+}
+function rosAdd(root, x){
+  const tg = pathGroup(root, x.path);
+  const it = Object.assign({}, x, {tk:tok(), gid:tg.gid, at:Date.now()}); delete it.st; delete it.row;
+  rosOf(root.gid).push(it); saveROS(); return it;
+}
+/* ---------- tampilan: impor ---------- */
+let IMP = null;
+function imOpen(){
+  if (!RB.grp || !isBoss(RB.me.id)) return toast(T("imOnly"));
+  IMP = null;
+  ovPlain(`<h2>${T("imT")}</h2><p class="small">${T("imPick")}</p><input type="file" id="imfile" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>` +
+    `<button class="b wide" data-act="impick">${T("imFile")}</button><a class="b sec wide" href="${SITE}/unduh/Template-Peserta-TalkItNow.xlsx" download>${T("imTpl")}</a><div id="imres"></div>`);
+}
+async function imRead(file){
+  const res = $("#imres"); if (!res) return; res.innerHTML = `<p class="small">${T("imReading")}</p>`;
+  let rows;
+  try {
+    if (/\.csv$/i.test(file.name) || /csv/.test(file.type)) rows = readCsv(await file.text());
+    else rows = await readXlsx(await file.arrayBuffer());
+  } catch(e){ res.innerHTML = `<div class="tip warn">${e && e.message === "old" ? T("imOld") : T("imBad")}</div>`; return; }
+  const p = imParse(rows); if (p.err){ res.innerHTML = `<div class="tip warn">${p.err}</div>`; return; }
+  IMP = p.rows;
+  const okR = IMP.filter(x => x.st === "ok"), bad = IMP.filter(x => x.st !== "ok" && x.st !== "ex"), exN = IMP.length - okR.length - bad.length;
+  const paths = [...new Set(okR.map(x => x.path).filter(Boolean))];
+  res.innerHTML = `<div class="tip">${T("imSum").replace("{a}", okR.length).replace("{b}", bad.length).replace("{c}", exN)}</div>` +
+    `<h3>${paths.length ? T("imGroups") : T("imNoGroups")}</h3>` + paths.map(s => `<div class="chartn"><small>${esc(RB.grp.name)} › </small><b>${esc(s.replace(/ > /g, " › "))}</b></div>`).join("") +
+    (bad.length ? `<p class="small">${T("imFix")}</p>` : "") +
+    `<div class="imtbl">${IMP.filter(x => x.st !== "ex").map(x => `<div class="imrow${x.st === "ok" ? "" : " bad"}"><b>${x.row}. ${esc(x.n)}</b><small>${esc(x.ph || "—")}${x.path ? " · " + esc(x.path) : ""}${x.role !== "Anggota" ? " · " + esc(x.role) : ""}</small><span>${x.st === "ok" ? T("ok") : esc(x.st)}</span></div>`).join("")}</div>` +
+    (okR.length ? `<button class="b wide" data-act="imgo">${T("imGo").replace("{n}", okR.length)}</button>` : "");
+}
+function imApply(){
+  if (!IMP || !RB.grp) return;
+  const root = RB.grp, okR = IMP.filter(x => x.st === "ok");
+  okR.forEach(x => { const old = rosOf(root.gid).find(r => r.ph === x.ph); if (old){ Object.assign(old, x, {tk:old.tk, gid:pathGroup(root, x.path).gid}); delete old.st; delete old.row; } else rosAdd(root, x); });
+  saveROS(); IMP = null; toast(T("imDone").replace("{n}", okR.length)); rosOpen();
+}
+/* ---------- tampilan: tambah manual ---------- */
+function mfOpen(){
+  if (!RB.grp || !isBoss(RB.me.id)) return toast(T("imOnly"));
+  const fl = (id, lab, ph) => `<label class="flab">${lab}</label><input id="${id}" class="tin1" placeholder="${esc(ph || "")}">`;
+  ovPlain(`<h2>${T("imAdd")}</h2>` + fl("mfn", T("mfName")) + fl("mfp", T("mfPh"), "+6281234567890") + fl("mfg", T("mfPath"), "Bus 1 > Keluarga Pak Budi") +
+    `<label class="flab">${T("mfRole")}</label><select id="mfr"><option value="Anggota">${T("rAng")}</option><option value="Admin">${T("rAdm")}</option><option value="Ketua">${T("rKet")}</option></select>` +
+    `<details class="gsec"><summary>${T("mfMore")}</summary>` + IMF.filter(([k]) => !["n", "ph", "path", "role"].includes(k)).map(([k, re]) => fl("mf_" + k, ({nn:"Nama panggilan", wa:"WhatsApp", sx:"Jenis kelamin", born:"Tanggal lahir (TTTT-BB-HH)", nat:"Kewarganegaraan", pass:"Nomor paspor", exp:"Paspor berlaku sampai", blood:"Golongan darah", all:"Alergi / kondisi kesehatan", emN:"Kontak darurat: nama", emP:"Kontak darurat: nomor", emR:"Hubungan", stay:"Hotel / kamar", lang:"Bahasa aplikasi", note:"Catatan"})[k] || k)).join("") + `</details>` +
+    `<button class="b wide" data-act="mfsave">${T("mfSave")}</button>`);
+}
+function mfSave(){
+  const x = {}; IMF.forEach(([k]) => { const el = $(k === "n" ? "#mfn" : k === "ph" ? "#mfp" : k === "path" ? "#mfg" : k === "role" ? "#mfr" : "#mf_" + k); x[k] = el ? el.value.trim() : ""; });
+  if (!x.n) return $("#mfn").focus();
+  imNorm(x); x.row = "—";
+  const seen = {}; rosOf(RB.grp.gid).forEach(r => { seen[r.ph] = r.n; });
+  imCheck(x, seen); if (x.st !== "ok"){ toast(x.st); return; }
+  const it = rosAdd(RB.grp, x); invShow(it.tk);
+}
+/* ---------- tampilan: daftar peserta & undangan ---------- */
+function rosOpen(){
+  const root = RB.grp; if (!root) return;
+  const L = rosOf(root.gid);
+  ovPlain(`<h2>${T("imList").replace("{n}", L.length)}</h2><p class="small">${T("ivPSafe")}</p>` +
+    `<div class="gacts"><button class="b sec" data-act="imopen">${T("imT")}</button><button class="b sec" data-act="mfopen">${T("imAdd")}</button></div>` +
+    L.map(x => { const g = grpOf(x.gid); return `<div class="hrow">${avTile(x.n, "")}<span class="hrt"><b>${esc(x.n)}${x.role !== "Anggota" ? " · " + esc(x.role) : ""}</b><small>${esc(x.ph)} · ${esc(g && g.gid !== root.gid ? g.name : root.name)} · ${x.pid ? T("ivPSt1") : T("ivPSt0")}</small></span><span class="sosact"><button class="chip" data-act="invshow" data-tk="${x.tk}">🎫</button></span></div>`; }).join(""));
+}
+async function invShow(tk){
+  const root = RB.grp, x = rosOf(root.gid).find(r => r.tk === tk); if (!x) return;
+  const u = await invLink(root, x), msg = T("ivPMsg").replace("{n}", x.nn || x.n).replace("{g}", root.name || "").replace("{u}", u);
+  const wa = (x.wa || x.ph || "").replace(/[^\d]/g, "");
+  ovPlain(`<h2>${T("ivPT")}</h2><p>${T("ivPFor").replace("{n}", esc(x.n))}</p><div class="qrbox"><canvas id="qrcv"></canvas></div><p class="small">${T("ivPSafe")}</p>` +
+    (wa ? `<a class="b wide" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${T("ivPWa")}</a>` : "") +
+    `<button class="b sec wide" data-act="invshare" data-tk="${x.tk}">${T("ivPShare")}</button>`);
+  const cv = $("#qrcv"); if (cv) drawQR(cv, u, "L");
+  window.__invMsg = msg;
+}
+/* ---------- sisi peserta: buka tautan pribadi ---------- */
+async function invOpen(q){
+  let o; try { o = await unpackQR(q[0], q.slice(1)); } catch(e){ return; }
+  if (!o || o.t !== "inv" || !Array.isArray(o.gs) || !o.gs.length) return;
+  window.__inv = o;
+  ovPlain(`<h2>${T("ivPT")}</h2><p>${T("ivPFor").replace("{n}", esc(o.n || ""))}</p><p class="small">${T("ivPGrp")}</p>` +
+    o.gs.map((g, i) => `<div class="chartn" style="margin-left:${i * 12}px"><b>${esc(g.n || "")}</b></div>`).join("") +
+    `<label class="flab">${T("gjName")}</label><input id="gjname" class="tin1" value="${esc(RB.me.name || o.n || "")}">` +
+    `<button class="b wide" data-act="invgo">${T("ivPGo")}</button><button class="b sec wide" data-act="close">${T("ivPNot")}</button>`);
+}
+async function invJoin(){
+  const o = window.__inv; if (!o) return;
+  const nm = ($("#gjname") || {}).value; if (nm){ RB.me.name = nm.trim(); saveRB(); }
+  if (typeof dmKeys === "function") await dmKeys();
+  const top = o.gs[0], tgt = o.gs[o.gs.length - 1];
+  if (!(RB.grp && RB.grp.gid === top.g) && !RB.gs[top.g]) applyQR(top);
+  o.gs.slice(1).forEach(r => { if (!grpOf(r.g)) hrStore(r, false); });
+  closeShow(); toast(T("ivPJoined"));
+  const send = () => o.gs.forEach(r => grpSend(r.g, "hi", meRec()));
+  const claim = () => grpSend(tgt.g, "claim", {tk:o.tk, pk:(RB.me.dk || {}).pub || ""});
+  [1500, 15000, 60000].forEach(t => setTimeout(() => { send(); claim(); }, t));
+  RB.claims = (RB.claims || []).concat({g:tgt.g, tk:o.tk, ts:Date.now()}).slice(-10); saveRB();
+  window.__inv = null; view = "hub"; render();
+}
+/* ---------- sisi pengimpor: terima klaim → kirim data terkunci, serahkan peran ---------- */
+function claimIn(g, o){
+  if (!o || o.t !== "claim" || !o.d || !o.d.tk || o.f === RB.me.id) return false;
+  for (const root of Object.keys(ROS)){
+    const x = ROS[root].find(r => r.tk === o.d.tk); if (!x) continue;
+    if (x.pid && x.pid !== o.f) return true; /* tautan sudah dipakai orang lain */
+    const first = !x.pid; x.pid = o.f; saveROS();
+    if (o.d.pk && first){
+      if (!pkOfP(o.f)) PKT[o.f] = o.d.pk;
+      const d = {}; ["n", "nn", "ph", "wa", "sx", "born", "nat", "pass", "exp", "blood", "all", "emN", "emP", "emR", "stay", "lang"].forEach(k => { if (x[k]) d[k] = x[k]; });
+      pmSend(o.f, {t:"prof", d, mid:Math.random().toString(36).slice(2, 12)}, true);
+    }
+    const tg = grpOf(x.gid);
+    if (tg && first && tg.lid === RB.me.id && (x.role === "Ketua" || x.role === "Admin")){
+      if (x.role === "Ketua"){ tg.lid = o.f; tg.adm = (tg.adm || []).filter(p => p !== o.f).concat(RB.me.id); }
+      else tg.adm = (tg.adm || []).concat(o.f);
+      tg.ver = (tg.ver || 0) + 1; saveRB();
+      if (RB.grp && RB.grp.gid === tg.gid){ sentVer = 0; }
+      else { const mem = memsOf(tg).concat([{pid:RB.me.id, name:RB.me.name || "", phone:RB.me.phone || "", pk:(RB.me.dk || {}).pub || ""}]); const r = recOf(tg, mem); delete r.k; grpSend(tg.gid, "grp", r); }
+    }
+    return true;
+  }
+  return true;
+}
+AGH.push(o => claimIn(RB.grp, o)); BGH.push((g, o) => { claimIn(g, o); });
+/* data dari panitia → diperiksa peserta dulu */
+PMX.push((f, env, x) => {
+  if (x.t !== "prof" || !x.d) return false;
+  const claimed = (RB.claims || []).some(c => { const g = grpOf(c.g); return g && (isBossIn(g, f) || ancOf(g).some(a => isBossIn(a, f))); });
+  if (!claimed) return true;
+  RB.profIn = {f, n:env.n || "", d:x.d, ts:Date.now()}; saveRB(); floatShow(); prShow(); return true;
+});
+function prShow(){
+  const p = RB.profIn; if (!p) return;
+  const lab = {n:"Nama", nn:"Panggilan", ph:"Nomor HP", sx:"Jenis kelamin", born:"Tanggal lahir", nat:"Kewarganegaraan", pass:"Nomor paspor", exp:"Berlaku sampai", blood:"Golongan darah", all:"Alergi / kesehatan", emN:"Kontak darurat", emP:"Nomor kontak darurat", emR:"Hubungan", stay:"Hotel / kamar"};
+  ovPlain(`<h2>${T("prT")}</h2><p class="small">${T("prAsk")}</p>` + Object.keys(lab).filter(k => p.d[k]).map(k => `<div class="crow"><span>${lab[k]}</span><b>${esc(p.d[k])}</b></div>`).join("") +
+    `<button class="b wide" data-act="prok">${T("prOk")}</button><button class="b sec wide" data-act="prno">${T("prNo")}</button>`);
+}
+function prApply(){
+  const p = RB.profIn; if (!p) return; const d = p.d;
+  if (d.n) ID.name = d.n; if (d.nat) ID.nat = d.nat; if (d.born) ID.born = d.born; if (d.pass) ID.pass = d.pass; if (d.exp) ID.exp = d.exp; if (d.blood) ID.blood = d.blood; if (d.all) ID.all = d.all;
+  if (d.emN) ID.em = d.emN + (d.emR ? " (" + d.emR + ")" : ""); if (d.emP) ID.emP = d.emP;
+  saveID(); if (d.stay) RB.me.stay = d.stay; if (d.ph && !RB.me.phone) RB.me.phone = d.ph; if (!RB.me.name && (d.nn || d.n)) RB.me.name = d.nn || d.n;
+  RB.profIn = null; saveRB(); closeShow(); floatShow(); toast(T("prSaved"));
+}
+(function(){ const o = hrPillsHTML; hrPillsHTML = function(){ return o() + (RB.profIn ? pill("jr", `<span class="ptx">${T("prT")}</span><button class="pb" data-act="prshow">👀</button>`) : ""); }; })();
+const PKT = {};
+(function(){ const o = pkOfP; pkOfP = function(p){ return o(p) || PKT[p] || ""; }; })();
+/* ---------- tautan /gabung#u=… ---------- */
+/* (ditangani langsung di window.openJoin) */
+/* ---------- tombol ---------- */
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act;
+  if (a === "imopen") imOpen();
+  else if (a === "impick"){ const f = $("#imfile"); if (f) f.click(); }
+  else if (a === "imgo") imApply();
+  else if (a === "mfopen") mfOpen();
+  else if (a === "mfsave") mfSave();
+  else if (a === "rosopen") rosOpen();
+  else if (a === "invshow") invShow(el.dataset.tk);
+  else if (a === "invshare"){ const m = window.__invMsg || ""; if (navigator.share) navigator.share({text:m}).catch(() => {}); else { try { navigator.clipboard.writeText(m); toast("📋"); } catch(x){} } }
+  else if (a === "invgo") invJoin();
+  else if (a === "prshow") prShow();
+  else if (a === "prok") prApply();
+  else if (a === "prno"){ closeShow(); }
+});
+document.addEventListener("change", e => { if (e.target.id === "imfile" && e.target.files && e.target.files[0]) imRead(e.target.files[0]); });
+/* letak: profil grup → Struktur rombongan (khusus ketua/admin) */
+(function(){ const o = hierHTML; hierHTML = function(){ let h = o.apply(this, arguments); if (!RB.grp || !isBoss(RB.me.id) || !h) return h;
+  const n = rosOf(RB.grp.gid).length;
+  const add = `<div class="imbox"><button class="b sec wide" data-act="imopen">${T("imT")}</button><button class="b sec wide" data-act="mfopen">${T("imAdd")}</button>${n ? `<button class="b wide" data-act="rosopen">${T("imList").replace("{n}", n)}</button>` : ""}</div>`;
+  return h.replace(/<\/details>$/, add + "</details>"); }; })();
 
 
 applyLang();
