@@ -2459,7 +2459,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "38";
+const APP_VER = "39";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -5660,6 +5660,54 @@ document.addEventListener("click", e => {
   else if (a === "bgbat"){ try { TINTools.askBattery(); } catch(x){} setTimeout(() => { if (!$("#ov").hidden && document.querySelector("#ov [data-act=bgbat]")) ovPlain(bgHTML()); }, 4000); }
   else if (a === "bgauto"){ try { TINTools.autostart(); } catch(x){} }
 });
+
+
+/* ===================== v39: paket bahasa Hindi tahap 1 (darurat, kebutuhan dasar, arah & kendaraan) — usulan pengguna 22 Nov 2026 ===================== */
+Object.assign(LANGS, {hi:{flag:"🇮🇳", native:"हिन्दी", id:"Hindi", en:"Hindi", code:"hi-IN", script:"word", draft:true}});
+delete LANGS_SOON.hi;
+PK.hi = {
+  ask:{point:["माफ़ कीजिए, मुझे हिंदी नहीं आती। कृपया अपना जवाब उंगली से दिखाइए।","Maaf kijiye, mujhe Hindi nahin aati. Kripya apna jawab ungli se dikhaiye."],
+   write:["माफ़ कीजिए, मुझे हिंदी नहीं आती। कृपया यहाँ लिखिए।","Maaf kijiye, mujhe Hindi nahin aati. Kripya yahan likhiye."], num:["कृपया संख्या लिखिए।","Kripya sankhya likhiye."]},
+  ph:{help:["मदद कीजिए! मेरी मदद कीजिए!","Madad kijiye! Meri madad kijiye!"],callpolice:["कृपया पुलिस को बुलाइए।","Kripya police ko bulaiye."],callamb:["कृपया एम्बुलेंस बुलाइए।","Kripya ambulance bulaiye."],
+   escaped:["मेरी मदद कीजिए। मैं भागकर आया हूँ।","Meri madad kijiye. Main bhaagkar aaya hoon."],victim:["मैं मानव तस्करी का शिकार हूँ।","Main maanav taskari ka shikaar hoon."],
+   policetake:["कृपया मुझे पुलिस के पास ले चलिए।","Kripya mujhe police ke paas le chaliye."],passport:["मेरा पासपोर्ट मुझसे छीन लिया गया।","Mera passport mujhse chheen liya gaya."],
+   embcontact:["कृपया इंडोनेशियाई दूतावास से संपर्क कीजिए।","Kripya Indonesiyai dootavaas se sampark kijiye."],koban:["पुलिस स्टेशन कहाँ है?","Police station kahan hai?"],lost:["मैं रास्ता भटक गया हूँ।","Main raasta bhatak gaya hoon."],
+   sick:["मेरी तबीयत ठीक नहीं है।","Meri tabiyat theek nahin hai."],hosp:["कृपया मुझे अस्पताल ले चलिए।","Kripya mujhe aspataal le chaliye."],water:["पानी, कृपया।","Paani, kripya."],toilet:["टॉयलेट कहाँ है?","Toilet kahan hai?"],
+   hungry:["मुझे भूख लगी है।","Mujhe bhookh lagi hai."],kore:["यह वाला, कृपया।","Yeh wala, kripya."],howmuch:["यह कितने का है?","Yeh kitne ka hai?"],station:["रेलवे स्टेशन कहाँ है?","Railway station kahan hai?"],far:["क्या यह दूर है?","Kya yeh door hai?"],
+   howgo:["वहाँ कैसे जाऊँ?","Wahan kaise jaoon?"],stay:["मुझे रात रुकने की जगह चाहिए।","Mujhe raat rukne ki jagah chahiye."],iamindo:["मैं इंडोनेशिया से हूँ।","Main Indonesia se hoon."],
+   embgo:["मुझे इंडोनेशियाई दूतावास जाना है।","Mujhe Indonesiyai dootavaas jaana hai."],phone:["क्या मैं आपका फ़ोन इस्तेमाल कर सकता हूँ?","Kya main aapka phone istemaal kar sakta hoon?"],thanks:["धन्यवाद।","Dhanyavaad."],
+   sumimasen:["माफ़ कीजिए।","Maaf kijiye."],wakaranai:["मुझे समझ नहीं आया।","Mujhe samajh nahin aaya."],slow:["कृपया धीरे बोलिए।","Kripya dheere boliye."],write:["कृपया लिखकर दिखाइए।","Kripya likhkar dikhaiye."],
+   eigo:["क्या आप अंग्रेज़ी बोलते हैं?","Kya aap angrezi bolte hain?"],bindo:["क्या आप इंडोनेशियाई भाषा बोलते हैं?","Kya aap Indonesiyai bhasha bolte hain?"],
+   tired:["मैं थक गया हूँ। आराम करना चाहता हूँ।","Main thak gaya hoon. Aaraam karna chahta hoon."],sleepwhere:["आज रात मैं कहाँ सो सकता हूँ?","Aaj raat main kahan so sakta hoon?"],shower:["क्या कहीं नहाने की जगह है?","Kya kahin nahaane ki jagah hai?"],
+   soap:["साबुन, कृपया।","Saabun, kripya."],towel:["एक तौलिया, कृपया।","Ek tauliya, kripya."],toothbrush:["क्या आपके पास टूथब्रश है?","Kya aapke paas toothbrush hai?"],breakfast:["नाश्ता कहाँ मिलेगा?","Naashta kahan milega?"],
+   cheapfood:["यहाँ पास में सस्ता खाना कहाँ मिलेगा?","Yahan paas mein sasta khaana kahan milega?"],charge:["क्या मैं अपना फ़ोन चार्ज कर सकता हूँ?","Kya main apna phone charge kar sakta hoon?"],whattime:["अभी क्या समय हुआ है?","Abhi kya samay hua hai?"],
+   cold:["मुझे ठंड लग रही है। क्या गरम कपड़े हैं?","Mujhe thand lag rahi hai. Kya garam kapde hain?"],laundry:["कपड़े कहाँ धो सकता हूँ?","Kapde kahan dho sakta hoon?"],pray:["क्या यहाँ प्रार्थना करने की जगह है?","Kya yahan praarthna karne ki jagah hai?"],
+   callfamily:["मैं अपने परिवार से संपर्क करना चाहता हूँ।","Main apne parivaar se sampark karna chahta hoon."],nomoney:["मेरे पास पैसे नहीं हैं।","Mere paas paise nahin hain."],needmed:["मुझे दवाई चाहिए।","Mujhe davaai chahiye."],
+   eyedrop:["मुझे आँखों की दवा (आई ड्रॉप) चाहिए। मेरी आँखों में दर्द है।","Mujhe aankhon ki dava (eye drop) chahiye. Meri aankhon mein dard hai."],
+   safearea:["क्या यह इलाका सुरक्षित है?","Kya yeh ilaaka surakshit hai?"],sit:["क्या मैं यहाँ बैठ सकता हूँ?","Kya main yahan baith sakta hoon?"],waithere:["क्या मैं यहाँ इंतज़ार कर सकता हूँ?","Kya main yahan intezaar kar sakta hoon?"],
+   pharmacy:["दवाई की दुकान (केमिस्ट) कहाँ है?","Davaai ki dukaan (chemist) kahan hai?"],wifi:["क्या यहाँ वाई-फ़ाई है?","Kya yahan Wi-Fi hai?"],
+   /* internet & telepon */
+   wifipass:["कृपया वाई-फ़ाई का पासवर्ड लिख दीजिए।","Kripya Wi-Fi ka password likh dijiye."],freewifi:["मुफ़्त वाई-फ़ाई कहाँ मिलेगा?","Muft Wi-Fi kahan milega?"],
+   topup:["फ़ोन रिचार्ज या डेटा कहाँ मिलेगा?","Phone recharge ya data kahan milega?"],phonedead:["मेरे फ़ोन की बैटरी ख़त्म हो गई है।","Mere phone ki battery khatam ho gayi hai."],nophone:["मेरे पास फ़ोन नहीं है।","Mere paas phone nahin hai."],
+   callnum:["क्या आप मेरे लिए इस नंबर पर फ़ोन कर सकते हैं?","Kya aap mere liye is number par phone kar sakte hain?"],sendmsg:["क्या मैं आपके फ़ोन से एक संदेश भेज सकता हूँ?","Kya main aapke phone se ek sandesh bhej sakta hoon?"],
+   embmine:["कृपया मेरे देश के दूतावास से संपर्क कीजिए।","Kripya mere desh ke dootavaas se sampark kijiye."],simcard:["सिम कार्ड कहाँ मिलेगा?","SIM card kahan milega?"],
+   /* arah & kendaraan */
+   whereami:["हम कहाँ हैं? कृपया लिख दीजिए।","Hum kahan hain? Kripya likh dijiye."],writeaddr:["कृपया इस जगह का पता लिख दीजिए।","Kripya is jagah ka pata likh dijiye."],
+   cityname:["इस शहर का नाम क्या है? कृपया लिख दीजिए।","Is shahar ka naam kya hai? Kripya likh dijiye."],landmark:["क्या पास में कोई जानी-मानी जगह है, जैसे स्टेशन या पुलिस?","Kya paas mein koi jaani-maani jagah hai, jaise station ya police?"],
+   wherego:["हम कहाँ जा रहे हैं? कृपया लिख दीजिए।","Hum kahan ja rahe hain? Kripya likh dijiye."],mydest:["कृपया मुझे इस पते पर ले चलिए।","Kripya mujhe is pate par le chaliye."],
+   fare:["वहाँ जाने का कितना किराया है?","Wahan jaane ka kitna kiraaya hai?"],meter:["कृपया मीटर चालू कीजिए।","Kripya meter chaalu kijiye."],eta:["हम लगभग कितने बजे पहुँचेंगे?","Hum lagbhag kitne baje pahunchenge?"],
+   wrongway:["यह मेरी मंज़िल का रास्ता नहीं है।","Yeh meri manzil ka raasta nahin hai."],stophere:["कृपया यहाँ रोकिए। मुझे उतरना है।","Kripya yahan rokiye. Mujhe utarna hai."],opendoor:["कृपया दरवाज़ा खोलिए।","Kripya darwaaza kholiye."],
+   thisbus:["क्या यह ट्रेन या बस यहाँ जाती है?","Kya yeh train ya bus yahan jaati hai?"],getoff:["मुझे कहाँ उतरना चाहिए? कृपया लिख दीजिए।","Mujhe kahan utarna chahiye? Kripya likh dijiye."],
+   whichstop:["यह कौन सा स्टेशन या स्टॉप है?","Yeh kaun sa station ya stop hai?"],waitme:["कृपया यहाँ मेरा इंतज़ार कीजिए।","Kripya yahan mera intezaar kijiye."],sharepin:["क्या आप मुझे अपनी लोकेशन भेज सकते हैं?","Kya aap mujhe apni location bhej sakte hain?"]},
+  ans:{dir:[["बाएँ","baayen"],["दाएँ","daayen"],["सीधे","seedhe"],["पीछे","peechhe"],["पास में","paas mein"],["दूर","door"],["मेरे साथ चलिए","mere saath chaliye"],["मुझे नहीं पता","mujhe nahin pata"]],
+   yn:[["हाँ","haan"],["नहीं","nahin"],["एक मिनट","ek minute"],["मुझे नहीं पता","mujhe nahin pata"]], have:[["हाँ, है","haan, hai"],["नहीं, नहीं है","nahin, nahin hai"],["वहाँ","wahan"],["एक मिनट","ek minute"]],
+   help:[["मैं पुलिस को बुलाता हूँ","main police ko bulaata hoon"],["मैं एम्बुलेंस बुलाता हूँ","main ambulance bulaata hoon"],["चलिए पुलिस के पास चलते हैं","chaliye police ke paas chalte hain"],["यहीं रुकिए","yahin rukiye"],["घबराइए मत, आप सुरक्षित हैं","ghabraaiye mat, aap surakshit hain"],["मुझे समझ नहीं आया","mujhe samajh nahin aaya"]],
+   go:[["ट्रेन","train"],["बस","bus"],["टैक्सी / ऑटो","taxi / auto"],["पैदल","paidal"]]}
+};
+CTRY.IN = {flag:"🇮🇳", id:"India", en:"India", langs:["hi", "en"], cur:"in", tz:/^Asia\/(Kolkata|Calcutta)$/,
+  calls:[["112","Darurat terpadu (polisi, pemadam, ambulans)","Integrated emergency (police, fire, ambulance)"],["100","Polisi","Police"],["101","Pemadam kebakaran","Fire"],["102","Ambulans","Ambulance"],["108","Ambulans gawat darurat (sebagian besar negara bagian)","Emergency ambulance (most states)"],["1363","Bantuan wisatawan 24 jam, banyak bahasa (juga 1800-11-1363)","24-hour multilingual tourist helpline (also 1800-11-1363)"]],
+  kbri:{n:"KBRI New Delhi", a:"50-A Kautilya Marg, Chanakyapuri, New Delhi 110021", t:"+91 11 2611 8642", v:0}};
+CUR.in = {s:"₹ ", n:{id:"rupee", en:"rupees"}};
 
 
 applyLang();
