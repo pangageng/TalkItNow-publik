@@ -23,6 +23,8 @@ import androidx.webkit.WebViewAssetLoader;
 
 /** Membungkus aplikasi web TalkItNow (assets/www) dan menyediakan jembatan TINMesh. */
 public class MainActivity extends Activity {
+    /** dipakai layanan siaga: tampil di layar? masih hidup? (agar pemberitahuan & dering tidak dobel) */
+    static volatile boolean visible = false, alive = false;
     static final String HOST = "appassets.androidplatform.net";
     static final int RQ_CAM = 1, RQ_GEO = 2, RQ_FILE = 3, RQ_MESH = 4, RQ_CAMFILE = 5;
     Uri camUri;
@@ -42,6 +44,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        alive = true;
         web = new WebView(this);
         setContentView(web);
         WebSettings s = web.getSettings();
@@ -191,11 +194,16 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        visible = true;
+        Siaga.uiVisible(this);
         if (appUpdate != null) appUpdate.onResume();
         // halaman memeriksa versi baru setiap kali aplikasi kembali tampil
         if (web != null) web.evaluateJavascript("window.checkUpd&&window.checkUpd(true)", null);
     }
 
     @Override
-    protected void onDestroy() { mesh.stop(); speak.shutdown(); compass.stop(); callAudio.end(); super.onDestroy(); }
+    protected void onPause() { visible = false; super.onPause(); }
+
+    @Override
+    protected void onDestroy() { alive = false; visible = false; mesh.stop(); speak.shutdown(); compass.stop(); callAudio.end(); super.onDestroy(); }
 }

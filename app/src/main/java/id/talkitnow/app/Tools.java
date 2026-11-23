@@ -65,6 +65,57 @@ public class Tools {
         });
     }
 
+    /** Pengaturan siaga latar belakang dari halaman (ruang, kunci grup, nama, label pemberitahuan). */
+    @JavascriptInterface public void standby(String json) {
+        Siaga.configure(act, json);
+        boolean on = false; try { on = new org.json.JSONObject(json).optBoolean("on", false); } catch (Exception e) { }
+        keepAlive(on);
+    }
+
+    /** Apakah layanan siaga sedang tersambung ke perantara internet. */
+    @JavascriptInterface public boolean standbyNet() { return Siaga.netAlive; }
+
+    /** Panggilan masuk yang diterima layanan saat aplikasi tertutup (diserahkan sekali ke halaman). */
+    @JavascriptInterface public String takePending() {
+        android.content.SharedPreferences p = Siaga.sp(act);
+        String l = p.getString("pend", "");
+        long t = p.getLong("pendT", 0);
+        p.edit().remove("pend").apply();
+        return System.currentTimeMillis() - t < 60000 ? l : "";
+    }
+
+    @JavascriptInterface public boolean batteryOk() {
+        if (Build.VERSION.SDK_INT < 23) return true;
+        android.os.PowerManager pm = (android.os.PowerManager) act.getSystemService(Activity.POWER_SERVICE);
+        return pm != null && pm.isIgnoringBatteryOptimizations(act.getPackageName());
+    }
+
+    @JavascriptInterface public void askBattery() {
+        act.runOnUiThread(() -> {
+            if (Build.VERSION.SDK_INT < 23) return;
+            try { act.startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + act.getPackageName()))); }
+            catch (Exception e) { try { act.startActivity(new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); } catch (Exception e2) { } }
+        });
+    }
+
+    /** Layar izin "mulai otomatis" (Xiaomi, Oppo, Vivo, Huawei); bila tidak ada, buka info aplikasi. */
+    @JavascriptInterface public void autostart() {
+        act.runOnUiThread(() -> {
+            String[][] c = {
+                {"com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"},
+                {"com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"},
+                {"com.oppo.safe", "com.oppo.safe.permission.startup.StartupAppListActivity"},
+                {"com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"},
+                {"com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity"},
+                {"com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+                {"com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"}};
+            for (String[] x : c) {
+                try { act.startActivity(new Intent().setComponent(new android.content.ComponentName(x[0], x[1])).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; } catch (Exception e) { }
+            }
+            try { act.startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + act.getPackageName()))); } catch (Exception e) { }
+        });
+    }
+
     /** Nyalakan/matikan mode siaga (layanan latar depan). */
     @JavascriptInterface public void keepAlive(boolean on) {
         act.runOnUiThread(() -> {

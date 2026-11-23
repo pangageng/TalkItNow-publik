@@ -5,45 +5,345 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
+import android.media.AudioAttributes;
+import android.media.Ringtone;
+import android.media.RingtoneManager;
+import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.util.Base64;
+
+import org.json.JSONObject;
+
+import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import javax.crypto.Cipher;
+import javax.crypto.spec.GCMParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
+
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
+import okhttp3.WebSocket;
+import okhttp3.WebSocketListener;
 
 /**
- * Mode siaga rombongan: menjaga aplikasi tetap hidup di latar belakang (dengan notifikasi yang terlihat),
- * supaya pesan, peringatan dan panggilan telepon tetap masuk saat aplikasi diminimalkan.
+ * Siaga rombongan di latar belakang (seperti WhatsApp): layanan latar depan yang tetap tersambung ke perantara internet
+ * walau aplikasi ditutup. Pesan grup dibuka dengan kunci grup di HP ini saja, lalu ditampilkan sebagai pemberitahuan;
+ * panggilan masuk membuat HP berdering dan membuka layar jawab.
  */
 public class Siaga extends Service {
     static final String CH = "siaga";
+    static volatile boolean netAlive = false;
+    static Siaga inst;
+    static final List<Integer> posted = new ArrayList<>();
+    static final Pattern PART = Pattern.compile("^(\\w+)~(\\d+)~(\\d+)$");
+
+    Handler h;
+    OkHttpClient http;
+    WebSocket ws;
+    String wsKey = "";
+    boolean stopping;
+    final Map<String, Boolean> seen = new LinkedHashMap<String, Boolean>() {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, Boolean> e) { return size() > 500; }
+    };
+    final Map<String, String[]> parts = new HashMap<>();
+    Ringtone ring;
+    String ringCid = "";
+    final Runnable ringTimeout = () -> { if (!ringCid.isEmpty()) { String n = ringName; stopRinging(); missed(n); } };
+    String ringName = "";
+
+    static SharedPreferences sp(Context c) { return c.getSharedPreferences("siaga", MODE_PRIVATE); }
+
+    /** Dipanggil halaman: simpan pengaturan (ruang, kunci grup, nama) lalu sambungkan ulang bila berubah. */
+    static void configure(Context c, String json) {
+        sp(c).edit().putString("cfg", json).apply();
+        Siaga s = inst;
+        if (s != null) s.h.post(s::connect);
+    }
+
+    static JSONObject cfg(Context c) {
+        try { return new JSONObject(sp(c).getString("cfg", "{}")); } catch (Exception e) { return new JSONObject(); }
+    }
+
+    /** Aplikasi kembali tampil: hentikan dering dari layanan dan bersihkan pemberitahuan obrolan. */
+    static void uiVisible(Context c) {
+        Siaga s = inst;
+        if (s != null) s.h.post(s::stopRinging);
+        NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
+        synchronized (posted) { for (int id : posted) nm.cancel("tin", id); posted.clear(); }
+    }
+
+    @Override public void onCreate() {
+        super.onCreate();
+        inst = this;
+        h = new Handler(Looper.getMainLooper());
+        http = new OkHttpClient.Builder().pingInterval(25, TimeUnit.SECONDS).retryOnConnectionFailure(true).build();
+    }
 
     @Override public int onStartCommand(Intent i, int flags, int id) {
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(new NotificationChannel(CH, "Siaga rombongan", NotificationManager.IMPORTANCE_LOW));
+        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(new NotificationChannel(CH, "Siaga rombongan", NotificationManager.IMPORTANCE_MIN));
         PendingIntent pi = PendingIntent.getActivity(this, 1, new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH) : new Notification.Builder(this);
-        b.setSmallIcon(R.drawable.ic_stat).setContentTitle("TalkItNow siaga rombongan")
-         .setContentText("Pesan, peringatan dan telepon rombongan tetap masuk. Ketuk untuk membuka.")
+        b.setSmallIcon(R.drawable.ic_stat).setContentTitle("TalkItNow")
+         .setContentText("Siaga: pesan dan telepon rombongan tetap masuk.")
          .setOngoing(true).setContentIntent(pi);
         Notification n = b.build();
-        // jenis layanan: sambungan + (bila izinnya sudah diberikan) lokasi, kamera, mikrofon — untuk pantauan darurat
-        int base = 0;
+        // jenis layanan: pesan jarak jauh/sambungan + (bila izinnya ada) lokasi, kamera, mikrofon untuk pantauan darurat
         if (Build.VERSION.SDK_INT >= 29) {
-            boolean bt = Build.VERSION.SDK_INT < 31 || ok(android.Manifest.permission.BLUETOOTH_CONNECT);
-            base = bt ? ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE : ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC;
+            int base;
+            if (Build.VERSION.SDK_INT >= 34) base = ServiceInfo.FOREGROUND_SERVICE_TYPE_REMOTE_MESSAGING;
+            else {
+                boolean bt = Build.VERSION.SDK_INT < 31 || ok(android.Manifest.permission.BLUETOOTH_CONNECT);
+                base = bt ? ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE : ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC;
+            }
             int full = base;
+            if (Build.VERSION.SDK_INT >= 31 && ok(android.Manifest.permission.BLUETOOTH_CONNECT)) full |= ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE;
             if (ok(android.Manifest.permission.ACCESS_FINE_LOCATION)) full |= ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION;
             if (Build.VERSION.SDK_INT >= 30 && ok(android.Manifest.permission.CAMERA)) full |= ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA;
             if (Build.VERSION.SDK_INT >= 30 && ok(android.Manifest.permission.RECORD_AUDIO)) full |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
             try { startForeground(7, n, full); }
-            catch (Exception e) { try { startForeground(7, n, base); } catch (Exception e2) { stopSelf(); } }
+            catch (Exception e) { try { startForeground(7, n, base); } catch (Exception e2) { stopSelf(); return START_NOT_STICKY; } }
         } else {
-            try { startForeground(7, n); } catch (Exception e) { stopSelf(); }
+            try { startForeground(7, n); } catch (Exception e) { stopSelf(); return START_NOT_STICKY; }
         }
+        h.post(this::connect);
         return START_STICKY;
     }
 
     boolean ok(String p) { return checkSelfPermission(p) == android.content.pm.PackageManager.PERMISSION_GRANTED; }
+
+    // ---------------- sambungan ke perantara ----------------
+    void connect() {
+        JSONObject c = cfg(this);
+        String room = c.optString("room"), site = c.optString("site");
+        if (!c.optBoolean("on", false) || room.isEmpty() || site.isEmpty()) { closeWs(); return; }
+        String key = room + "|" + site;
+        if (ws != null && key.equals(wsKey)) return;
+        closeWs();
+        wsKey = key;
+        if (sp(this).getLong("last", 0) == 0) sp(this).edit().putLong("last", System.currentTimeMillis()).apply();
+        Request r = new Request.Builder().url(site.replaceFirst("^http", "ws") + "/relay?r=" + room).build();
+        ws = http.newWebSocket(r, new WebSocketListener() {
+            @Override public void onOpen(WebSocket w, Response resp) { if (w == ws) netAlive = true; }
+            @Override public void onMessage(WebSocket w, String text) {
+                for (String l : text.split("\n")) if (!l.isEmpty()) try { line(l); } catch (Exception e) { }
+            }
+            @Override public void onClosed(WebSocket w, int code, String why) { lost(w); }
+            @Override public void onFailure(WebSocket w, Throwable t, Response resp) { lost(w); }
+        });
+    }
+
+    void lost(WebSocket w) {
+        h.post(() -> {
+            if (w != ws) return;
+            netAlive = false; ws = null; wsKey = "";
+            if (!stopping) h.postDelayed(this::connect, 10000);
+        });
+    }
+
+    void closeWs() {
+        netAlive = false;
+        WebSocket w = ws; ws = null; wsKey = "";
+        if (w != null) try { w.close(1000, null); } catch (Exception e) { }
+    }
+
+    // ---------------- penerimaan ----------------
+    synchronized void line(String l) throws Exception {
+        String[] p = l.split("\\|", 3);
+        if (p.length < 3) return;
+        JSONObject c = cfg(this);
+        if (!p[1].equals(c.optString("gid"))) return;
+        String id = p[0], body = p[2];
+        Matcher m = PART.matcher(id);
+        if (m.matches()) {
+            String base = m.group(1);
+            int k = Integer.parseInt(m.group(2)), n = Integer.parseInt(m.group(3));
+            if (n > 80 || k >= n || seen.containsKey(base)) return;
+            String[] arr = parts.get(base);
+            if (arr == null || arr.length != n) { if (parts.size() > 12) parts.clear(); arr = new String[n]; parts.put(base, arr); }
+            arr[k] = body;
+            for (String s : arr) if (s == null) return;
+            StringBuilder sb = new StringBuilder(); for (String s : arr) sb.append(s);
+            body = sb.toString(); parts.remove(base); id = base;
+        }
+        if (seen.containsKey(id)) return;
+        seen.put(id, true);
+        JSONObject o = new JSONObject(dec(body, c.optString("k")));
+        handle(c, o, id + "|" + p[1] + "|" + body);
+    }
+
+    void handle(JSONObject c, JSONObject o, String raw) {
+        String me = c.optString("me"), f = o.optString("f"), t = o.optString("t"), n = o.optString("n", "");
+        if (f.isEmpty() || f.equals(me)) return;
+        if (n.isEmpty()) n = "TalkItNow";
+        long ts = o.optLong("ts");
+        JSONObject lbl = c.optJSONObject("lbl"); if (lbl == null) lbl = new JSONObject();
+        final String name = n;
+        if (t.equals("call")) {
+            JSONObject d = o.optJSONObject("d");
+            if (d == null || !me.equals(d.optString("to"))) return;
+            String k = d.optString("k"), cid = d.optString("cid");
+            if (k.equals("offer")) {
+                if (MainActivity.alive || System.currentTimeMillis() - ts > 40000) return;
+                sp(this).edit().putString("pend", raw).putLong("pendT", System.currentTimeMillis()).apply();
+                sendCall(c, f, cid, "ringing");
+                h.post(() -> startRinging(name, cid, lbl1(c, "call", "📞 {p}").replace("{p}", name)));
+            } else if ((k.equals("end") || k.equals("decline")) && cid.equals(ringCid)) {
+                h.post(() -> { stopRinging(); missed(name); });
+            }
+            return;
+        }
+        if (MainActivity.visible || o.optInt("auto") == 1) return;
+        long last = sp(this).getLong("last", 0);
+        if (ts <= last - 5000) return;          // riwayat lama yang diputar ulang perantara
+        sp(this).edit().putLong("last", Math.max(last, ts)).apply();
+        String txt; boolean alert = false;
+        switch (t) {
+            case "msg": txt = o.optString("d"); break;
+            case "img": txt = lbl.optString("img", "📷"); break;
+            case "voice": txt = lbl.optString("voice", "🎙️"); break;
+            case "loc": txt = lbl.optString("loc", "📍"); break;
+            case "alert": txt = "📢 " + o.optString("d"); alert = true; break;
+            case "st":
+                if (!"lost".equals(o.optString("d"))) return;
+                txt = lbl.optString("lost", "🔴 {p}").replace("{p}", name); alert = true; break;
+            case "dm": {
+                JSONObject d = o.optJSONObject("d");
+                if (d == null || !me.equals(d.optString("to"))) return;
+                txt = lbl.optString("dm", "🔒"); break;
+            }
+            default: return;
+        }
+        post(name, txt, alert, c.optString("grp", "TalkItNow"));
+    }
+
+    String lbl1(JSONObject c, String k, String def) { JSONObject l = c.optJSONObject("lbl"); return l == null ? def : l.optString(k, def); }
+
+    void post(String title, String text, boolean alert, String sub) {
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        String ch = alert ? "alert" : "chat";
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel c = new NotificationChannel(ch, alert ? "Peringatan rombongan" : "Obrolan rombongan",
+                    alert ? NotificationManager.IMPORTANCE_HIGH : NotificationManager.IMPORTANCE_DEFAULT);
+            if (alert) c.setVibrationPattern(new long[]{0, 500, 200, 500, 200, 900});
+            nm.createNotificationChannel(c);
+        }
+        Intent open = new Intent(this, MainActivity.class).setData(Uri.parse("talkitnow://buka/chat")).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+        PendingIntent pi = PendingIntent.getActivity(this, 3, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, ch) : new Notification.Builder(this);
+        b.setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText(text).setSubText(sub)
+         .setStyle(new Notification.BigTextStyle().bigText(text)).setAutoCancel(true).setContentIntent(pi);
+        if (Build.VERSION.SDK_INT < 26) b.setPriority(alert ? Notification.PRIORITY_MAX : Notification.PRIORITY_DEFAULT).setDefaults(Notification.DEFAULT_ALL);
+        int nid = (int) (System.currentTimeMillis() % 1000000);
+        try { nm.notify("tin", nid, b.build()); synchronized (posted) { posted.add(nid); } } catch (SecurityException e) { }
+    }
+
+    // ---------------- panggilan masuk saat aplikasi tertutup ----------------
+    void startRinging(String name, String cid, String text) {
+        stopRinging();
+        ringCid = cid; ringName = name;
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel c = new NotificationChannel("panggilan", "Panggilan rombongan", NotificationManager.IMPORTANCE_HIGH);
+            c.setSound(null, null);
+            nm.createNotificationChannel(c);
+        }
+        Intent o = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("panggilan", true);
+        PendingIntent pi = PendingIntent.getActivity(this, 2, o, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, "panggilan") : new Notification.Builder(this);
+        b.setSmallIcon(R.drawable.ic_stat).setContentTitle(name).setContentText(text)
+         .setCategory(Notification.CATEGORY_CALL).setOngoing(true).setAutoCancel(true).setContentIntent(pi).setFullScreenIntent(pi, true);
+        if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_MAX);
+        try { nm.notify(9, b.build()); } catch (SecurityException e) { }
+        try {
+            ring = RingtoneManager.getRingtone(this, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE));
+            if (ring != null) {
+                if (Build.VERSION.SDK_INT >= 21) ring.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).build());
+                if (Build.VERSION.SDK_INT >= 28) ring.setLooping(true);
+                ring.play();
+            }
+        } catch (Exception e) { }
+        try {
+            Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+            if (v != null) { if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createWaveform(new long[]{0, 800, 1200}, 0)); else v.vibrate(new long[]{0, 800, 1200}, 0); }
+        } catch (Exception e) { }
+        h.postDelayed(ringTimeout, 45000);
+    }
+
+    void stopRinging() {
+        h.removeCallbacks(ringTimeout);
+        if (ring != null) try { ring.stop(); } catch (Exception e) { }
+        ring = null;
+        try { Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE); if (v != null) v.cancel(); } catch (Exception e) { }
+        if (!ringCid.isEmpty()) try { ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(9); } catch (Exception e) { }
+        ringCid = ""; ringName = "";
+    }
+
+    void missed(String name) {
+        if (name == null || name.isEmpty()) return;
+        JSONObject c = cfg(this);
+        post(name, lbl1(c, "missed", "📞 {p}").replace("{p}", name), false, c.optString("grp", "TalkItNow"));
+        sp(this).edit().remove("pend").apply();
+    }
+
+    /** Kabari penelepon bahwa HP ini benar-benar berdering (status "Berdering"). */
+    void sendCall(JSONObject c, String to, String cid, String k) {
+        try {
+            JSONObject d = new JSONObject().put("to", to).put("cid", cid).put("k", k);
+            JSONObject o = new JSONObject().put("f", c.optString("me")).put("n", c.optString("name")).put("ts", System.currentTimeMillis()).put("t", "call").put("d", d).put("lg", "");
+            byte[] rb = new byte[8]; new SecureRandom().nextBytes(rb);
+            String id = Base64.encodeToString(rb, Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING).replaceAll("[^A-Za-z0-9]", "x");
+            WebSocket w = ws;
+            if (w != null) w.send(id + "|" + c.optString("gid") + "|" + enc(o.toString(), c.optString("k")));
+        } catch (Exception e) { }
+    }
+
+    // ---------------- sandi grup (sama persis dengan halaman: AES-GCM, iv 12 bita di depan) ----------------
+    static byte[] ub(String s) { return Base64.decode(s, Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING); }
+
+    static String dec(String b, String k) throws Exception {
+        byte[] all = ub(b);
+        Cipher ci = Cipher.getInstance("AES/GCM/NoPadding");
+        ci.init(Cipher.DECRYPT_MODE, new SecretKeySpec(ub(k), "AES"), new GCMParameterSpec(128, all, 0, 12));
+        return new String(ci.doFinal(all, 12, all.length - 12), StandardCharsets.UTF_8);
+    }
+
+    static String enc(String json, String k) throws Exception {
+        byte[] iv = new byte[12]; new SecureRandom().nextBytes(iv);
+        Cipher ci = Cipher.getInstance("AES/GCM/NoPadding");
+        ci.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(ub(k), "AES"), new GCMParameterSpec(128, iv));
+        byte[] ct = ci.doFinal(json.getBytes(StandardCharsets.UTF_8));
+        byte[] all = new byte[12 + ct.length];
+        System.arraycopy(iv, 0, all, 0, 12); System.arraycopy(ct, 0, all, 12, ct.length);
+        return Base64.encodeToString(all, Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING);
+    }
+
+    @Override public void onDestroy() {
+        stopping = true;
+        inst = null;
+        stopRinging();
+        closeWs();
+        super.onDestroy();
+    }
 
     @Override public IBinder onBind(Intent i) { return null; }
 }
