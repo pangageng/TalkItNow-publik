@@ -2460,7 +2460,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "40";
+const APP_VER = "41";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -6036,6 +6036,22 @@ document.addEventListener("click", e => {
   if (view === "lang" && setPg && el.closest("#setpage") && !["rbme", "gscopy", "usul", "cat", "gshare", "gjopen"].includes(el.dataset.act)) setTimeout(() => { if (view === "lang" && $("#ov").hidden) render(); }, 200);
 });
 document.addEventListener("change", e => { if (view === "lang" && setPg && e.target.closest && e.target.closest("#setpage") && e.target.type === "checkbox") setTimeout(() => { if (view === "lang") render(); }, 150); });
+
+
+/* ===== v41: tombol Kembali bertahap (usulan pengguna 23 Nov 2026): halaman dalam Pengaturan → daftar Pengaturan → halaman sebelumnya → Beranda ===== */
+const NAV = []; let navLast = view, navPop = false;
+(function(){ const r = render; render = function(){
+  if (view !== navLast){ if (!navPop && navLast){ if (view === "home") NAV.length = 0; else { if (NAV[NAV.length - 1] !== navLast) NAV.push(navLast); if (NAV.length > 20) NAV.shift(); } } navLast = view; }
+  navPop = false; return r.apply(this, arguments);
+}; })();
+document.addEventListener("click", e => {
+  if (!e.target.closest("#backBtn") || DMTO) return;
+  e.stopPropagation(); e.preventDefault();
+  if (view === "lang" && setPg){ setPg = ""; render(); window.scrollTo(0, 0); return; }
+  const open = document.querySelector("#app details[open]"); if (open && view === "lang"){ open.open = false; return; }
+  let to = "home"; while (NAV.length){ const v = NAV.pop(); if (v && v !== view){ to = v; break; } }
+  navPop = true; view = to; render(); window.scrollTo(0, 0);
+}, true);
 
 
 applyLang();
