@@ -360,7 +360,7 @@ public class Siaga extends Service {
             String id = Base64.encodeToString(rb, Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING).replaceAll("[^A-Za-z0-9]", "x");
             WebSocket w = socks.get(e.optString("room"));
             if (w != null) w.send(id + "|" + e.optString("gid") + "|" + enc(o.toString(), e.optString("k")));
-        } catch (Exception e) { }
+        } catch (Exception x) { }
     }
 
     // ---------------- sandi grup (sama persis dengan halaman: AES-GCM, iv 12 bita di depan) ----------------
