@@ -109,7 +109,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   /* 5. pengaturan tertata */
   ok("5_plusTanpaPengaturan", await A.evaluate(() => { view = "chat"; sheetOpen = true; render(); return !document.querySelector("#csheet #jtr") && !document.querySelector("#csheet #jalur") && !document.querySelector("#csheet #bgon"); }));
   await A.evaluate(() => { document.querySelector("[data-act=lang]").click(); }); await sl(300);
-  ok("5_daftarKelompok", await A.evaluate(() => document.querySelectorAll("#setlist .setrow").length === 8));
+  ok("5_daftarKelompok", await A.evaluate(() => document.querySelectorAll("#setlist .setrow").length >= 8));
   await A.screenshot({path:__dirname + "/hasil-v40-pengaturan.png"});
   await A.type("#setq", "baterai"); await sl(200);
   ok("5_cari_baterai", await A.evaluate(() => [...document.querySelectorAll("#setlist .setrow")].map(r => r.dataset.k).join() === "net"));

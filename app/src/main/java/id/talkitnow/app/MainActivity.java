@@ -113,6 +113,7 @@ public class MainActivity extends Activity {
         callAudio = new CallAudio(this);
         web.addJavascriptInterface(callAudio, "TINCall");
         web.addJavascriptInterface(new Tools(this), "TINTools");
+        web.addJavascriptInterface(new Listen(this, web), "TINListen");
         if (android.os.Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
         handleIntent(getIntent());
         web.loadUrl("https://" + HOST + "/assets/www/index.html");

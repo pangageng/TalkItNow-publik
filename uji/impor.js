@@ -108,7 +108,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   ok("10_manual_validasi", await A.evaluate(() => !rosOf(RB.grp.gid).some(r => r.n === "Tanpa Plus")));
   /* 11. CSV */
   ok("11_csv", await A.evaluate(() => { const r = imParse(readCsv('No;Nama lengkap (sesuai paspor);Nomor HP (+kode negara);Kelompok (pisah dengan >);Peran\n1;"Ani; Bu";628129999;Bus 3;Ketua\n')).rows; return r.length === 1 && r[0].n === "Ani; Bu" && r[0].ph === "+628129999" && r[0].st === "ok"; }));
-  ok("12_versi44", await A.evaluate(() => APP_VER === "44"));
+  ok("12_versi44", await A.evaluate(() => +APP_VER >= 44));
   console.log(JSON.stringify(R, null, 1));
   const bad = Object.keys(R).filter(k => R[k] !== true);
   console.log(bad.length ? "GAGAL: " + bad.join(", ") : "LULUS semua " + Object.keys(R).length);

@@ -229,4 +229,21 @@ public class Tools {
             act.runOnUiThread(() -> { try { act.startActivity(i); } catch (Exception e) { } });
         } catch (Exception e) { }
     }
+
+    /** Suara pengeras HP dibuat paling keras (dipakai saat membacakan kalimat ke lawan bicara & mode darurat). */
+    @JavascriptInterface public void volMax() {
+        try {
+            android.media.AudioManager am = (android.media.AudioManager) act.getSystemService(android.content.Context.AUDIO_SERVICE);
+            am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC), 0);
+        } catch (Exception e) { }
+    }
+
+    /** Buka pengaturan HP: "tts" = suara pembaca, "voice" = pengenal suara/masukan suara. */
+    @JavascriptInterface public void openSetting(String which) {
+        act.runOnUiThread(() -> {
+            String[] acts = "tts".equals(which) ? new String[]{"com.android.settings.TTS_SETTINGS"} : new String[]{android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS, "com.android.settings.TTS_SETTINGS"};
+            for (String a : acts) { try { act.startActivity(new Intent(a).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; } catch (Exception e) { } }
+            try { act.startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { }
+        });
+    }
 }

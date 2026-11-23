@@ -141,6 +141,38 @@ public class Lens {
 
     void out(String id, String json) { js2("lensOut", id, json); }
 
+    /** Daftar paket terjemahan yang sudah ada di HP. Hasil: window.lensModels(id, "ja,en,..."). */
+    @JavascriptInterface public void models(String id) {
+        com.google.mlkit.common.model.RemoteModelManager.getInstance()
+            .getDownloadedModels(com.google.mlkit.nl.translate.TranslateRemoteModel.class)
+            .addOnSuccessListener(set -> {
+                StringBuilder b = new StringBuilder();
+                for (com.google.mlkit.nl.translate.TranslateRemoteModel m : set) { if (b.length() > 0) b.append(','); b.append(m.getLanguage()); }
+                js2("lensModels", id, b.toString());
+            })
+            .addOnFailureListener(e -> js2("lensModels", id, "?"));
+    }
+
+    /** Unduh satu paket bahasa (butuh internet sekali). Hasil: window.lensDl(lang, "ok"|"fail"). */
+    @JavascriptInterface public void download(String lang) {
+        String t = TranslateLanguage.fromLanguageTag(lang);
+        if (t == null) { js2("lensDl", lang, "fail"); return; }
+        com.google.mlkit.common.model.RemoteModelManager.getInstance()
+            .download(new com.google.mlkit.nl.translate.TranslateRemoteModel.Builder(t).build(), new DownloadConditions.Builder().build())
+            .addOnSuccessListener(v -> js2("lensDl", lang, "ok"))
+            .addOnFailureListener(e -> js2("lensDl", lang, "fail"));
+    }
+
+    /** Hapus paket bahasa (hemat memori). */
+    @JavascriptInterface public void remove(String lang) {
+        String t = TranslateLanguage.fromLanguageTag(lang);
+        if (t == null || t.equals(TranslateLanguage.ENGLISH)) { js2("lensDl", lang, "fail"); return; }
+        com.google.mlkit.common.model.RemoteModelManager.getInstance()
+            .deleteDownloadedModel(new com.google.mlkit.nl.translate.TranslateRemoteModel.Builder(t).build())
+            .addOnSuccessListener(v -> js2("lensDl", lang, "del"))
+            .addOnFailureListener(e -> js2("lensDl", lang, "fail"));
+    }
+
     void js(String fn, String arg) {
         web.post(() -> web.evaluateJavascript("window." + fn + "&&window." + fn + "(" + JSONObject.quote(arg) + ")", null));
     }

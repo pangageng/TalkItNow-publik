@@ -340,6 +340,54 @@ body.inchat #toast.show{bottom:96px}
 .stnav{position:absolute;top:0;bottom:0;width:35%;border:0;background:none}.stnav.l{left:0}.stnav.r{right:0}.stfoot{display:flex;justify-content:center;gap:10px;padding:12px}.stfoot .chip{background:rgba(255,255,255,.2);color:#fff}
 .sttin{min-height:200px;font-size:22px;font-weight:700;text-align:center;border-radius:14px}.stcol{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #999}
 .imbox{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}.imtbl{max-height:46vh;overflow:auto;margin:8px 0;border:1px solid var(--line);border-radius:12px}.imrow{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-bottom:1px solid var(--line)}.imrow.bad{background:#fff3e0}.imrow small{color:var(--mut)}.imrow span{font-size:13px;font-weight:700}
+/* v45: tampilan dasar */
+.pnhome{display:block;width:100%;min-height:56px;margin:4px 0 12px;border:0;border-radius:16px;background:linear-gradient(135deg,#d32f2f,#b71c1c);color:#fff;font:inherit;font-weight:800;font-size:17px;padding:12px 14px;box-shadow:0 3px 10px rgba(183,28,28,.3)}
+.needs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 14px}.need{border:0;border-radius:14px;background:var(--card,#fff);box-shadow:0 1px 4px rgba(0,0,0,.1);min-height:64px;font:inherit;font-size:13px;font-weight:700;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px}.need span{font-size:24px}
+.hbtn.sosh{background:#d32f2f;color:#fff;border-radius:50%;width:40px;height:40px;min-width:40px;padding:0;font-size:18px;box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+#cbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:6px;padding:8px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:rgba(255,255,255,.97);box-shadow:0 -2px 12px rgba(0,0,0,.12);backdrop-filter:blur(6px)}
+#cbar[hidden]{display:none}#cbin{flex:1;min-width:0;height:44px;border:1.5px solid #cfd8dc;border-radius:22px;padding:0 14px;font:inherit;font-size:16px;background:#fff}#cbin:focus{outline:none;border-color:#00897b;box-shadow:0 0 0 3px rgba(0,137,123,.18)}
+.cbi{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#eef4f3;font-size:20px;line-height:1;padding:0}.cbi.go{background:#00897b;color:#fff;font-size:18px}.cbi[hidden]{display:none}.cbi:active{transform:scale(.94)}
+body.hasbar main{padding-bottom:84px}body.hasbar #toast{bottom:84px}
+body.reelon{overflow:hidden}body.reelon main{padding-bottom:0;margin-bottom:0}
+.reel{overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -12px;padding:0}.reel::-webkit-scrollbar{display:none}
+.seg{box-sizing:border-box;height:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:4px 48px 16px 12px;scrollbar-width:thin}
+.seg+.seg{border-top:1px solid rgba(0,0,0,.06)}
+.deck{overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.rnav{position:fixed;right:4px;top:55%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;align-items:center;gap:4px;background:rgba(255,255,255,.92);border-radius:22px;padding:4px;box-shadow:0 1px 6px rgba(0,0,0,.18)}
+.rbtn{width:34px;height:40px;border:0;border-radius:50%;background:transparent;font-size:20px;font-weight:800;color:var(--pri,#00695c);line-height:1}.rbtn:disabled{opacity:.25}.rpos{font-size:11px;font-weight:800;color:#555;writing-mode:horizontal-tb}
+#panic{position:fixed;inset:0;z-index:10000;background:#b71c1c;color:#fff;overflow-y:auto;display:flex}#panic[hidden]{display:none}body.panicon{overflow:hidden}
+.pnin{margin:auto;width:100%;max-width:520px;box-sizing:border-box;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));text-align:center}
+.pnt{font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.9;margin:0 0 10px}.pnbig{font-size:46px;font-weight:900;line-height:1.15;background:#fff;color:#b71c1c;border-radius:18px;padding:18px 10px}.pnro{font-size:18px;margin-top:6px;opacity:.9}.pnsub{margin:12px 0 8px;opacity:.95}
+.pnb{display:block;width:100%;box-sizing:border-box;min-height:64px;margin:10px 0;border:0;border-radius:18px;background:#fff;color:#b71c1c;font:inherit;font-size:20px;font-weight:800;text-decoration:none;line-height:64px;padding:0 10px}.pnb.call{background:#1b5e20;color:#fff;line-height:1.2;display:flex;flex-direction:column;justify-content:center;margin:0}.pnb.call small{font-size:14px;font-weight:600;opacity:.9}.pncalls{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}.pnnote{font-size:14px;opacity:.85}
+.pnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pnm{min-height:52px;border:2px solid rgba(255,255,255,.7);border-radius:14px;background:transparent;color:#fff;font:inherit;font-weight:700}
+.pnhold{position:relative;overflow:hidden;width:100%;min-height:56px;margin-top:14px;border:2px solid rgba(255,255,255,.8);border-radius:28px;background:rgba(0,0,0,.18);color:#fff;font:inherit;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none}
+.pnfill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.35)}.pnhold.on .pnfill{width:100%;transition:width 3s linear}.pntx{position:relative}
+.trme{color:var(--mut,#666);font-size:16px;margin:4px 0 10px}.trbig{font-size:30px;font-weight:800;line-height:1.3;background:#fffde7;border-radius:14px;padding:14px;margin:8px 0}.trfull{font-size:44px;font-weight:900;line-height:1.25;text-align:center;padding:24px 8px}
+@media (prefers-reduced-motion:reduce){.reel,.deck{scroll-behavior:auto}.pnhold.on .pnfill{transition:none}}
+.tipd{margin:6px 0 10px}.tipd summary{cursor:pointer;font-weight:700;color:var(--pri,#00695c);padding:8px 0;min-height:44px;box-sizing:border-box}.tipd[open] summary{padding-bottom:4px}
+body.reelon .seg>h2{margin:6px 0}
+/* v45: percakapan */
+.cvstart{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:60px;margin:8px 0 12px;border:0;border-radius:16px;background:linear-gradient(135deg,#00897b,#00695c);color:#fff;font:inherit;text-align:left;padding:10px 14px;box-shadow:0 2px 8px rgba(0,105,92,.25)}.cvstart>span:first-child{font-size:28px}.cvstart>span:nth-child(2){flex:1;display:flex;flex-direction:column}.cvstart small{opacity:.9;font-size:14px}.cvstart>span:last-child{font-size:24px;opacity:.8}
+.cvsugg{margin:6px 0}
+#cv{position:fixed;inset:0;z-index:35;background:#eef3f2;display:flex;flex-direction:column}#cv[hidden]{display:none}body.cvon{overflow:hidden}body.cvon #ov{z-index:40}body.cvon #toast{z-index:60}
+.cvhead{display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:linear-gradient(135deg,#2f9e8f,#3a7bb3);color:#fff}.cvhead .hbtn{min-width:44px;height:44px;font-size:22px}.cvtitle{font-weight:800;font-size:18px;line-height:1.25}.cvtitle small{display:block}.cvtitle small{font-weight:600;font-size:12px;opacity:.9}
+.cvlog{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}
+.cvb{position:relative;max-width:88%;border-radius:16px;padding:10px 12px;box-shadow:0 1px 2px rgba(0,0,0,.08)}.cvb.me{align-self:flex-end;background:#dcf8c6;border-bottom-right-radius:4px;padding-right:48px;cursor:pointer}.cvb.they{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
+.cvl{font-size:22px;font-weight:800;line-height:1.3}.cvl.sm{font-size:15px;font-weight:600;color:#455a64;margin-top:4px}.cvr{color:#1565c0;font-size:14px;margin-top:2px}.cvm{font-size:14px;color:#37474f;margin-top:4px}.cvg{font-size:17px;font-weight:700}.cvo{font-size:13px;color:#607d8b;margin-top:6px}.cvic{font-size:20px}
+.cvs{position:absolute;right:6px;top:6px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.7);font-size:18px}
+.cvb.live{opacity:.75;font-style:italic}.lsbox{align-self:stretch;background:#fff3e0;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.cvfoot{background:#fff;box-shadow:0 -2px 12px rgba(0,0,0,.1);padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));max-height:58vh;overflow-y:auto}
+.cvq{display:flex;flex-direction:column;margin:0 0 6px}.cvq span{font-size:15px;font-weight:700}.cvq small{color:#546e7a}
+.cvas{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cva{display:flex;align-items:center;gap:8px;min-height:56px;border:1.5px solid #cfd8dc;border-radius:14px;background:#fafafa;font:inherit;text-align:left;padding:6px 10px;color:inherit}.cva b{display:block;font-size:15px}.cva small{display:block;font-size:12px;color:#607d8b}.cva:active{background:#e0f2f1}
+.cvtools{display:flex;gap:8px;margin-top:8px}.cvt{flex:1;min-height:48px;border:0;border-radius:14px;background:#eef4f3;font:inherit;font-weight:700}.cvt.main{background:#00897b;color:#fff}
+.cvns{display:flex;flex-direction:column;gap:6px}.cvn{display:flex;flex-direction:column;align-items:flex-start;min-height:52px;border:0;border-radius:14px;background:#eef4f3;font:inherit;text-align:left;padding:8px 12px;color:inherit}.cvn small{font-size:13px;color:#546e7a}.cvn.ty{background:#e8f5e9;border:2px solid #43a047}.cvn.conf{background:#fff8e1;border:2px solid #ffb300;width:100%;margin-bottom:8px}.cvn.wide{width:100%;margin:6px 0}.cvn .ro{color:#1565c0}
+.cvbar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px}.cvin{display:flex;gap:6px}.cvin input{flex:1;min-width:0;height:44px;border:1.5px solid #cfd8dc;border-radius:22px;padding:0 14px;font:inherit;font-size:16px}
+.numg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.numb{min-height:64px;border:0;border-radius:14px;background:#eef4f3;font:inherit;font-size:24px;font-weight:800}
+.htaddr{font-size:22px;font-weight:700;background:#fff;border:2px solid #00897b;border-radius:14px;padding:14px;margin:8px 0;line-height:1.4}.trfull.sm{font-size:28px;padding:10px}
+.onb{text-align:center;padding:10px 4px}.onbic{font-size:64px;margin:10px 0}.onb p{font-size:17px;line-height:1.5}.onbset{text-align:left;margin:10px 0}
+.faq{background:#fff;border-radius:12px;margin:6px 0;padding:0 12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}.faq summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}.faq p{margin:0 0 12px}
+.lgrow{background:#fff;border-radius:12px;padding:8px 10px;margin:6px 0}.lgrow.me{background:#dcf8c6}.lgrow small{color:#607d8b}
+.setrow.pk{cursor:default}
 </style>
 </head>
 <body>
@@ -2484,7 +2532,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "44";
+const APP_VER = "45";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -7789,6 +7837,622 @@ document.addEventListener("change", e => { if (e.target.id === "imfile" && e.tar
   const n = rosOf(RB.grp.gid).length;
   const add = `<div class="imbox"><button class="b sec wide" data-act="imopen">${T("imT")}</button><button class="b sec wide" data-act="mfopen">${T("imAdd")}</button>${n ? `<button class="b wide" data-act="rosopen">${T("imList").replace("{n}", n)}</button>` : ""}</div>`;
   return h.replace(/<\/details>$/, add + "</details>"); }; })();
+
+
+/* ===================== v45 · TAHAP A: TAMPILAN DASAR =====================
+   1) Beranda "Mau bilang apa?" + kebutuhan cepat · 2) bilah bawah selalu tampak (ketik · tulis · dengar · serahkan)
+   3) semua topik digeser per bagian, satu layar penuh (tidak bergulir bebas) · 4) Rombongan & Kartu dilebur
+   5) mode darurat satu tombol 🆘 (tahan 3 detik untuk berhenti) */
+Object.assign(UI.id, {
+ searchPh:"Mau bilang apa? Misal: ngantuk, toilet, sakit perut", needT:"Butuh cepat", nSleep:"Bermalam", nFood:"Makan", nToilet:"Toilet", nDir:"Arah", nSick:"Sakit / obat", nPolice:"Polisi / hilang", nWater:"Air minum", nMoney:"Uang",
+ cbPh:"Ketik di sini…", cbWrite:"Minta dia menulis", cbListen:"Dengarkan dia", cbHand:"Serahkan layar", cbSend:"Terjemahkan",
+ trT:"Kalimat Anda", trShow:"👉 Tunjukkan ke dia", trSay:"🔊 Bacakan", trNone:"Penerjemah tanpa internet belum siap di HP ini. Berikut kalimat siap pakai yang mirip:", trWait:"Menerjemahkan…", trMt:"terjemahan mesin — tunjukkan sambil menunjuk maksud Anda",
+ trNoMatch:"Belum ada kalimat yang cocok. Coba kata lain, atau minta dia menulis (✍️).",
+ rlPos:"{i} / {n}", rlInfo:"Petunjuk", rlUp:"Bagian sebelumnya", rlDown:"Bagian berikutnya",
+ pnBtn:"🆘", pnHome:"🆘 Saya dalam bahaya / terpisah — tekan sekali", pnT:"Mode darurat aktif", pnSent:"Lokasi & tanda bahaya terkirim ke grup dan pengguna TalkItNow di sekitar.", pnSentNo:"Tanda bahaya aktif. Lokasi dikirim begitu ada sinyal.",
+ pnCall:"📞 Panggil {n}", pnCallG:"📞 Panggil darurat 112", pnRepeat:"🔊 Teriak minta tolong", pnHold:"Tahan 3 detik untuk berhenti", pnHolding:"Terus tahan…", pnStopped:"✅ Mode darurat dihentikan. Grup diberi tahu Anda aman.",
+ pnMore:"Bantuan lain", pnTorch:"🔦 Senter", pnSiren:"📢 Sirene", pnNear:"🙋 Penolong sekitar", pnChat:"💬 Obrolan", pnShow:"Tunjukkan layar ini ke orang di dekat Anda",
+ idsBtn:"🪪 Kartu identitas & dokumen", idsSub:"Paspor, golongan darah, alergi, kontak darurat, foto dokumen"
+});
+Object.assign(UI.en, {
+ searchPh:"What do you want to say? e.g. sleepy, toilet, stomach ache", needT:"Quick needs", nSleep:"Sleep", nFood:"Food", nToilet:"Toilet", nDir:"Directions", nSick:"Sick / medicine", nPolice:"Police / lost", nWater:"Water", nMoney:"Money",
+ cbPh:"Type here…", cbWrite:"Ask them to write", cbListen:"Listen to them", cbHand:"Hand over the screen", cbSend:"Translate",
+ trT:"Your sentence", trShow:"👉 Show them", trSay:"🔊 Read aloud", trNone:"The offline translator isn't ready on this phone. Similar ready-made sentences:", trWait:"Translating…", trMt:"machine translation — show it while pointing at what you mean",
+ trNoMatch:"No matching sentence yet. Try another word, or ask them to write (✍️).",
+ rlPos:"{i} / {n}", rlInfo:"Tips", rlUp:"Previous part", rlDown:"Next part",
+ pnBtn:"🆘", pnHome:"🆘 I'm in danger / separated — tap once", pnT:"Emergency mode on", pnSent:"Location & danger signal sent to your groups and TalkItNow users nearby.", pnSentNo:"Danger signal on. Location will be sent as soon as there is signal.",
+ pnCall:"📞 Call {n}", pnCallG:"📞 Call emergency 112", pnRepeat:"🔊 Shout for help", pnHold:"Hold 3 seconds to stop", pnHolding:"Keep holding…", pnStopped:"✅ Emergency mode stopped. Your groups were told you're safe.",
+ pnMore:"More help", pnTorch:"🔦 Flashlight", pnSiren:"📢 Siren", pnNear:"🙋 Helpers nearby", pnChat:"💬 Chats", pnShow:"Show this screen to people near you",
+ idsBtn:"🪪 ID card & documents", idsSub:"Passport, blood type, allergies, emergency contact, document photos"
+});
+/* ---------- penamaan: cukup "Obrolan"; kartu masuk ke Profil Saya ---------- */
+(function(){
+  const ch = CATS.find(c => c.k === "chat"); if (ch) Object.assign(ch, {id:"Obrolan", en:"Chats", ms:"Sembang", jv:"Obrolan", su:"Obrolan", zh:"聊天"});
+  const gr = CATS.find(c => c.k === "group"); if (gr) Object.assign(gr, {id:"Info grup", en:"Group info", ms:"Maklumat kumpulan", jv:"Info grup", su:"Info grup", zh:"群组信息"});
+  if (UI.id.hrT) UI.id.hrT = "🏛️ Struktur grup"; if (UI.en.hrT) UI.en.hrT = "🏛️ Group structure";
+})();
+const HOME_HIDE = ["lang", "hub", "group", "ids"];
+/* ---------- beranda ---------- */
+const NEEDS = [["sleep", "🛏️", "nSleep"], ["food", "🍙", "nFood"], ["toilet", "🚻", "nToilet"], ["water", "💧", "nWater"], ["dir", "🧭", "nDir"], ["sick", "🏥", "nSick"], ["police", "🚓", "nPolice"], ["money", "💴", "nMoney"]];
+function homeExtras(){
+  const app = $("#app"); if (!app || view !== "home") return;
+  app.querySelectorAll('.tile[data-act=cat]').forEach(t => { if (HOME_HIDE.includes(t.dataset.k)) t.remove(); });
+  const sb = app.querySelector(".sbox");
+  if (sb && !app.querySelector(".pnhome")){
+    sb.insertAdjacentHTML("beforebegin", `<button class="pnhome" data-act="panic">${T("pnHome")}</button>`);
+    const vis = NEEDS.filter(n => CATS.some(c => c.k === n[0] && catVisible(c)));
+    if (!sQuery && vis.length) sb.insertAdjacentHTML("afterend", `<div class="needs" role="group" aria-label="${esc(T("needT"))}">` + vis.map(n => `<button class="need" data-act="cat" data-k="${n[0]}"><span aria-hidden="true">${n[1]}</span>${T(n[2])}</button>`).join("") + `</div>`);
+  }
+}
+/* ---------- bilah bawah: selalu tampak di beranda & semua topik ---------- */
+const BAR_OFF = ["chat", "hub", "group", "lang", "usul", "ids"];
+const CAT_Q = {police:"pol", emb:"pol", air:"pol", esc:"pol", sos:"pol", food:"shop", water:"shop", money:"shop", sleep:"shop", day:"shop", dir:"street", trip:"street", toilet:"street", signs:"street", basic:"street", net:"shop", sick:"med", call:"pol"};
+function cbarEnsure(){
+  let b = $("#cbar");
+  if (!b){
+    b = document.createElement("form"); b.id = "cbar"; b.setAttribute("autocomplete", "off");
+    b.innerHTML = `<input id="cbin" type="text" enterkeyhint="send" aria-label="${esc(T("cbPh"))}"><button type="submit" class="cbi go" aria-label="${esc(T("cbSend"))}" title="${esc(T("cbSend"))}">➤</button>` +
+      `<button type="button" class="cbi" data-act="cbwrite" aria-label="${esc(T("cbWrite"))}" title="${esc(T("cbWrite"))}">✍️</button>` +
+      `<button type="button" class="cbi" data-act="cblisten" aria-label="${esc(T("cbListen"))}" title="${esc(T("cbListen"))}">🎤</button>` +
+      `<button type="button" class="cbi" data-act="cbhand" aria-label="${esc(T("cbHand"))}" title="${esc(T("cbHand"))}">📲</button>`;
+    document.body.appendChild(b);
+    b.addEventListener("submit", e => { e.preventDefault(); const v = $("#cbin").value.trim(); if (v) sayFree(v); });
+  }
+  const on = !BAR_OFF.includes(view);
+  b.hidden = !on; document.body.classList.toggle("hasbar", on);
+  const inp = $("#cbin"); if (inp) inp.placeholder = T("cbPh");
+  b.querySelectorAll(".cbi").forEach(x => { if (x.dataset.act === "cbhand") x.hidden = !(isFull() && typeof openThey === "function"); });
+}
+/* terjemah bebas: penerjemah tanpa internet di HP (aplikasi Android), selain itu kalimat siap pakai yang mirip */
+function trP(text, src, tgt){
+  return new Promise(res => {
+    if (!window.TINLens || !text || src === tgt) return res("");
+    let done = false; const fin = v => { if (!done){ done = true; res(v || ""); } };
+    const r = trText(text, src, tgt, () => fin(TRC[src + ">" + tgt + ":" + text]));
+    if (r) fin(r); setTimeout(() => fin(TRC[src + ">" + tgt + ":" + text]), 12000);
+  });
+}
+async function sayFree(text){
+  ovPlain(`<h2>${T("trT")}</h2><p class="trme">${esc(text)}</p><p class="small" id="trst">${T("trWait")}</p>`);
+  const out = await trP(text, trSrc(), tl);
+  if (out){
+    LOGC.add("me", text, out);
+    ovPlain(`<h2>${T("trT")}</h2><p class="trme">${esc(text)}</p><div class="trbig" lang="${tl}">${esc(out)}</div><p class="small">⚙️ ${T("trMt")}</p>` +
+      `<div class="gacts"><button class="b" data-act="trsay">${T("trSay")}</button><button class="b sec" data-act="trshow">${T("trShow")}</button></div>`);
+    window.__tr = out; return;
+  }
+  sQuery = text;
+  const res = searchHTML();
+  ovPlain(`<h2>${T("trT")}</h2><p class="trme">${esc(text)}</p><div class="tip">${T("trNone")}</div><div class="trres">${res && !/sempty|noRes/.test(res) ? res : `<p class="small">${T("trNoMatch")}</p>`}</div>`);
+  sQuery = "";
+}
+/* catatan percakapan (teks saja, hanya di HP) — dipakai lagi di Tahap B */
+const LOGC = {
+  all(){ try { return JSON.parse(localStorage.getItem("bt_clog") || "[]"); } catch(e){ return []; } },
+  add(who, a, b){ const L = this.all(); L.push({w:who, a:String(a || "").slice(0, 600), b:String(b || "").slice(0, 600), l:tl, ts:Date.now()}); try { localStorage.setItem("bt_clog", JSON.stringify(L.slice(-300))); } catch(e){} }
+};
+/* ---------- semua topik: geser per bagian, satu layar penuh (seperti Reels/Shorts) ---------- */
+const REEL_OFF = ["home", "hub", "group", "chat", "ids", "lang", "usul", "call"];
+let REEL = null;
+function reelify(){
+  document.body.classList.remove("reelon"); REEL = null;
+  const app = $("#app"); if (!app || REEL_OFF.includes(view)) return;
+  const kids = [...app.children]; if (!kids.length) return;
+  const segs = []; let cur = [], hasBody = false;
+  const push = () => { if (cur.length) segs.push(cur); cur = []; hasBody = false; };
+  kids.forEach(el => {
+    const isHead = /^H[23]$/.test(el.tagName), isDeck = el.classList.contains("dk");
+    const isBody = isDeck || el.classList.contains("ph") || el.classList.contains("sgrid") || el.classList.contains("calls") || el.classList.contains("addr") || el.classList.contains("ges");
+    if ((isHead || isDeck) && hasBody) push();
+    cur.push(el); if (isBody) hasBody = true;
+  });
+  push();
+  if (segs.length < 2) return;
+  segs[0].forEach((el, k) => { if (el.classList && el.classList.contains("tip") && el.textContent.length > 60){ const d = document.createElement("details"); d.className = "tipd"; d.innerHTML = `<summary>ℹ️ ${esc(T("rlInfo"))}</summary>`; el.replaceWith(d); d.appendChild(el); segs[0][k] = d; } });
+  const reel = document.createElement("div"); reel.className = "reel"; reel.setAttribute("aria-label", "Bagian topik");
+  segs.forEach((s, i) => { const d = document.createElement("section"); d.className = "seg"; d.dataset.i = i; s.forEach(el => d.appendChild(el)); reel.appendChild(d); });
+  const nav = document.createElement("div"); nav.className = "rnav";
+  nav.innerHTML = `<button class="rbtn" data-act="rgo" data-d="-1" aria-label="${esc(T("rlUp"))}">⌃</button><span class="rpos">1 / ${segs.length}</span><button class="rbtn" data-act="rgo" data-d="1" aria-label="${esc(T("rlDown"))}">⌄</button>`;
+  app.appendChild(reel); app.appendChild(nav);
+  REEL = reel; document.body.classList.add("reelon");
+  reelSize(); reel.addEventListener("scroll", () => { clearTimeout(reel._t); reel._t = setTimeout(reelSync, 60); }, {passive:true});
+  reelSync();
+}
+function reelSize(){
+  if (!REEL) return;
+  const top = REEL.getBoundingClientRect().top, bar = $("#cbar"), bh = bar && !bar.hidden ? bar.offsetHeight : 0;
+  const h = Math.max(240, window.innerHeight - Math.max(0, top) - bh - 4);
+  REEL.style.height = h + "px";
+}
+const reelIdx = () => REEL ? Math.round(REEL.scrollTop / Math.max(1, REEL.clientHeight)) : 0;
+function reelSync(){
+  if (!REEL) return;
+  const n = REEL.children.length, i = Math.min(n - 1, reelIdx()), p = $(".rpos"); if (p) p.textContent = T("rlPos").replace("{i}", i + 1).replace("{n}", n);
+  const b = document.querySelectorAll(".rbtn"); if (b.length){ b[0].disabled = i === 0; b[1].disabled = i === n - 1; }
+}
+window.addEventListener("resize", () => { reelSize(); });
+/* ---------- mode darurat satu tombol ---------- */
+let PN = null;
+function helpPhrase(){ const p = (PH.sos || []).find(x => x.k === "help") || (PH.sos || [])[0]; return p ? {ja:p.ja, ro:p.ro || ""} : {ja:"HELP!", ro:""}; }
+function pnNumbers(){
+  const c = curC(); let L = [];
+  if (c && c.calls && c.calls.length) L = c.calls.map(x => ({n:x[0], d:uiId() ? x[1] : x[2]}));
+  else if (packHome() && typeof CALLS !== "undefined") L = CALLS.filter(x => !x.s).map(x => ({n:x.n, d:M(x).split("(")[0].trim()}));
+  if (!L.length) return [{n:"112", d:uiId() ? "Darurat" : "Emergency"}];
+  const pol = L.find(x => /polis|police|darurat|emergenc/i.test(x.d)), amb = L.find(x => /ambul/i.test(x.d) && x !== pol);
+  return [pol, amb].filter(Boolean).slice(0, 2).length ? [pol, amb].filter(Boolean) : L.slice(0, 1);
+}
+function pnShout(){ const h = helpPhrase(); try { window.TINTools && TINTools.volMax && TINTools.volMax(); } catch(e){} try { say(h.ja, null, tl); } catch(e){} try { navigator.vibrate && navigator.vibrate([600, 200, 600, 200, 600]); } catch(e){} }
+function panicStart(){
+  if (PN) { pnShow(); return; }
+  PN = {ts:Date.now(), more:false};
+  RB.meLost = Date.now(); saveRB();
+  try { if (RB.grp && hasGrpKey()) meshSend("st", "lost"); } catch(e){}
+  Object.keys(RB.gs || {}).forEach(g => { try { grpSend(g, "st", "lost"); } catch(e){} });
+  try { RB.sosDraft = {r:2000, prec:"approx", job:RB.grp ? 1 : 0}; sosStart(); } catch(e){}
+  pnShout(); pnShow(); floatShow();
+  PN.t = setTimeout(() => { if (PN){ PN.more = true; pnShow(); } }, 60000);
+}
+function pnShow(){
+  if (!PN) return;
+  let o = $("#panic"); if (!o){ o = document.createElement("div"); o.id = "panic"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); document.body.appendChild(o); }
+  const h = helpPhrase(), nums = pnNumbers(), fs = Math.max(24, Math.min(46, Math.floor(Math.min(480, window.innerWidth - 60) / [...h.ja].reduce((t, ch) => t + (ch.charCodeAt(0) > 0x2e80 ? 1.05 : 0.6), 0))));
+  o.innerHTML = `<div class="pnin"><p class="pnt">${T("pnT")}</p><div class="pnbig" lang="${tl}" style="font-size:${fs}px">${esc(h.ja)}</div>${h.ro ? `<div class="pnro">${esc(h.ro)}</div>` : ""}<p class="pnsub">${T("pnShow")}</p>` +
+    `<div class="pncalls">${nums.map(x => `<a class="pnb call" href="tel:${x.n}"><b>📞 ${esc(x.n)}</b><small>${esc(x.d)}</small></a>`).join("")}</div><button class="pnb" data-act="pnshout">${T("pnRepeat")}</button>` +
+    (PN.more ? `<p class="pnsub">${T("pnMore")}</p><div class="pnrow"><button class="pnm" data-act="sigtorch">${T("pnTorch")}</button><button class="pnm" data-act="sigsiren">${T("pnSiren")}</button><button class="pnm" data-act="pnnear">${T("pnNear")}</button><button class="pnm" data-act="pnchat">${T("pnChat")}</button></div>` : "") +
+    `<p class="pnsub pnnote">${navigator.onLine ? T("pnSent") : T("pnSentNo")}</p>` +
+    `<button class="pnhold" id="pnhold"><span class="pnfill"></span><span class="pntx">${T("pnHold")}</span></button></div>`;
+  o.hidden = false; document.body.classList.add("panicon");
+  const hb = $("#pnhold"); let t = null;
+  const start = e => { e.preventDefault(); hb.classList.add("on"); hb.querySelector(".pntx").textContent = T("pnHolding"); t = setTimeout(panicStop, 3000); };
+  const stop = () => { clearTimeout(t); hb.classList.remove("on"); const x = hb.querySelector(".pntx"); if (x) x.textContent = T("pnHold"); };
+  hb.addEventListener("pointerdown", start); ["pointerup", "pointerleave", "pointercancel"].forEach(ev => hb.addEventListener(ev, stop));
+}
+function panicStop(){
+  if (!PN) return; clearTimeout(PN.t); PN = null;
+  RB.meLost = 0; saveRB();
+  try { if (RB.grp && hasGrpKey()) meshSend("st", "safe"); } catch(e){}
+  Object.keys(RB.gs || {}).forEach(g => { try { grpSend(g, "st", "safe"); } catch(e){} });
+  try { if (JOBS.me && JOBS.me.j.lost) jobStop("me", true); } catch(e){}
+  try { sosEnd(); } catch(e){} try { sigStop(); } catch(e){}
+  const o = $("#panic"); if (o){ o.hidden = true; o.innerHTML = ""; } document.body.classList.remove("panicon");
+  floatShow(); toast(T("pnStopped"));
+}
+/* ---------- tombol 🆘 kecil di kepala layar (semua halaman) ---------- */
+(function(){ const hdr = document.querySelector("header"), lb = $("#langBtn"); if (hdr && lb && !$("#sosHdr")){ const b = document.createElement("button"); b.className = "hbtn sosh"; b.id = "sosHdr"; b.dataset.act = "panic"; b.setAttribute("aria-label", "Darurat"); b.textContent = "🆘"; lb.before(b); } })();
+/* ---------- Kartu & dokumen di Pengaturan → Profil Saya ---------- */
+(function(){ const o = setPageHTML; setPageHTML = function(k){ let h = o.apply(this, arguments); if (k === "prof") h = `<button class="setrow" data-act="goids"><span class="setic">🪪</span><span class="settx"><b>${T("idsBtn")}</b><small>${T("idsSub")}</small></span><span class="setgo">›</span></button>` + h; return h; }; })();
+/* ---------- pasang setelah setiap gambar ulang ---------- */
+(function(){ const r0 = render; render = function(){ r0.apply(this, arguments); try { homeExtras(); } catch(e){} try { cbarEnsure(); } catch(e){} try { reelify(); } catch(e){} }; })();
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act;
+  if (a === "panic") panicStart();
+  else if (a === "pnshout") pnShout();
+  else if (a === "pnnear"){ const o = $("#panic"); if (o) o.hidden = true; document.body.classList.remove("panicon"); HUBTAB = "nb"; view = "hub"; render(); }
+  else if (a === "pnchat"){ const o = $("#panic"); if (o) o.hidden = true; document.body.classList.remove("panicon"); HUBTAB = "chats"; view = "hub"; render(); }
+  else if (a === "cbwrite") openDraw();
+  else if (a === "cblisten"){ openVoice(); setTimeout(() => { const b = document.querySelector("#ov [data-act=vstart]"); if (b) b.click(); }, 300); }
+  else if (a === "cbhand"){ if (typeof openThey === "function") openThey(CAT_Q[view] || theyG || "street"); }
+  else if (a === "trsay"){ if (window.__tr) say(window.__tr, null, tl); }
+  else if (a === "trshow"){ if (window.__tr) ovPlain(`<div class="trfull" lang="${tl}">${esc(window.__tr)}</div><button class="b sec wide" data-act="trsay">${T("trSay")}</button>`); }
+  else if (a === "goids"){ closeShow(); view = "ids"; render(); }
+  else if (a === "rgo"){ if (!REEL) return; const i = Math.max(0, Math.min(REEL.children.length - 1, reelIdx() + (+el.dataset.d))); REEL.scrollTo({top:i * REEL.clientHeight, behavior:"smooth"}); }
+});
+/* tombol 🆘 kembali tampil bila mode darurat masih aktif & layar ditutup */
+setInterval(() => { if (PN && $("#panic") && $("#panic").hidden && view !== "hub") pnShow(); }, 15000);
+
+/* ===================== v45 · TAHAP B: PERCAKAPAN YANG MENGALIR =====================
+   Alur per kebutuhan (kalimat saya → pilihan jawaban dia → langkah saya berikutnya → terima kasih),
+   mendengarkan jawaban (Intinya + terjemahan + konfirmasi balik), kalimat sopan, alamat penginapan,
+   paket bahasa & suara, panduan + kolom tanya, setelan awal, catatan percakapan. Dasar: Indonesia · Inggris · Jepang. */
+Object.assign(UI.id, {
+ cvStart:"💬 Mulai percakapan", cvSugg:"Mulai percakapan", cvTheir:"Dia menjawab (biarkan dia memilih, atau dengarkan):", cvMine:"Langkah Anda berikutnya:", cvDone:"Kebutuhan Anda sepertinya sudah terpenuhi.",
+ cvListen:"🎤 Dengarkan", cvWrite:"✍️ Minta tulis", cvPolite:"🙏 Kalimat sopan", cvHotel:"🏨 Alamat saya", cvType:"Ketik maksud Anda…", cvEnd:"Selesai", cvTurns:"Sudah {n} kali tanya jawab. Bila belum ketemu, tidak apa-apa berterima kasih lalu tanya orang lain.",
+ cvLang:"Bahasa lawan bicara", cvDetect:"🔍 Kenali bahasanya dari tulisan", cvEn:"(dipakai bahasa Inggris — kalimat bahasa ini belum lengkap)",
+ lsOn:"🎤 Mendengarkan… minta dia bicara pelan ke HP", lsNoRec:"🔒 Suara tidak direkam atau disimpan — hanya diubah jadi tulisan.", lsNone:"Belum terdengar jelas. Coba lagi, atau minta dia menulis.", lsNoSR:"Fitur dengar belum tersedia di HP/peramban ini. Pasang pengenal suara di Pengaturan → Paket bahasa & suara, atau minta dia menulis.",
+ lsPerm:"Izinkan mikrofon dulu, lalu tekan 🎤 lagi.", lsGist:"Intinya", lsFull:"Terjemahan lengkap", lsOrig:"Yang ia ucapkan", lsConfirm:"✔️ Pastikan maksudnya", lsUse:"Pakai sebagai jawabannya", lsTryLang:"Coba dengar dalam:", lsNoTr:"(terjemahan lengkap butuh paket bahasa — lihat Pengaturan)",
+ htT:"🏨 Alamat penginapan saya", htEmpty:"Belum diisi. Tulis nama & alamat hotel (sebaiknya salin dari bukti pemesanan dalam huruf setempat).", htSave:"💾 Simpan", htGo:"Saya ingin ke alamat ini", htMap:"🗺️ Buka di peta",
+ plT:"🙏 Kalimat sopan", pkT:"Paket bahasa & suara", pkD:"Unduh penerjemah tanpa internet, cek suara pembaca & pengenal suara",
+ pkTr:"🌐 Penerjemah tanpa internet", pkTrD:"Paket diunduh sekali (butuh internet, ±30 MB per bahasa), setelah itu bisa dipakai tanpa internet.", pkDl:"⬇️ Unduh", pkDel:"Hapus", pkOk:"✅ Siap", pkIng:"⏳ Mengunduh…", pkFail:"Gagal mengunduh. Pastikan ada internet (sebaiknya Wi-Fi), lalu coba lagi.",
+ pkTts:"🔊 Suara pembaca", pkTtsOk:"✅ Suara {l} tersedia", pkTtsNo:"⚠️ Suara {l} belum ada di HP ini", pkTtsGo:"Buka pengaturan suara HP",
+ pkTtsSteps:"1. Tekan tombol di atas → Mesin pilihan: Google.\n2. Ketuk ⚙️ di samping Google → Instal data suara.\n3. Pilih bahasanya → unduh.\nKalau macet: pasang/perbarui aplikasi \"Speech Services by Google\" dari Play Store, lalu ulangi.",
+ pkSr:"🎤 Pengenal suara (untuk mendengarkan jawaban)", pkSrOk:"✅ Tersedia di HP ini", pkSrNo:"⚠️ Belum tersedia", pkSrGo:"Buka pengaturan masukan suara",
+ pkSrSteps:"1. Tekan tombol di atas → Google / Pengetikan suara Google.\n2. Pilih Pengenalan ucapan offline → Semua → unduh bahasa tujuan (mis. Jepang, Inggris).\nKalau macet: buka aplikasi Google → foto profil → Setelan → Suara → Pengenalan ucapan offline.",
+ pkWeb:"Fitur tanpa internet (penerjemah, pengenal suara) hanya ada di aplikasi Android. Di peramban, fitur ini memakai internet bila tersedia.",
+ guT:"Panduan penggunaan", guD:"Cara memakai aplikasi + tanya apa saja tentang aplikasi", guAsk:"Ingin tanya apa tentang aplikasi ini?", guNone:"Belum ada jawaban untuk itu. Kirim lewat menu Usulan agar kami tambahkan.", guOpen:"📖 Buka panduan",
+ onT1:"Mau bilang apa?", onD1:"Ketik kebutuhan Anda di kotak atas beranda (misal: ngantuk, toilet), atau tekan tombol kebutuhan cepat. Aplikasi menuntun percakapan sampai selesai.",
+ onT2:"Bilah bawah selalu siap", onD2:"➤ ketik bahasa Indonesia untuk diterjemahkan · ✍️ minta dia menulis · 🎤 dengarkan jawabannya · 📲 serahkan layar.",
+ onT3:"Darurat: satu tombol", onD3:"Tekan 🆘 di pojok atas. Lokasi terkirim ke grup & penolong sekitar, HP meneriakkan minta tolong. Untuk berhenti, tahan tombol 3 detik.",
+ onT4:"Obrolan & grup", onD4:"Buka Obrolan untuk grup, kontak, status, dan pengguna TalkItNow di sekitar. Ketua bisa mengimpor daftar peserta dari Excel.",
+ onT5:"Setelan awal", onD5:"Izinkan beberapa hal sekarang agar tidak repot saat dibutuhkan. Semua bisa diatur nanti di Pengaturan.",
+ onMic:"🎤 Izinkan mikrofon", onLoc:"📍 Izinkan lokasi", onNotif:"🔔 Izinkan pemberitahuan", onPack:"📦 Paket bahasa & suara", onLater:"Nanti saja", onDone:"✅ Selesai", onNext:"Lanjut ›",
+ lgT:"Catatan percakapan", lgD:"Riwayat kalimat & jawaban (tulisan saja, hanya di HP ini)", lgEmpty:"Belum ada catatan.", lgClear:"🗑️ Hapus semua catatan", lgMe:"Saya", lgThey:"Dia",
+ ofT:"🛂 Bicara dengan petugas"
+});
+Object.assign(UI.en, {
+ cvStart:"💬 Start a conversation", cvSugg:"Start a conversation", cvTheir:"They answer (let them choose, or listen):", cvMine:"Your next step:", cvDone:"Your need seems to be met.",
+ cvListen:"🎤 Listen", cvWrite:"✍️ Ask to write", cvPolite:"🙏 Polite phrases", cvHotel:"🏨 My address", cvType:"Type what you mean…", cvEnd:"Done", cvTurns:"{n} exchanges so far. If it's not working, it's fine to thank them and ask someone else.",
+ cvLang:"Their language", cvDetect:"🔍 Detect their language from writing", cvEn:"(using English — this language's phrases are not complete yet)",
+ lsOn:"🎤 Listening… ask them to speak slowly into the phone", lsNoRec:"🔒 Voice is not recorded or stored — only turned into text.", lsNone:"Not heard clearly yet. Try again, or ask them to write.", lsNoSR:"Listening isn't available on this phone/browser yet. Install speech recognition in Settings → Language & voice packs, or ask them to write.",
+ lsPerm:"Allow the microphone first, then tap 🎤 again.", lsGist:"Gist", lsFull:"Full translation", lsOrig:"What they said", lsConfirm:"✔️ Confirm what they mean", lsUse:"Use as their answer", lsTryLang:"Try listening in:", lsNoTr:"(full translation needs a language pack — see Settings)",
+ htT:"🏨 My accommodation address", htEmpty:"Not filled yet. Write the hotel name & address (ideally copied from your booking in local script).", htSave:"💾 Save", htGo:"I want to go to this address", htMap:"🗺️ Open in maps",
+ plT:"🙏 Polite phrases", pkT:"Language & voice packs", pkD:"Download offline translator, check read-aloud voice & speech recognition",
+ pkTr:"🌐 Offline translator", pkTrD:"Download once (needs internet, ±30 MB per language), then it works offline.", pkDl:"⬇️ Download", pkDel:"Remove", pkOk:"✅ Ready", pkIng:"⏳ Downloading…", pkFail:"Download failed. Make sure you have internet (Wi-Fi preferred) and try again.",
+ pkTts:"🔊 Read-aloud voice", pkTtsOk:"✅ {l} voice available", pkTtsNo:"⚠️ No {l} voice on this phone yet", pkTtsGo:"Open phone voice settings",
+ pkTtsSteps:"1. Tap the button above → Preferred engine: Google.\n2. Tap ⚙️ next to Google → Install voice data.\n3. Choose the language → download.\nIf stuck: install/update \"Speech Services by Google\" from the Play Store, then repeat.",
+ pkSr:"🎤 Speech recognition (to listen to answers)", pkSrOk:"✅ Available on this phone", pkSrNo:"⚠️ Not available yet", pkSrGo:"Open voice input settings",
+ pkSrSteps:"1. Tap the button above → Google / Google voice typing.\n2. Choose Offline speech recognition → All → download the target language (e.g. Japanese, English).\nIf stuck: open the Google app → profile photo → Settings → Voice → Offline speech recognition.",
+ pkWeb:"Offline features (translator, speech recognition) are only in the Android app. In the browser they use the internet when available.",
+ guT:"User guide", guD:"How to use the app + ask anything about it", guAsk:"What would you like to know about this app?", guNone:"No answer for that yet. Send it via Suggestions so we can add it.", guOpen:"📖 Open the guide",
+ onT1:"What do you want to say?", onD1:"Type your need in the box at the top of the home screen (e.g. sleepy, toilet), or tap a quick-need button. The app guides the conversation to the end.",
+ onT2:"The bottom bar is always ready", onD2:"➤ type to translate · ✍️ ask them to write · 🎤 listen to their answer · 📲 hand over the screen.",
+ onT3:"Emergency: one button", onD3:"Tap 🆘 at the top. Your location goes to your groups & helpers nearby, and the phone shouts for help. To stop, hold the button 3 seconds.",
+ onT4:"Chats & groups", onD4:"Open Chats for groups, contacts, status and TalkItNow users nearby. Leaders can import participant lists from Excel.",
+ onT5:"First setup", onD5:"Allow a few things now so you're ready when it matters. Everything can be changed later in Settings.",
+ onMic:"🎤 Allow microphone", onLoc:"📍 Allow location", onNotif:"🔔 Allow notifications", onPack:"📦 Language & voice packs", onLater:"Later", onDone:"✅ Done", onNext:"Next ›",
+ lgT:"Conversation log", lgD:"History of sentences & answers (text only, on this phone)", lgEmpty:"No entries yet.", lgClear:"🗑️ Delete all entries", lgMe:"Me", lgThey:"Them",
+ ofT:"🛂 Talk to an officer"
+});
+/* ---------- data percakapan: kalimat saya (S) & jawaban dia (A) ---------- */
+const cvS = (ja, ro, id, en, a) => ({ja, ro, id, en, a});
+const cvA = (ic, ja, ro, id, en, kw, n, done) => ({ic, ja, ro, id, en, kw, n, done:!!done});
+const CS = {
+ excuse:cvS("すみません、少しよろしいですか？", "Sumimasen, sukoshi yoroshii desu ka?", "Permisi, boleh minta waktunya sebentar?", "Excuse me, do you have a moment?", ["yes", "no", "wait"]),
+ noLang:cvS("日本語が話せないので、このアプリを使ってもいいですか？", "Nihongo ga hanasenai node, kono apuri o tsukatte mo ii desu ka?", "Saya tidak bisa bahasa Jepang. Boleh saya pakai aplikasi ini?", "I don't speak the language well. May I use this app?", ["yes", "no"]),
+ hurry:cvS("お急ぎでしたら、大丈夫です。", "Oisogi deshitara, daijōbu desu.", "Kalau sedang buru-buru, tidak apa-apa.", "If you're in a hurry, that's fine.", []),
+ speak:cvS("この携帯に向かって、ゆっくり話していただけますか？", "Kono keitai ni mukatte, yukkuri hanashite itadakemasu ka?", "Boleh bicara pelan-pelan ke HP ini?", "Could you speak slowly into this phone?", []),
+ point:cvS("指で方向を教えていただけますか？", "Yubi de hōkō o oshiete itadakemasu ka?", "Boleh tunjukkan arahnya dengan tangan?", "Could you point the way with your hand?", ["there", "straight", "right", "left"]),
+ choose:cvS("この画面から一つ選んでいただけますか？", "Kono gamen kara hitotsu erande itadakemasu ka?", "Boleh pilih salah satu jawaban di layar ini?", "Could you choose one answer on this screen?", []),
+ write:cvS("もしよろしければ、ここに答えを書いていただけますか？", "Moshi yoroshikereba, koko ni kotae o kaite itadakemasu ka?", "Jika berkenan, bolehkah Anda menuliskan jawabannya di sini?", "If you don't mind, could you write the answer here?", []),
+ slow:cvS("すみません、もう一度ゆっくりお願いします。", "Sumimasen, mō ichido yukkuri onegai shimasu.", "Maaf, boleh diulang pelan-pelan?", "Sorry, could you say that again slowly?", []),
+ sorry:cvS("お手数をおかけしてすみません。", "Otesū o okakeshite sumimasen.", "Maaf merepotkan.", "Sorry to trouble you.", []),
+ thanks:cvS("本当に助かりました。ありがとうございました。", "Hontō ni tasukarimashita. Arigatō gozaimashita.", "Sangat membantu. Terima kasih banyak.", "That really helped. Thank you so much.", []),
+ thanksS:cvS("ありがとうございます。", "Arigatō gozaimasu.", "Terima kasih.", "Thank you.", []),
+ other:cvS("ありがとうございます。ほかの人に聞いてみます。", "Arigatō gozaimasu. Hoka no hito ni kiite mimasu.", "Terima kasih, saya coba tanya orang lain.", "Thank you, I'll ask someone else.", []),
+ appUse:cvS("このアプリを通訳として使ってもよろしいでしょうか。言葉が間違っていたら教えてください。そういう意味ではないかもしれません。", "Kono apuri o tsūyaku to shite tsukatte mo yoroshii deshō ka. Kotoba ga machigatte itara oshiete kudasai. Sō iu imi de wa nai kamoshiremasen.", "Bolehkah saya memakai aplikasi ini sebagai alat komunikasi? Jika ada kata yang salah, mohon diberi tahu — mungkin saya tidak bermaksud begitu.", "May I use this app to communicate? If any word is wrong, please tell me — I may not mean it that way.", ["yes", "no", "wait"]),
+ interp:cvS("インドネシア語の通訳をお願いできますか？", "Indoneshia-go no tsūyaku o onegai dekimasu ka?", "Bisakah saya minta penerjemah bahasa Indonesia?", "Could I have an Indonesian interpreter?", ["yes", "no", "wait"]),
+ embassy:cvS("インドネシア大使館に連絡したいです。", "Indoneshia taishikan ni renraku shitai desu.", "Saya ingin menghubungi Kedutaan Besar Indonesia.", "I would like to contact the Indonesian Embassy.", ["yes", "wait", "no"]),
+ map:cvS("地図で教えていただけますか？", "Chizu de oshiete itadakemasu ka?", "Bisa tunjukkan di peta?", "Could you show me on the map?", ["yes", "follow", "dk"]),
+ walk:cvS("歩いて何分ぐらいですか？", "Aruite nanpun gurai desu ka?", "Berapa menit jalan kaki?", "About how many minutes on foot?", ["min", "near", "far", "dk"]),
+ howgo:cvS("どうやって行けばいいですか？", "Dō yatte ikeba ii desu ka?", "Bagaimana cara ke sana?", "How do I get there?", ["straight", "right", "left", "train", "bus", "taxi", "follow", "dk"]),
+ price:cvS("いくらですか？", "Ikura desu ka?", "Berapa harganya?", "How much is it?", ["yen", "dk"]),
+ cheaper:cvS("もう少し安いところはありますか？", "Mō sukoshi yasui tokoro wa arimasu ka?", "Ada tempat yang lebih murah?", "Is there a cheaper place?", ["there", "yes", "no", "dk"]),
+ writeName:cvS("名前と住所を書いていただけますか？", "Namae to jūsho o kaite itadakemasu ka?", "Boleh tuliskan nama dan alamatnya?", "Could you write the name and address?", ["yes", "no"]),
+ taxiQ:cvS("タクシーはどこで乗れますか？", "Takushī wa doko de noremasu ka?", "Di mana bisa naik taksi?", "Where can I get a taxi?", ["there", "callTaxi", "dk"]),
+ callPls:cvS("電話していただけますか？", "Denwa shite itadakemasu ka?", "Bisa tolong teleponkan?", "Could you make a call for me?", ["yes", "no"]),
+ nearest:cvS("一番近いのはどこですか？", "Ichiban chikai no wa doko desu ka?", "Yang paling dekat di mana?", "Where is the nearest one?", ["there", "near", "far", "dk"]),
+ halal:cvS("豚肉とお酒が入っていない料理はありますか？", "Butaniku to osake ga haitte inai ryōri wa arimasu ka?", "Ada makanan tanpa babi dan alkohol?", "Is there food without pork and alcohol?", ["yes", "no", "dk"]),
+ yesPls:cvS("はい、お願いします。", "Hai, onegai shimasu.", "Ya, tolong.", "Yes, please.", []),
+ noOk:cvS("いいえ、大丈夫です。", "Iie, daijōbu desu.", "Tidak, saya baik-baik saja.", "No, I'm okay.", []),
+ hotelBack:cvS("このホテルに帰りたいです。", "Kono hoteru ni kaeritai desu.", "Saya ingin kembali ke hotel ini.", "I want to go back to this hotel.", ["straight", "right", "left", "near", "far", "follow", "taxi", "dk"]),
+ atm:cvS("ATMはどこですか？", "Ētīemu wa doko desu ka?", "Di mana ATM?", "Where is an ATM?", ["there", "conbini", "dk"])
+};
+const CA = {
+ yes:cvA("⭕", "はい。", "Hai.", "Ya / bisa", "Yes / sure", ["はい", "ええ", "いいですよ", "どうぞ", "yes", "sure", "ok", "of course"], ["thanksS"]),
+ no:cvA("❌", "いいえ。", "Iie.", "Tidak / tidak bisa", "No / not possible", ["いいえ", "だめ", "できません", "no", "sorry", "can't"], ["other", "thanksS"]),
+ wait:cvA("⏳", "少々お待ちください。", "Shōshō omachi kudasai.", "Tunggu sebentar", "Please wait a moment", ["待って", "お待ち", "少々", "wait", "moment"], []),
+ dk:cvA("🤷", "分かりません。", "Wakarimasen.", "Tidak tahu", "I don't know", ["わかりません", "分かりません", "知りません", "don't know", "not sure"], ["other", "thanksS"]),
+ there:cvA("👉", "あそこです。", "Asoko desu.", "Di sana (lihat arah tangannya)", "Over there (follow the hand)", ["あそこ", "あちら", "そこ", "over there", "there"], ["walk", "map", "thanks"]),
+ follow:cvA("🙋", "案内します。ついてきてください。", "Annai shimasu. Tsuite kite kudasai.", "Saya antar, ikuti saya", "I'll take you, follow me", ["案内", "ついて", "一緒に", "follow", "take you", "come with"], ["thanks"], 1),
+ straight:cvA("⬆️", "まっすぐ行ってください。", "Massugu itte kudasai.", "Jalan lurus", "Go straight", ["まっすぐ", "straight"], ["walk", "map", "thanks"]),
+ right:cvA("➡️", "右に曲がってください。", "Migi ni magatte kudasai.", "Belok kanan", "Turn right", ["右", "right"], ["walk", "map", "thanks"]),
+ left:cvA("⬅️", "左に曲がってください。", "Hidari ni magatte kudasai.", "Belok kiri", "Turn left", ["左", "left"], ["walk", "map", "thanks"]),
+ near:cvA("👣", "近いです。歩いて行けます。", "Chikai desu. Aruite ikemasu.", "Dekat, bisa jalan kaki", "It's near, you can walk", ["近い", "歩いて", "すぐ", "near", "close", "walk"], ["walk", "howgo", "thanks"]),
+ far:cvA("🚕", "遠いです。電車かタクシーがいいです。", "Tōi desu. Densha ka takushī ga ii desu.", "Jauh, sebaiknya naik kereta atau taksi", "It's far, better take a train or taxi", ["遠い", "far"], ["howgo", "taxiQ", "map"]),
+ train:cvA("🚆", "電車で行けます。", "Densha de ikemasu.", "Bisa naik kereta", "You can go by train", ["電車", "駅", "train", "station"], ["map", "price", "thanks"]),
+ bus:cvA("🚌", "バスで行けます。", "Basu de ikemasu.", "Bisa naik bus", "You can go by bus", ["バス", "bus"], ["map", "price", "thanks"]),
+ taxi:cvA("🚕", "タクシーがいいです。", "Takushī ga ii desu.", "Sebaiknya naik taksi", "Take a taxi", ["タクシー", "taxi", "cab"], ["taxiQ", "price", "thanks"]),
+ callTaxi:cvA("📞", "タクシーを呼びます。", "Takushī o yobimasu.", "Saya panggilkan taksi", "I'll call a taxi for you", ["呼びます", "呼び", "call a taxi"], ["thanks"], 1),
+ conbini:cvA("🏪", "コンビニがあります。", "Konbini ga arimasu.", "Ada minimarket", "There's a convenience store", ["コンビニ", "convenience", "store"], ["walk", "map", "thanks"]),
+ min:{ic:"🔢", num:"min", id:"Sekian menit (pilih angkanya)", en:"Number of minutes (choose)", n:["thanks", "map"]},
+ yen:{ic:"🔢", num:"yen", id:"Harga (pilih angkanya)", en:"Price (choose)", n:["cheaper", "writeName", "thanks"]},
+ hotelNear:cvA("🏨", "近くにホテルがあります。", "Chikaku ni hoteru ga arimasu.", "Ada hotel di dekat sini", "There's a hotel nearby", ["ホテル", "旅館", "宿", "hotel", "inn"], ["walk", "map", "price", "cheaper"]),
+ callFor:cvA("📞", "電話して聞いてみます。", "Denwa shite kiite mimasu.", "Saya teleponkan / tanyakan", "I'll call and ask", ["電話", "聞いて", "call", "ask"], ["thanksS"]),
+ restHere:cvA("🪑", "ここで休んでもいいですよ。", "Koko de yasunde mo ii desu yo.", "Boleh istirahat di sini", "You can rest here", ["休んで", "ここで", "rest here"], ["thanks"], 1),
+ noneHere:cvA("❌", "この近くにはありません。", "Kono chikaku ni wa arimasen.", "Tidak ada di dekat sini", "There isn't one nearby", ["ありません", "ない", "none", "there isn't", "no"], ["nearest", "taxiQ", "other"]),
+ tapOk:cvA("🚰", "水道の水は飲めますよ。", "Suidō no mizu wa nomemasu yo.", "Air keran aman diminum", "Tap water is safe to drink", ["水道", "tap water"], ["thanks"], 1),
+ vend:cvA("🥤", "自動販売機があります。", "Jidō hanbaiki ga arimasu.", "Ada mesin minuman", "There's a vending machine", ["自動販売機", "自販機", "vending"], ["thanks"], 1),
+ lendC:cvA("🏪", "コンビニで借りられます。", "Konbini de kariraremasu.", "Bisa pinjam di minimarket", "You can use the one at a convenience store", ["コンビニ", "借り", "convenience"], ["walk", "thanks"]),
+ amb:cvA("🚑", "救急車を呼びましょうか？", "Kyūkyūsha o yobimashō ka?", "Perlu saya panggilkan ambulans?", "Shall I call an ambulance?", ["救急車", "ambulance"], ["yesPls", "noOk"]),
+ pharm:cvA("💊", "薬局があります。", "Yakkyoku ga arimasu.", "Ada apotek", "There's a pharmacy", ["薬局", "ドラッグストア", "pharmacy", "drugstore"], ["walk", "map", "thanks"]),
+ hosp:cvA("🏥", "病院はあそこです。", "Byōin wa asoko desu.", "Rumah sakit ada di sana", "The hospital is over there", ["病院", "hospital", "clinic"], ["walk", "map", "callPls"]),
+ whereTo:cvA("❓", "どこへ行きたいですか？", "Doko e ikitai desu ka?", "Anda mau ke mana?", "Where do you want to go?", ["どこへ", "どこに", "where"], ["hotelBack", "writeName"]),
+ koban:cvA("🚓", "交番へ行きましょう。", "Kōban e ikimashō.", "Ayo ke pos polisi", "Let's go to the police box", ["交番", "警察", "police"], ["thanks"], 1),
+ callPol:cvA("📞", "警察に電話しましょうか？", "Keisatsu ni denwa shimashō ka?", "Perlu saya teleponkan polisi?", "Shall I call the police?", ["警察", "電話", "police", "call"], ["yesPls", "noOk"]),
+ cash:cvA("💴", "現金だけです。", "Genkin dake desu.", "Hanya uang tunai", "Cash only", ["現金", "cash"], ["atm", "thanks"]),
+ card:cvA("💳", "カードも使えます。", "Kādo mo tsukaemasu.", "Kartu juga bisa", "Cards are accepted too", ["カード", "card"], ["thanks"], 1)
+};
+const FLOWS = {
+ sleep:{ic:"😴", id:"Istirahat & bermalam", en:"Rest & a place to stay", kw:"ngantuk tidur istirahat capek lelah hotel penginapan menginap bermalam inap rebahan sleep sleepy tired rest hotel stay inn", s:cvS("疲れました。この近くにホテルか休める所はありますか？", "Tsukaremashita. Kono chikaku ni hoteru ka yasumeru tokoro wa arimasu ka?", "Saya lelah. Apakah ada hotel atau tempat istirahat di dekat sini?", "I'm tired. Is there a hotel or a place to rest near here?", ["hotelNear", "there", "far", "callFor", "restHere", "noneHere", "dk"])},
+ food:{ic:"🍙", id:"Makan", en:"Food", kw:"lapar makan makanan restoran warung halal sarapan food eat hungry restaurant", s:cvS("お腹がすきました。この近くに食べる所はありますか？", "Onaka ga sukimashita. Kono chikaku ni taberu tokoro wa arimasu ka?", "Saya lapar. Ada tempat makan di dekat sini?", "I'm hungry. Is there a place to eat nearby?", ["there", "near", "conbini", "far", "dk"]), more:["halal", "price"]},
+ toilet:{ic:"🚻", id:"Toilet", en:"Toilet", kw:"toilet wc kamar kecil buang air pipis kencing toilet restroom bathroom", s:cvS("トイレはどこですか？", "Toire wa doko desu ka?", "Di mana toilet?", "Where is the toilet?", ["there", "straight", "right", "left", "follow", "lendC", "noneHere", "dk"])},
+ water:{ic:"💧", id:"Air minum", en:"Drinking water", kw:"haus minum air minum water thirsty drink", s:cvS("水が飲みたいです。どこで買えますか？", "Mizu ga nomitai desu. Doko de kaemasu ka?", "Saya ingin minum air. Di mana bisa membelinya?", "I'd like some water. Where can I buy it?", ["there", "conbini", "vend", "tapOk", "dk"])},
+ dir:{ic:"🧭", id:"Arah ke suatu tempat", en:"Directions to a place", kw:"arah jalan ke mana tujuan alamat cara ke stasiun direction way address station go", s:cvS("ここへ行きたいです。行き方を教えていただけますか？", "Koko e ikitai desu. Ikikata o oshiete itadakemasu ka?", "Saya ingin ke sini. Bisa beri tahu caranya?", "I want to go here. Could you tell me how to get there?", ["straight", "right", "left", "there", "near", "far", "follow", "dk"]), more:["map", "taxiQ", "hotelBack"]},
+ sick:{ic:"🏥", id:"Sakit / obat", en:"Sick / medicine", kw:"sakit pusing demam obat apotek rumah sakit dokter mual sick ill fever medicine pharmacy hospital doctor", s:cvS("気分が悪いです。病院か薬局はどこですか？", "Kibun ga warui desu. Byōin ka yakkyoku wa doko desu ka?", "Saya tidak enak badan. Di mana rumah sakit atau apotek?", "I feel unwell. Where is a hospital or pharmacy?", ["pharm", "hosp", "near", "far", "amb", "dk"])},
+ lost:{ic:"🚓", id:"Tersesat / minta tolong", en:"Lost / need help", kw:"tersesat hilang nyasar polisi tolong bantu lost police help missing", s:cvS("道に迷いました。助けていただけますか？", "Michi ni mayoimashita. Tasukete itadakemasu ka?", "Saya tersesat. Bisa bantu saya?", "I'm lost. Could you help me?", ["whereTo", "koban", "callPol", "follow", "dk"]), more:["hotelBack"]},
+ pay:{ic:"💴", id:"Bayar", en:"Paying", kw:"bayar uang tunai kartu atm harga mahal pay money cash card price", s:cvS("支払いはどうすればいいですか？", "Shiharai wa dō sureba ii desu ka?", "Bagaimana cara membayarnya?", "How can I pay?", ["cash", "card", "yen", "dk"]), more:["price", "atm"]},
+ off:{ic:"🛂", id:"Bicara dengan petugas", en:"Talking to an officer", kw:"petugas polisi imigrasi bandara rumah sakit resmi penerjemah kedutaan kbri officer police immigration interpreter embassy", s:CS.appUse, more:["interp", "embassy"]}
+};
+const NEED_FLOW = {sleep:"sleep", food:"food", toilet:"toilet", water:"water", dir:"dir", sick:"sick", police:"lost", money:"pay", emb:"off", esc:"lost"};
+const POLITE = ["excuse", "noLang", "hurry", "speak", "point", "choose", "write", "slow", "sorry", "thanksS", "thanks", "other", "appUse"];
+/* teks setempat: Jepang lengkap; bahasa lain memakai Inggris sampai paketnya lengkap */
+const cvL = () => tl === "ja" ? "ja" : "en";
+const lx = o => cvL() === "ja" ? o.ja : o.en;
+const lro = o => cvL() === "ja" ? (o.ro || "") : "";
+const numTxt = (kind, n) => { const c = curC(), cur = (c && c.cur && CUR[c.cur] && CUR[c.cur].s) || "";
+  if (kind === "min") return cvL() === "ja" ? {ja:`${n}分ぐらいです。`, ro:`${n}-fun gurai desu.`, id:`Sekitar ${n} menit`, en:`About ${n} minutes`} : {ja:`About ${n} minutes.`, en:`About ${n} minutes.`, id:`Sekitar ${n} menit`, ro:""};
+  return cvL() === "ja" ? {ja:`${Number(n).toLocaleString("ja-JP")}円です。`, ro:`${n} en desu.`, id:`${Number(n).toLocaleString("id-ID")} yen`, en:`${Number(n).toLocaleString("en-US")} yen`} : {ja:`${cur}${n}`, en:`${cur}${n}`, id:`${cur}${n}`, ro:""}; };
+/* ---------- layar percakapan ---------- */
+let CV = null;
+function cvOpen(key){
+  const F = FLOWS[key]; if (!F) return;
+  CV = {k:key, F, msgs:[], turns:0, stuck:0, done:false, wait:"their", ans:F.s.a, more:F.more || [], first:true};
+  cvMine(F.s, true);
+}
+function cvMine(o, first){
+  if (!CV) return; CV.confirm = null;
+  CV.msgs.push({w:"me", o}); LOGC.add("me", M(o), lx(o));
+  CV.ans = o.a || []; CV.wait = CV.ans.length ? "their" : "mine";
+  if (o === CS.thanks || o === CS.other){ CV.done = true; CV.wait = "end"; }
+  cvRender(); cvSay(lx(o));
+}
+function cvTheir(a, extra){
+  if (!CV) return;
+  CV.turns++;
+  CV.msgs.push({w:"they", o:a, x:extra || null}); LOGC.add("they", lx(a), M(a));
+  if (a.done) CV.done = true;
+  if (["dk", "no", "noneHere"].includes(a.key)) CV.stuck++;
+  CV.next = (a.n || []).slice(); CV.wait = "mine"; cvRender();
+}
+function cvSay(t){ try { if (window.TINTools && TINTools.volMax && RB.volMax !== false) TINTools.volMax(); } catch(e){} try { say(t, null, cvL() === "ja" ? "ja" : (tl === "ja" ? "en" : (CVLANG_OK() ? tl : "en"))); } catch(e){} }
+const CVLANG_OK = () => cvL() === "ja" || tl === "en";
+function cvBubble(m, i){
+  const o = m.o;
+  if (m.w === "me") return `<div class="cvb me" data-act="cvbig" data-i="${i}"><div class="cvl" lang="${cvL()}">${esc(lx(o))}</div>${lro(o) ? `<div class="cvr">${esc(lro(o))}</div>` : ""}<div class="cvm">${esc(M(o))}</div><button class="cvs" data-act="cvsay" data-i="${i}" aria-label="🔊">🔊</button></div>`;
+  if (m.x && m.x.heard) return `<div class="cvb they heard"><div class="cvg"><b>${T("lsGist")}:</b> ${m.x.gist}</div>${m.x.tr ? `<div class="cvm"><b>${T("lsFull")}:</b> ${esc(m.x.tr)}</div>` : `<div class="cvm small">${T("lsNoTr")}</div>`}<div class="cvo"><b>${T("lsOrig")}:</b> <span lang="${tl}">${esc(m.x.heard)}</span></div></div>`;
+  return `<div class="cvb they"><div class="cvg"><span class="cvic">${o.ic || ""}</span> ${esc(M(o))}</div><div class="cvl sm" lang="${cvL()}">${esc(lx(o))}</div></div>`;
+}
+function cvAnsBtn(k){
+  const a = CA[k]; if (!a) return "";
+  if (a.num) return `<button class="cva" data-act="cvnum" data-k="${k}"><span class="cvic">${a.ic}</span><span><b>${esc(M(a))}</b></span></button>`;
+  return `<button class="cva" data-act="cvans" data-k="${k}"><span class="cvic">${a.ic}</span><span><b lang="${cvL()}">${esc(lx(a))}</b><small>${esc(M(a))}</small></span></button>`;
+}
+function cvMineBtn(k){ const o = CS[k]; if (!o) return ""; return `<button class="cvn${k === "thanks" || k === "thanksS" ? " ty" : ""}" data-act="cvmine" data-k="${k}"><b>${esc(M(o))}</b><small lang="${cvL()}">${esc(lx(o))}</small></button>`; }
+function cvRender(){
+  if (!CV) return;
+  let o = $("#cv"); if (!o){ o = document.createElement("div"); o.id = "cv"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); document.body.appendChild(o); }
+  const F = CV.F;
+  let foot = "";
+  if (CV.wait === "their"){
+    foot = `<div class="cvq"><span lang="${cvL()}">${esc(lx(CS.choose))}</span><small>${T("cvTheir")}</small></div><div class="cvas">${CV.ans.map(cvAnsBtn).join("")}</div>` +
+      `<div class="cvtools"><button class="cvt main" data-act="cvlisten">${T("cvListen")}</button><button class="cvt" data-act="cvwrite">${T("cvWrite")}</button></div>`;
+  } else if (CV.wait === "mine"){
+    let nx = (CV.next || []).concat(CV.more || []).filter((k, i, a) => a.indexOf(k) === i && CS[k]);
+    if (CV.done) nx = ["thanks"].concat(nx.filter(k => k !== "thanks" && k !== "thanksS"));
+    else if (CV.stuck >= 2 || CV.turns >= 3) nx = ["other"].concat(nx.filter(k => k !== "other"));
+    if (!nx.includes("slow")) nx.push("slow");
+    foot = (CV.done ? `<div class="tip ok small">✅ ${T("cvDone")}</div>` : CV.turns >= 3 ? `<div class="tip small">${T("cvTurns").replace("{n}", CV.turns)}</div>` : "") +
+      (CV.confirm ? `<button class="cvn conf" data-act="cvconfirm"><b>${T("lsConfirm")}</b></button>` : "") +
+      `<div class="cvq"><small>${T("cvMine")}</small></div><div class="cvns">${nx.slice(0, 6).map(cvMineBtn).join("")}</div>`;
+  } else {
+    foot = `<button class="b wide" data-act="cvclose">${T("cvEnd")}</button>`;
+  }
+  foot += `<div class="cvbar"><button class="chip" data-act="cvpolite">${T("cvPolite")}</button><button class="chip" data-act="hotel">${T("cvHotel")}</button><button class="chip" data-act="cvlang">${LANGS[tl] ? LANGS[tl].flag : "🌐"} ${esc(cvL() === "ja" || tl === "en" ? TLN() : "English")} ▾</button></div>` +
+    `<form class="cvin" data-cvform="1"><input id="cvtx" type="text" placeholder="${esc(T("cvType"))}" enterkeyhint="send" autocomplete="off"><button class="cbi go" aria-label="➤">➤</button></form>`;
+  o.innerHTML = `<div class="cvhead"><button class="hbtn" data-act="cvclose" aria-label="${esc(T("close"))}">←</button><div class="cvtitle"><span>${F.ic}</span> ${esc(M(F))}${!CVLANG_OK() ? `<small>${T("cvEn")}</small>` : ""}</div></div>` +
+    `<div class="cvlog" id="cvlog">${CV.msgs.map(cvBubble).join("")}<div id="cvlive"></div></div><div class="cvfoot">${foot}</div>`;
+  o.hidden = false; document.body.classList.add("cvon");
+  const lg = $("#cvlog"); if (lg) lg.scrollTop = lg.scrollHeight;
+}
+function cvClose(){ CV = null; lsStop(); const o = $("#cv"); if (o){ o.hidden = true; o.innerHTML = ""; } document.body.classList.remove("cvon"); }
+function cvNum(k){
+  const a = CA[k]; const opts = k === "min" ? [1, 3, 5, 10, 15, 20, 30, 45, 60] : [500, 1000, 2000, 3000, 5000, 8000, 10000, 15000, 20000];
+  ovPlain(`<h2>${a.ic} ${esc(M(a))}</h2><p class="small" lang="${cvL()}">${cvL() === "ja" ? (k === "min" ? "何分ですか？指で押してください。" : "いくらですか？指で押してください。") : (k === "min" ? "How many minutes? Please tap." : "How much? Please tap.")}</p><div class="numg">${opts.map(n => `<button class="numb" data-act="cvnumgo" data-k="${k}" data-n="${n}">${n.toLocaleString()}</button>`).join("")}</div>` +
+    `<div class="gsrow"><input id="cvnumin" class="tin1" inputmode="numeric" placeholder="…"><button class="b" data-act="cvnumgo" data-k="${k}">OK</button></div>`);
+}
+/* ---------- mendengarkan jawaban ---------- */
+let LS = null;
+const srLang = l => ({ja:"ja-JP", en:"en-US", ko:"ko-KR", zh:"zh-CN", th:"th-TH", vi:"vi-VN", ar:"ar-SA", fr:"fr-FR", de:"de-DE", es:"es-ES", ms:"ms-MY", id:"id-ID", hi:"hi-IN", ru:"ru-RU", it:"it-IT", pt:"pt-PT", tr:"tr-TR", nl:"nl-NL"})[l] || ((LANGS[l] || {}).code) || l;
+function listen(lang){
+  return new Promise(res => {
+    lsStop();
+    const id = "l" + Date.now();
+    if (window.TINListen){
+      LS = {id, res};
+      window.__stt = (i, kind, text) => { if (!LS || i !== LS.id) return; if (kind === "part") lsLive(text); else if (kind === "final"){ const r = LS.res; LS = null; r({text}); } else if (kind === "err"){ const r = LS.res; LS = null; r({err:text}); } };
+      try { TINListen.start(id, srLang(lang)); } catch(e){ LS = null; res({err:"none"}); }
+      return;
+    }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return res({err:"none"});
+    const rec = new SR(); rec.lang = srLang(lang); rec.interimResults = true; rec.maxAlternatives = 1;
+    LS = {id, res, rec};
+    rec.onresult = e => { let t = "", fin = false; for (const r of e.results){ t += r[0].transcript; if (r.isFinal) fin = true; } lsLive(t); if (fin && LS){ const r = LS.res; LS = null; r({text:t}); } };
+    rec.onerror = e => { if (LS){ const r = LS.res; LS = null; r({err:/not-allowed/.test(e.error) ? "perm" : e.error}); } };
+    rec.onend = () => { if (LS){ const r = LS.res; LS = null; r({err:"7"}); } };
+    try { rec.start(); } catch(e){ LS = null; res({err:"start"}); }
+  });
+}
+function lsStop(){ if (!LS) return; try { if (LS.rec) LS.rec.abort(); else if (window.TINListen) TINListen.stop(); } catch(e){} const r = LS.res; LS = null; r({err:"stop"}); }
+function lsLive(t){ const l = $("#cvlive"); if (l) l.innerHTML = `<div class="cvb they live"><div class="cvo" lang="${tl}">${esc(t)}…</div></div>`; const g = $("#cvlog"); if (g) g.scrollTop = g.scrollHeight; }
+const JNUM = {"一":1, "二":2, "三":3, "四":4, "五":5, "六":6, "七":7, "八":8, "九":9, "十":10};
+function heardNums(t){
+  const out = []; const re = /(\d[\d,.]*)\s*(分|円|メートル|m|min|minutes?|yen|dollars?|km|キロ)?/gi; let m;
+  while ((m = re.exec(t))) out.push({n:m[1], u:m[2] || ""});
+  (t.match(/[一二三四五六七八九十]+分/g) || []).forEach(x => { let v = 0; const s = x.replace("分", ""); if (s.length === 1) v = JNUM[s]; else if (s[0] === "十") v = 10 + (JNUM[s[1]] || 0); else v = (JNUM[s[0]] || 1) * 10 + (JNUM[s[2]] || 0); out.push({n:String(v), u:"分"}); });
+  return out;
+}
+const unitId = u => /分|min/i.test(u) ? (uiId() ? "menit" : "min") : /円|yen/i.test(u) ? "yen" : /メートル|^m$/i.test(u) ? "meter" : /km|キロ/i.test(u) ? "km" : u;
+function heardMatch(t, keys){
+  const low = t.toLowerCase();
+  return keys.map(k => ({k, a:CA[k]})).filter(x => x.a && x.a.kw && x.a.kw.some(w => low.includes(w.toLowerCase()))).map(x => x.k);
+}
+async function cvListen(){
+  if (!CV) return;
+  const live = $("#cvlive"); if (live) live.innerHTML = `<div class="lsbox"><b>${T("lsOn")}</b><div class="small">${T("lsNoRec")}</div><div class="small" lang="${cvL()}">${cvL() === "ja" ? "この会話は録音されません。" : "This conversation is not recorded."}</div><button class="chip" data-act="lsstop">⏹️</button></div>`;
+  const g = $("#cvlog"); if (g) g.scrollTop = g.scrollHeight;
+  const lang = cvL() === "ja" ? "ja" : (tl === "en" || !CVLANG_OK() ? "en" : tl);
+  const r = await listen(CV.listenAs || lang);
+  if (!CV) return;
+  if (r.err){
+    const msg = r.err === "perm" ? T("lsPerm") : r.err === "none" ? T("lsNoSR") : r.err === "stop" ? "" : T("lsNone");
+    const l2 = $("#cvlive"); if (l2) l2.innerHTML = msg ? `<div class="tip small">${msg}</div><div class="small">${T("lsTryLang")} ${["ja", "en"].filter(x => x !== (CV.listenAs || lang)).map(x => `<button class="chip" data-act="cvlsas" data-l="${x}">${x === "ja" ? "🇯🇵 日本語" : "🇬🇧 English"}</button>`).join("")}</div>` : "";
+    return;
+  }
+  const text = (r.text || "").trim(); if (!text) return;
+  const keys = (CV.ans || []).concat(["yes", "no", "dk", "there", "follow", "wait"]).filter((k, i, a) => a.indexOf(k) === i);
+  const hit = heardMatch(text, keys), nums = heardNums(text);
+  const gist = (hit.map(k => `${CA[k].ic || ""} ${esc(M(CA[k]))}`).concat(nums.map(n => `🔢 <b>${esc(n.n)}</b> ${esc(unitId(n.u))}`))).join(" · ") || "—";
+  const tr = await trP(text, CV.listenAs || lang, trSrc());
+  const a = hit.length ? Object.assign({key:hit[0]}, CA[hit[0]]) : {key:"heard", ic:"👂", ja:text, en:text, id:tr || text, n:["slow", "write", "thanksS"]};
+  CV.confirm = hit.length ? hit[0] : null;
+  cvTheir(a, {heard:text, gist, tr, hit, nums});
+}
+function cvConfirm(){
+  const k = CV && CV.confirm; if (!k) return;
+  const a = CA[k], t = cvL() === "ja" ? a.ja.replace(/[。．]$/, "") + "ということですね？" : `You mean: ${a.en}, right?`;
+  CV.msgs.push({w:"me", o:{ja:t, en:t, ro:"", id:(uiId() ? "Maksud Anda: " : "You mean: ") + M(a) + "?", a:["yes", "no"]}}); CV.ans = ["yes", "no"]; CV.wait = "their"; cvRender(); cvSay(t);
+}
+/* ---------- alamat penginapan: satu ketukan ---------- */
+function hotelOpen(){
+  const st = RB.me.stay || "";
+  const go = cvL() === "ja" ? "この住所へ行きたいです。" : "I want to go to this address.";
+  ovPlain(`<h2>${T("htT")}</h2>` + (st ? `<div class="trfull sm" lang="${tl}">${esc(go)}</div><div class="htaddr">${esc(st).replace(/\n/g, "<br>")}</div><div class="gacts"><button class="b" data-act="htsay">🔊</button><a class="b sec" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(st)}" target="_blank" rel="noopener">${T("htMap")}</a></div>` : `<p class="small">${T("htEmpty")}</p>`) +
+    `<label class="flab">${T("htT")}</label><textarea id="htin" class="tin1" rows="3">${esc(st)}</textarea><button class="b sec wide" data-act="htsave">${T("htSave")}</button>`);
+  window.__htGo = go;
+}
+/* ---------- kalimat sopan ---------- */
+function politeOpen(){
+  ovPlain(`<h2>${T("plT")}</h2>` + POLITE.map(k => { const o = CS[k]; return `<button class="cvn wide" data-act="plsay" data-k="${k}"><b>${esc(M(o))}</b><small lang="${cvL()}">${esc(lx(o))}</small>${lro(o) ? `<small class="ro">${esc(lro(o))}</small>` : ""}</button>`; }).join(""));
+}
+/* ---------- bahasa lawan bicara ---------- */
+function cvLangOpen(){
+  const cand = [tl, "ja", "en"].filter((x, i, a) => a.indexOf(x) === i && LANGS[x]);
+  ovPlain(`<h2>${T("cvLang")}</h2>` + cand.map(x => `<button class="setrow" data-act="cvsetl" data-l="${x}"><span class="setic">${LANGS[x].flag}</span><span class="settx"><b>${esc(M(LANGS[x]))}</b></span><span class="setgo">${x === tl ? "✓" : "›"}</span></button>`).join("") +
+    `<button class="b sec wide" data-act="cvdetect">${T("cvDetect")}</button>`);
+}
+/* ---------- Pengaturan: paket bahasa & suara, panduan, catatan ---------- */
+SETP.splice(2, 0, {k:"pack", ic:"📦", t:"pkT", d:"pkD", kw:"paket bahasa suara unduh offline tanpa internet penerjemah pengenal suara tts voice pack download translator"});
+SETP.push({k:"guide", ic:"📖", t:"guT", d:"guD", kw:"panduan bantuan cara pakai tanya faq help guide how"});
+SETP.push({k:"clog", ic:"🗒️", t:"lgT", d:"lgD", kw:"catatan riwayat percakapan log history"});
+let PKM = null;
+window.lensModels = (id, list) => { PKM = list === "?" ? null : (list || "").split(",").filter(Boolean); if (view === "lang" && setPg === "pack") render(); };
+window.lensDl = (lang, r) => { PKI[lang] = r === "ok" || r === "del" ? 0 : -1; if (r === "fail") toast(T("pkFail")); try { TINLens.models("m"); } catch(e){} };
+const PKI = {};
+function packHTML(){
+  if (!window.TINLens) return `<div class="tip">${T("pkWeb")}</div>`;
+  if (PKM === null) try { TINLens.models("m"); } catch(e){}
+  const langs = [trSrc(), tl, "en", "ja", "ko", "zh", "ar", "th", "vi"].filter((x, i, a) => a.indexOf(x) === i && LANGS[x]);
+  let h = `<h3>${T("pkTr")}</h3><p class="small">${T("pkTrD")}</p>` + langs.map(x => { const ok = (PKM || []).includes(x), ing = PKI[x] === 1;
+    return `<div class="setrow pk"><span class="setic">${LANGS[x].flag}</span><span class="settx"><b>${esc(M(LANGS[x]))}</b><small>${ok ? T("pkOk") : ing ? T("pkIng") : ""}</small></span>${ok ? (x === "en" ? "" : `<button class="chip" data-act="pkdel" data-l="${x}">${T("pkDel")}</button>`) : `<button class="chip on" data-act="pkdl" data-l="${x}" ${ing ? "disabled" : ""}>${T("pkDl")}</button>`}</div>`; }).join("");
+  let vs = []; try { vs = JSON.parse(TINSpeak.voices() || "[]"); } catch(e){}
+  const hasV = l => vs.some(v => String(v.lang || v).toLowerCase().startsWith(l));
+  h += `<h3>${T("pkTts")}</h3>` + [tl, "en"].filter((x, i, a) => a.indexOf(x) === i).map(x => `<p>${(hasV(x) ? T("pkTtsOk") : T("pkTtsNo")).replace("{l}", esc(M(LANGS[x] || {id:x, en:x})))}</p>`).join("") +
+    `<button class="b sec wide" data-act="pkset" data-v="tts">${T("pkTtsGo")}</button><details class="steps"><summary>📋 Langkah & kalau macet</summary><div class="tip small">${esc(T("pkTtsSteps")).replace(/\n/g, "<br>")}</div></details>`;
+  const sr = window.TINListen ? (() => { try { return TINListen.available(); } catch(e){ return false; } })() : !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  h += `<h3>${T("pkSr")}</h3><p>${sr ? T("pkSrOk") : T("pkSrNo")}</p><button class="b sec wide" data-act="pkset" data-v="voice">${T("pkSrGo")}</button><details class="steps"><summary>📋 Langkah & kalau macet</summary><div class="tip small">${esc(T("pkSrSteps")).replace(/\n/g, "<br>")}</div></details>`;
+  return h;
+}
+const FAQ = [
+ ["tanpa internet offline", "Apakah bisa tanpa internet?", "Ya. Kalimat, kartu, dan darurat jalan tanpa internet. Penerjemah bebas & pengenal suara butuh paket bahasa yang diunduh sekali (Pengaturan → Paket bahasa & suara)."],
+ ["darurat sos bahaya terpisah", "Bagaimana kalau saya dalam bahaya / terpisah?", "Tekan 🆘 di pojok atas. Lokasi terkirim ke grup & penolong sekitar, HP meneriakkan minta tolong. Tahan tombol 3 detik untuk berhenti."],
+ ["grup gabung undang rombongan", "Bagaimana bergabung ke grup?", "Buka Obrolan → ＋ → Gabung lewat kode / Pindai QR, atau buka tautan undangan dari ketua."],
+ ["impor excel peserta", "Bagaimana mengimpor peserta dari Excel?", "Ketua: buka grup → nama grup → Struktur grup → Impor peserta dari Excel. Unduh templatenya dari layar yang sama."],
+ ["suara tidak keluar bacakan", "Suara tidak keluar saat dibacakan?", "Cek volume HP dan Pengaturan → Paket bahasa & suara → Suara pembaca. Ikuti langkah memasang suara bahasa tujuan."],
+ ["dengar mikrofon pengenal", "Fitur dengar tidak jalan?", "Izinkan mikrofon, lalu pasang pengenal suara di Pengaturan → Paket bahasa & suara. Bila tetap gagal, minta lawan bicara menulis (✍️)."],
+ ["ketik terjemah bebas", "Bagaimana menerjemahkan kalimat sendiri?", "Ketik di bilah bawah lalu tekan ➤. Tanpa paket penerjemah, aplikasi menampilkan kalimat siap pakai yang mirip."],
+ ["alamat hotel penginapan", "Bagaimana menunjukkan alamat hotel?", "Isi di 🏨 Alamat saya (dalam layar percakapan) atau Pengaturan → Profil. Sekali ketuk, alamat tampil besar + tombol peta."],
+ ["privasi rekam data", "Apakah suara saya direkam?", "Tidak. Suara hanya diubah jadi tulisan. Catatan percakapan (tulisan) disimpan hanya di HP ini dan bisa dihapus di Pengaturan → Catatan percakapan."],
+ ["kontak tambah profil", "Bagaimana menambah kontak?", "Obrolan → tab Kontak → ＋. Bisa lewat QR/tautan profil, ID pribadi, anggota grup, atau dari kontak HP."],
+ ["sekitar penolong nearby", "Apa itu tab Sekitar?", "Menampilkan pengguna TalkItNow di dekat Anda yang memilih tampil. Bawaan: Anda tidak tampil. Atur di Pengaturan → Privasi."],
+ ["perbarui update versi", "Bagaimana memperbarui aplikasi?", "Pengaturan → Tentang → Perbarui, atau unduh APK terbaru dari situs TalkItNow."]
+];
+function guideHTML(q){
+  q = (q || "").trim().toLowerCase();
+  const L = q ? FAQ.filter(f => (f[0] + " " + f[1] + " " + f[2]).toLowerCase().split(/\s+/).some(w => w.length > 2 && q.includes(w)) || (f[1] + f[2]).toLowerCase().includes(q)) : FAQ;
+  return L.length ? L.map(f => `<details class="faq"><summary>${esc(f[1])}</summary><p>${esc(f[2])}</p></details>`).join("") : `<p class="small">${T("guNone")}</p>`;
+}
+function clogHTML(){
+  const L = LOGC.all().slice().reverse();
+  if (!L.length) return `<p class="small">${T("lgEmpty")}</p>`;
+  let day = "", h = "";
+  L.slice(0, 200).forEach(x => { const d = new Date(x.ts).toLocaleDateString(); if (d !== day){ day = d; h += `<h4>${esc(d)}</h4>`; }
+    h += `<div class="lgrow ${x.w}"><small>${x.w === "me" ? T("lgMe") : T("lgThey")} · ${hm(x.ts)}</small><div>${esc(x.a)}</div>${x.b ? `<div class="small" lang="${x.l}">${esc(x.b)}</div>` : ""}</div>`; });
+  return h + `<button class="b sec wide" data-act="lgclear">${T("lgClear")}</button>`;
+}
+(function(){ const o = setPageHTML; setPageHTML = function(k){
+  if (k === "pack") return packHTML();
+  if (k === "guide") return `<button class="b wide" data-act="onbopen">${T("guOpen")}</button><input id="guq" class="tin1" placeholder="${esc(T("guAsk"))}" autocomplete="off"><div id="gures">${guideHTML("")}</div>`;
+  if (k === "clog") return clogHTML();
+  return o.apply(this, arguments); }; })();
+document.addEventListener("input", e => { if (e.target.id === "guq"){ const r = $("#gures"); if (r) r.innerHTML = guideHTML(e.target.value); } });
+/* ---------- panduan pertama + setelan awal (bisa dilewati) ---------- */
+function onbOpen(i){
+  i = i || 0;
+  const P = [["💬", "onT1", "onD1"], ["⌨️", "onT2", "onD2"], ["🆘", "onT3", "onD3"], ["👥", "onT4", "onD4"], ["⚙️", "onT5", "onD5"]];
+  const p = P[i], last = i === P.length - 1;
+  ovPlain(`<div class="onb"><div class="onbic">${p[0]}</div><h2>${T(p[1])}</h2><p>${T(p[2])}</p>` +
+    (last ? `<div class="onbset"><button class="b sec wide" data-act="onbmic">${T("onMic")}</button><button class="b sec wide" data-act="onbloc">${T("onLoc")}</button>${"Notification" in window ? `<button class="b sec wide" data-act="onbnot">${T("onNotif")}</button>` : ""}<button class="b sec wide" data-act="onbpack">${T("onPack")}</button></div>` : "") +
+    `<div class="dots">${P.map((_, j) => `<i class="${j === i ? "on" : ""}"></i>`).join("")}</div>` +
+    `<div class="gacts"><button class="b sec" data-act="onbdone">${last ? T("onDone") : T("onLater")}</button>${last ? "" : `<button class="b" data-act="onbgo" data-i="${i + 1}">${T("onNext")}</button>`}</div></div>`);
+}
+setTimeout(() => { try { if (!localStorage.getItem("bt_onb") && !navigator.webdriver && view === "home") onbOpen(0); } catch(e){} }, 1200);
+/* ---------- percakapan dari pencarian, kebutuhan cepat, dan halaman topik ---------- */
+function flowFor(q){ q = (q || "").toLowerCase().trim(); if (q.length < 3) return []; return Object.keys(FLOWS).filter(k => FLOWS[k].kw.split(" ").some(w => w.length > 2 && (q.includes(w) || w.startsWith(q)))); }
+(function(){ const o = searchHTML; searchHTML = function(){ const h = o.apply(this, arguments); const f = flowFor(sQuery); if (!f.length) return h;
+  return `<div class="cvsugg">${f.slice(0, 2).map(k => `<button class="cvstart" data-act="cvopen" data-k="${k}"><span>${FLOWS[k].ic}</span><span><b>${T("cvSugg")}</b><small>${esc(M(FLOWS[k]))}</small></span><span>›</span></button>`).join("")}</div>` + h; }; })();
+(function(){ const r0 = render; render = function(){
+  r0.apply(this, arguments);
+  try {
+    const app = $("#app");
+    if (view === "home") app.querySelectorAll(".need").forEach(b => { const f = NEED_FLOW[b.dataset.k]; if (f && FLOWS[f]){ b.dataset.act = "cvopen"; b.dataset.k = f; } });
+    const f = NEED_FLOW[view];
+    if (f && FLOWS[f] && !app.querySelector(".cvstart")){ const h2 = app.querySelector("h2"); if (h2) h2.insertAdjacentHTML("afterend", `<button class="cvstart" data-act="cvopen" data-k="${f}"><span>${FLOWS[f].ic}</span><span><b>${T("cvStart")}</b><small>${esc(M(FLOWS[f]))}</small></span><span>›</span></button>`); }
+    if (view === "police" && !app.querySelector('[data-k="off"]')){ const h2 = app.querySelector("h2"); if (h2) h2.insertAdjacentHTML("afterend", `<button class="cvstart" data-act="cvopen" data-k="off"><span>🛂</span><span><b>${T("cvStart")}</b><small>${T("ofT")}</small></span><span>›</span></button>`); }
+  } catch(e){}
+}; })();
+/* bilah bawah: 🎤 kini memakai pendengar baru (bisa di aplikasi Android juga) */
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act;
+  if (a === "cvopen"){ e.stopImmediatePropagation(); closeShow(); cvOpen(el.dataset.k); }
+  else if (a === "cvclose") cvClose();
+  else if (a === "cvans"){ const k = el.dataset.k; cvTheir(Object.assign({key:k}, CA[k])); }
+  else if (a === "cvnum") cvNum(el.dataset.k);
+  else if (a === "cvnumgo"){ const k = el.dataset.k, n = el.dataset.n || ($("#cvnumin") || {}).value; if (!n) return; closeShow(); const t = numTxt(k, n); cvTheir(Object.assign({key:k, ic:"🔢"}, t, {n:CA[k].n})); }
+  else if (a === "cvmine"){ const k = el.dataset.k; cvMine(CS[k]); }
+  else if (a === "cvsay"){ const m = CV && CV.msgs[+el.dataset.i]; if (m) cvSay(lx(m.o)); e.stopPropagation(); }
+  else if (a === "cvbig"){ const m = CV && CV.msgs[+el.dataset.i]; if (m && !e.target.closest(".cvs")) ovPlain(`<div class="trfull" lang="${cvL()}">${esc(lx(m.o))}</div>${lro(m.o) ? `<p class="trme" style="text-align:center">${esc(lro(m.o))}</p>` : ""}<button class="b sec wide" data-act="cvsaybig" data-i="${el.dataset.i}">🔊</button>`); }
+  else if (a === "cvsaybig"){ const m = CV && CV.msgs[+el.dataset.i]; if (m) cvSay(lx(m.o)); }
+  else if (a === "cvlisten") cvListen();
+  else if (a === "cvlsas"){ if (CV){ CV.listenAs = el.dataset.l; cvListen(); } }
+  else if (a === "lsstop") lsStop();
+  else if (a === "cvwrite"){ if (CV) cvMine(CS.write); setTimeout(openDraw, 600); }
+  else if (a === "cvconfirm") cvConfirm();
+  else if (a === "cvpolite") politeOpen();
+  else if (a === "plsay"){ const o = CS[el.dataset.k]; closeShow(); if (CV) cvMine(o); else { cvSay(lx(o)); ovPlain(`<div class="trfull" lang="${cvL()}">${esc(lx(o))}</div>`); } }
+  else if (a === "hotel") hotelOpen();
+  else if (a === "htsave"){ RB.me.stay = ($("#htin").value || "").trim(); saveRB(); hotelOpen(); }
+  else if (a === "htsay") cvSay(window.__htGo + " " + (RB.me.stay || ""));
+  else if (a === "cvlang") cvLangOpen();
+  else if (a === "cvsetl"){ const l = el.dataset.l; closeShow(); if (l !== tl){ tl = l; try { localStorage.setItem("bt_tl", tl); } catch(x){} if (!(CTRY[locC] && CTRY[locC].langs.includes(tl))){ locC = countryOfLang(tl); try { localStorage.setItem("bt_loc", locC); } catch(x){} } try { applyLang(); } catch(x){} } cvRender(); }
+  else if (a === "cvdetect"){ closeShow(); cvClose(); view = "lang"; setPg = "det"; render(); }
+  else if (a === "pkdl"){ const l = el.dataset.l; PKI[l] = 1; try { TINLens.download(l); } catch(x){} render(); }
+  else if (a === "pkdel"){ try { TINLens.remove(el.dataset.l); } catch(x){} }
+  else if (a === "pkset"){ try { TINTools.openSetting(el.dataset.v); } catch(x){} }
+  else if (a === "lgclear"){ if (confirm(T("lgClear") + "?")){ try { localStorage.removeItem("bt_clog"); } catch(x){} render(); } }
+  else if (a === "onbopen") onbOpen(0);
+  else if (a === "onbgo") onbOpen(+el.dataset.i);
+  else if (a === "onbdone"){ try { localStorage.setItem("bt_onb", "1"); } catch(x){} closeShow(); }
+  else if (a === "onbmic"){ try { navigator.mediaDevices.getUserMedia({audio:true}).then(s => { s.getTracks().forEach(t => t.stop()); el.textContent = "✅ " + el.textContent.replace(/^\S+\s/, ""); }).catch(() => {}); } catch(x){} }
+  else if (a === "onbloc"){ try { navigator.geolocation.getCurrentPosition(() => { el.textContent = "✅ " + el.textContent.replace(/^\S+\s/, ""); }, () => {}); } catch(x){} }
+  else if (a === "onbnot"){ try { Notification.requestPermission().then(p => { if (p === "granted") el.textContent = "✅ " + el.textContent.replace(/^\S+\s/, ""); }); } catch(x){} }
+  else if (a === "onbpack"){ try { localStorage.setItem("bt_onb", "1"); } catch(x){} closeShow(); view = "lang"; setPg = "pack"; render(); }
+  else if (a === "cblisten"){ e.stopImmediatePropagation(); const f = NEED_FLOW[view] || "dir"; cvOpen(f); setTimeout(cvListen, 300); }
+}, true);
+document.addEventListener("submit", e => { if (e.target.dataset && e.target.dataset.cvform){ e.preventDefault(); const t = ($("#cvtx").value || "").trim(); if (!t || !CV) return; $("#cvtx").value = "";
+  trP(t, trSrc(), cvL() === "ja" ? "ja" : (CVLANG_OK() ? tl : "en")).then(out => { if (!CV) return; if (out) cvMine({ja:out, en:out, ro:"", id:t, a:["yes", "no", "dk", "there"]}); else { cvClose(); sayFree(t); } }); } });
 
 
 applyLang();
