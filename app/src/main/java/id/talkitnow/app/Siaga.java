@@ -67,8 +67,8 @@ public class Siaga extends Service {
     final Map<String, String[]> parts = new HashMap<>();
     Ringtone ring;
     String ringCid = "";
-    final Runnable ringTimeout = () -> { if (!ringCid.isEmpty()) { String n = ringName; stopRinging(); missed(n); } };
     String ringName = "";
+    final Runnable ringTimeout = () -> { if (!ringCid.isEmpty()) { String n = ringName; stopRinging(); missed(n); } };
 
     static SharedPreferences sp(Context c) { return c.getSharedPreferences("siaga", MODE_PRIVATE); }
 
