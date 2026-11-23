@@ -212,6 +212,18 @@ public class Siaga extends Service {
             }
             return;
         }
+        if (t.equals("gcall") || t.equals("gce")) {
+            JSONObject d = o.optJSONObject("d"); if (d == null) return;
+            String cid = d.optString("cid");
+            if (t.equals("gce")) { if (cid.equals(ringCid)) h.post(() -> { String rn = ringName; stopRinging(); missed(rn); }); return; }
+            Object to = d.opt("to");
+            boolean mine = "all".equals(to) || (to instanceof org.json.JSONArray && to.toString().contains("\"" + me + "\""));
+            if (!mine || MainActivity.alive || System.currentTimeMillis() - ts > 40000) return;
+            sp(this).edit().putString("pend", raw).putLong("pendT", System.currentTimeMillis()).apply();
+            final String title = "👥 " + d.optString("t", "TalkItNow");
+            h.post(() -> startRinging(title, cid, lbl1(c, "call", "📞 {p}").replace("{p}", name)));
+            return;
+        }
         if (MainActivity.visible || o.optInt("auto") == 1) return;
         long last = sp(this).getLong("last", 0);
         if (ts <= last - 5000) return;          // riwayat lama yang diputar ulang perantara

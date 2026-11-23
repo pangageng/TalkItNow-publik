@@ -48,12 +48,14 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="talkitnow" android:host="gabung" />
+                <data android:host="telpon" />
             </intent-filter>
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="talkitnow.pangageng.workers.dev" android:pathPrefix="/gabung" />
+                <data android:pathPrefix="/telpon" />
             </intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/pintasan" />
         </activity>
