@@ -141,6 +141,8 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await B.evaluate(() => { view = "chat"; render(); document.querySelector("[data-act=csheet]").click(); document.querySelector('#csheet [data-act=mst][data-v="lost"]').click(); });
   await sl(2500);
   ok("8_yangTerpisah_bilahSaya", await B.evaluate(() => /TERPISAH/.test(($("#monfloat") || {}).textContent || "")));
+  ok("8_tawaranBantuanSekitar", await B.evaluate(() => !!document.querySelector("#ov [data-act=sosgo]") && !!document.querySelector("#ov [data-act=sosr]")));
+  await B.evaluate(() => document.querySelector("#ov [data-act=sosgo]").click()); await sl(1500);
   ok("8_yangTerpisah_lokasiOtomatis", await B.evaluate(() => !!JOBS.me && JOBS.me.j.lost === 1));
   ok("8_anggotaLain_pilSOS", await C.evaluate(() => !!document.querySelector("#monfloat .pill.sos [data-act=sosguide]")));
   ok("8_tidakMemaksa_tanpaLayarPenuh", await C.evaluate(() => !document.querySelector("#ov .sosbox")));

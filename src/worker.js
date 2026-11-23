@@ -50,6 +50,31 @@ export class Berkas extends DurableObject {
   }
   async alarm() { await this.ctx.storage.deleteAll(); }
 }
+// Direktori nomor HP (hanya bila pengguna mengizinkan): yang disimpan sidik nomor (SHA-256), bukan nomornya.
+export class Direktori extends DurableObject {
+  async fetch(req) {
+    const sql = this.ctx.storage.sql, u = new URL(req.url);
+    sql.exec("CREATE TABLE IF NOT EXISTS d (h TEXT, pid TEXT, n TEXT, pk TEXT, ts INTEGER, PRIMARY KEY (h, pid))");
+    let b = {}; try { b = await req.json(); } catch (e) { return new Response("tidak sah", { status: 400 }); }
+    const okS = (x, m) => typeof x === "string" && x.length > 0 && x.length <= m;
+    if (u.pathname === "/daftar") {
+      if (!okS(b.h, 64) || !okS(b.pid, 40) || !okS(b.pk, 300)) return new Response("tidak sah", { status: 400 });
+      sql.exec("DELETE FROM d WHERE pid = ?", b.pid);
+      sql.exec("INSERT OR REPLACE INTO d (h, pid, n, pk, ts) VALUES (?, ?, ?, ?, ?)", b.h, b.pid, String(b.n || "").slice(0, 60), b.pk, Date.now());
+      return Response.json({ ok: 1 });
+    }
+    if (u.pathname === "/hapus") { if (okS(b.pid, 40)) sql.exec("DELETE FROM d WHERE pid = ?", b.pid); return Response.json({ ok: 1 }); }
+    if (u.pathname === "/cari") {
+      const hs = Array.isArray(b.h) ? b.h.filter(x => okS(x, 64)).slice(0, 2000) : [], r = [];
+      for (let i = 0; i < hs.length; i += 90) {
+        const part = hs.slice(i, i + 90);
+        for (const x of sql.exec(`SELECT h, pid, n, pk FROM d WHERE h IN (${part.map(() => "?").join(",")})`, ...part)) r.push({ h: x.h, pid: x.pid, n: x.n, pk: x.pk });
+      }
+      return Response.json({ r });
+    }
+    return new Response("tidak ada", { status: 404 });
+  }
+}
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type" };
 
 export default {
@@ -71,12 +96,19 @@ export default {
       if (req.method === "POST") return new Response(JSON.stringify(r.ok ? { id } : { err: r.status }), { status: r.status, headers: { ...CORS, "content-type": "application/json" } });
       return new Response(r.body, { status: r.status, headers: h });
     }
+    if (u.pathname.startsWith("/dir/")) {
+      if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+      if (req.method !== "POST") return new Response("tidak sah", { status: 405, headers: CORS });
+      const body = await req.text(); if (body.length > 200000) return new Response("terlalu besar", { status: 413, headers: CORS });
+      const r = await env.DIREKTORI.get(env.DIREKTORI.idFromName("dir")).fetch(new Request("https://dir/" + u.pathname.slice(5), { method: "POST", body }));
+      return new Response(r.body, { status: r.status, headers: { ...CORS, "content-type": "application/json" } });
+    }
     if (u.pathname === "/.well-known/assetlinks.json") {
       return Response.json([{ relation: ["delegate_permission/common.handle_all_urls"], target: { namespace: "android_app", package_name: "id.talkitnow.app",
         sha256_cert_fingerprints: ["92:78:FA:05:3B:0D:84:C3:4E:4A:70:4D:F2:BA:A7:95:A3:16:F6:87:8E:0A:15:99:92:10:35:6C:EE:C7:46:E6"] } }]);
     }
     // tautan undangan grup: …/gabung#g=… → halaman aplikasi yang sama
-    if (["/gabung", "/gabung/", "/telpon", "/telpon/"].includes(u.pathname)) return env.ASSETS.fetch(new Request(new URL("/", u), req));
+    if (["/gabung", "/gabung/", "/telpon", "/telpon/", "/profil", "/profil/"].includes(u.pathname)) return env.ASSETS.fetch(new Request(new URL("/", u), req));
     return env.ASSETS.fetch(req);
   },
 };

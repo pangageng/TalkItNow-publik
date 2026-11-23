@@ -108,7 +108,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await B.screenshot({path:__dirname + "/hasil-v42-berkas.png"});
   /* 9. bisukan */
   await B.evaluate(() => { RB.muteG = false; document.body.insertAdjacentHTML("beforeend", '<button id="mt" data-act="muteg"></button>'); $("#mt").click(); });
-  ok("9_bisukanGrup", await B.evaluate(() => RB.muteG === true));
+  ok("9_bisukanGrup", await B.evaluate(() => !!RB.grp.mute));
 
   console.log(JSON.stringify(R, null, 1));
   const bad = Object.entries(R).filter(([k, v]) => v !== true);

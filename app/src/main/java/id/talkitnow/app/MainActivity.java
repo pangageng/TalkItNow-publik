@@ -144,7 +144,7 @@ public class MainActivity extends Activity {
         if (i == null || i.getData() == null) return;
         android.net.Uri d = i.getData();
         /* undangan grup: talkitnow://gabung?g=… atau https://…/gabung#g=… */
-        if ("gabung".equals(d.getHost()) || "telpon".equals(d.getHost()) || (d.getPath() != null && (d.getPath().startsWith("/gabung") || d.getPath().startsWith("/telpon")))) {
+        if ("gabung".equals(d.getHost()) || "telpon".equals(d.getHost()) || "profil".equals(d.getHost()) || (d.getPath() != null && (d.getPath().startsWith("/gabung") || d.getPath().startsWith("/telpon") || d.getPath().startsWith("/profil")))) {
             final String u = org.json.JSONObject.quote(d.toString());
             web.postDelayed(() -> web.evaluateJavascript("window.openJoin&&window.openJoin(" + u + ")", null), 1200);
             return;

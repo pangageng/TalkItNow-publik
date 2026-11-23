@@ -66,14 +66,14 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await A.evaluate(() => document.querySelector("#ov [data-act=mdm]").click()); await sl(300);
   ok("2_masukObrolanPribadi", await A.evaluate(b => DMTO === b && /Budi/.test($("#hTitle").textContent), await B.evaluate(() => RB.me.id)));
   await A.evaluate(() => { $("#chin").value = "Rahasia untuk Budi saja"; chatDraft = $("#chin").value; sendText(); }); await sl(800);
-  ok("3_pribadi_sampaiKeBudi", await B.evaluate(() => CH.some(c => c.dm && c.d === "Rahasia untuk Budi saja")));
+  ok("3_pribadi_sampaiKeBudi", await B.evaluate(() => DMS.some(c => c.dm && c.d === "Rahasia untuk Budi saja")));
   ok("3_pribadi_tidakSampaiKeCitra", await C.evaluate(() => !CH.some(c => c.d === "Rahasia untuk Budi saja")));
   ok("3_pribadi_tidakTampilDiGrup", await A.evaluate(() => { DMTO = null; render(); return !/Rahasia untuk Budi/.test($("#chatlist").textContent); }));
   ok("3_daftarPribadiDiGrup", await B.evaluate(() => { view = "chat"; render(); return !!document.querySelector("#dmchips [data-act=mdm]"); }));
   await B.screenshot({path:__dirname + "/hasil-v37-daftar-pribadi.png"});
   await B.evaluate(() => document.querySelector("#dmchips [data-act=mdm]").click()); await sl(200);
   await B.evaluate(() => { $("#chin").value = "Siap, Ketua"; chatDraft = $("#chin").value; sendText(); }); await sl(800);
-  ok("3_balasanPribadiSampai", await A.evaluate(() => CH.some(c => c.dm && c.d === "Siap, Ketua" && !c.me)));
+  ok("3_balasanPribadiSampai", await A.evaluate(() => DMS.some(c => c.dm && c.d === "Siap, Ketua" && !c.me)));
   await B.screenshot({path:__dirname + "/hasil-v37-pribadi.png"});
   await B.evaluate(() => { DMTO = null; render(); });
 
@@ -94,9 +94,9 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await B.screenshot({path:__dirname + "/hasil-v37-dihapus.png"});
   ok("4_pesanOrangLain_tidakBisaDiubah", await B.evaluate(() => { const c = CH.find(x => x.d === "Halo dari Budi"); return true; }) && await C.evaluate(() => { const c = CH.find(x => x.d === "Halo dari Budi"); msgMenu(c.id); const r = !document.querySelector("#ov [data-act=mmedit]") && !document.querySelector("#ov [data-act=mmdelall]") && !!document.querySelector("#ov [data-act=mmdm]"); closeShow(); return r; }));
   /* pesan pribadi juga bisa diubah */
-  await B.evaluate(() => openDM(RB.grp.lid)); const did = await B.evaluate(() => CH.filter(c => c.me && c.dm && c.d === "Siap, Ketua").pop().id);
+  await B.evaluate(() => openDM(RB.grp.lid)); const did = await B.evaluate(() => DMS.filter(c => c.me && c.dm && c.d === "Siap, Ketua").pop().id);
   await B.evaluate(id => { msgMenu(id); document.querySelector("#ov [data-act=mmedit]").click(); $("#chin").value = "Siap, Ketua 👍"; chatDraft = $("#chin").value; sendText(); }, did); await sl(800);
-  ok("4_ubahPesanPribadi", await A.evaluate(id => (CH.find(x => x.id === id) || {}).d === "Siap, Ketua 👍", did));
+  ok("4_ubahPesanPribadi", await A.evaluate(id => (chFind(id) || {}).d === "Siap, Ketua 👍", did));
 
   /* 5. kirim berkala: hasil masuk obrolan grup dengan tanda ⏱️ otomatis, termasuk foto depan */
   await B.evaluate(() => { DMTO = null; view = "chat"; render(); });

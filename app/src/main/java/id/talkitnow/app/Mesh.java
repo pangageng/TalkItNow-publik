@@ -61,12 +61,28 @@ public class Mesh {
         @Override protected boolean removeEldestEntry(Map.Entry<String, String> e) { return size() > HIST; }
     };
     String gid = "", pid = "", name = "";
+    /** semua grup saya (6 huruf awal tiap kode grup) + mode terbuka (tab Sekitar / minta bantuan) */
+    final Set<String> mine = ConcurrentHashMap.newKeySet();
+    boolean open = false;
+    final Map<String, String> peerName = new ConcurrentHashMap<>();
     boolean on = false, lowPow = false;
     final Map<String, Integer> quality = new ConcurrentHashMap<>();
 
     Mesh(Activity a, WebView w) { act = a; web = w; cc = Nearby.getConnectionsClient(a); }
 
-    String me() { return pid + "|" + gid; }
+    String me() {
+        StringBuilder t = new StringBuilder();
+        for (String g : mine) { if (t.length() + 7 > 100) break; if (t.length() > 0) t.append(','); t.append(g); }
+        return pid + "|" + t + "|" + (open ? "o" : "");
+    }
+    static String tag(String g) { return g.length() > 6 ? g.substring(0, 6) : g; }
+    static Set<String> tagsOf(String n) {
+        Set<String> s = new java.util.HashSet<>();
+        String[] f = n == null ? new String[0] : n.split("\\|", -1);
+        if (f.length >= 2) for (String x : f[1].split(",")) if (!x.isEmpty()) s.add(x);
+        return s;
+    }
+    static boolean openOf(String n) { return n != null && n.endsWith("|o"); }
 
     // ---------------- dipanggil dari halaman ----------------
     @JavascriptInterface public boolean available() { return true; }
@@ -77,9 +93,14 @@ public class Mesh {
     @JavascriptInterface public void start(String g, String p, String n, boolean low) {
         ui.post(() -> {
             lowPow = low;
-            if (!g.equals(gid)) { synchronized (hist) { hist.clear(); } }
             if (on) halt();
-            gid = g; pid = p; name = n;
+            // g = "gid1,gid2;1"  (1 = terbuka untuk sekitar)
+            String[] gs = g.split(";", 2);
+            mine.clear();
+            for (String x : gs[0].split(",")) if (!x.isEmpty()) mine.add(tag(x));
+            open = gs.length > 1 && gs[1].equals("1");
+            gid = gs[0]; pid = p; name = n;
+            if (mine.isEmpty() && !open) return;
             List<String> need = new ArrayList<>();
             for (String x : perms()) if (act.checkSelfPermission(x) != PackageManager.PERMISSION_GRANTED) need.add(x);
             if (need.isEmpty()) begin();
@@ -91,7 +112,8 @@ public class Mesh {
 
     @JavascriptInterface public void send(String line) {
         remember(line);
-        sendTo(new ArrayList<>(peers), line);
+        String[] f = line.split("\\|", 3);
+        sendTo(f.length < 3 ? new ArrayList<>(peers) : routes(f[1], line.length(), ""), line);
     }
 
     @JavascriptInterface public int peers() { return peers.size(); }
@@ -154,11 +176,16 @@ public class Mesh {
     void halt() {
         on = false;
         try { cc.stopAdvertising(); cc.stopDiscovery(); cc.stopAllEndpoints(); } catch (Exception e) { }
-        peers.clear(); pending.clear(); quality.clear();
+        peers.clear(); pending.clear(); quality.clear(); peerName.clear();
         peersChanged();
     }
 
-    boolean sameGroup(String endpointName) { return endpointName != null && endpointName.endsWith("|" + gid) && !endpointName.equals(me()); }
+    boolean sameGroup(String n) {
+        if (n == null || n.startsWith(pid + "|")) return false;
+        if (open && openOf(n)) return true;
+        for (String t : tagsOf(n)) if (mine.contains(t)) return true;
+        return false;
+    }
 
     final EndpointDiscoveryCallback disc = new EndpointDiscoveryCallback() {
         @Override public void onEndpointFound(@NonNull String id, @NonNull DiscoveredEndpointInfo info) {
@@ -178,7 +205,7 @@ public class Mesh {
 
     final ConnectionLifecycleCallback life = new ConnectionLifecycleCallback() {
         @Override public void onConnectionInitiated(@NonNull String id, @NonNull ConnectionInfo info) {
-            if (on && sameGroup(info.getEndpointName())) cc.acceptConnection(id, pay);
+            if (on && sameGroup(info.getEndpointName())) { peerName.put(id, info.getEndpointName()); cc.acceptConnection(id, pay); }
             else cc.rejectConnection(id);
         }
         @Override public void onConnectionResult(@NonNull String id, @NonNull ConnectionResolution r) {
@@ -186,7 +213,7 @@ public class Mesh {
             if (r.getStatus().isSuccess()) { peers.add(id); sendHistory(id); }
             peersChanged();
         }
-        @Override public void onDisconnected(@NonNull String id) { peers.remove(id); quality.remove(id); peersChanged(); }
+        @Override public void onDisconnected(@NonNull String id) { peers.remove(id); quality.remove(id); peerName.remove(id); peersChanged(); }
         @Override public void onBandwidthChanged(@NonNull String id, @NonNull BandwidthInfo b) { quality.put(id, b.getQuality()); peersChanged(); }
     };
 
@@ -200,13 +227,26 @@ public class Mesh {
 
     void handle(String line, String from) {
         String[] f = line.split("\\|", 3);
-        if (f.length < 3 || !f[1].equals(gid)) return;
+        if (f.length < 3) return;
+        boolean pub = f[1].equals("pub"), my = mine.contains(tag(f[1]));
+        // baris grup lain hanya diteruskan (estafet) bila kedua HP terbuka & barisnya kecil
+        if (!pub && !my && !(open && line.length() < 4000)) return;
         synchronized (hist) { if (hist.containsKey(f[0])) return; }
         remember(line);
-        js("meshIn", line);
-        List<String> to = new ArrayList<>(peers);
-        to.remove(from);
-        sendTo(to, line);
+        if (pub || my) js("meshIn", line);
+        sendTo(routes(f[1], line.length(), from), line);
+    }
+
+    /** ke siapa baris ini diteruskan */
+    List<String> routes(String g, int len, String from) {
+        List<String> to = new ArrayList<>();
+        boolean pub = g.equals("pub");
+        for (String id : peers) {
+            if (id.equals(from)) continue;
+            String n = peerName.get(id);
+            if (n == null || pub || tagsOf(n).contains(tag(g)) || (openOf(n) && len < 4000)) to.add(id);
+        }
+        return to;
     }
 
     void remember(String line) {
@@ -219,7 +259,10 @@ public class Mesh {
         List<String> all;
         synchronized (hist) { all = new ArrayList<>(hist.values()); }
         StringBuilder sb = new StringBuilder();
+        String pn = peerName.get(id);
         for (String l : all) {
+            String[] f = l.split("\\|", 3);
+            if (f.length < 3 || !(f[1].equals("pub") || pn == null || tagsOf(pn).contains(tag(f[1])))) continue;
             if (sb.length() + l.length() + 1 > MAXB && sb.length() > 0) { sendTo(java.util.Collections.singletonList(id), sb.toString()); sb.setLength(0); }
             if (sb.length() > 0) sb.append('\n');
             sb.append(l);

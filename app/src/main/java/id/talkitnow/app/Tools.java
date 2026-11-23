@@ -187,4 +187,46 @@ public class Tools {
     @JavascriptInterface public void incomingDone() {
         act.runOnUiThread(() -> ((NotificationManager) act.getSystemService(Activity.NOTIFICATION_SERVICE)).cancel(9));
     }
+
+    /** Kontak HP (nama + nomor) untuk dicocokkan dengan pengguna TalkItNow — hanya sidik nomor yang dikirim. "perm" = minta izin dulu. */
+    @JavascriptInterface public String contacts() {
+        if (act.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            act.runOnUiThread(() -> act.requestPermissions(new String[]{android.Manifest.permission.READ_CONTACTS}, 7));
+            return "perm";
+        }
+        org.json.JSONArray out = new org.json.JSONArray();
+        java.util.Map<String, org.json.JSONObject> by = new java.util.LinkedHashMap<>();
+        try (android.database.Cursor c = act.getContentResolver().query(android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                new String[]{android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER}, null, null, null)) {
+            while (c != null && c.moveToNext() && by.size() < 3000) {
+                String n = c.getString(0), num = c.getString(1);
+                if (num == null) continue;
+                String k = n == null ? num : n;
+                org.json.JSONObject o = by.get(k);
+                if (o == null) { o = new org.json.JSONObject(); o.put("n", n == null ? "" : n); o.put("p", new org.json.JSONArray()); by.put(k, o); }
+                o.getJSONArray("p").put(num);
+            }
+        } catch (Exception e) { return "[]"; }
+        for (org.json.JSONObject o : by.values()) out.put(o);
+        return out.toString();
+    }
+
+    /** Senter untuk sinyal SOS. */
+    @JavascriptInterface public void torch(boolean on) {
+        try {
+            android.hardware.camera2.CameraManager cm = (android.hardware.camera2.CameraManager) act.getSystemService(android.content.Context.CAMERA_SERVICE);
+            for (String id : cm.getCameraIdList()) {
+                Boolean f = cm.getCameraCharacteristics(id).get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE);
+                if (f != null && f) { cm.setTorchMode(id, on); return; }
+            }
+        } catch (Exception e) { }
+    }
+
+    /** Buka aplikasi SMS dengan nomor & isi siap kirim (pengguna tinggal menekan Kirim). */
+    @JavascriptInterface public void sms(String num, String text) {
+        try {
+            Intent i = new Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + Uri.encode(num))).putExtra("sms_body", text).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            act.runOnUiThread(() -> { try { act.startActivity(i); } catch (Exception e) { } });
+        } catch (Exception e) { }
+    }
 }

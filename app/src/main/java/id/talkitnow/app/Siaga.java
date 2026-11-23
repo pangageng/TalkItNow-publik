@@ -58,8 +58,9 @@ public class Siaga extends Service {
 
     Handler h;
     OkHttpClient http;
-    WebSocket ws;
-    String wsKey = "";
+    /** satu sambungan per ruang: grup aktif, grup lain, dan kotak masuk pribadi */
+    final Map<String, WebSocket> socks = new HashMap<>();
+    final Map<String, JSONObject> rooms = new HashMap<>();
     boolean stopping;
     final Map<String, Boolean> seen = new LinkedHashMap<String, Boolean>() {
         @Override protected boolean removeEldestEntry(Map.Entry<String, Boolean> e) { return size() > 500; }
@@ -134,44 +135,74 @@ public class Siaga extends Service {
     // ---------------- sambungan ke perantara ----------------
     void connect() {
         JSONObject c = cfg(this);
-        String room = c.optString("room"), site = c.optString("site");
-        if (!c.optBoolean("on", false) || room.isEmpty() || site.isEmpty()) { closeWs(); return; }
-        String key = room + "|" + site;
-        if (ws != null && key.equals(wsKey)) return;
-        closeWs();
-        wsKey = key;
+        String site = c.optString("site");
+        Map<String, JSONObject> want = new HashMap<>();
+        if (c.optBoolean("on", false) && !site.isEmpty()) {
+            try {
+                if (!c.optString("room").isEmpty() && !c.optString("k").isEmpty())
+                    want.put(c.optString("room"), new JSONObject().put("room", c.optString("room")).put("k", c.optString("k")).put("gid", c.optString("gid")).put("grp", c.optString("grp", "TalkItNow")).put("mute", c.optBoolean("mute", false) ? 1 : 0));
+                org.json.JSONArray ra = c.optJSONArray("rooms");
+                if (ra != null) for (int i = 0; i < ra.length() && i < 30; i++) { JSONObject r = ra.optJSONObject(i); if (r != null && !r.optString("room").isEmpty() && !r.optString("k").isEmpty()) want.put(r.optString("room"), r); }
+                if (!c.optString("inbox").isEmpty()) want.put(c.optString("inbox"), new JSONObject().put("room", c.optString("inbox")).put("inbox", 1));
+            } catch (Exception e) { }
+        }
+        for (String r : new ArrayList<>(socks.keySet())) if (!want.containsKey(r)) closeWs(r);
+        rooms.clear(); rooms.putAll(want);
+        if (want.isEmpty()) return;
         if (sp(this).getLong("last", 0) == 0) sp(this).edit().putLong("last", System.currentTimeMillis()).apply();
-        Request r = new Request.Builder().url(site.replaceFirst("^http", "ws") + "/relay?r=" + room).build();
-        ws = http.newWebSocket(r, new WebSocketListener() {
-            @Override public void onOpen(WebSocket w, Response resp) { if (w == ws) netAlive = true; }
-            @Override public void onMessage(WebSocket w, String text) {
-                for (String l : text.split("\n")) if (!l.isEmpty()) try { line(l); } catch (Exception e) { }
-            }
-            @Override public void onClosed(WebSocket w, int code, String why) { lost(w); }
-            @Override public void onFailure(WebSocket w, Throwable t, Response resp) { lost(w); }
-        });
+        for (String r : want.keySet()) {
+            if (socks.containsKey(r)) continue;
+            final String room = r;
+            Request q = new Request.Builder().url(site.replaceFirst("^http", "ws") + "/relay?r=" + room).build();
+            WebSocket w = http.newWebSocket(q, new WebSocketListener() {
+                @Override public void onOpen(WebSocket w, Response resp) { netAlive = true; }
+                @Override public void onMessage(WebSocket w, String text) {
+                    JSONObject e = rooms.get(room); if (e == null) return;
+                    for (String l : text.split("\n")) if (!l.isEmpty()) try { if (e.optInt("inbox") == 1) inboxLine(l); else line(l, e); } catch (Exception x) { }
+                }
+                @Override public void onClosed(WebSocket w, int code, String why) { lost(room, w); }
+                @Override public void onFailure(WebSocket w, Throwable t, Response resp) { lost(room, w); }
+            });
+            socks.put(room, w);
+        }
     }
 
-    void lost(WebSocket w) {
+    void lost(String room, WebSocket w) {
         h.post(() -> {
-            if (w != ws) return;
-            netAlive = false; ws = null; wsKey = "";
+            if (socks.get(room) != w) return;
+            socks.remove(room); netAlive = !socks.isEmpty();
             if (!stopping) h.postDelayed(this::connect, 10000);
         });
     }
 
-    void closeWs() {
-        netAlive = false;
-        WebSocket w = ws; ws = null; wsKey = "";
+    void closeWs(String room) {
+        WebSocket w = socks.remove(room);
         if (w != null) try { w.close(1000, null); } catch (Exception e) { }
+        netAlive = !socks.isEmpty();
+    }
+
+    void closeAll() { for (String r : new ArrayList<>(socks.keySet())) closeWs(r); netAlive = false; }
+
+    /** kotak masuk pribadi: isinya terkunci khusus untuk HP ini; layanan hanya memberi tahu ada pesan pribadi */
+    synchronized void inboxLine(String l) throws Exception {
+        String[] p = l.split("\\|", 3);
+        if (p.length < 3 || !p[0].equals("pm") || seen.containsKey(p[1])) return;
+        seen.put(p[1], true);
+        JSONObject env = new JSONObject(new String(ub(p[2]), StandardCharsets.UTF_8));
+        JSONObject c = cfg(this);
+        if (!c.optString("me").equals(env.optString("to")) || MainActivity.visible) return;
+        long ts = env.optLong("ts"), last = sp(this).getLong("lastpm", 0);
+        if (ts <= last || System.currentTimeMillis() - ts > 3 * 86400000L) return;
+        sp(this).edit().putLong("lastpm", ts).apply();
+        post(env.optString("n", "TalkItNow"), c.optString("dmT", "🔒"), false, "TalkItNow");
     }
 
     // ---------------- penerimaan ----------------
-    synchronized void line(String l) throws Exception {
+    synchronized void line(String l, JSONObject e) throws Exception {
         String[] p = l.split("\\|", 3);
         if (p.length < 3) return;
         JSONObject c = cfg(this);
-        if (!p[1].equals(c.optString("gid"))) return;
+        if (!p[1].equals(e.optString("gid"))) return;
         String id = p[0], body = p[2];
         Matcher m = PART.matcher(id);
         if (m.matches()) {
@@ -187,11 +218,11 @@ public class Siaga extends Service {
         }
         if (seen.containsKey(id)) return;
         seen.put(id, true);
-        JSONObject o = new JSONObject(dec(body, c.optString("k")));
-        handle(c, o, id + "|" + p[1] + "|" + body);
+        JSONObject o = new JSONObject(dec(body, e.optString("k")));
+        handle(c, e, o, id + "|" + p[1] + "|" + body);
     }
 
-    void handle(JSONObject c, JSONObject o, String raw) {
+    void handle(JSONObject c, JSONObject e, JSONObject o, String raw) {
         String me = c.optString("me"), f = o.optString("f"), t = o.optString("t"), n = o.optString("n", "");
         if (f.isEmpty() || f.equals(me)) return;
         if (n.isEmpty()) n = "TalkItNow";
@@ -205,7 +236,7 @@ public class Siaga extends Service {
             if (k.equals("offer")) {
                 if (MainActivity.alive || System.currentTimeMillis() - ts > 40000) return;
                 sp(this).edit().putString("pend", raw).putLong("pendT", System.currentTimeMillis()).apply();
-                sendCall(c, f, cid, "ringing");
+                sendCall(c, e, f, cid, "ringing");
                 h.post(() -> startRinging(name, cid, lbl1(c, "call", "📞 {p}").replace("{p}", name)));
             } else if ((k.equals("end") || k.equals("decline")) && cid.equals(ringCid)) {
                 h.post(() -> { stopRinging(); missed(name); });
@@ -225,9 +256,10 @@ public class Siaga extends Service {
             return;
         }
         if (MainActivity.visible || o.optInt("auto") == 1) return;
-        long last = sp(this).getLong("last", 0);
+        String lk = "last_" + e.optString("gid");
+        long last = sp(this).getLong(lk, sp(this).getLong("last", 0));
         if (ts <= last - 5000) return;          // riwayat lama yang diputar ulang perantara
-        sp(this).edit().putLong("last", Math.max(last, ts)).apply();
+        sp(this).edit().putLong(lk, Math.max(last, ts)).apply();
         String txt; boolean alert = false;
         switch (t) {
             case "msg": txt = o.optString("d"); break;
@@ -246,8 +278,8 @@ public class Siaga extends Service {
             }
             default: return;
         }
-        if (c.optBoolean("mute", false) && !alert && !t.equals("dm")) return;
-        post(name, txt, alert, c.optString("grp", "TalkItNow"));
+        if (e.optInt("mute") == 1 && !alert && !t.equals("dm")) return;
+        post(name, txt, alert, e.optString("grp", "TalkItNow"));
     }
 
     String lbl1(JSONObject c, String k, String def) { JSONObject l = c.optJSONObject("lbl"); return l == null ? def : l.optString(k, def); }
@@ -320,14 +352,14 @@ public class Siaga extends Service {
     }
 
     /** Kabari penelepon bahwa HP ini benar-benar berdering (status "Berdering"). */
-    void sendCall(JSONObject c, String to, String cid, String k) {
+    void sendCall(JSONObject c, JSONObject e, String to, String cid, String k) {
         try {
             JSONObject d = new JSONObject().put("to", to).put("cid", cid).put("k", k);
             JSONObject o = new JSONObject().put("f", c.optString("me")).put("n", c.optString("name")).put("ts", System.currentTimeMillis()).put("t", "call").put("d", d).put("lg", "");
             byte[] rb = new byte[8]; new SecureRandom().nextBytes(rb);
             String id = Base64.encodeToString(rb, Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING).replaceAll("[^A-Za-z0-9]", "x");
-            WebSocket w = ws;
-            if (w != null) w.send(id + "|" + c.optString("gid") + "|" + enc(o.toString(), c.optString("k")));
+            WebSocket w = socks.get(e.optString("room"));
+            if (w != null) w.send(id + "|" + e.optString("gid") + "|" + enc(o.toString(), e.optString("k")));
         } catch (Exception e) { }
     }
 
@@ -355,7 +387,7 @@ public class Siaga extends Service {
         stopping = true;
         inst = null;
         stopRinging();
-        closeWs();
+        closeAll();
         super.onDestroy();
     }
 
