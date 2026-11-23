@@ -63,6 +63,35 @@ export class Direktori extends DurableObject {
       sql.exec("INSERT OR REPLACE INTO d (h, pid, n, pk, ts) VALUES (?, ?, ?, ?, ?)", b.h, b.pid, String(b.n || "").slice(0, 60), b.pk, Date.now());
       return Response.json({ ok: 1 });
     }
+    /* ID khusus @nama: pemilik dibuktikan dengan rahasia (hanya hash-nya yang disimpan) */
+    if (u.pathname.startsWith("/nama/") || u.pathname.startsWith("/cadangan/")) {
+      sql.exec("CREATE TABLE IF NOT EXISTS nm (h TEXT PRIMARY KEY, pid TEXT, n TEXT, pk TEXT, sh TEXT, ts INTEGER)");
+      sql.exec("CREATE TABLE IF NOT EXISTS bk (h TEXT PRIMARY KEY, c TEXT, ts INTEGER)");
+      const NM = /^[a-z][a-z0-9._]{2,19}$/;
+      const sha = async x => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("tin-nama|" + x)))].map(b => b.toString(16).padStart(2, "0")).join("");
+      const row = h => { for (const x of sql.exec("SELECT h, pid, n, pk, sh FROM nm WHERE h = ?", h)) return x; return null; };
+      if (!NM.test(String(b.h || ""))) return new Response("tidak sah", { status: 400 });
+      if (u.pathname === "/nama/cari") { const x = row(b.h); return Response.json(x ? { pid: x.pid, n: x.n, pk: x.pk } : {}); }
+      if (u.pathname === "/cadangan/ambil") { for (const x of sql.exec("SELECT c, ts FROM bk WHERE h = ?", b.h)) return Response.json({ c: x.c, ts: x.ts }); return Response.json({}); }
+      if (!okS(b.s, 80)) return new Response("tidak sah", { status: 400 });
+      const sh = await sha(b.s), x = row(b.h);
+      if (u.pathname === "/nama/pakai") {
+        if (!okS(b.pid, 40) || !okS(b.pk, 300)) return new Response("tidak sah", { status: 400 });
+        if (x && x.sh !== sh) return Response.json({ err: "dipakai" }, { status: 409 });
+        const old = []; for (const y of sql.exec("SELECT h FROM nm WHERE sh = ? AND h != ?", sh, b.h)) old.push(y.h);
+        old.forEach(h => { sql.exec("DELETE FROM nm WHERE h = ?", h); sql.exec("DELETE FROM bk WHERE h = ?", h); });
+        sql.exec("INSERT OR REPLACE INTO nm (h, pid, n, pk, sh, ts) VALUES (?, ?, ?, ?, ?, ?)", b.h, b.pid, String(b.n || "").slice(0, 60), b.pk, sh, Date.now());
+        return Response.json({ ok: 1 });
+      }
+      if (!x || x.sh !== sh) return Response.json({ err: "bukan pemilik" }, { status: 403 });
+      if (u.pathname === "/nama/lepas") { sql.exec("DELETE FROM nm WHERE h = ?", b.h); sql.exec("DELETE FROM bk WHERE h = ?", b.h); return Response.json({ ok: 1 }); }
+      if (u.pathname === "/cadangan/simpan") {
+        if (!okS(b.c, 195000)) return new Response("terlalu besar", { status: 413 });
+        sql.exec("INSERT OR REPLACE INTO bk (h, c, ts) VALUES (?, ?, ?)", b.h, b.c, Date.now());
+        return Response.json({ ok: 1 });
+      }
+      return new Response("tidak ada", { status: 404 });
+    }
     if (u.pathname === "/hapus") { if (okS(b.pid, 40)) sql.exec("DELETE FROM d WHERE pid = ?", b.pid); return Response.json({ ok: 1 }); }
     if (u.pathname === "/cari") {
       const hs = Array.isArray(b.h) ? b.h.filter(x => okS(x, 64)).slice(0, 2000) : [], r = [];

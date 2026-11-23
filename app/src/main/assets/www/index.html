@@ -388,6 +388,264 @@ body.reelon .seg>h2{margin:6px 0}
 .faq{background:#fff;border-radius:12px;margin:6px 0;padding:0 12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}.faq summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}.faq p{margin:0 0 12px}
 .lgrow{background:#fff;border-radius:12px;padding:8px 10px;margin:6px 0}.lgrow.me{background:#dcf8c6}.lgrow small{color:#607d8b}
 .setrow.pk{cursor:default}
+
+/* ===== v46 · Tahap C ===== */
+.lkrow{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.lkrow .chip{flex-direction:row}.chip.on{background:var(--pri);color:#fff}
+.lksample{font-size:17px}
+.setchk .sd{display:block;font-size:13.5px;color:var(--mut);font-weight:400;margin-top:2px}
+.pybox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin:0 0 12px}
+.pyrow{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15.5px}.pyrow:last-child{border-bottom:0}.pyrow b{white-space:nowrap}
+.b.warnb{background:#c62828;color:#fff}
+.achandle{font-size:20px;font-weight:800;color:var(--pri);margin:4px 4px 10px}
+.acat{font-size:20px;font-weight:800;align-self:center;color:var(--mut)}
+.devcode{font-size:20px;text-align:center;margin:8px 0}.devcode b{font-size:34px;letter-spacing:4px;color:var(--pri)}
+.devin{font-size:28px;letter-spacing:6px;text-align:center}
+.emh{margin-top:18px}
+.xlink{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:14px;box-sizing:border-box}
+.rdbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}.rdbar .chip{flex-direction:row;min-height:40px;padding:8px 12px}
+.rdtip{text-align:center}
+#radar .rdveil{fill:#fff;opacity:.28}#radar .rdveil.sat{fill:#000;opacity:.12}
+#radar .rdattr{font-size:8px;fill:#333;paint-order:stroke;stroke:#fff;stroke-width:2px}
+#radar .rdwait{fill:#666}
+#radar .pin .pnm{font-size:10px;font-weight:800;fill:#17262b;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.rdwho{display:flex;gap:10px;align-items:center}.rdwho .hav2{flex:0 0 auto}
+.schrow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.schrow b{white-space:nowrap;color:var(--pri);min-width:110px}.schrow span{flex:1;overflow-wrap:anywhere}.schrow .chip{min-height:40px;padding:6px 10px}
+#schban{position:fixed;left:0;right:0;top:0;z-index:10003;padding:max(10px,env(safe-area-inset-top)) 10px 10px;display:flex;justify-content:center}#schban[hidden]{display:none}
+#schban .schin{background:#fff;border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.3);padding:16px;max-width:560px;width:100%;border-top:6px solid #f9a825}
+#schban p{font-size:18px;margin:8px 0 12px}
+.kpbox{background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px 14px 14px;margin:12px 0}
+.kpprev{display:flex;flex-direction:column;gap:10px;margin:0 0 12px}.kpprev img{width:100%;border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.2)}
+:focus-visible{outline:3px solid #f9a825;outline-offset:2px}
+html.lowanim *,html.lowanim *::before,html.lowanim *::after{transition:none!important;animation-duration:.001s!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+/* layar lebar: menu samping */
+#side{display:none}
+@media (min-width:1000px){
+ body.wide{padding-left:280px}
+ body.wide #side{display:block;position:fixed;top:0;left:0;bottom:0;width:280px;box-sizing:border-box;overflow-y:auto;background:#fff;border-right:1px solid var(--line);padding:12px 10px 20px;z-index:9}
+ body.wide #side[hidden]{display:none}
+ body.wide main{max-width:780px}
+ body.wide #cbar,body.wide .composer,body.wide .recbar,body.wide #ov,body.wide #cv,body.wide #csheet{left:280px}
+ body.wide #toast{left:292px}
+ body.wide #ov>*{max-width:780px;margin-left:auto;margin-right:auto}
+ body.wide #backBtn[hidden]{display:none}
+}
+.sdbrand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;padding:6px 8px 14px}.sdbrand img{width:34px;height:34px;border-radius:8px}
+.sdit{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:16px;font-weight:600;color:var(--ink);padding:10px 12px;min-height:46px;border-radius:12px;cursor:pointer}
+.sdit:hover{background:#eef4f3}.sdit.on{background:#d9ecea;color:#0f4b52;font-weight:800}
+/* kontras teks (ISO 9241 / WCAG ≥ 4,5:1) */
+.lbox small,.cvo,.cva small,.lgrow small{color:#546e7a}
+.g0{color:#6e6e6e}.gs.g0 .gm,.glleg,.setgo{color:#6b6b6b}
+.setback{min-height:44px;display:inline-flex;align-items:center;font-size:15px}
+
+/* ===== tema gelap (dibuat otomatis dari warna terang) ===== */
+html.dark{color-scheme:dark;--bg:#0f1719;--ink:#e3ecee;--mut:#9fb1b6;--card:#182226;--line:#2b3a3f;--pri:#277f88;--blu:#8ab8f0}
+html.dark body{background:var(--bg);color:var(--ink)}
+html.dark .hbtn.hl{background:#141c1f;color:#e8e8e8}
+html.dark .en b{background:#383426;color:#d4d4d4}
+html.dark .b.sec{background:#383426;color:#e8e8e8}
+html.dark .tip{background:#393015}
+html.dark .tip.warn{background:#341714}
+html.dark .chip{background:#403b2c}
+html.dark #ov{background:#141c1f}
+html.dark .an{background:#141c1f}
+html.dark .an.on{background:#4c481d}
+html.dark .kp button{background:#141c1f}
+html.dark .kpd{background:#182124}
+html.dark .cvwrap{background:#2a2710}
+html.dark .advice{background:#393015}
+html.dark .nxt{background:#343020}
+html.dark .trail{background:#343020}
+html.dark .qb{background:#141c1f}
+html.dark .tin1{border:2px solid #2a3439;background:#141c1f}
+html.dark .mem{border:2px solid #2b3b40;background:#141c1f}
+html.dark .mem.st-lost{background:#321318}
+html.dark .mem.st-hosp{background:#392b16}
+html.dark .mav img,html.dark .mav span,html.dark .mchip img,html.dark .mchip span,html.dark .mhead1 img,html.dark .mhead1>span{background:#222a2e}
+html.dark .mcard{background:#141c1f}
+html.dark .crow{border-top:1px solid #212d31}
+html.dark .crow span{color:#b7b7b7}
+html.dark .pc{border-top:2px dashed #1f3c53}
+html.dark .sw{border:2px solid #3e4e55}
+html.dark .tool{background:#152a39}
+html.dark .locbox{border:2px solid #2a3439}
+html.dark .chip.warnc{background:#392b16}
+html.dark .lbox{border:2px solid #2a3439;background:#141c1f}
+html.dark .lbox.on{background:#152a39}
+html.dark .lbox small{color:#89a2ad}
+html.dark .lbox .lsub{color:#aabcc4}
+html.dark .lpanel{background:#141c1f}
+html.dark .lopt{border:1px solid #2b3b40;background:#182124}
+html.dark .lopt.on{background:#152a39}
+html.dark .lopt.auto{background:#393015}
+html.dark .an .ame{color:#c6ebb8}
+html.dark .qb .qm{color:#c6ebb8}
+html.dark .rawbox{background:#343020}
+html.dark .kwi{background:#141c1f;border:2px solid #2d3e43}
+html.dark .drawimg{background:#2a2710}
+html.dark .spk{background:#383426;color:#e8e8e8}
+html.dark .kc.kd{color:#73adf0}
+html.dark .enbox{background:#131f33}
+html.dark .enr{color:#d4d4d4}
+html.dark .stp{border:2px solid #413c2f;background:#141c1f}
+html.dark .stp .stn{background:#403b2c}
+html.dark .stp.on{background:#16233a}
+html.dark .sbox input{background:#141c1f}
+html.dark .tile.lang{background:#141c1f}
+html.dark .tile.usul{background:#393015}
+html.dark .langrow{border:2px solid #2d3e43;background:#141c1f}
+html.dark .langrow.best{background:#16233a}
+html.dark .langrow.soon{background:#312b1a}
+html.dark .scb{border:2px solid #2d3e43;background:#141c1f}
+html.dark .ust{color:#ffd08a}
+html.dark .tile.day{background:#18381b}
+html.dark .gs{background:#182124}
+html.dark .gs .gj{color:#e8e8e8}
+html.dark .gs .gm{color:#d4d4d4}
+html.dark .g1{color:#73adf0}
+html.dark .g2{color:#afe2b2}
+html.dark .g3{color:#e06767}
+html.dark .g4{color:#cd99ed}
+html.dark .g5{color:#ff9a47}
+html.dark .gs.g0 .gm{color:#8b8b8b}
+html.dark .gs.kn{background:#4c481d}
+html.dark .gs.kd{background:#131f33}
+html.dark .gi.g0{border-bottom:2px dotted #314349}
+html.dark .gi.kn{background:#4c481d}
+html.dark .qrbox{background:#141c1f}
+html.dark .scanv:after{border:3px solid #141c1f}
+html.dark .planrow{border:1px solid #2d3e43}
+html.dark .cm{background:#1e2a2e}
+html.dark .cm.me{background:#1c3c20}
+html.dark .cm.al{background:#341714}
+html.dark .cin{background:#141c1f}
+html.dark .tip.ok{background:#1c3c20}
+html.dark .alertbig{background:#341714}
+html.dark .dpos{color:#b7b7b7}
+html.dark .dots i{background:#2b3b40}
+html.dark .updb{background:#1a3730;color:#b5ede7}
+html.dark .jalur{background:#1e2a27}
+html.dark .lb{border:3px solid #584521}
+html.dark .lb i{background:#584521;color:#ededed}
+html.dark .lensit .ln{background:#584521}
+html.dark .hbtn.hl{background:#141c1f;color:#6cc7cf}
+html.dark .tile{border:1px solid #273737}
+html.dark .tile .ic{background:#193530}
+html.dark .lsbar{background:#341714}
+html.dark .lsbar.on{background:#183e31;color:#b5ede7}
+html.dark #radarw{background:#141c1f}
+html.dark #radar .rg{stroke:#2c4b48}
+html.dark #radar .me circle{stroke:#141c1f}
+html.dark #radar .pin circle{stroke:#141c1f}
+html.dark #radar .pin text{fill:#141c1f}
+html.dark #radar .pin.old circle{fill:#3a5057}
+html.dark .posrow{background:#141c1f}
+html.dark pre.trip{background:#141c1f}
+html.dark .chathead{background:#141c1f}
+html.dark .hic{background:#193530}
+html.dark .chat .cm{background:#141c1f}
+html.dark .chat .cm.me{background:#1b463c}
+html.dark .composer,html.dark .recbar{background:linear-gradient(transparent,#1e2a2a 30%)}
+html.dark .recbar{background:#141c1f}
+html.dark .recbar #rectime{color:#e06767}
+html.dark .cfield{background:#141c1f}
+html.dark .cbtn{background:#141c1f;color:#6cc7cf}
+html.dark #csheet{background:#141c1f}
+html.dark .sic{background:#193530}
+html.dark .sit.red .sic{background:#341714}
+html.dark .lnk{color:#6cc7cf}
+html.dark .sosbtn{background:#141c1f;color:#eb7a7a}
+html.dark .monbar .chip{background:#141c1f;color:#ededed;border-color:#141c1f}
+html.dark #editbar{background:#1b403e;color:#a3fff0}
+html.dark .mmprev{background:#302b1f}
+html.dark .setrow{background:#141c1f;border:1px solid #40392b}
+html.dark .settx small{color:#a4a4a4}
+html.dark .setchk{background:#141c1f;border:1px solid #40392b}
+html.dark #dmenu{background:#141c1f;color:#e8e8e8}
+html.dark .pinb{background:#332d13;border:1px solid #4e441d}
+html.dark .pinrow{background:#332d13}
+html.dark .srrow{background:#141c1f;border:1px solid #40392b}
+html.dark .gcard{background:#141c1f}
+html.dark .gic{background:#1a312e}
+html.dark .gsec{background:#141c1f}
+html.dark .mrow{border-top:1px solid #363021}
+html.dark .mav2{background:#242b2b}
+html.dark .pb{background:rgba(20,28,31,0.95);color:#ededed}
+html.dark }
+#rectime{color:#e06767}
+html.dark .vdur{color:#6cc7cf}
+html.dark .dbtn{background:#141c1f;color:#6cc7cf}
+html.dark .deckbar .dpos{background:#141c1f}
+html.dark .cc.on span{background:#141c1f}
+html.dark .hrow.req{background:#152a39}
+html.dark .hrow.sosrow{background:#321318}
+html.dark .hav2{background:#2a3439;color:#bcc9d0}
+html.dark .hav2.g{background:#204e4a;color:#a3fff4}
+html.dark .hlost{color:#e06767}
+html.dark .nbdg{background:#18381b;color:#b8ebbb}
+html.dark .stbars i.full{background:#141c1f}
+html.dark .stbars i.run::after{background:#141c1f}
+html.dark .stcol{border:2px solid #141c1f}
+html.dark .imrow.bad{background:#392b16}
+html.dark .need{background:var(--card,#141c1f)}
+html.dark #cbar{background:rgba(20,28,31,0.97)}
+html.dark #cbin{border:1.5px solid #2a3439;background:#141c1f}
+html.dark .cbi{background:#1e2e2c}
+html.dark .rnav{background:rgba(20,28,31,0.92)}
+html.dark .rbtn{color:#6cc7cf}
+html.dark .rpos{color:#b7b7b7}
+html.dark .pnbig{background:#141c1f;color:#eb7a7a}
+html.dark .pnb{background:#141c1f;color:#eb7a7a}
+html.dark .pnm{border:2px solid rgba(20,28,31,0.7)}
+html.dark .pnhold{border:2px solid rgba(20,28,31,0.8)}
+html.dark .trme{color:var(--mut,#a8a8a8)}
+html.dark .trbig{background:#353214}
+html.dark .tipd summary{color:#6cc7cf}
+html.dark #cv{background:#202d2b}
+html.dark .cvb.me{background:#334f1e}
+html.dark .cvb.they{background:#141c1f}
+html.dark .cvl.sm{color:#aabcc4}
+html.dark .cvr{color:#73adf0}
+html.dark .cvm{color:#bcc9d0}
+html.dark .cvo{color:#89a2ad}
+html.dark .cvs{background:rgba(20,28,31,0.7)}
+html.dark .lsbox{background:#392b16}
+html.dark .cvfoot{background:#141c1f}
+html.dark .cvq small{color:#97adb8}
+html.dark .cva{border:1.5px solid #2a3439;background:#182124}
+html.dark .cva small{color:#89a2ad}
+html.dark .cva:active{background:#1b403e}
+html.dark .cvt{background:#1e2e2c}
+html.dark .cvn{background:#1e2e2c}
+html.dark .cvn small{color:#97adb8}
+html.dark .cvn.ty{background:#18381b}
+html.dark .cvn.conf{background:#393015}
+html.dark .cvn .ro{color:#73adf0}
+html.dark .cvin input{border:1.5px solid #2a3439}
+html.dark .numb{background:#1e2e2c}
+html.dark .htaddr{background:#141c1f}
+html.dark .faq{background:#141c1f}
+html.dark .lgrow{background:#141c1f}
+html.dark .lgrow.me{background:#334f1e}
+html.dark .lgrow small{color:#89a2ad}
+html.dark .pybox{background:#141c1f}
+html.dark .achandle{color:#6cc7cf}
+html.dark .devcode b{color:#6cc7cf}
+html.dark #radar .rdveil{fill:#141c1f}
+html.dark #radar .rdattr{stroke:#141c1f}
+html.dark #radar .pin .pnm{stroke:#141c1f}
+html.dark .schrow b{color:#6cc7cf}
+html.dark #schban .schin{background:#141c1f}
+html.dark .kpbox{background:#141c1f}
+@media (min-width:1000px){html.dark body.wide #side{background:#141c1f}}
+html.dark .sdit:hover{background:#1e2e2c}
+html.dark .sdit.on{background:#224441;color:#b1eaf1}
+html.dark .lbox small,html.dark .cvo,html.dark .cva small,html.dark .lgrow small{color:#97adb8}
+html.dark .g0{color:#a2a2a2}
+html.dark .gs.g0 .gm,html.dark .glleg,html.dark .setgo{color:#a4a4a4}
+html.dark .chip.on{background:#2a8893;color:#fff}html.dark .b{color:#fff}html.dark .b.sec{color:var(--ink)}
+html.dark img,html.dark video,html.dark canvas{filter:none}html.dark #radar .rdveil{fill:#000;opacity:.35}html.dark #radar .pin .pnm{fill:#e3ecee;stroke:#0f1719}html.dark #radar .rdattr{fill:#ddd;stroke:#000}
+html.dark .sdit.on{background:#1f3c40;color:#cdeff0}html.dark .sdit:hover{background:#1c2a2e}
 </style>
 </head>
 <body>
@@ -2532,7 +2790,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "45";
+const APP_VER = "46";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -3966,9 +4224,9 @@ function pushLine(line){
 async function meshSend(t, d, extra){
   if (extra && extra._g){ extra = Object.assign({}, extra); delete extra._g; }
   else if (DMTO && view === "chat" && ["msg", "img", "voice", "loc", "file"].includes(t) && !(extra && extra.auto)) return dmSend(DMTO, t, d, extra);
-  if (!hasGrpKey() || (!nearOn() && !wsOK)) { if (!["grp","pos","mon","monr","hi","stf","dm","edit","del","gce","pin","av","sts","sv","sub","subreq","subjoin","chart","subnew","claim"].includes(t)) toast(T("meshIdle")); return; }
+  if (!hasGrpKey() || (!nearOn() && !wsOK)) { if (!["grp","pos","mon","monr","hi","stf","dm","edit","del","gce","pin","av","sts","sv","sub","subreq","subjoin","chart","subnew","claim","sch"].includes(t)) toast(T("meshIdle")); return; }
   const o = Object.assign({f:RB.me.id, n:RB.me.name || "", ts:Date.now(), t, d, lg:typeof trSrc === "function" ? trSrc() : my}, extra || {}), id = Math.random().toString(36).slice(2, 12);
-  SEEN.add(id); if (!["grp","call","pos","mon","monr","hi","stf","dm","edit","del","gce","pin","av","sts","sv","sub","subreq","subjoin","chart","subnew","claim"].includes(t)){ CH.push(Object.assign({id, me:1}, o, t === "file" ? {d:fileMine(id, d)} : {})); saveCH(); }
+  SEEN.add(id); if (!["grp","call","pos","mon","monr","hi","stf","dm","edit","del","gce","pin","av","sts","sv","sub","subreq","subjoin","chart","subnew","claim","sch"].includes(t)){ CH.push(Object.assign({id, me:1}, o, t === "file" ? {d:fileMine(id, d)} : {})); saveCH(); }
   if (view === "chat") chatRefresh();
   let body; try { body = await enc(o); } catch(e){ return; }
   const gid = RB.grp.gid;
@@ -4032,7 +4290,7 @@ window.meshIn = async (line, src) => {
 };
 function grpKeep(old, o){
   const g = RB.grp, same = old && old.gid === g.gid;
-  if (same){ ["pins", "chart", "av", "mute"].forEach(k => { if (old[k] !== undefined) g[k] = old[k]; }); }
+  if (same){ ["pins", "chart", "av", "mute", "sch"].forEach(k => { if (old[k] !== undefined) g[k] = old[k]; }); }
   g.par = o.par !== undefined ? o.par || "" : same ? old.par || "" : ""; g.lv = o.lv || (same ? old.lv : 0) || 1; g.cv = o.cv !== undefined ? (o.cv ? 1 : 0) : same ? old.cv || 0 : 0;
 }
 function mergeGroup(o){
@@ -4613,7 +4871,7 @@ function idRows(L){
   const a = IDL[IDLk(L)], b = IDL[IDLk(my)], al = ID.all || "", tr = al ? trText(al, trSrc(), IDLk(L), () => { if (view === "ids") render(); }) : "";
   const lead = RB.grp && !isLead() ? (memOf(RB.grp.lid) || {}) : null;
   return [[a[1], b[1], ID.name], [a[2], b[2], natDefault()], [a[3], b[3], ID.born], [a[4], b[4], ID.pass], [a[5], b[5], ID.exp], [a[6], b[6], ID.blood],
-    [a[7], b[7], al, tr && tr !== al ? tr : ""], [a[8], b[8], [ID.em, ID.emP].filter(Boolean).join(" · ")], [a[9], b[9], RB.me.stay || ""],
+    [a[7], b[7], al, tr && tr !== al ? tr : ""], [a[8], b[8], (typeof emText === "function" ? emText() : [ID.em, ID.emP].filter(Boolean).join(" · "))], [a[9], b[9], RB.me.stay || ""],
     [a[10], b[10], lead ? [lead.name, lead.phone].filter(Boolean).join(" · ") : ""]];
 }
 function idCardHTML(){
@@ -6698,7 +6956,7 @@ async function pmIn(env){
   let x; try { const key = await pmKey(env.pk); x = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM", iv:ub64u(env.iv)}, key, ub64u(env.c)))); } catch(e){ return; }
   const f = env.f, known = !!RB.ct[f] || !!memAny(f);
   if (RB.ct[f] && !RB.ct[f].pk) RB.ct[f].pk = env.pk;
-  if (x.t === "pa"){ const c = RB.ct[f]; if (c){ Object.assign(c, {n:x.d.n || c.n, pk:env.pk, av:x.d.av || c.av || "", ab:x.d.ab || c.ab || ""}); saveRB(); if (view === "hub") render(); } return; }
+  if (x.t === "pa"){ const c = RB.ct[f]; if (c){ Object.assign(c, {n:x.d.n || c.n, pk:env.pk, av:x.d.av || c.av || "", ab:x.d.ab || c.ab || "", bt:String(x.d.bt || "").slice(0, 8)}); saveRB(); if (view === "hub") render(); } return; }
   if (x.t === "edit" || x.t === "del"){ chMod(f, x.t, x.d || {}); return; }
   if (x.t === "gcall"){ gcIn({f, n:env.n, ts:env.ts, d:Object.assign({}, x.d, {to:[RB.me.id]})}); return; }
   if (typeof pmExtra === "function" && pmExtra(f, env, x)) return;
@@ -6719,7 +6977,7 @@ async function pmIn(env){
 }; })();
 async function profAnswer(to, pk){
   const key = await pmKey(pk); if (!key) return;
-  const inner = {t:"pa", d:{n:RB.me.name || "", av:RB.me.av || "", ab:RB.me.ab || ""}, mid:Math.random().toString(36).slice(2, 12)};
+  const inner = {t:"pa", d:{n:RB.me.name || "", av:RB.me.av || "", ab:RB.me.ab || "", bt:RB.btPub && ID.blood ? ID.blood : ""}, mid:Math.random().toString(36).slice(2, 12)};
   const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, new TextEncoder().encode(JSON.stringify(inner))));
   const env = {to, f:RB.me.id, n:RB.me.name || "", pk:RB.me.dk.pub, ts:Date.now(), iv:b64u(iv), c:b64u(c)};
   inboxSend(to, `pm|${Math.random().toString(36).slice(2, 12)}|${b64u(new TextEncoder().encode(JSON.stringify(env)))}`);
@@ -7960,9 +8218,9 @@ function reelify(){
 }
 function reelSize(){
   if (!REEL) return;
-  const top = REEL.getBoundingClientRect().top, bar = $("#cbar"), bh = bar && !bar.hidden ? bar.offsetHeight : 0;
+  const top = REEL.getBoundingClientRect().top, bar = $("#cbar"), bh = bar && !bar.hidden ? bar.getBoundingClientRect().height : 0;
   const h = Math.max(240, window.innerHeight - Math.max(0, top) - bh - 4);
-  REEL.style.height = h + "px";
+  REEL.style.height = h + "px"; { const rh = REEL.getBoundingClientRect().height; if (rh > 0 && Math.abs(rh - h) > 2) REEL.style.height = (h * h / rh).toFixed(1) + "px"; }
 }
 const reelIdx = () => REEL ? Math.round(REEL.scrollTop / Math.max(1, REEL.clientHeight)) : 0;
 function reelSync(){
@@ -8050,7 +8308,7 @@ Object.assign(UI.id, {
  cvStart:"💬 Mulai percakapan", cvSugg:"Mulai percakapan", cvTheir:"Dia menjawab (biarkan dia memilih, atau dengarkan):", cvMine:"Langkah Anda berikutnya:", cvDone:"Kebutuhan Anda sepertinya sudah terpenuhi.",
  cvListen:"🎤 Dengarkan", cvWrite:"✍️ Minta tulis", cvPolite:"🙏 Kalimat sopan", cvHotel:"🏨 Alamat saya", cvType:"Ketik maksud Anda…", cvEnd:"Selesai", cvTurns:"Sudah {n} kali tanya jawab. Bila belum ketemu, tidak apa-apa berterima kasih lalu tanya orang lain.",
  cvLang:"Bahasa lawan bicara", cvDetect:"🔍 Kenali bahasanya dari tulisan", cvEn:"(dipakai bahasa Inggris — kalimat bahasa ini belum lengkap)",
- lsOn:"🎤 Mendengarkan… minta dia bicara pelan ke HP", lsNoRec:"🔒 Suara tidak direkam atau disimpan — hanya diubah jadi tulisan.", lsNone:"Belum terdengar jelas. Coba lagi, atau minta dia menulis.", lsNoSR:"Fitur dengar belum tersedia di HP/peramban ini. Pasang pengenal suara di Pengaturan → Paket bahasa & suara, atau minta dia menulis.",
+ lsnOn:"🎤 Mendengarkan… minta dia bicara pelan ke HP", lsNoRec:"🔒 Suara tidak direkam atau disimpan — hanya diubah jadi tulisan.", lsNone:"Belum terdengar jelas. Coba lagi, atau minta dia menulis.", lsNoSR:"Fitur dengar belum tersedia di HP/peramban ini. Pasang pengenal suara di Pengaturan → Paket bahasa & suara, atau minta dia menulis.",
  lsPerm:"Izinkan mikrofon dulu, lalu tekan 🎤 lagi.", lsGist:"Intinya", lsFull:"Terjemahan lengkap", lsOrig:"Yang ia ucapkan", lsConfirm:"✔️ Pastikan maksudnya", lsUse:"Pakai sebagai jawabannya", lsTryLang:"Coba dengar dalam:", lsNoTr:"(terjemahan lengkap butuh paket bahasa — lihat Pengaturan)",
  htT:"🏨 Alamat penginapan saya", htEmpty:"Belum diisi. Tulis nama & alamat hotel (sebaiknya salin dari bukti pemesanan dalam huruf setempat).", htSave:"💾 Simpan", htGo:"Saya ingin ke alamat ini", htMap:"🗺️ Buka di peta",
  plT:"🙏 Kalimat sopan", pkT:"Paket bahasa & suara", pkD:"Unduh penerjemah tanpa internet, cek suara pembaca & pengenal suara",
@@ -8074,7 +8332,7 @@ Object.assign(UI.en, {
  cvStart:"💬 Start a conversation", cvSugg:"Start a conversation", cvTheir:"They answer (let them choose, or listen):", cvMine:"Your next step:", cvDone:"Your need seems to be met.",
  cvListen:"🎤 Listen", cvWrite:"✍️ Ask to write", cvPolite:"🙏 Polite phrases", cvHotel:"🏨 My address", cvType:"Type what you mean…", cvEnd:"Done", cvTurns:"{n} exchanges so far. If it's not working, it's fine to thank them and ask someone else.",
  cvLang:"Their language", cvDetect:"🔍 Detect their language from writing", cvEn:"(using English — this language's phrases are not complete yet)",
- lsOn:"🎤 Listening… ask them to speak slowly into the phone", lsNoRec:"🔒 Voice is not recorded or stored — only turned into text.", lsNone:"Not heard clearly yet. Try again, or ask them to write.", lsNoSR:"Listening isn't available on this phone/browser yet. Install speech recognition in Settings → Language & voice packs, or ask them to write.",
+ lsnOn:"🎤 Listening… ask them to speak slowly into the phone", lsNoRec:"🔒 Voice is not recorded or stored — only turned into text.", lsNone:"Not heard clearly yet. Try again, or ask them to write.", lsNoSR:"Listening isn't available on this phone/browser yet. Install speech recognition in Settings → Language & voice packs, or ask them to write.",
  lsPerm:"Allow the microphone first, then tap 🎤 again.", lsGist:"Gist", lsFull:"Full translation", lsOrig:"What they said", lsConfirm:"✔️ Confirm what they mean", lsUse:"Use as their answer", lsTryLang:"Try listening in:", lsNoTr:"(full translation needs a language pack — see Settings)",
  htT:"🏨 My accommodation address", htEmpty:"Not filled yet. Write the hotel name & address (ideally copied from your booking in local script).", htSave:"💾 Save", htGo:"I want to go to this address", htMap:"🗺️ Open in maps",
  plT:"🙏 Polite phrases", pkT:"Language & voice packs", pkD:"Download offline translator, check read-aloud voice & speech recognition",
@@ -8290,7 +8548,7 @@ function heardMatch(t, keys){
 }
 async function cvListen(){
   if (!CV) return;
-  const live = $("#cvlive"); if (live) live.innerHTML = `<div class="lsbox"><b>${T("lsOn")}</b><div class="small">${T("lsNoRec")}</div><div class="small" lang="${cvL()}">${cvL() === "ja" ? "この会話は録音されません。" : "This conversation is not recorded."}</div><button class="chip" data-act="lsstop">⏹️</button></div>`;
+  const live = $("#cvlive"); if (live) live.innerHTML = `<div class="lsbox"><b>${T("lsnOn")}</b><div class="small">${T("lsNoRec")}</div><div class="small" lang="${cvL()}">${cvL() === "ja" ? "この会話は録音されません。" : "This conversation is not recorded."}</div><button class="chip" data-act="lsstop">⏹️</button></div>`;
   const g = $("#cvlog"); if (g) g.scrollTop = g.scrollHeight;
   const lang = cvL() === "ja" ? "ja" : (tl === "en" || !CVLANG_OK() ? "en" : tl);
   const r = await listen(CV.listenAs || lang);
@@ -8453,6 +8711,672 @@ document.addEventListener("click", e => {
 }, true);
 document.addEventListener("submit", e => { if (e.target.dataset && e.target.dataset.cvform){ e.preventDefault(); const t = ($("#cvtx").value || "").trim(); if (!t || !CV) return; $("#cvtx").value = "";
   trP(t, trSrc(), cvL() === "ja" ? "ja" : (CVLANG_OK() ? tl : "en")).then(out => { if (!CV) return; if (out) cvMine({ja:out, en:out, ro:"", id:t, a:["yes", "no", "dk", "there"]}); else { cvClose(); sayFree(t); } }); } });
+
+
+/* ===================== v46 · TAHAP C: TAMPILAN, HEMAT, AKUN, KARTU, POSISI, JADWAL =====================
+   Tema gelap & ukuran huruf · hemat baterai/kuota · penyimpanan · ID khusus @nama + cadangan bersandi + tautkan HP lain ·
+   kontak terdekat (2) & golongan darah · kartu peserta + kartu darurat (PDF) · posisi anggota dengan foto & latar peta ·
+   pengumuman terjadwal · buka di web ↔ buka di aplikasi · tata letak layar lebar. */
+Object.assign(UI.id, {
+ sLook:"Tampilan", sLookD:"Tema gelap, ukuran huruf",
+ lkTheme:"Tema", lkLight:"☀️ Terang", lkDark:"🌙 Gelap", lkAuto:"🌓 Ikuti HP", lkSize:"Ukuran huruf", lkS1:"Biasa", lkS2:"Besar", lkS3:"Lebih besar", lkS4:"Sangat besar",
+ lkSample:"Contoh tulisan: Permisi, stasiun terdekat di mana?",
+ sHemat:"Hemat baterai & kuota", sHematD:"Kurangi pemakaian baterai dan data internet",
+ hmBat:"🔋 Hemat baterai", hmBatD:"Pencarian HP sekitar lebih jarang, lokasi dikirim tiap 5 menit (biasanya 2 menit), gerakan layar dikurangi.",
+ hmData:"📶 Hemat kuota", hmDataD:"Latar peta di Posisi anggota tidak dimuat.",
+ sPy:"Penyimpanan", sPyD:"Lihat dan bersihkan isi yang memenuhi HP",
+ pyTotal:"Terpakai aplikasi ini", pyChat:"Riwayat obrolan", pyFiles:"Berkas diterima (foto, video, dokumen)", pyLog:"Catatan percakapan", pyOther:"Grup, kontak, kartu, pengaturan",
+ pyMedia:"🧹 Buang foto & pesan suara lama di obrolan (tulisan tetap)", pyFilesDel:"🗑️ Hapus berkas yang sudah diterima", pyLogDel:"🗑️ Hapus catatan percakapan",
+ pySure:"Yakin? Ini tidak bisa dibatalkan. Tekan sekali lagi untuk menghapus.", pyDone:"✓ Sudah dibersihkan", pyKeep:"Grup, kontak, kartu identitas, dan pengaturan tidak ikut terhapus.", pyCount:"menghitung…",
+ sAcct:"Akun & perangkat", sAcctD:"ID khusus @nama, cadangan bersandi, tautkan HP lain",
+ acHandle:"ID khusus (mudah diingat)", acHandleTip:"Orang bisa menambahkan Anda dengan mengetik @nama ini. 3–20 karakter: huruf kecil, angka, titik atau garis bawah, diawali huruf.",
+ acCheck:"Cek & pakai", acTaken:"@{h} sudah dipakai orang lain. Coba nama lain.", acBad:"Belum sesuai: 3–20 karakter, huruf kecil/angka/titik/garis bawah, diawali huruf.",
+ acOk:"✓ ID khusus Anda: @{h}", acNet:"Perlu internet untuk ini. Coba lagi saat tersambung.", acFree:"Lepas ID khusus", acFreed:"ID khusus dilepas.", acBusy:"Memeriksa…",
+ acBk:"Cadangan bersandi", acBkTip:"Identitas, grup, kontak, dan kartu dikunci dengan sandi Anda di HP ini sebelum dikirim. Server tidak bisa membukanya. Bila HP hilang, pulihkan di HP baru dengan @ID khusus + sandi.",
+ acPw:"Sandi cadangan (minimal 8 karakter)", acPw2:"Ulangi sandi", acPwMis:"Kedua sandi tidak sama.", acPwShort:"Sandi minimal 8 karakter.", acBkGo:"☁️ Simpan cadangan sekarang",
+ acBkOk:"✓ Cadangan tersimpan", acBkNeedH:"Buat ID khusus dulu (di atas), karena cadangan disimpan atas nama ID khusus.", acBkLast:"Cadangan terakhir: {t}", acBkForget:"Sandi tidak bisa dipulihkan siapa pun. Catat di tempat aman.",
+ acBkBig:"Isi terlalu besar. Foto dan riwayat obrolan tidak ikut dicadangkan; coba hapus beberapa foto anggota lalu ulangi.",
+ acRs:"Pulihkan dari cadangan", acRsTip:"Untuk HP baru atau setelah memasang ulang: isi @ID khusus dan sandinya.", acRsGo:"Pulihkan", acRsBad:"@ID atau sandi salah, atau cadangannya tidak ada.",
+ acRsSure:"Isi aplikasi di HP ini akan diganti dengan cadangan @{h}. Lanjutkan?", acRsOk:"✓ Berhasil dipulihkan. Aplikasi dimuat ulang…", acYes:"Ya, ganti", acNo:"Batal",
+ acDev:"Tautkan HP lain", acDevTip:"Pakai akun yang sama di HP atau tablet lain. Di HP lain tekan «Pindai QR dari HP lama», arahkan ke kode di layar ini, lalu ketik kode 6 angka.",
+ acDevGo:"📱 Tampilkan QR penautan", acDevScan:"📷 Pindai QR dari HP lama", acDevCode:"Kode penautan", acDevWarn:"Lakukan di tempat yang tidak terlihat orang lain. Siapa pun yang memindai QR ini dan tahu kodenya bisa masuk sebagai Anda.",
+ acDevAsk:"Ketik kode 6 angka yang tampil di HP lama:", acDevBad:"Kode salah. Periksa lagi angka di HP lama.", acDevSure:"HP ini akan memakai akun «{n}». Isi aplikasi di HP ini diganti. Lanjutkan?",
+ acDevNote:"Pesan baru masuk ke kedua HP. Riwayat obrolan lama tidak ikut pindah.", acDevParts:"Kode berganti otomatis ({n} bagian). Biarkan kamera HP lain mengarah ke layar sampai selesai.",
+ acRec:"Kontak pemulihan", acRecTip:"Email disimpan di HP ini dan ikut dalam cadangan bersandi, supaya mudah diingat saat memulihkan. Verifikasi lewat email/SMS belum tersedia.", acMail:"Email",
+ btPub:"Tampilkan golongan darah di profil untuk kontak", btPubTip:"Biasanya disembunyikan. Di kartu darurat selalu tampil.",
+ emT:"Kontak terdekat (maks. 2)", emRel:"Hubungan (mis. istri, ayah, teman)", emName2:"Nama kontak terdekat ke-2", emPhone2:"Nomor HP kontak ke-2", emPick:"Pilih dari kontak TalkItNow…", emPhoneBk:"📇 Ambil dari kontak HP", emPhoneTip:"Mulai ketik nama di kolom nama, lalu pilih dari daftar.",
+ rdBg:"Latar:", rdNone:"Polos", rdMap:"Peta", rdSat:"Satelit", rdTip:"Latar peta hanya dimuat saat ada internet dan Hemat kuota mati. Penyedia peta dapat mengetahui perkiraan area yang ditampilkan.",
+ scT:"⏰ Pengumuman terjadwal", scTip:"Muncul di HP semua anggota tepat pada jamnya, walau tanpa internet (selama aplikasi terbuka atau siaga).", scAdd:"＋ Tambah jadwal",
+ scText:"Isi pengumuman", scTextPh:"Mis. Kumpul di lobi hotel, bawa paspor", scWhen:"Tanggal & jam", scDaily:"Ulangi setiap hari", scSave:"Simpan & kirim ke anggota", scNone:"Belum ada jadwal.",
+ scSent:"✓ Jadwal disimpan dan dikirim ke anggota", scNow:"📣 Pengumuman grup", scOk:"Mengerti", scNeed:"Isi pengumuman dan jamnya dulu.", scPast:"Jam itu sudah lewat. Pilih jam yang akan datang.", scDailyL:"setiap hari", scEdit:"✏️ Atur jadwal",
+ kpT:"🎫 Kartu peserta & darurat (PDF)", kpTip:"Dua halaman: kartu peserta (foto, grup, ketua, kode QR) dan kartu darurat dalam bahasa setempat. Bisa dicetak atau dikirim ke aplikasi lain.",
+ kpMake:"🎫 Buat kartu PDF", kpBusy:"Menyusun kartu…", kpTitle:"KARTU PESERTA", kpGrp:"Grup", kpLead:"Ketua", kpRole:"Peran", kpBlood:"Golongan darah", kpEm:"Kontak terdekat", kpStay:"Menginap", kpAll:"Alergi",
+ kpQme:"Profil saya", kpQwa:"WhatsApp ketua", kpQapp:"Unduh aplikasi", kpQgrp:"Gabung grup", kpNoGrp:"Belum ikut grup", kpShare:"📤 Kirim ke aplikasi lain", kpSave:"💾 Simpan PDF",
+ kpSaved:"✓ PDF tersimpan di folder Unduhan/TalkItNow", kpWa:"Halo, saya {n} dari grup {g}.", kpFail:"Kartu gagal dibuat. Coba lagi.", kpScan:"Pindai dengan kamera HP",
+ lkWeb:"🌐 Buka di web", lkWebTip:"Membuka TalkItNow di peramban, mis. untuk layar komputer.", lkApp:"📲 Buka di aplikasi", lkAppTip:"Belum punya aplikasinya? Anda akan diarahkan ke halaman unduh.",
+ sdHome:"🏠 Beranda", sdSet:"⚙️ Pengaturan"
+});
+Object.assign(UI.en, {
+ sLook:"Display", sLookD:"Dark theme, text size",
+ lkTheme:"Theme", lkLight:"☀️ Light", lkDark:"🌙 Dark", lkAuto:"🌓 Follow phone", lkSize:"Text size", lkS1:"Normal", lkS2:"Large", lkS3:"Larger", lkS4:"Largest",
+ lkSample:"Sample text: Excuse me, where is the nearest station?",
+ sHemat:"Battery & data saver", sHematD:"Use less battery and mobile data",
+ hmBat:"🔋 Battery saver", hmBatD:"Searches for nearby phones less often, sends location every 5 minutes (normally 2), fewer animations.",
+ hmData:"📶 Data saver", hmDataD:"The map background in Member positions is not loaded.",
+ sPy:"Storage", sPyD:"See and clean what fills your phone",
+ pyTotal:"Used by this app", pyChat:"Chat history", pyFiles:"Received files (photos, videos, documents)", pyLog:"Conversation log", pyOther:"Groups, contacts, cards, settings",
+ pyMedia:"🧹 Remove old photos & voice messages in chats (text stays)", pyFilesDel:"🗑️ Delete received files", pyLogDel:"🗑️ Delete conversation log",
+ pySure:"Sure? This cannot be undone. Tap again to delete.", pyDone:"✓ Cleaned", pyKeep:"Groups, contacts, ID card and settings are kept.", pyCount:"counting…",
+ sAcct:"Account & devices", sAcctD:"Custom @name, encrypted backup, link another phone",
+ acHandle:"Custom ID (easy to remember)", acHandleTip:"People can add you by typing this @name. 3–20 characters: lowercase letters, digits, dot or underscore, starting with a letter.",
+ acCheck:"Check & use", acTaken:"@{h} is taken. Try another name.", acBad:"Not valid: 3–20 lowercase letters/digits/dot/underscore, starting with a letter.",
+ acOk:"✓ Your custom ID: @{h}", acNet:"This needs internet. Try again when connected.", acFree:"Release custom ID", acFreed:"Custom ID released.", acBusy:"Checking…",
+ acBk:"Encrypted backup", acBkTip:"Your identity, groups, contacts and cards are locked with your password on this phone before sending. The server cannot open them. If you lose the phone, restore on a new one with @ID + password.",
+ acPw:"Backup password (at least 8 characters)", acPw2:"Repeat password", acPwMis:"The passwords differ.", acPwShort:"Password needs at least 8 characters.", acBkGo:"☁️ Back up now",
+ acBkOk:"✓ Backup saved", acBkNeedH:"Create a custom ID first (above); the backup is stored under it.", acBkLast:"Last backup: {t}", acBkForget:"Nobody can recover the password. Keep it somewhere safe.",
+ acBkBig:"Too large. Photos and chat history are not backed up; remove some member photos and try again.",
+ acRs:"Restore from backup", acRsTip:"For a new phone or after reinstalling: enter the @ID and its password.", acRsGo:"Restore", acRsBad:"Wrong @ID or password, or no backup exists.",
+ acRsSure:"The app content on this phone will be replaced with the backup of @{h}. Continue?", acRsOk:"✓ Restored. Reloading…", acYes:"Yes, replace", acNo:"Cancel",
+ acDev:"Link another phone", acDevTip:"Use the same account on another phone or tablet. On the other phone tap «Scan QR from old phone», point it at the code on this screen, then type the 6-digit code.",
+ acDevGo:"📱 Show linking QR", acDevScan:"📷 Scan QR from old phone", acDevCode:"Linking code", acDevWarn:"Do this where nobody can see. Anyone who scans this QR and knows the code can sign in as you.",
+ acDevAsk:"Type the 6-digit code shown on the old phone:", acDevBad:"Wrong code. Check the digits on the old phone.", acDevSure:"This phone will use the account «{n}». The app content here is replaced. Continue?",
+ acDevNote:"New messages reach both phones. Old chat history does not move.", acDevParts:"The code changes automatically ({n} parts). Keep the other phone's camera on the screen until it finishes.",
+ acRec:"Recovery contact", acRecTip:"Your email is kept on this phone and inside the encrypted backup, as a reminder when restoring. Email/SMS verification is not available yet.", acMail:"Email",
+ btPub:"Show my blood type to contacts in my profile", btPubTip:"Hidden by default. Always shown on the emergency card.",
+ emT:"Closest contacts (max. 2)", emRel:"Relationship (e.g. wife, father, friend)", emName2:"2nd closest contact name", emPhone2:"2nd contact phone", emPick:"Pick from TalkItNow contacts…", emPhoneBk:"📇 Take from phone contacts", emPhoneTip:"Start typing a name in the name field, then pick from the list.",
+ rdBg:"Background:", rdNone:"Plain", rdMap:"Map", rdSat:"Satellite", rdTip:"The map loads only with internet and Data saver off. The map provider can learn the approximate area shown.",
+ scT:"⏰ Scheduled announcements", scTip:"Shown on every member's phone at the set time, even without internet (while the app is open or on standby).", scAdd:"＋ Add schedule",
+ scText:"Announcement", scTextPh:"E.g. Meet at the hotel lobby, bring passports", scWhen:"Date & time", scDaily:"Repeat every day", scSave:"Save & send to members", scNone:"No schedules yet.",
+ scSent:"✓ Schedule saved and sent to members", scNow:"📣 Group announcement", scOk:"Got it", scNeed:"Fill in the announcement and the time first.", scPast:"That time has passed. Pick a future time.", scDailyL:"every day", scEdit:"✏️ Manage schedules",
+ kpT:"🎫 Participant & emergency card (PDF)", kpTip:"Two pages: participant card (photo, group, leader, QR codes) and an emergency card in the local language. Print it or send it to other apps.",
+ kpMake:"🎫 Make PDF card", kpBusy:"Preparing the card…", kpTitle:"PARTICIPANT CARD", kpGrp:"Group", kpLead:"Leader", kpRole:"Role", kpBlood:"Blood type", kpEm:"Closest contacts", kpStay:"Staying at", kpAll:"Allergies",
+ kpQme:"My profile", kpQwa:"Leader's WhatsApp", kpQapp:"Get the app", kpQgrp:"Join group", kpNoGrp:"Not in a group yet", kpShare:"📤 Send to another app", kpSave:"💾 Save PDF",
+ kpSaved:"✓ PDF saved in Downloads/TalkItNow", kpWa:"Hello, I am {n} from group {g}.", kpFail:"Could not make the card. Try again.", kpScan:"Scan with a phone camera",
+ lkWeb:"🌐 Open on the web", lkWebTip:"Opens TalkItNow in a browser, e.g. for a computer screen.", lkApp:"📲 Open in the app", lkAppTip:"No app yet? You will be taken to the download page.",
+ sdHome:"🏠 Home", sdSet:"⚙️ Settings"
+});
+Object.assign(UI.id, {ctIdPh:"ID pribadi (mis. k3x9a2b7) atau @nama"});
+Object.assign(UI.en, {ctIdPh:"Personal ID (e.g. k3x9a2b7) or @name"});
+
+/* ---------- Tampilan: tema & ukuran huruf ---------- */
+let LOOK = {th:"light", fz:1};
+try { Object.assign(LOOK, JSON.parse(localStorage.getItem("bt_look") || "{}")); } catch(e){}
+if (![1, 1.12, 1.25, 1.4].includes(+LOOK.fz)) LOOK.fz = 1;
+if (!["light", "dark", "auto"].includes(LOOK.th)) LOOK.th = "light";
+const lookSave = () => { try { localStorage.setItem("bt_look", JSON.stringify(LOOK)); } catch(e){} };
+const lookDark = () => LOOK.th === "dark" || (LOOK.th === "auto" && !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
+function lookApply(){
+  const R = document.documentElement, dk = lookDark();
+  R.classList.toggle("dark", dk);
+  R.classList.toggle("lowanim", !!RB.lowPow);
+  R.style.zoom = +LOOK.fz !== 1 ? String(LOOK.fz) : "";
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m){ if (!m.dataset.c) m.dataset.c = m.content; m.content = dk ? "#0f1719" : m.dataset.c; }
+  setTimeout(() => { try { window.dispatchEvent(new Event("resize")); } catch(e){} }, 60);
+}
+try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (LOOK.th === "auto") lookApply(); }); } catch(e){}
+lookApply();
+function lookHTML(){
+  const ch = (k, v, lab) => `<button class="chip${LOOK[k] == v ? " on" : ""}" data-act="lookset" data-k="${k}" data-v="${v}" aria-pressed="${LOOK[k] == v}">${lab}</button>`;
+  return `<h3>${T("lkTheme")}</h3><div class="lkrow">${ch("th", "light", T("lkLight"))}${ch("th", "dark", T("lkDark"))}${ch("th", "auto", T("lkAuto"))}</div>` +
+    `<h3>${T("lkSize")}</h3><div class="lkrow">${[[1, "lkS1"], [1.12, "lkS2"], [1.25, "lkS3"], [1.4, "lkS4"]].map(([v, k]) => ch("fz", v, T(k))).join("")}</div>` +
+    `<div class="tip lksample">${T("lkSample")}</div>`;
+}
+
+/* ---------- Hemat baterai & kuota ---------- */
+function hematHTML(){
+  const chk = (id, on, lab, d) => `<label class="setchk"><input type="checkbox" id="${id}" ${on ? "checked" : ""}> <span>${lab}<small class="sd">${d}</small></span></label>`;
+  return chk("hmbat", !!RB.lowPow, T("hmBat"), T("hmBatD")) + chk("hmdata", !!RB.dataSave, T("hmData"), T("hmDataD"));
+}
+(function(){ const o = lsTick; lsTick = function(force){ if (!force && RB.lowPow && Date.now() - lsLast < 300000) return; return o.apply(this, arguments); }; })();
+
+/* ---------- Penyimpanan ---------- */
+function pyLS(test){ let n = 0; try { for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && test(k)) n += (k.length + (localStorage.getItem(k) || "").length) * 2; } } catch(e){} return n; }
+const pyChatK = k => /^bt_(chat|dm)/.test(k), pyLogK = k => k === "bt_clog";
+let pyArm = "";
+function pyHTML(){
+  const row = (lab, id, n) => `<div class="pyrow"><span>${lab}</span><b id="${id}">${n == null ? T("pyCount") : fmtSize(n)}</b></div>`;
+  const btn = (act, lab) => `<button class="b sec wide${pyArm === act ? " warnb" : ""}" data-act="pyclean" data-k="${act}">${pyArm === act ? T("pySure") : lab}</button>`;
+  setTimeout(pyFill, 30);
+  return `<div class="pybox">${row(T("pyTotal"), "py_tot", null)}${row(T("pyChat"), "py_chat", pyLS(pyChatK))}${row(T("pyFiles"), "py_files", null)}${row(T("pyLog"), "py_log", pyLS(pyLogK))}${row(T("pyOther"), "py_oth", pyLS(k => /^bt_/.test(k) && !pyChatK(k) && !pyLogK(k)))}</div>` +
+    btn("media", T("pyMedia")) + btn("files", T("pyFilesDel")) + btn("log", T("pyLogDel")) + `<p class="small">${T("pyKeep")}</p>`;
+}
+async function pyFill(){
+  let fs = 0; try { const ks = await IDB.keys() || []; for (const k of ks){ const v = await IDB.get(k); if (v && v.b && v.b.size) fs += v.b.size; } } catch(e){}
+  const f = $("#py_files"); if (f) f.textContent = fmtSize(fs);
+  let tot = pyLS(k => /^bt_/.test(k)) + fs;
+  try { if (navigator.storage && navigator.storage.estimate){ const e = await navigator.storage.estimate(); if (e && e.usage > tot) tot = e.usage; } } catch(e){}
+  const t = $("#py_tot"); if (t) t.textContent = fmtSize(tot);
+}
+async function pyClean(k){
+  if (k === "media"){
+    const strip = a => { let ch = 0; (a || []).forEach(x => { if (MEDIA_T.includes(x.t) && x.d){ x.d = ""; ch = 1; } }); return ch; };
+    try { for (let i = localStorage.length - 1; i >= 0; i--){ const key = localStorage.key(i); if (!key || !pyChatK(key)) continue; const a = JSON.parse(localStorage.getItem(key) || "[]"); if (Array.isArray(a) && strip(a)) localStorage.setItem(key, JSON.stringify(a)); } } catch(e){}
+    strip(CH); strip(DMS);
+  } else if (k === "files"){ const ks = await IDB.keys() || []; for (const x of ks) await IDB.del(x); }
+  else if (k === "log"){ try { localStorage.removeItem("bt_clog"); } catch(e){} try { if (typeof LOGC !== "undefined" && Array.isArray(LOGC)) LOGC.length = 0; } catch(e){} }
+  toast(T("pyDone"));
+}
+
+/* ---------- Akun: ID khusus @nama, cadangan bersandi, tautkan HP lain ---------- */
+const NM_RE = /^[a-z][a-z0-9._]{2,19}$/;
+let acMsg = "", acBusy = false;
+async function dirPost(path, body){
+  const r = await fetch(SITE + "/dir/" + path, {method:"POST", body:JSON.stringify(body)});
+  let j = {}; try { j = await r.json(); } catch(e){}
+  return {ok:r.ok, st:r.status, j};
+}
+function nmSec(){ if (!RB.nmSec){ RB.nmSec = b64u(crypto.getRandomValues(new Uint8Array(24))); saveRB(); } return RB.nmSec; }
+async function nmClaim(h){
+  h = String(h || "").trim().toLowerCase().replace(/^@/, "");
+  if (!NM_RE.test(h)){ acMsg = T("acBad"); return false; }
+  if (!navigator.onLine){ acMsg = T("acNet"); return false; }
+  await dmKeys();
+  try {
+    if (RB.nm && RB.nm !== h) await dirPost("nama/lepas", {h:RB.nm, s:nmSec()});
+    const r = await dirPost("nama/pakai", {h, pid:RB.me.id, n:RB.me.name || "", pk:RB.me.dk.pub, s:nmSec()});
+    if (r.st === 409){ acMsg = T("acTaken").replace("{h}", h); return false; }
+    if (!r.ok){ acMsg = T("acNet"); return false; }
+    if (RB.nm !== h) RB.bkT = 0;
+    RB.nm = h; saveRB(); acMsg = T("acOk").replace("{h}", h); return true;
+  } catch(e){ acMsg = T("acNet"); return false; }
+}
+async function nmFree(){
+  if (!RB.nm) return;
+  try { const r = await dirPost("nama/lepas", {h:RB.nm, s:nmSec()}); if (!r.ok){ acMsg = T("acNet"); return; } } catch(e){ acMsg = T("acNet"); return; }
+  RB.nm = ""; saveRB(); acMsg = T("acFreed");
+}
+async function nmFind(h){
+  h = String(h || "").trim().toLowerCase().replace(/^@/, "");
+  if (!NM_RE.test(h)) return null;
+  try { const r = await dirPost("nama/cari", {h}); return r.ok && r.j && r.j.pid ? r.j : null; } catch(e){ return null; }
+}
+/* paket isi aplikasi untuk cadangan / HP tertaut — foto besar & riwayat obrolan tidak ikut */
+const BUNDLE_KEYS = ["bt_id", "bt_ros", "bt_look", "bt_my", "bt_tl", "bt_lang", "bt_loc", "bt_home", "bt_auto", "bt_natname", "bt_sts"];
+function bundleMake(maxStr){
+  const cut = (k, v) => typeof v === "string" && v.length > maxStr ? undefined : v;
+  const o = {v:1, ts:Date.now(), rb:JSON.parse(JSON.stringify(RB, cut)), ls:{}};
+  if (RB.me && RB.me.av && RB.me.av.length <= 30000 && maxStr >= 30000) o.rb.me.av = RB.me.av;
+  BUNDLE_KEYS.forEach(k => { try { const v = localStorage.getItem(k); if (v != null) o.ls[k] = k === "bt_id" ? JSON.stringify(JSON.parse(v), cut) : v; } catch(e){} });
+  return o;
+}
+function bundleApply(o){
+  if (!o || !o.rb || !o.rb.me || !o.rb.me.id) return false;
+  try {
+    localStorage.setItem("bt_rb", JSON.stringify(o.rb));
+    Object.keys(o.ls || {}).forEach(k => { if (BUNDLE_KEYS.includes(k)) localStorage.setItem(k, o.ls[k]); });
+    localStorage.setItem("bt_onb", "1");
+    return true;
+  } catch(e){ return false; }
+}
+async function pwKey(pw, salt, iter){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2", salt, iterations:iter, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["encrypt", "decrypt"]);
+}
+async function sealObj(obj, pw, iter){
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), key = await pwKey(pw, salt, iter);
+  let raw = new TextEncoder().encode(JSON.stringify(obj));
+  if (window.CompressionStream){ try { raw = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()); } catch(e){} }
+  const c = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, raw));
+  return {s:b64u(salt), iv:b64u(iv), c:b64u(c), z:window.CompressionStream ? 1 : 0, it:iter};
+}
+async function openObj(box, pw){
+  const key = await pwKey(pw, ub64u(box.s), box.it || 200000);
+  let raw = new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM", iv:ub64u(box.iv)}, key, ub64u(box.c)));
+  if (box.z) raw = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+  return JSON.parse(new TextDecoder().decode(raw));
+}
+async function bkSave(){
+  const p1 = ($("#acpw") || {}).value || "", p2 = ($("#acpw2") || {}).value || "";
+  if (!RB.nm){ acMsg = T("acBkNeedH"); return; }
+  if (p1.length < 8){ acMsg = T("acPwShort"); return; }
+  if (p1 !== p2){ acMsg = T("acPwMis"); return; }
+  if (!navigator.onLine){ acMsg = T("acNet"); return; }
+  const box = await sealObj(bundleMake(30000), p1, 310000), body = {h:RB.nm, s:nmSec(), c:JSON.stringify(box)};
+  if (body.c.length > 190000){ acMsg = T("acBkBig"); return; }
+  try { const r = await dirPost("cadangan/simpan", body); if (!r.ok){ acMsg = T("acNet"); return; } } catch(e){ acMsg = T("acNet"); return; }
+  RB.bkT = Date.now(); saveRB(); acMsg = T("acBkOk");
+}
+async function bkRestore(){
+  const h = String(($("#acrh") || {}).value || "").trim().toLowerCase().replace(/^@/, ""), pw = ($("#acrp") || {}).value || "";
+  if (!NM_RE.test(h) || pw.length < 8){ acMsg = T("acRsBad"); return; }
+  if (!navigator.onLine){ acMsg = T("acNet"); return; }
+  let o = null;
+  try { const r = await dirPost("cadangan/ambil", {h}); if (r.ok && r.j && r.j.c) o = await openObj(JSON.parse(r.j.c), pw); } catch(e){ o = null; }
+  if (!o){ acMsg = T("acRsBad"); return; }
+  acConfirm(T("acRsSure").replace("{h}", esc(h)), () => { if (bundleApply(o)){ toast(T("acRsOk")); setTimeout(() => location.reload(), 900); } else toast(T("kpFail")); });
+}
+function acConfirm(msg, yes){
+  ACYES = yes;
+  ovPlain(`<h2>⚠️</h2><p>${msg}</p><button class="b wide" data-act="acyes">${T("acYes")}</button><button class="b sec wide" data-act="acno">${T("acNo")}</button>`);
+}
+let ACYES = null, DEVBOX = null;
+async function devShow(){
+  const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+  const box = await sealObj(bundleMake(3000), code, 200000), parts = await packQR(Object.assign({t:"dev", n:RB.me.name || ""}, box));
+  ovPlain(`<h2>${T("acDev")}</h2><div class="qrbox"><canvas id="qrcv"></canvas><div id="qrpg" class="small"></div></div>` +
+    `<p class="devcode" aria-label="${T("acDevCode")}">${T("acDevCode")}: <b>${code.slice(0, 3)} ${code.slice(3)}</b></p>` +
+    (parts.length > 1 ? `<p class="small">${T("acDevParts").replace("{n}", parts.length)}</p>` : "") + `<div class="tip warn">${T("acDevWarn")}</div><p class="small">${T("acDevNote")}</p>`);
+  let i = 0; const step = () => { const cv = $("#qrcv"); if (!cv){ clearInterval(qrTimer); return; } drawQR(cv, parts[i], "L"); const pg = $("#qrpg"); if (pg) pg.textContent = parts.length > 1 ? T("qrPart").replace("{i}", i + 1).replace("{n}", parts.length) : ""; i = (i + 1) % parts.length; };
+  clearInterval(qrTimer); step(); if (parts.length > 1) qrTimer = setInterval(step, 1400);
+}
+(function(){ const o = applyQR; applyQR = function(obj){
+  if (obj && obj.t === "dev" && obj.c){
+    DEVBOX = obj;
+    ovPlain(`<h2>${T("acDev")}</h2><label class="flab" for="devcode">${T("acDevAsk")}</label><input id="devcode" class="tin1 devin" inputmode="numeric" autocomplete="one-time-code" maxlength="7"><div id="devmsg" class="small" role="alert"></div><button class="b wide" data-act="devopen">${T("acRsGo")}</button>`);
+    setTimeout(() => { const x = $("#devcode"); if (x) x.focus(); }, 80);
+    return;
+  }
+  return o.apply(this, arguments);
+}; })();
+async function devOpen(){
+  const code = String(($("#devcode") || {}).value || "").replace(/\D/g, ""), m = $("#devmsg");
+  if (!DEVBOX || code.length !== 6){ if (m) m.textContent = T("acDevBad"); return; }
+  let o = null; try { o = await openObj(DEVBOX, code); } catch(e){ o = null; }
+  if (!o){ if (m) m.textContent = T("acDevBad"); return; }
+  acConfirm(T("acDevSure").replace("{n}", esc(((o.rb || {}).me || {}).name || DEVBOX.n || "")), () => { if (bundleApply(o)){ toast(T("acRsOk")); setTimeout(() => location.reload(), 900); } else toast(T("kpFail")); });
+}
+function acctHTML(){
+  const h = RB.nm || "", t = RB.bkT ? new Date(RB.bkT).toLocaleString() : "";
+  return (acMsg ? `<div class="tip" role="status">${esc(acMsg)}</div>` : "") +
+    `<h3>${T("acHandle")}</h3><p class="small">${T("acHandleTip")}</p>` +
+    (h ? `<p class="achandle">@${esc(h)} ✓</p><div class="gsrow"><input id="acnm" class="tin1" autocapitalize="none" autocomplete="off" spellcheck="false" value="${esc(h)}" aria-label="${T("acHandle")}"><button class="b" data-act="acnm">${T("acCheck")}</button></div><button class="b sec wide" data-act="acfree">${T("acFree")}</button>`
+       : `<div class="gsrow"><span class="acat">@</span><input id="acnm" class="tin1" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="nama.anda" aria-label="${T("acHandle")}"><button class="b" data-act="acnm">${acBusy ? T("acBusy") : T("acCheck")}</button></div>`) +
+    `<h3>${T("acBk")}</h3><p class="small">${T("acBkTip")}</p>` +
+    (h ? `<label class="flab" for="acpw">${T("acPw")}</label><input id="acpw" class="tin1" type="password" autocomplete="new-password"><label class="flab" for="acpw2">${T("acPw2")}</label><input id="acpw2" class="tin1" type="password" autocomplete="new-password">` +
+      `<button class="b wide" data-act="acbk">${T("acBkGo")}</button><p class="small">${t ? T("acBkLast").replace("{t}", esc(t)) + " · " : ""}${T("acBkForget")}</p>` : `<p class="small">${T("acBkNeedH")}</p>`) +
+    `<details class="steps"><summary>${T("acRs")}</summary><p class="small">${T("acRsTip")}</p><label class="flab" for="acrh">@ID</label><input id="acrh" class="tin1" autocapitalize="none" autocomplete="off" spellcheck="false">` +
+      `<label class="flab" for="acrp">${T("acPw")}</label><input id="acrp" class="tin1" type="password" autocomplete="current-password"><button class="b sec wide" data-act="acrs">${T("acRsGo")}</button></details>` +
+    `<h3>${T("acDev")}</h3><p class="small">${T("acDevTip")}</p><button class="b wide" data-act="acdev">${T("acDevGo")}</button><button class="b sec wide" data-act="qrscan">${T("acDevScan")}</button>` +
+    `<h3>${T("acRec")}</h3><p class="small">${T("acRecTip")}</p><label class="flab" for="acmail">${T("acMail")}</label><input id="acmail" class="tin1" type="email" inputmode="email" autocomplete="email" value="${esc(RB.me.mail || "")}">` +
+    xlinkHTML();
+}
+
+/* ---------- golongan darah untuk kontak & kontak terdekat (2) ---------- */
+function emText(){
+  const one = (n, r, p) => [n ? n + (r ? " (" + r + ")" : "") : "", p].filter(Boolean).join(" · ");
+  return [one(ID.em, ID.emR, ID.emP), one(ID.em2, ID.emR2, ID.emP2)].filter(Boolean).join(" ; ");
+}
+(function(){ const o = openIdEdit; openIdEdit = function(){
+  o.apply(this, arguments);
+  const ov = $("#ov"), sv = ov && ov.querySelector('[data-act="idsave"]'); if (!sv) return;
+  const f = (k, lab, t, ph) => `<label class="flab" for="id_${k}">${lab}</label><input id="id_${k}" class="tin1" ${t ? `type="${t}"` : ""} value="${esc(ID[k] || "")}" placeholder="${ph || ""}" ${k === "em" || k === "em2" ? 'list="emdl" autocomplete="off"' : ""}>`;
+  const cts = Object.keys(RB.ct || {}).filter(p => nameOfP(p));
+  const emIn = $("#id_em"); if (emIn){ emIn.setAttribute("list", "emdl"); emIn.setAttribute("autocomplete", "off"); }
+  const emP = $("#id_emP");
+  if (emP) emP.insertAdjacentHTML("afterend", f("emR", T("emRel")));
+  sv.insertAdjacentHTML("beforebegin", `<h3 class="emh">${T("emT")}</h3>` +
+    (cts.length ? `<select id="empick" class="tin1" aria-label="${T("emPick")}"><option value="">${T("emPick")}</option>${cts.map(p => `<option value="${esc(p)}">${esc(nameOfP(p))}</option>`).join("")}</select>` : "") +
+    f("em2", T("emName2")) + f("emP2", T("emPhone2"), "tel", "+62…") + f("emR2", T("emRel")) +
+    (TOOLS && TOOLS.contacts ? `<button class="b sec wide" data-act="emphbk">${T("emPhoneBk")}</button>` : "") + `<datalist id="emdl"></datalist>` +
+    `<label class="setchk"><input type="checkbox" id="btpub" ${RB.btPub ? "checked" : ""}> <span>${T("btPub")}<small class="sd">${T("btPubTip")}</small></span></label>`);
+  const h3 = ov.querySelector(".emh"), em = $("#id_em"), lab = em && em.previousElementSibling;
+  if (h3 && lab && lab.tagName === "LABEL") lab.parentNode.insertBefore(h3, lab);
+  const pick = $("#empick"); if (h3 && pick) h3.insertAdjacentElement("afterend", pick);
+}; })();
+let EMBK = [];
+function emBook(){
+  let raw = ""; try { raw = TOOLS.contacts(); } catch(e){}
+  if (raw === "perm"){ toast(T("phPerm")); return; }
+  try { EMBK = JSON.parse(raw || "[]"); } catch(e){ EMBK = []; }
+  const dl = $("#emdl"); if (!dl) return;
+  dl.innerHTML = EMBK.slice(0, 3000).map(c => `<option value="${esc((c.n || "") + " — " + ((c.p || [])[0] || ""))}"></option>`).join("");
+  toast(T("emPhoneTip"));
+}
+document.addEventListener("input", e => {
+  const id = e.target.id;
+  if (id === "id_em" || id === "id_em2"){
+    const v = e.target.value, i = v.lastIndexOf(" — ");
+    if (i > 0 && /[\d+]/.test(v.slice(i + 3))){ e.target.value = v.slice(0, i).trim(); const p = $(id === "id_em" ? "#id_emP" : "#id_emP2"); if (p) p.value = v.slice(i + 3).trim(); }
+  }
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "empick" && e.target.value){
+    const p = e.target.value, a = $("#id_em"), b = $("#id_em2"), tgt = a && !a.value.trim() ? a : b && !b.value.trim() ? b : a;
+    if (tgt) tgt.value = nameOfP(p); e.target.value = "";
+  }
+});
+document.addEventListener("click", e => {
+  const el = e.target.closest('[data-act="idsave"]'); if (!el) return;
+  ["emR", "em2", "emP2", "emR2"].forEach(k => { const x = $("#id_" + k); if (x) ID[k] = x.value.trim(); });
+  const bp = $("#btpub");
+  if (bp && !!bp.checked !== !!RB.btPub){ RB.btPub = bp.checked; saveRB(); setTimeout(() => Object.keys(RB.ct).forEach(p => { const c = RB.ct[p]; if (c.pk) profAnswer(p, c.pk); }), 400); }
+  else if (RB.btPub) setTimeout(() => Object.keys(RB.ct).forEach(p => { const c = RB.ct[p]; if (c.pk) profAnswer(p, c.pk); }), 400);
+}, true);
+(function(){ const o = openProfile; openProfile = function(pid){
+  o.apply(this, arguments);
+  const c = (RB.ct || {})[pid], pr = $("#ov .prof");
+  if (c && c.bt && pr && !pr.querySelector(".ctbt")) pr.insertAdjacentHTML("beforeend", `<p class="small ctbt">🩸 ${T("kpBlood")}: <b>${esc(c.bt)}</b></p>`);
+}; })();
+
+/* ---------- Posisi anggota: foto, nama, latar peta (pasif & bersyarat) ---------- */
+const TILE = {map:(z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`, sat:(z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`};
+const rdMode = () => RB.rdBg || "map";
+const rdBgOK = () => rdMode() !== "none" && navigator.onLine && !RB.dataSave;
+function rdTiles(lat, lon, sc){
+  const lr = lat * Math.PI / 180, mpp0 = 156543.03392 * Math.cos(lr);
+  let z = 18; while (z > 3 && 256 * mpp0 / Math.pow(2, z) * sc < 150) z--;
+  const n = Math.pow(2, z), xt = (lon + 180) / 360 * n, yt = (1 - Math.log(Math.tan(lr) + 1 / Math.cos(lr)) / Math.PI) / 2 * n;
+  const ts = 256 * mpp0 / n * sc, x0 = Math.floor(xt), y0 = Math.floor(yt), fx = xt - x0, fy = yt - y0, k = Math.ceil(150 / ts) + 1, u = TILE[rdMode()] || TILE.map;
+  let s = "";
+  for (let dx = -k; dx <= k; dx++) for (let dy = -k; dy <= k; dy++){
+    const x = 150 + (dx - fx) * ts, y = 150 + (dy - fy) * ts, ty = y0 + dy;
+    if (x >= 300 || y >= 300 || x + ts <= 0 || y + ts <= 0 || ty < 0 || ty >= n) continue;
+    s += `<image href="${u(z, ((x0 + dx) % n + n) % n, ty)}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(ts + .6).toFixed(1)}" height="${(ts + .6).toFixed(1)}" preserveAspectRatio="none"/>`;
+  }
+  return `<g class="rdtiles">${s}</g><rect width="300" height="300" class="rdveil ${rdMode()}"/>`;
+}
+drawRadar = function(){
+  const sv = document.getElementById("radar"), L = document.getElementById("radarl"); if (!sv || !L) return;
+  const ms = RB.m.filter(x => x.pid && x.loc).sort((a, b) => b.loc.t - a.loc.t);
+  if (!lastPos){ sv.innerHTML = `<text x="150" y="150" text-anchor="middle" font-size="14" class="rdwait">${T("posWaitMe")}</text>`; }
+  const rows = ms.map(x => { const db = lastPos ? distBear({lat:lastPos.latitude, lon:lastPos.longitude}, {lat:x.loc.lat, lon:x.loc.lon}) : null; return {x, d:db && db[0], b:db && db[1]}; });
+  L.innerHTML = "";
+  if (lastPos){
+    const far = Math.max(50, ...rows.map(r => r.d || 0)) * 1.08, R = 130, sc = R / far, bg = rdBgOK();
+    let s = `<defs><clipPath id="rdclip"><circle cx="0" cy="0" r="14"/></clipPath></defs>` + (bg ? rdTiles(lastPos.latitude, lastPos.longitude, sc) : "") +
+      `<circle cx="150" cy="150" r="${R}" class="rg"/><circle cx="150" cy="150" r="${R * 2 / 3}" class="rg"/><circle cx="150" cy="150" r="${R / 3}" class="rg"/>` +
+      `<text x="150" y="14" text-anchor="middle" class="rn">U</text>`;
+    rows.forEach(r => {
+      const a = (r.b - 90) * Math.PI / 180, px = 150 + Math.cos(a) * r.d * sc, py = 150 + Math.sin(a) * r.d * sc;
+      const lost = r.x.st === "lost", old = Date.now() - r.x.loc.t > 1800000, ph = r.x.av || r.x.photo || "", nm = String(r.x.name || "?").trim().split(/\s+/)[0].slice(0, 10);
+      s += `<g class="pin${lost ? " lost" : ""}${old ? " old" : ""}" transform="translate(${px.toFixed(1)} ${py.toFixed(1)})"><circle r="16"/>` +
+        (ph ? `<image href="${ph}" x="-14" y="-14" width="28" height="28" clip-path="url(#rdclip)" preserveAspectRatio="xMidYMid slice"/>` : `<text y="5" text-anchor="middle">${esc((r.x.name || "?").slice(0, 2).toUpperCase())}</text>`) +
+        `<text class="pnm" y="31" text-anchor="middle">${esc(nm)}</text></g>`;
+    });
+    s += `<g class="me"><circle cx="150" cy="150" r="10"/></g>` + (bg ? `<text x="296" y="296" text-anchor="end" class="rdattr">${rdMode() === "sat" ? "© Esri" : "© OpenStreetMap"}</text>` : "");
+    sv.innerHTML = s;
+    L.innerHTML = `<p class="small" style="text-align:center">${T("posNorth")} · ${T("posRadius").replace("{d}", fmtDist(far))} · ±${Math.round(lastPos.accuracy)} m</p>`;
+  }
+  L.innerHTML += rows.length ? rows.map(r => `<div class="posrow${r.x.st === "lost" ? " lost" : ""}"><div class="rdwho">${avTile(r.x.name, r.x.av || r.x.photo || "")}<div><b>${esc(r.x.name || T("unnamed"))}</b>${roleOf(r.x.pid) ? " " + roleOf(r.x.pid) : ""}${r.x.st === "lost" ? " 🔴" : ""}<div class="small">${r.d != null ? `<b>${fmtDist(r.d)}</b> · ${cardinal(r.b)} · ` : ""}${agoTxt(r.x.loc.t)} · ±${r.x.loc.acc || "?"} m</div></div></div>` +
+    `<div class="acts" style="margin:0">${isBoss(RB.me.id) && RB.grp.mon ? `<button class="chip" data-act="monopen" data-p="${r.x.pid}" aria-label="🛡️">🛡️</button>` : ""}<button class="chip" data-act="mgo" data-lat="${r.x.loc.lat}" data-lon="${r.x.loc.lon}" data-n="${esc(r.x.name || "")}" aria-label="🧭">🧭</button><a class="chip" href="${mapURL(r.x.loc.lat, r.x.loc.lon, r.x.name)}" target="_blank" rel="noopener" aria-label="🗺️">🗺️</a></div></div>`).join("")
+    : `<div class="tip">${T("posNone")}</div>`;
+};
+(function(){ const o = openRadar; openRadar = function(){
+  o.apply(this, arguments);
+  const w = $("#radarw"); if (!w) return;
+  const ch = (v, lab) => `<button class="chip${rdMode() === v ? " on" : ""}" data-act="rdbg" data-v="${v}" aria-pressed="${rdMode() === v}">${lab}</button>`;
+  w.insertAdjacentHTML("beforebegin", `<div class="rdbar"><span class="small">${T("rdBg")}</span>${ch("none", T("rdNone"))}${ch("map", T("rdMap"))}${ch("sat", T("rdSat"))}</div>`);
+  w.insertAdjacentHTML("afterend", `<p class="small rdtip">${T("rdTip")}</p>`);
+}; })();
+
+/* ---------- Pengumuman terjadwal: disimpan di tiap HP, muncul tepat waktu walau tanpa internet ---------- */
+const schClean = a => (Array.isArray(a) ? a : []).filter(x => x && typeof x.tx === "string" && x.tx.trim() && +x.at > 0).slice(0, 40)
+  .map(x => ({id:String(x.id || "").slice(0, 12) || Math.random().toString(36).slice(2, 10), tx:x.tx.trim().slice(0, 500), at:+x.at, d:x.d ? 1 : 0}));
+function schNext(x, now){
+  if (!x.d) return x.at;
+  const a = new Date(x.at), t = new Date(now); t.setHours(a.getHours(), a.getMinutes(), 0, 0);
+  if (t.getTime() < x.at) return x.at;
+  return t.getTime();
+}
+function schUpcoming(g){
+  const now = Date.now();
+  return schClean((g || {}).sch).map(x => { let n = schNext(x, now); if (x.d && n < now - 60000) n += 86400000; return Object.assign({}, x, {nx:n}); })
+    .filter(x => x.nx >= now - 60000).sort((a, b) => a.nx - b.nx);
+}
+const schFmt = x => { const d = new Date(x.nx || x.at); return (x.d ? T("scDailyL") + " " : d.toLocaleDateString(undefined, {weekday:"short", day:"numeric", month:"short"}) + " ") + hm(d.getTime()); };
+function schSectionHTML(){
+  const g = RB.grp; if (!g) return "";
+  const L = schUpcoming(g).slice(0, 6), boss = isBoss(RB.me.id);
+  if (!L.length && !boss) return "";
+  return `<details class="gsec"${L.length || boss ? " open" : ""}><summary>${T("scT")}</summary>` +
+    (L.length ? L.map(x => `<div class="schrow"><b>${schFmt(x)}</b><span>${esc(x.tx)}</span></div>`).join("") : `<p class="small">${T("scNone")}</p>`) +
+    (boss ? `<button class="lnk" data-act="schopen">${T("scEdit")}</button>` : "") + `</details>`;
+}
+(function(){ const o = groupHTML; groupHTML = function(){
+  const h = o.apply(this, arguments), s = schSectionHTML(); if (!s) return h;
+  const mk = `${T("gpAgenda")}</summary>`, i = h.indexOf(mk); if (i < 0) return h + s;
+  const j = h.indexOf("</details>", i); return j < 0 ? h + s : h.slice(0, j + 10) + s + h.slice(j + 10);
+}; })();
+const dtLocal = t => { const d = new Date(t - new Date(t).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
+function schOpen(){
+  const g = RB.grp; if (!g || !isBoss(RB.me.id)) return;
+  const L = schClean(g.sch).sort((a, b) => a.at - b.at), def = Math.ceil((Date.now() + 3600000) / 900000) * 900000;
+  ovPlain(`<h2>${T("scT")}</h2><p class="small">${T("scTip")}</p>` +
+    (L.length ? L.map(x => `<div class="schrow"><b>${schFmt(Object.assign({}, x, {nx:schNext(x, Date.now())}))}</b><span>${esc(x.tx)}</span><button class="chip" data-act="schdel" data-id="${esc(x.id)}" aria-label="🗑️">🗑️</button></div>`).join("") : `<p class="small">${T("scNone")}</p>`) +
+    `<h3>${T("scAdd")}</h3><label class="flab" for="schtx">${T("scText")}</label><textarea id="schtx" class="tin" maxlength="500" placeholder="${T("scTextPh")}"></textarea>` +
+    `<label class="flab" for="schat">${T("scWhen")}</label><input id="schat" class="tin1" type="datetime-local" value="${dtLocal(def)}">` +
+    `<label class="setchk"><input type="checkbox" id="schd"> <span>${T("scDaily")}</span></label><div id="schmsg" class="small" role="alert"></div>` +
+    `<button class="b wide" data-act="schsave">${T("scSave")}</button>`);
+}
+function schSend(){ const g = RB.grp; if (!g || !isBoss(RB.me.id)) return; try { meshSend("sch", schClean(g.sch), {_g:1}); } catch(e){} }
+function schSave(){
+  const g = RB.grp, tx = (($("#schtx") || {}).value || "").trim(), v = ($("#schat") || {}).value || "", d = !!(($("#schd") || {}).checked), m = $("#schmsg");
+  const at = v ? new Date(v).getTime() : 0;
+  if (!tx || !at){ if (m) m.textContent = T("scNeed"); return; }
+  if (!d && at < Date.now()){ if (m) m.textContent = T("scPast"); return; }
+  g.sch = schClean(g.sch).concat([{id:Math.random().toString(36).slice(2, 10), tx, at, d:d ? 1 : 0}]);
+  saveRB(); schSend(); toast(T("scSent")); schOpen();
+}
+function schIn(g, o){
+  if (!g || o.t !== "sch") return false;
+  if (o.f === RB.me.id) return true;
+  if (!(o.f === g.lid || (g.adm || []).includes(o.f))) return true;
+  g.sch = schClean(o.d); saveRB();
+  if (view === "group") render();
+  return true;
+}
+window.AGH = window.AGH || []; window.BGH = window.BGH || [];
+AGH.push(o => o.t === "sch" ? schIn(RB.grp, o) : false); BGH.push((g, o) => { if (o.t === "sch") schIn(g, o); });
+function schFire(g, x){
+  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch(e){}
+  try { beep(990, [0, .3]); } catch(e){}
+  try { MESH && MESH.notify(T("scNow") + (g.name ? " · " + g.name : ""), x.tx, true); } catch(e){}
+  let b = $("#schban");
+  if (!b){ document.body.insertAdjacentHTML("beforeend", `<div id="schban" role="alertdialog" aria-live="assertive"></div>`); b = $("#schban"); }
+  b.innerHTML = `<div class="schin"><b>${T("scNow")}${g.name ? " · " + esc(g.name) : ""}</b><p>${esc(x.tx).replace(/\n/g, "<br>")}</p><button class="b wide" data-act="schok">${T("scOk")}</button></div>`;
+  b.hidden = false;
+}
+function schTick(){
+  const now = Date.now(); RB.schF = RB.schF || {}; let ch = 0;
+  allGroups().forEach(g => schClean(g.sch).forEach(x => {
+    const due = schNext(x, now), key = g.gid + ":" + x.id, mark = x.d ? new Date(due).toDateString() : "1";
+    if (now >= due && now - due < 3 * 3600000 && RB.schF[key] !== mark){ RB.schF[key] = mark; ch = 1; schFire(g, x); }
+  }));
+  Object.keys(RB.schF).forEach(k => { const [gid, id] = k.split(":"), g = grpOf(gid); if (!g || !schClean(g.sch).some(x => x.id === id)){ delete RB.schF[k]; ch = 1; } });
+  if (ch) saveRB();
+}
+setInterval(schTick, 20000); setTimeout(schTick, 4000);
+setInterval(() => { if (RB.grp && isBoss(RB.me.id) && schClean(RB.grp.sch).length) schSend(); }, 900000);
+
+/* ---------- Kartu peserta + kartu darurat → PDF ---------- */
+function pdfFromJpegs(pages){
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const add = x => { const b = typeof x === "string" ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  const obj = (n, body) => { offs[n] = len; add(n + " 0 obj\n"); body.forEach(add); add("\nendobj\n"); };
+  add("%PDF-1.4\n"); add(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  const N = pages.length;
+  obj(1, ["<< /Type /Catalog /Pages 2 0 R >>"]);
+  obj(2, [`<< /Type /Pages /Kids [${pages.map((_, i) => (3 + i * 3) + " 0 R").join(" ")}] /Count ${N} >>`]);
+  pages.forEach((p, i) => {
+    const pn = 3 + i * 3, W = 297.64, H = +(W * p.h / p.w).toFixed(2), cs = `q ${W} 0 0 ${H} 0 0 cm /Im${i} Do Q`;
+    obj(pn, [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im${i} ${pn + 2} 0 R >> >> /Contents ${pn + 1} 0 R >>`]);
+    obj(pn + 1, [`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`]);
+    obj(pn + 2, [`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.data.length} >>\nstream\n`, p.data, "\nendstream"]);
+  });
+  const xo = len, n = 3 + N * 3;
+  let x = `xref\n0 ${n}\n0000000000 65535 f \n`; for (let k = 1; k < n; k++) x += String(offs[k]).padStart(10, "0") + " 00000 n \n";
+  add(x + `trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xo}\n%%EOF\n`);
+  return new Blob(parts, {type:"application/pdf"});
+}
+const cvJpeg = cv => { const u = cv.toDataURL("image/jpeg", .9); return {data:ub64u(u.split(",")[1].replace(/\+/g, "-").replace(/\//g, "_")), w:cv.width, h:cv.height, url:u}; };
+function qrCanvas(text){ const c = document.createElement("canvas"); drawQR(c, text, "M"); return c; }
+async function kpPaint(){
+  const W = 1240, P = 64, cv = document.createElement("canvas"); cv.width = W; cv.height = 2600;
+  const g = cv.getContext("2d"), F = "system-ui,-apple-system,'Noto Sans JP','Noto Sans','Segoe UI',sans-serif", G = RB.grp;
+  g.fillStyle = "#fff"; g.fillRect(0, 0, W, 2600);
+  g.fillStyle = "#1f6f78"; g.fillRect(0, 0, W, 190);
+  g.fillStyle = "#fff"; g.font = `800 60px ${F}`; g.fillText(T("kpTitle"), P, 96);
+  g.font = `600 34px ${F}`; g.fillText(G ? (G.name || "—") : T("kpNoGrp"), P, 150);
+  g.font = `700 30px ${F}`; g.textAlign = "right"; g.fillText("TalkItNow", W - P, 96); g.textAlign = "left";
+  let y = 240; const ph = 300, img = await loadImg(RB.me.av);
+  g.save(); g.beginPath(); g.arc(P + ph / 2, y + ph / 2, ph / 2, 0, Math.PI * 2); g.closePath(); g.clip();
+  if (img){ const s = Math.min(img.width, img.height); g.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, P, y, ph, ph); }
+  else { g.fillStyle = "#d7e7e6"; g.fillRect(P, y, ph, ph); g.fillStyle = "#1f6f78"; g.font = `800 140px ${F}`; g.textAlign = "center"; g.fillText((RB.me.name || ID.name || "?").trim().charAt(0).toUpperCase() || "?", P + ph / 2, y + ph / 2 + 50); g.textAlign = "left"; }
+  g.restore();
+  const tx = P + ph + 48, tw = W - tx - P;
+  g.fillStyle = "#17262b"; g.font = `800 58px ${F}`; let ty = y + 70;
+  wrapLines(g, ID.name || RB.me.name || "—", tw).slice(0, 2).forEach(l => { g.fillText(l, tx, ty); ty += 66; });
+  g.fillStyle = "#5b6b70"; g.font = `600 32px ${F}`;
+  const role = G ? (G.lid === RB.me.id ? T("pfLead") : (G.adm || []).includes(RB.me.id) ? T("pfDep") : T("pfMem")) : "";
+  if (role){ g.fillText(T("kpRole") + ": " + role, tx, ty + 10); ty += 50; }
+  g.fillText("ID: " + RB.me.id + (RB.nm ? "  ·  @" + RB.nm : ""), tx, ty + 10);
+  y += ph + 50;
+  const lead = G && G.lid !== RB.me.id ? (memOf(G.lid) || {}) : null;
+  const rows = [[T("kpGrp"), G ? G.name || "" : ""], [T("kpLead"), lead ? [lead.name, lead.phone].filter(Boolean).join(" · ") : ""], [T("kpBlood"), ID.blood || ""], [T("kpAll"), ID.all || ""], [T("kpEm"), emText()], [T("kpStay"), RB.me.stay || ""]];
+  rows.forEach(r => {
+    if (!r[1]) return;
+    g.fillStyle = "#5b6b70"; g.font = `600 30px ${F}`; g.fillText(r[0], P, y + 30); y += 42;
+    g.fillStyle = "#17262b"; g.font = `700 40px ${F}`;
+    String(r[1]).split(/\n| ; /).forEach(part => wrapLines(g, part, W - 2 * P).forEach(l => { g.fillText(l, P, y + 40); y += 52; }));
+    y += 18; g.fillStyle = "#e3ebeb"; g.fillRect(P, y, W - 2 * P, 2); y += 22;
+  });
+  const qs = [[profLink(), T("kpQme")]];
+  const wa = lead && phoneNorm(lead.phone); if (wa) qs.push([`https://wa.me/${wa}?text=${encodeURIComponent(T("kpWa").replace("{n}", RB.me.name || ID.name || "").replace("{g}", G.name || ""))}`, T("kpQwa")]);
+  if (G && isBoss(RB.me.id)) qs.push([joinLink(), T("kpQgrp")]);
+  qs.push([SITE, T("kpQapp")]);
+  const n = qs.length, gap = 28, qw = Math.min(300, Math.floor((W - 2 * P - gap * (n - 1)) / n));
+  y += 10;
+  qs.forEach((q, i) => {
+    const x = P + i * (qw + gap) + ((W - 2 * P) - (n * qw + (n - 1) * gap)) / 2;
+    g.drawImage(qrCanvas(q[0]), x, y, qw, qw);
+    g.fillStyle = "#17262b"; g.font = `700 28px ${F}`; g.textAlign = "center"; wrapLines(g, q[1], qw).forEach((l, k) => g.fillText(l, x + qw / 2, y + qw + 38 + k * 34)); g.textAlign = "left";
+  });
+  y += qw + 100;
+  g.fillStyle = "#9aa6a8"; g.font = `500 24px ${F}`; g.fillText(T("kpScan") + " · TalkItNow · " + new Date().toLocaleDateString(), P, y); y += 40;
+  const out = document.createElement("canvas"); out.width = W; out.height = y; const og = out.getContext("2d"); og.fillStyle = "#fff"; og.fillRect(0, 0, W, y); og.drawImage(cv, 0, 0);
+  return out;
+}
+async function emPaint(){
+  const L = IDLk(tl), a = IDL[L], b = IDL[IDLk(my)], rows = idRows(tl);
+  const url = await paintCard({color:"#c62828", title:a[0], sub:b[0] !== a[0] ? b[0] : "", rows, foot:a[11], footColor:"#c62828"});
+  const img = await loadImg(url); if (!img) return null;
+  const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0);
+  return c;
+}
+let KPPDF = null;
+async function kpMake(){
+  ovPlain(`<h2>${T("kpT")}</h2><p class="small" role="status">${T("kpBusy")}</p>`);
+  try {
+    const p1 = cvJpeg(await kpPaint()), c2 = await emPaint(), p2 = c2 ? cvJpeg(c2) : null, pages = [p1].concat(p2 ? [p2] : []);
+    KPPDF = pdfFromJpegs(pages);
+    ovPlain(`<h2>${T("kpT")}</h2><p class="small">${T("kpTip")}</p><div class="kpprev">${pages.map(p => `<img src="${p.url}" alt="">`).join("")}</div>` +
+      `<button class="b wide" data-act="kpshare">${T("kpShare")}</button><button class="b sec wide" data-act="kpsave">${T("kpSave")}</button>`);
+  } catch(e){ ovPlain(`<h2>${T("kpT")}</h2><div class="tip warn">${T("kpFail")}</div>`); }
+}
+const kpB64 = b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = () => ok(""); r.readAsDataURL(b); });
+const kpName = () => "kartu-" + String(ID.name || RB.me.name || "peserta").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30);
+async function kpShare(){
+  if (!KPPDF) return;
+  const nm = kpName(), text = T("kpT").replace(/^\S+\s/, "");
+  if (TOOLS){ try { TOOLS.share(text, "data:application/pdf;base64," + await kpB64(KPPDF), nm); return; } catch(e){} }
+  try { const f = new File([KPPDF], nm + ".pdf", {type:"application/pdf"}); if (navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], text}); return; } } catch(e){ if (e && e.name === "AbortError") return; }
+  kpSave();
+}
+async function kpSave(){
+  if (!KPPDF) return;
+  const nm = kpName() + ".pdf";
+  if (TOOLS && TOOLS.saveFile){ try { if (TOOLS.saveFile(await kpB64(KPPDF), nm, "application/pdf")){ toast(T("kpSaved")); return; } } catch(e){} }
+  const a = document.createElement("a"), u = URL.createObjectURL(KPPDF); a.href = u; a.download = nm; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+}
+(function(){ const o = idsHTML; idsHTML = function(){
+  const h = o.apply(this, arguments), mk = `<h3>${T("idsDocs")}</h3>`, i = h.indexOf(mk), s = `<div class="kpbox"><h3>${T("kpT")}</h3><p class="small">${T("kpTip")}</p><button class="b wide" data-act="kpmake">${T("kpMake")}</button></div>`;
+  return i < 0 ? h + s : h.slice(0, i) + s + h.slice(i);
+}; })();
+
+/* ---------- Buka di web ↔ Buka di aplikasi ---------- */
+const IN_APP = !!(window.TINTools || window.TINApp);
+function xlinkHTML(){
+  const v = view === "home" || !CATS.some(c => c.k === view) ? "home" : view;
+  if (IN_APP) return `<a class="b sec wide xlink" href="${SITE}/#v=${v}" target="_blank" rel="noopener">${T("lkWeb")}</a><p class="small">${T("lkWebTip")}</p>`;
+  if (/Android/i.test(navigator.userAgent)) return `<a class="b sec wide xlink" href="intent://buka/${v}#Intent;scheme=talkitnow;package=id.talkitnow.app;S.browser_fallback_url=${encodeURIComponent(SITE + "/#unduh")};end">${T("lkApp")}</a><p class="small">${T("lkAppTip")}</p>`;
+  return "";
+}
+setTimeout(() => {
+  const h = location.hash || "";
+  const m = /^#v=([a-z]+)/.exec(h);
+  if (m && m[1] !== "home" && window.openView){ window.openView(m[1]); try { history.replaceState(null, "", location.pathname); } catch(e){} }
+  else if (h === "#unduh" && typeof updHTML === "function"){ ovPlain(`<h2>${T("lkApp")}</h2>${updHTML() || `<a class="b wide" href="${SITE}/unduh/TalkItNow.apk" download>${T("updGet")}</a>`}`); try { history.replaceState(null, "", location.pathname); } catch(e){} }
+}, 700);
+
+/* ---------- Pengaturan: halaman baru ---------- */
+SETP.splice(SETP.findIndex(p => p.k === "about"), 0,
+  {k:"look", ic:"🎨", t:"sLook", d:"sLookD", kw:"tampilan tema gelap terang mode malam ukuran huruf tulisan besar kecil display dark theme font size"},
+  {k:"hemat", ic:"🔋", t:"sHemat", d:"sHematD", kw:"hemat baterai kuota data internet irit battery saver data saver"},
+  {k:"py", ic:"🗄️", t:"sPy", d:"sPyD", kw:"penyimpanan memori penuh bersihkan hapus berkas foto storage clean"},
+  {k:"acct", ic:"🔐", t:"sAcct", d:"sAcctD", kw:"akun id khusus nama @ cadangan pulihkan sandi tautkan perangkat hp baru tablet email account backup restore link device"});
+(function(){ const o = setPageHTML; setPageHTML = function(k){
+  if (k === "look") return lookHTML();
+  if (k === "hemat") return hematHTML();
+  if (k === "py") return pyHTML();
+  if (k === "acct") return acctHTML();
+  const h = o.apply(this, arguments);
+  if (k === "about") return h + xlinkHTML();
+  return h;
+}; })();
+
+/* ---------- tata letak layar lebar (komputer/tablet): menu samping seperti WhatsApp Web ---------- */
+function sideHTML(){
+  const it = (act, k, lab, on) => `<button class="sdit${on ? " on" : ""}" data-act="${act}" ${k ? `data-k="${k}"` : ""} ${on ? 'aria-current="page"' : ""}>${lab}</button>`;
+  return `<div class="sdbrand"><img src="icon-192.png" alt="">TalkItNow</div>` + it("home", "", T("sdHome"), view === "home") +
+    CATS.filter(catVisible).filter(c => c.k !== "lang").map(c => it("cat", c.k, `<span>${c.ic}</span> ${esc(M(c))}`, view === c.k)).join("") + it("cat", "lang", T("sdSet"), view === "lang");
+}
+function sideSync(){
+  const wide = window.innerWidth >= 1000 / (+LOOK.fz || 1);
+  let s = $("#side");
+  if (!wide){ if (s) s.hidden = true; document.body.classList.remove("wide"); return; }
+  if (!s){ document.body.insertAdjacentHTML("afterbegin", `<nav id="side" aria-label="Menu"></nav>`); s = $("#side"); }
+  s.hidden = false; document.body.classList.add("wide"); s.innerHTML = sideHTML();
+}
+(function(){ const o = render; render = function(){ const r = o.apply(this, arguments); try { sideSync(); } catch(e){} return r; }; })();
+window.addEventListener("resize", () => { try { sideSync(); } catch(e){} });
+
+/* ---------- tombol Tahap C ---------- */
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act;
+  if (a === "lookset"){ const k = el.dataset.k; LOOK[k] = k === "fz" ? +el.dataset.v : el.dataset.v; lookSave(); lookApply(); }
+  else if (a === "pyclean"){ const k = el.dataset.k; if (pyArm !== k){ pyArm = k; render(); return; } pyArm = ""; await pyClean(k); render(); }
+  else if (a === "acnm"){ if (acBusy) return; const v = ($("#acnm") || {}).value || ""; acBusy = true; acMsg = T("acBusy"); render(); await nmClaim(v); acBusy = false; render(); }
+  else if (a === "acfree"){ await nmFree(); render(); }
+  else if (a === "acbk"){ await bkSave(); render(); }
+  else if (a === "acrs"){ acMsg = T("acBusy"); await bkRestore(); if ($("#ov").hidden) render(); }
+  else if (a === "acdev") devShow();
+  else if (a === "devopen") devOpen();
+  else if (a === "acyes"){ const f = ACYES; ACYES = null; closeShow(); if (f) f(); }
+  else if (a === "acno"){ ACYES = null; closeShow(); }
+  else if (a === "emphbk") emBook();
+  else if (a === "rdbg"){ RB.rdBg = el.dataset.v; saveRB(); document.querySelectorAll('[data-act="rdbg"]').forEach(b => { const on = b.dataset.v === RB.rdBg; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); drawRadar(); }
+  else if (a === "schopen") schOpen();
+  else if (a === "schsave") schSave();
+  else if (a === "schdel"){ const g = RB.grp; if (g){ g.sch = schClean(g.sch).filter(x => x.id !== el.dataset.id); saveRB(); schSend(); schOpen(); } }
+  else if (a === "schok"){ const b = $("#schban"); if (b) b.hidden = true; }
+  else if (a === "kpmake") kpMake();
+  else if (a === "kpshare") kpShare();
+  else if (a === "kpsave") kpSave();
+});
+document.addEventListener("change", e => {
+  const id = e.target.id;
+  if (id === "hmbat"){ RB.lowPow = e.target.checked; saveRB(); lookApply(); if (RB.mesh && MESH){ try { MESH.stop(); } catch(x){} setTimeout(meshStart, 800); } }
+  else if (id === "hmdata"){ RB.dataSave = e.target.checked; saveRB(); }
+  else if (id === "acmail"){ RB.me.mail = e.target.value.trim().slice(0, 120); saveRB(); }
+});
+/* tambah kontak dengan @nama */
+document.addEventListener("click", async e => {
+  const el = e.target.closest('[data-act="ctidgo"]'); if (!el) return;
+  const v = String(($("#ctid") || {}).value || "").trim().toLowerCase();
+  const isH = v.startsWith("@") || (!/^[a-z0-9]{4,12}$/.test(v) && NM_RE.test(v));
+  if (!isH) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  if (!navigator.onLine){ toast(T("acNet")); return; }
+  const r = await nmFind(v);
+  if (!r){ toast(T("gsInvBad")); return; }
+  if (ctAdd(r.pid, r.n, r.pk)){ closeShow(); if (view === "hub") render(); }
+}, true);
+(function(){ const o = profShareHTML; profShareHTML = function(){
+  const h = o.apply(this, arguments); if (!RB.nm) return h;
+  return h.replace(`<b class="gcode">${esc(RB.me.id)}</b></p>`, `<b class="gcode">${esc(RB.me.id)}</b></p><p class="achandle">@${esc(RB.nm)}</p>`);
+}; })();
 
 
 applyLang();

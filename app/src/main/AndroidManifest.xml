@@ -51,6 +51,7 @@
                 <data android:scheme="talkitnow" android:host="gabung" />
                 <data android:host="telpon" />
                 <data android:host="profil" />
+                <data android:host="buka" />
             </intent-filter>
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />

@@ -88,11 +88,12 @@ public class Tools {
                 if (dataUrl != null && dataUrl.startsWith("data:")) {
                     byte[] b = Base64.decode(dataUrl.substring(dataUrl.indexOf(',') + 1), Base64.DEFAULT);
                     File dir = new File(act.getCacheDir(), "foto"); dir.mkdirs();
-                    String fn = (fileName == null || fileName.isEmpty() ? "kartu" : fileName.replaceAll("[^A-Za-z0-9_-]", "_")) + (dataUrl.startsWith("data:image/png") ? ".png" : ".jpg");
+                    String mt = dataUrl.startsWith("data:application/pdf") ? "application/pdf" : dataUrl.startsWith("data:image/png") ? "image/png" : "image/jpeg";
+                    String fn = (fileName == null || fileName.isEmpty() ? "kartu" : fileName.replaceAll("[^A-Za-z0-9_-]", "_")) + (mt.equals("application/pdf") ? ".pdf" : mt.equals("image/png") ? ".png" : ".jpg");
                     File f = new File(dir, fn);
                     try (FileOutputStream o = new FileOutputStream(f)) { o.write(b); }
                     Uri u = FileProvider.getUriForFile(act, act.getPackageName() + ".foto", f);
-                    s.setType(dataUrl.startsWith("data:image/png") ? "image/png" : "image/jpeg");
+                    s.setType(mt);
                     s.putExtra(Intent.EXTRA_STREAM, u);
                     s.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 } else s.setType("text/plain");

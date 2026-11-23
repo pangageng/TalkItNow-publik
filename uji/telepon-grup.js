@@ -112,7 +112,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   ok("5_daftarKelompok", await A.evaluate(() => document.querySelectorAll("#setlist .setrow").length >= 8));
   await A.screenshot({path:__dirname + "/hasil-v40-pengaturan.png"});
   await A.type("#setq", "baterai"); await sl(200);
-  ok("5_cari_baterai", await A.evaluate(() => [...document.querySelectorAll("#setlist .setrow")].map(r => r.dataset.k).join() === "net"));
+  ok("5_cari_baterai", await A.evaluate(() => [...document.querySelectorAll("#setlist .setrow")].map(r => r.dataset.k).join() === "net,hemat"));
   await A.evaluate(() => document.querySelector("#setlist .setrow").click()); await sl(300);
   ok("5_halamanSambungan", await A.evaluate(() => !!document.querySelector("#setpage #jalur")));
   await A.evaluate(() => { setPg = "prof"; render(); }); 
