@@ -234,6 +234,7 @@ public class Siaga extends Service {
             case "img": txt = lbl.optString("img", "📷"); break;
             case "voice": txt = lbl.optString("voice", "🎙️"); break;
             case "loc": txt = lbl.optString("loc", "📍"); break;
+            case "file": { JSONObject d = o.optJSONObject("d"); txt = (d != null && "video".equals(d.optString("kind")) ? lbl.optString("video", "🎬") : lbl.optString("file", "📎")) + (d != null ? " " + d.optString("name") : ""); break; }
             case "alert": txt = "📢 " + o.optString("d"); alert = true; break;
             case "st":
                 if (!"lost".equals(o.optString("d"))) return;
@@ -245,6 +246,7 @@ public class Siaga extends Service {
             }
             default: return;
         }
+        if (c.optBoolean("mute", false) && !alert && !t.equals("dm")) return;
         post(name, txt, alert, c.optString("grp", "TalkItNow"));
     }
 

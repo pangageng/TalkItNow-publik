@@ -29,6 +29,29 @@ export class Room extends DurableObject {
   async alarm() { await this.ctx.storage.deleteAll(); }
 }
 
+// Penyimpanan berkas sementara (video & dokumen obrolan). Isinya SUDAH TERKUNCI di HP pengirim (AES-GCM);
+// kuncinya hanya ada di dalam pesan grup, jadi perantara tidak bisa membukanya. Dihapus otomatis setelah 14 hari.
+const FILE_MAX = 17 * 1024 * 1024, CHUNK = 1900000;
+export class Berkas extends DurableObject {
+  async fetch(req) {
+    const sql = this.ctx.storage.sql;
+    sql.exec("CREATE TABLE IF NOT EXISTS c (i INTEGER PRIMARY KEY, b BLOB)");
+    if (req.method === "POST") {
+      const buf = new Uint8Array(await req.arrayBuffer());
+      if (!buf.length || buf.length > FILE_MAX) return new Response("ukuran tidak sah", { status: 413 });
+      sql.exec("DELETE FROM c");
+      for (let i = 0, n = 0; i < buf.length; i += CHUNK, n++) sql.exec("INSERT INTO c (i, b) VALUES (?, ?)", n, buf.slice(i, i + CHUNK).buffer);
+      await this.ctx.storage.setAlarm(Date.now() + 14 * 24 * 3600 * 1000);
+      return new Response("ok");
+    }
+    const parts = [...sql.exec("SELECT b FROM c ORDER BY i")].map(r => new Uint8Array(r.b));
+    if (!parts.length) return new Response("tidak ada", { status: 404 });
+    return new Response(new Blob(parts), { headers: { "content-type": "application/octet-stream" } });
+  }
+  async alarm() { await this.ctx.storage.deleteAll(); }
+}
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type" };
+
 export default {
   async fetch(req, env) {
     const u = new URL(req.url);
@@ -37,6 +60,16 @@ export default {
       const r = u.searchParams.get("r") || "";
       if (!/^[A-Za-z0-9_-]{16,64}$/.test(r)) return new Response("Ruang tidak sah", { status: 400 });
       return env.ROOM.get(env.ROOM.idFromName(r)).fetch(req);
+    }
+    if (u.pathname === "/berkas" || u.pathname.startsWith("/berkas/")) {
+      if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+      let id = u.pathname.slice(8);
+      if (req.method === "POST" && !id) id = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
+      else if (req.method !== "GET" || !/^[0-9a-f]{32}$/.test(id)) return new Response("tidak sah", { status: 400, headers: CORS });
+      const r = await env.BERKAS.get(env.BERKAS.idFromName(id)).fetch(new Request("https://berkas/", { method: req.method, body: req.method === "POST" ? req.body : undefined }));
+      const h = new Headers(r.headers); for (const k in CORS) h.set(k, CORS[k]);
+      if (req.method === "POST") return new Response(JSON.stringify(r.ok ? { id } : { err: r.status }), { status: r.status, headers: { ...CORS, "content-type": "application/json" } });
+      return new Response(r.body, { status: r.status, headers: h });
     }
     if (u.pathname === "/.well-known/assetlinks.json") {
       return Response.json([{ relation: ["delegate_permission/common.handle_all_urls"], target: { namespace: "android_app", package_name: "id.talkitnow.app",

@@ -50,8 +50,8 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   const conn = P => P.evaluate(() => GC ? Object.values(GC.peers).filter(x => x.st === "on").length : -1);
 
   /* 1. telepon grup dari obrolan */
-  ok("1_tombolTeleponGrupDiPlus", await A.evaluate(() => { document.querySelector("[data-act=csheet]").click(); return !!document.querySelector("#csheet [data-act=gcstart]"); }));
-  await A.evaluate(() => document.querySelector("#csheet [data-act=gcstart]").click()); await sl(2500);
+  ok("1_teleponDiBilahAtas_adaTeleponGrup", await A.evaluate(() => { $("#hCall").click(); return !!document.querySelector("#ov [data-act=gcstart]"); }));
+  await A.evaluate(() => document.querySelector("#ov [data-act=gcstart]").click()); await sl(2500);
   ok("1_BdanC_berdering", await B.evaluate(() => !!document.querySelector("#gcov [data-act=gcans]")) && await C.evaluate(() => !!document.querySelector("#gcov [data-act=gcans]")));
   ok("1_pemanggil_lihatMemanggil", await A.evaluate(() => document.querySelectorAll("#gcov .gtile.wait").length === 2));
   await B.screenshot({path:__dirname + "/hasil-v40-masuk.png"});

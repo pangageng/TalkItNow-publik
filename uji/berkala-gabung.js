@@ -43,15 +43,16 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   const gid = await A.evaluate(() => RB.grp.gid);
 
   /* 1. menu ＋ berisi fitur baru */
-  await B.evaluate(() => document.querySelector("[data-act=csheet]").click()); await sl(200);
-  ok("1_plus_adaKirimBerkala", await B.evaluate(() => !!document.querySelector("#csheet [data-act=bkopen]")));
-  ok("1_plus_adaBagikanGrup", await B.evaluate(() => !!document.querySelector("#csheet [data-act=gshare]")));
-  ok("1_plus_adaPanduanSOS", await B.evaluate(() => !!document.querySelector("#csheet [data-act=sosguide]")));
-  ok("1_plus_ketuaAdaPantau", await A.evaluate(() => { document.querySelector("[data-act=csheet]").click(); return !!document.querySelector("#csheet [data-act=monopen]"); }));
+  const menuActs = P => P.evaluate(() => { $("#moreBtn").click(); const a = [...document.querySelectorAll("#dmenu .dmi")].map(b => b.dataset.act); dropClose(); return a; });
+  const mb = await menuActs(B), ma = await menuActs(A);
+  ok("1_menu_adaKirimBerkala", mb.includes("bkopen"));
+  ok("1_menu_adaBagikanGrup", mb.includes("gshare"));
+  ok("1_menu_adaPanduanSOS", mb.includes("sosguide"));
+  ok("1_menu_ketuaAdaPantau", ma.includes("monopen") && !mb.includes("monopen"));
   await B.screenshot({path:__dirname + "/hasil-v35-plus.png"});
 
   /* 2. bagikan grup */
-  await A.evaluate(() => { document.querySelector("#csheet [data-act=gshare]").click(); });
+  await A.evaluate(() => openGShare());
   await sl(200);
   ok("2_bagikan_kodeTampil", await A.evaluate(g => document.querySelector("#ov .gcode").textContent === g.toUpperCase(), gid));
   const link = await A.evaluate(() => joinLink());
@@ -98,7 +99,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await A.evaluate(() => closeShow());
 
   /* 6. kirim berkala dari menu ＋ (lokasi + suara 10 dtk, tiap 1 mnt, selamanya) */
-  await B.evaluate(() => { view = "chat"; render(); document.querySelector("[data-act=csheet]").click(); document.querySelector("#csheet [data-act=bkopen]").click(); });
+  await B.evaluate(() => { view = "chat"; render(); openBk(); });
   await sl(200);
   await B.evaluate(() => {
     const c = (f, v) => document.querySelector(`#ov [data-act=bkf][data-f=${f}][data-v="${v}"]`).click();

@@ -24,6 +24,42 @@ public class Tools {
     Tools(Activity a) { act = a; }
 
     /** Bagikan teks, dan gambar kartu (dataURL PNG/JPEG) bila ada, lewat menu Bagikan Android. */
+    static String safeName(String n) { n = n == null ? "berkas" : n.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_"); return n.isEmpty() ? "berkas" : (n.length() > 100 ? n.substring(n.length() - 100) : n); }
+
+    /** Buka berkas obrolan (PDF, DOC, XLS, APK, …) dengan aplikasi yang sesuai di HP. */
+    @JavascriptInterface public void openFile(String b64, String name, String mime) {
+        try {
+            File dir = new File(act.getCacheDir(), "foto"); dir.mkdirs();
+            File f = new File(dir, safeName(name));
+            try (FileOutputStream o = new FileOutputStream(f)) { o.write(Base64.decode(b64, Base64.DEFAULT)); }
+            Uri u = FileProvider.getUriForFile(act, act.getPackageName() + ".foto", f);
+            String mt = mime == null || mime.isEmpty() ? android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(android.webkit.MimeTypeMap.getFileExtensionFromUrl(f.getName().toLowerCase())) : mime;
+            if (f.getName().toLowerCase().endsWith(".apk")) mt = "application/vnd.android.package-archive";
+            Intent v = new Intent(Intent.ACTION_VIEW).setDataAndType(u, mt == null ? "*/*" : mt).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            act.runOnUiThread(() -> { try { act.startActivity(Intent.createChooser(v, null)); } catch (Exception e) { } });
+        } catch (Exception e) { }
+    }
+
+    /** Simpan berkas obrolan ke folder Unduhan (Download/TalkItNow). */
+    @JavascriptInterface public boolean saveFile(String b64, String name, String mime) {
+        try {
+            byte[] data = Base64.decode(b64, Base64.DEFAULT);
+            if (Build.VERSION.SDK_INT >= 29) {
+                android.content.ContentValues cv = new android.content.ContentValues();
+                cv.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, safeName(name));
+                if (mime != null && !mime.isEmpty()) cv.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime);
+                cv.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/TalkItNow");
+                Uri u = act.getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                if (u == null) return false;
+                try (java.io.OutputStream o = act.getContentResolver().openOutputStream(u)) { o.write(data); }
+                return true;
+            }
+            File dir = new File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "TalkItNow"); dir.mkdirs();
+            try (FileOutputStream o = new FileOutputStream(new File(dir, safeName(name)))) { o.write(data); }
+            return true;
+        } catch (Exception e) { return false; }
+    }
+
     /** Kirim file aplikasi ini sendiri ke HP lain (Quick Share / Bluetooth), tanpa internet. */
     @JavascriptInterface public void shareApk() {
         new Thread(() -> {

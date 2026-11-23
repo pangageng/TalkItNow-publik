@@ -64,7 +64,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   ok("2_profilTampil", await A.evaluate(() => !!document.querySelector("#ov .prof") && /Budi/.test($("#ov").textContent) && !!document.querySelector("#ov [data-act=mdm]")));
   await A.screenshot({path:__dirname + "/hasil-v37-profil.png"});
   await A.evaluate(() => document.querySelector("#ov [data-act=mdm]").click()); await sl(300);
-  ok("2_masukObrolanPribadi", await A.evaluate(b => DMTO === b && /Budi/.test(document.querySelector(".chathead").textContent), await B.evaluate(() => RB.me.id)));
+  ok("2_masukObrolanPribadi", await A.evaluate(b => DMTO === b && /Budi/.test($("#hTitle").textContent), await B.evaluate(() => RB.me.id)));
   await A.evaluate(() => { $("#chin").value = "Rahasia untuk Budi saja"; chatDraft = $("#chin").value; sendText(); }); await sl(800);
   ok("3_pribadi_sampaiKeBudi", await B.evaluate(() => CH.some(c => c.dm && c.d === "Rahasia untuk Budi saja")));
   ok("3_pribadi_tidakSampaiKeCitra", await C.evaluate(() => !CH.some(c => c.d === "Rahasia untuk Budi saja")));
