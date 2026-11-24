@@ -79,7 +79,7 @@ public class Lens {
                 Translator tr = translator(src, tgt);
                 if (parts.isEmpty() || tr == null) { out(id, result(parts, boxes, null, W, H, tr != null)); return; }
                 // tanpa internet: dipakai bila paket bahasa sudah ada; bila belum, kembalikan tulisan saja
-                tr.downloadModelIfNeeded(new DownloadConditions.Builder().build())
+                ready(tr, src, tgt)
                     .addOnFailureListener(e -> out(id, result(parts, boxes, null, W, H, false)))
                     .addOnSuccessListener(v -> {
                         List<Task<String>> jobs = new ArrayList<>();
@@ -97,7 +97,7 @@ public class Lens {
     @JavascriptInterface public void prepare(String src, String tgt) {
         Translator tr = translator(src, tgt);
         if (tr == null) { js("lensReady", "skip"); return; }
-        tr.downloadModelIfNeeded(new DownloadConditions.Builder().build())
+        ready(tr, src, tgt)
             .addOnSuccessListener(v -> js("lensReady", "ok"))
             .addOnFailureListener(e -> js("lensReady", "fail"));
     }
@@ -119,9 +119,31 @@ public class Lens {
     @JavascriptInterface public void translateText(String id, String text, String src, String tgt) {
         Translator tr = translator(src, tgt);
         if (tr == null) { js2("trOut", id, ""); return; }
-        tr.downloadModelIfNeeded(new DownloadConditions.Builder().build())
+        ready(tr, src, tgt)
             .addOnFailureListener(e -> js2("trOut", id, ""))
             .addOnSuccessListener(v -> tr.translate(text).addOnSuccessListener(r -> js2("trOut", id, r)).addOnFailureListener(e -> js2("trOut", id, "")));
+    }
+
+    /** Cara unduh otomatis penerjemah saat dibutuhkan: all = selalu, wifi = hanya lewat Wi-Fi, ask = tidak pernah otomatis (unduh manual di Modul bahasa). */
+    static volatile String AUTO = "all";
+    @JavascriptInterface public void setAuto(String m) { AUTO = "wifi".equals(m) || "ask".equals(m) ? m : "all"; }
+
+    static Task<Void> ready(Translator tr, String src, String tgt) {
+        if ("ask".equals(AUTO)) {
+            String a = TranslateLanguage.fromLanguageTag(src), b = TranslateLanguage.fromLanguageTag(tgt);
+            if (a == null || b == null) return Tasks.forException(new Exception("bahasa"));
+            com.google.mlkit.common.model.RemoteModelManager mm = com.google.mlkit.common.model.RemoteModelManager.getInstance();
+            Task<Boolean> x = mm.isModelDownloaded(new com.google.mlkit.nl.translate.TranslateRemoteModel.Builder(a).build());
+            Task<Boolean> y = mm.isModelDownloaded(new com.google.mlkit.nl.translate.TranslateRemoteModel.Builder(b).build());
+            return Tasks.whenAllComplete(x, y).continueWithTask(t -> {
+                boolean ok = (TranslateLanguage.ENGLISH.equals(a) || (x.isSuccessful() && Boolean.TRUE.equals(x.getResult())))
+                          && (TranslateLanguage.ENGLISH.equals(b) || (y.isSuccessful() && Boolean.TRUE.equals(y.getResult())));
+                return ok ? Tasks.forResult((Void) null) : Tasks.forException(new Exception("belum diunduh"));
+            });
+        }
+        DownloadConditions.Builder c = new DownloadConditions.Builder();
+        if ("wifi".equals(AUTO)) c.requireWifi();
+        return tr.downloadModelIfNeeded(c.build());
     }
 
     static String err(String why) { return "{\"err\":\"" + why + "\"}"; }

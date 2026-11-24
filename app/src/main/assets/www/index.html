@@ -701,6 +701,16 @@ html.dark .fvc{background:#141c1f}
 html.dark .lvl{background:rgba(20,28,31,0.94);color:#ededed}
 html.dark .svst{color:#ffdaa3}
 html.dark #ff,html.dark #lv{color:#fff}
+/* ===== v48 · modul bahasa ===== */
+.mbcard{background:#fff;border:1px solid var(--line);border-radius:14px;margin:8px 0;padding:0 12px}
+.mbcard>summary{display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;list-style:none}.mbcard>summary::-webkit-details-marker{display:none}
+.mbflag{font-size:24px}.mbnat{color:var(--mut);flex:1}.mbtag{background:#e3f2e5;color:#1b5e20;border-radius:999px;padding:2px 8px;font-size:13px;font-weight:700}
+.mbrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.mbrow .hrt{flex:1;display:flex;flex-direction:column}.mbrow small{color:var(--mut)}.mbrow .chip{flex-direction:row;min-height:44px}
+.mbrow.off{opacity:.8}
+.mbrow .hrt b,.mbrow .hrt small{white-space:normal;overflow:visible;text-overflow:clip}
+
+html.dark .mbcard{background:#141c1f}
+html.dark .mbtag{background:#1c3c20;color:#b8ebbb}
 </style>
 </head>
 <body>
@@ -2845,7 +2855,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "47";
+const APP_VER = "48";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -9859,6 +9869,207 @@ document.addEventListener("submit", e => {
 }, true);
 document.addEventListener("change", e => { if (e.target.id === "pcon"){ RB.pubChat = e.target.checked; saveRB(); try { meshRestart(); cellSub(); } catch(x){} render(); } });
 window.addEventListener("popstate", () => { if ($("#ff")) ffClose(); if ($("#lv")) lvClose(); });
+
+
+/* ===================== v48 · MODUL BAHASA & FITUR BERBAYAR OPSIONAL =====================
+   📦 Modul bahasa: tiap bahasa punya modul bawaan (kalimat darurat inti, selalu ada tanpa internet, tidak bisa dihapus)
+      + modul unduhan (penerjemah bebas tanpa internet ± 30 MB) yang bisa diunduh/dihapus satu per satu; pilihan unduh otomatis.
+   📱 Verifikasi nomor HP (opsional, berbayar setelah kuota gratis habis): hanya tampil bila layanan sudah dipasang pemilik;
+      tanpa fitur ini aplikasi tetap berjalan penuh. */
+Object.assign(UI.id, {
+ pkT:"Modul bahasa & suara", pkD:"Unduh/hapus modul per bahasa, cek suara pembaca & pengenal suara",
+ mbTip:"Setiap bahasa sudah punya modul bawaan: kalimat darurat & kebutuhan dasar yang selalu bisa dipakai tanpa internet dan tidak bisa terhapus. Modul unduhan hanya menambah kemampuan, dan bisa dihapus kapan saja agar HP tetap ringan.",
+ mbNow:"Sedang dipakai", mbHave:"Sudah diunduh", mbOther:"Bahasa lain", mbFind:"Cari bahasa…", mbBase:"Modul bawaan · {n} kalimat", mbBaseS:"Selalu ada · tanpa internet", mbTr:"Penerjemah bebas · ± 30 MB",
+ mbTrNo:"Penerjemah bebas belum tersedia untuk bahasa ini", mbTrBuilt:"Penerjemah bebas sudah termasuk", mbUsed:"Modul unduhan terpasang: {n} bahasa (± {mb} MB)", mbClean:"🧹 Hapus modul yang tidak sedang dipakai", mbCleanQ:"Hapus {n} modul unduhan (± {mb} MB)? Modul bawaan tetap ada.",
+ mbCleaned:"✓ Modul dihapus. Modul bawaan tetap ada.", mbNone:"Belum ada modul unduhan. Aplikasi tetap bisa dipakai dengan modul bawaan.", mbData:"Tanpa internet setelah diunduh. Sebaiknya lewat Wi-Fi.",
+ mbAuto:"Unduh penerjemah otomatis saat dibutuhkan", mbAll:"Selalu (internet apa pun)", mbWifi:"Hanya lewat Wi-Fi", mbAsk:"Tidak — saya unduh sendiri di sini", mbAskHint:"Penerjemah {l} belum diunduh. Unduh di Pengaturan → Modul bahasa & suara. Sementara memakai kalimat bawaan.",
+ mbWeb:"Di versi situs, modul unduhan (penerjemah tanpa internet) tidak tersedia; modul bawaan tetap bisa dipakai tanpa internet setelah situs pernah dibuka. Untuk modul unduhan, pakai aplikasi Android.",
+ mbSpeak:"Suara pembaca & pengenal suara dipasang lewat pengaturan HP (tidak bisa diunduh langsung oleh aplikasi):",
+ otT:"📱 Verifikasi nomor HP (opsional)", otWhy:"Manfaat untuk Anda: undangan rombongan dengan nomor ini langsung ditemukan, dan bila lupa @ID khusus, bisa dicari lewat nomor HP. Tanpa verifikasi, semua fitur aplikasi tetap berjalan penuh.",
+ otFree:"Gratis bulan ini: tersisa {n} verifikasi (dari dana Dukung).", otPrice:"Kuota gratis bulan ini habis. Biaya: {p} per verifikasi (biaya layanan kode, tanpa untung).", otPaid:"✓ Pembayaran diterima — Anda bisa minta kode.",
+ otPh:"Nomor HP (dengan kode negara, mis. +62…)", otCh:"Kirim lewat", otWa:"WhatsApp", otSms:"SMS", otSend:"Kirim kode", otCode:"Kode dari pesan", otCheck:"Periksa kode", otSent:"✓ Kode dikirim. Berlaku 10 menit.",
+ otBad:"Kode salah atau kedaluwarsa.", otOk:"✓ Nomor {p} terverifikasi.", otPay:"💳 Bayar {p}", otPayDone:"Saya sudah bayar", otPayWait:"Pembayaran belum diterima. Tunggu sebentar lalu coba lagi.", otLimit:"Terlalu sering. Coba lagi nanti.",
+ otNumBad:"Nomor belum benar. Tulis dengan kode negara, mis. +62812…", otFail:"Gagal mengirim. Coba lewat saluran lain atau nanti.", otInv:"Undangan untuk nomor ini:", otInvGo:"Gabung", otNm:"@ID khusus yang terhubung dengan nomor ini: @{h}",
+ acRecTip:"Email disimpan di HP ini dan ikut dalam cadangan bersandi, supaya mudah diingat saat memulihkan.", otDone:"Terverifikasi: {p}", otOut:"Kuota verifikasi gratis bulan ini sudah habis. Coba lagi bulan depan.", otRedo:"Verifikasi nomor lain"
+});
+Object.assign(UI.en, {
+ pkT:"Language modules & voice", pkD:"Download/remove modules per language, check voices & speech recognition",
+ mbTip:"Every language already has a built-in module: emergency & basic-needs sentences that always work offline and cannot be removed. Downloaded modules only add abilities and can be removed any time to keep the phone light.",
+ mbNow:"In use", mbHave:"Downloaded", mbOther:"Other languages", mbFind:"Search language…", mbBase:"Built-in module · {n} sentences", mbBaseS:"Always there · offline", mbTr:"Free-text translator · ± 30 MB",
+ mbTrNo:"Free-text translator not available for this language yet", mbTrBuilt:"Free-text translator included", mbUsed:"Downloaded modules: {n} languages (± {mb} MB)", mbClean:"🧹 Remove modules not in use", mbCleanQ:"Remove {n} downloaded modules (± {mb} MB)? Built-in modules stay.",
+ mbCleaned:"✓ Modules removed. Built-in modules stay.", mbNone:"No downloaded modules yet. The app still works with built-in modules.", mbData:"Works offline once downloaded. Best over Wi-Fi.",
+ mbAuto:"Download translators automatically when needed", mbAll:"Always (any internet)", mbWifi:"Only on Wi-Fi", mbAsk:"No — I download them here myself", mbAskHint:"The {l} translator is not downloaded. Get it in Settings → Language modules & voice. Using built-in sentences for now.",
+ mbWeb:"On the website, downloaded modules (offline translator) are not available; built-in modules still work offline once the site has been opened. For downloaded modules, use the Android app.",
+ mbSpeak:"Reading voices and speech recognition are installed in the phone settings (the app cannot download them directly):",
+ otT:"📱 Phone number verification (optional)", otWhy:"Benefits: group invitations for this number are found automatically, and if you forget your custom @ID you can find it by phone number. Without it, every feature still works fully.",
+ otFree:"Free this month: {n} verifications left (from the Support fund).", otPrice:"This month's free quota is used up. Cost: {p} per verification (code service cost, no profit).", otPaid:"✓ Payment received — you can request a code.",
+ otPh:"Phone number (with country code, e.g. +62…)", otCh:"Send via", otWa:"WhatsApp", otSms:"SMS", otSend:"Send code", otCode:"Code from the message", otCheck:"Check code", otSent:"✓ Code sent. Valid for 10 minutes.",
+ otBad:"Wrong or expired code.", otOk:"✓ Number {p} verified.", otPay:"💳 Pay {p}", otPayDone:"I have paid", otPayWait:"Payment not received yet. Wait a moment and try again.", otLimit:"Too many tries. Try again later.",
+ otNumBad:"Number not valid. Include the country code, e.g. +62812…", otFail:"Sending failed. Try another channel or later.", otInv:"Invitations for this number:", otInvGo:"Join", otNm:"Custom @ID linked to this number: @{h}",
+ acRecTip:"Your email is kept on this phone and inside the encrypted backup, as a reminder when restoring.", otDone:"Verified: {p}", otOut:"This month's free verification quota is used up. Try again next month.", otRedo:"Verify another number"
+});
+
+/* ---------- 📦 Modul bahasa ---------- */
+/* bahasa yang didukung penerjemah tanpa internet (ML Kit) */
+const MLT = "af ar be bg bn ca cs cy da de el en eo es et fa fi fr ga gl gu he hi hr ht hu id is it ja ka kn ko lt lv mk mr ms mt nl no pl pt ro ru sk sl sq sv sw ta te th tl tr uk ur vi zh".split(" ");
+const mbTag = x => ({jv:"", su:"", mad:""})[x] !== undefined ? "" : String((LANGS[x] || {}).code || x).split("-")[0].toLowerCase();
+const mbCan = x => MLT.includes(mbTag(x));
+function mbBaseN(x){
+  try { if (x === "ja") return Object.values(BASE_PH).reduce((n, a) => n + a.length, 0); const pk = PK[x]; return pk && pk.ph ? Object.keys(pk.ph).length : 0; } catch(e){ return 0; }
+}
+if (!RB.trAuto) RB.trAuto = "all";
+const mbApplyAuto = () => { try { window.TINLens && TINLens.setAuto && TINLens.setAuto(RB.trAuto); } catch(e){} };
+mbApplyAuto();
+setTimeout(() => { try { if (window.TINLens && PKM === null) TINLens.models("m"); } catch(e){} }, 1500);
+let MBQ = "", MBCLEAN = false;
+const mbHas = x => (PKM || []).includes(mbTag(x)) || mbTag(x) === "en";
+function mbCard(x, open){
+  const L = LANGS[x], tag = mbTag(x), has = mbHas(x), ing = PKI[tag] === 1, n = mbBaseN(x);
+  let tr;
+  if (!window.TINLens) tr = "";
+  else if (!mbCan(x)) tr = `<div class="mbrow off"><span>🌐</span><span class="hrt"><small>${T("mbTrNo")}</small></span></div>`;
+  else if (tag === "en") tr = `<div class="mbrow on"><span>🌐</span><span class="hrt"><b>${T("mbTr")}</b><small>✅ ${T("mbTrBuilt")}</small></span></div>`;
+  else tr = `<div class="mbrow${has ? " on" : ""}"><span>🌐</span><span class="hrt"><b>${T("mbTr")}</b><small>${has ? T("pkOk") : ing ? T("pkIng") : T("mbData")}</small></span>` +
+    (has ? `<button class="chip" data-act="pkdel" data-l="${tag}">🗑️ ${T("pkDel")}</button>` : ing ? "" : `<button class="chip" data-act="pkdl" data-l="${tag}">${T("pkDl")}</button>`) + `</div>`;
+  return `<details class="mbcard"${open ? " open" : ""}><summary><span class="mbflag">${L.flag}</span><b>${esc(M(L))}</b><small class="mbnat">${esc(L.native || "")}</small>${has && tag !== "en" ? `<span class="mbtag">✓ 🌐</span>` : ""}</summary>` +
+    `<div class="mbrow on"><span>📘</span><span class="hrt"><b>${T("mbBase").replace("{n}", n)}</b><small>🔒 ${T("mbBaseS")}</small></span></div>${tr}</details>`;
+}
+packHTML = function(){
+  if (window.TINLens && PKM === null) try { TINLens.models("m"); } catch(e){}
+  const all = Object.keys(LANGS), now = [trSrc(), tl].filter((x, i, a) => LANGS[x] && a.indexOf(x) === i);
+  const have = all.filter(x => !now.includes(x) && window.TINLens && mbHas(x) && mbTag(x) !== "en");
+  const rest = all.filter(x => !now.includes(x) && !have.includes(x)).filter(x => !MBQ || (M(LANGS[x]) + " " + (LANGS[x].native || "") + " " + (LANGS[x].en || "")).toLowerCase().includes(MBQ));
+  const dl = (PKM || []).filter(t => t !== "en"), extra = dl.filter(t => !now.map(mbTag).includes(t));
+  let h = `<div class="tip">${T("mbTip")}</div>`;
+  if (!window.TINLens) h += `<div class="tip warn">${T("mbWeb")}</div>`;
+  else {
+    h += `<p class="small"><b>${dl.length ? T("mbUsed").replace("{n}", dl.length).replace("{mb}", dl.length * 30) : T("mbNone")}</b></p>`;
+    if (extra.length) h += `<button class="b sec wide${MBCLEAN ? " warnb" : ""}" data-act="mbclean">${MBCLEAN ? T("mbCleanQ").replace("{n}", extra.length).replace("{mb}", extra.length * 30) : T("mbClean")}</button>`;
+    const r = (v, lab) => `<label class="setchk"><input type="radio" name="mbauto" value="${v}" ${RB.trAuto === v ? "checked" : ""}> <span>${lab}</span></label>`;
+    h += `<details class="steps"><summary>${T("mbAuto")}: <b>${T({all:"mbAll", wifi:"mbWifi", ask:"mbAsk"}[RB.trAuto])}</b></summary>${r("all", T("mbAll"))}${r("wifi", T("mbWifi"))}${r("ask", T("mbAsk"))}</details>`;
+  }
+  h += `<h3>${T("mbNow")}</h3>` + now.map(x => mbCard(x, true)).join("");
+  if (have.length) h += `<h3>${T("mbHave")}</h3>` + have.map(x => mbCard(x, false)).join("");
+  h += `<h3>${T("mbOther")}</h3><input id="mbq" class="tin1" type="search" placeholder="🔎 ${T("mbFind")}" value="${esc(MBQ)}" aria-label="${T("mbFind")}" autocomplete="off"><div id="mbrest">${rest.map(x => mbCard(x, false)).join("")}</div>`;
+  if (window.TINSpeak || window.TINListen){
+    let vs = []; try { vs = JSON.parse(TINSpeak.voices() || "[]"); } catch(e){}
+    const hasV = l => vs.some(v => String(v.lang || v).toLowerCase().startsWith(l));
+    const sr = window.TINListen ? (() => { try { return TINListen.available(); } catch(e){ return false; } })() : false;
+    h += `<h3>${T("pkTts")} · ${T("pkSr")}</h3><p class="small">${T("mbSpeak")}</p>` + [tl, "en"].filter((x, i, a) => a.indexOf(x) === i).map(x => `<p>${(hasV(x) ? T("pkTtsOk") : T("pkTtsNo")).replace("{l}", esc(M(LANGS[x] || {id:x, en:x})))}</p>`).join("") +
+      `<button class="b sec wide" data-act="pkset" data-v="tts">${T("pkTtsGo")}</button><details class="steps"><summary>📋 Langkah & kalau macet</summary><div class="tip small">${esc(T("pkTtsSteps")).replace(/\n/g, "<br>")}</div></details>` +
+      `<p>${sr ? T("pkSrOk") : T("pkSrNo")}</p><button class="b sec wide" data-act="pkset" data-v="voice">${T("pkSrGo")}</button><details class="steps"><summary>📋 Langkah & kalau macet</summary><div class="tip small">${esc(T("pkSrSteps")).replace(/\n/g, "<br>")}</div></details>`;
+  }
+  return h;
+};
+/* mode "unduh sendiri": jangan memicu unduhan diam-diam; pakai kalimat bawaan dan beri tahu sekali */
+const MBWARN = {};
+(function(){ const o = trText; trText = function(text, src, tgt, cb){
+  if (RB.trAuto === "ask" && window.TINLens && PKM !== null && text && src !== tgt){
+    const miss = [src, tgt].map(x => String(x || "").split("-")[0]).find(x => x !== "en" && !PKM.includes(x));
+    if (miss){ if (!MBWARN[miss]){ MBWARN[miss] = 1; const k = Object.keys(LANGS).find(x => mbTag(x) === miss); toast(T("mbAskHint").replace("{l}", k ? M(LANGS[k]) : miss)); } return ""; }
+  }
+  return o.apply(this, arguments);
+}; })();
+
+/* ---------- 📱 Verifikasi nomor HP (opsional; tampil hanya bila layanan dipasang pemilik) ---------- */
+let OT = {info:null, step:"", ph:"", ch:"whatsapp", msg:"", inv:null, nm:"", payUrl:""};
+async function otInfo(){
+  if (OT.info !== null || !navigator.onLine) return;
+  OT.info = false;
+  try { const r = await dirPost("otp/info", {pid:RB.me.id}); OT.info = r.ok && r.j && r.j.on ? r.j : false; } catch(e){ OT.info = false; }
+  if (OT.info && view === "lang" && setPg === "acct") render();
+}
+const otE164 = p => { const d = phoneNorm(p); return d && d.length >= 8 && d.length <= 15 && /^[1-9]/.test(d) ? "+" + d : ""; };
+const otHash = async p => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("tin-hp|" + phoneNorm(p))))].map(b => b.toString(16).padStart(2, "0")).join("");
+function otHTML(){
+  setTimeout(otInfo, 30);
+  const I = OT.info; if (!I) return "";
+  const rp = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
+  let h = `<h3>${T("otT")}</h3><p class="small">${T("otWhy")}</p>`;
+  if (RB.me.phV) h += `<p class="achandle">✓ ${esc(T("otDone").replace("{p}", RB.me.phV))}</p>`;
+  if (OT.msg) h += `<div class="tip" role="status">${esc(OT.msg)}</div>`;
+  if (OT.inv && OT.inv.length) h += `<p><b>${T("otInv")}</b></p>` + OT.inv.map(u => `<button class="b wide" data-act="otjoin" data-u="${esc(u)}">${T("otInvGo")}</button>`).join("");
+  if (OT.nm) h += `<p>${esc(T("otNm").replace("{h}", OT.nm))}</p>`;
+  if (RB.me.phV && OT.step !== "redo") return h + `<button class="lnk" data-act="otredo">${T("otRedo")}</button>`;
+  h += `<p class="small">${I.free > 0 ? T("otFree").replace("{n}", I.free) : I.credit > 0 ? T("otPaid") : I.pay ? T("otPrice").replace("{p}", rp(I.price)) : ""}</p>`;
+  if (OT.step === "code") return h + `<label class="flab" for="otcode">${T("otCode")}</label><input id="otcode" class="tin1 devin" inputmode="numeric" autocomplete="one-time-code" maxlength="8"><button class="b wide" data-act="otcheck">${T("otCheck")}</button><button class="lnk" data-act="otredo">${T("otRedo")}</button>`;
+  const ch = (v, lab) => `<label class="setchk"><input type="radio" name="otch" value="${v}" ${OT.ch === v ? "checked" : ""}> <span>${lab}</span></label>`;
+  h += `<label class="flab" for="otph">${T("otPh")}</label><input id="otph" class="tin1" type="tel" inputmode="tel" autocomplete="tel" value="${esc(OT.ph || RB.me.phone || ID.phone || "")}">` +
+    `<p class="small">${T("otCh")}</p><div class="lkrow">${ch("whatsapp", "🟢 " + T("otWa"))}${ch("sms", "✉️ " + T("otSms"))}</div>`;
+  if (!(I.free > 0) && !(I.credit > 0) && !I.pay) h += `<div class="tip">${T("otOut")}</div>`;
+  else if (!(I.free > 0) && !(I.credit > 0)) h += `<button class="b wide" data-act="otpay">${T("otPay").replace("{p}", rp(I.price))}</button>` + (OT.payUrl ? `<button class="b sec wide" data-act="otpaid">${T("otPayDone")}</button>` : "");
+  else h += `<button class="b wide" data-act="otsend">${T("otSend")}</button>`;
+  return h;
+}
+async function otCall(op, body){ try { const r = await dirPost("otp/" + op, Object.assign({pid:RB.me.id, s:nmSec()}, body || {})); return r; } catch(e){ return {ok:false, st:0, j:{}}; } }
+async function otSend(){
+  const p = otE164((($("#otph") || {}).value || "")), c = (document.querySelector('input[name="otch"]:checked') || {}).value || "whatsapp";
+  OT.ch = c;
+  if (!p){ OT.msg = T("otNumBad"); render(); return; }
+  OT.ph = p; OT.msg = T("acBusy"); render();
+  const r = await otCall("kirim", {ph:p, ch:c});
+  if (r.ok){ OT.step = "code"; OT.msg = T("otSent"); }
+  else if (r.st === 402){ OT.info = Object.assign({}, OT.info, {free:0, credit:0}); OT.msg = ""; }
+  else if (r.st === 429) OT.msg = T("otLimit");
+  else OT.msg = T("otFail");
+  render();
+}
+async function otCheck(){
+  const code = String(($("#otcode") || {}).value || "").replace(/\D/g, "");
+  if (code.length < 4){ OT.msg = T("otBad"); render(); return; }
+  OT.msg = T("acBusy"); render();
+  const r = await otCall("cek", {ph:OT.ph, code});
+  if (!r.ok || !r.j || !r.j.ok){ OT.msg = r.st === 429 ? T("otLimit") : T("otBad"); render(); return; }
+  RB.me.phV = OT.ph; if (!RB.me.phone) RB.me.phone = OT.ph; saveRB();
+  OT.step = ""; OT.msg = T("otOk").replace("{p}", OT.ph); OT.inv = r.j.inv || []; OT.nm = r.j.nm || ""; OT.info = null;
+  render();
+}
+async function otPay(){
+  const r = await otCall("bayar");
+  if (!r.ok || !r.j || !r.j.url){ OT.msg = T("otFail"); render(); return; }
+  OT.payUrl = r.j.url; render();
+  const a = document.createElement("a"); a.href = r.j.url; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove();
+}
+/* undangan rombongan dicocokkan lewat nomor HP terverifikasi: ketua mendaftarkan sidik nomor (bukan nomornya) */
+async function otRegInv(root){
+  if (!OT.info) await otInfo(); if (!OT.info || !root) return;
+  const L = rosOf(root.gid).filter(x => x.ph && x.tk), items = [];
+  for (const x of L.slice(0, 500)){ try { items.push({h:await otHash(x.ph), u:await invLink(root, x)}); } catch(e){} }
+  if (items.length) await otCall("undangan", {items});
+}
+(function(){ const o = imApply; imApply = function(){ const root = RB.grp, r = o.apply(this, arguments); setTimeout(() => otRegInv(root), 500); return r; }; })();
+(function(){ const o = setPageHTML; setPageHTML = function(k){
+  const h = o.apply(this, arguments);
+  if (k !== "acct") return h;
+  const s = otHTML(), mk = `<h3>${T("acRec")}</h3>`, i = h.indexOf(mk);
+  return i < 0 ? h + s : h.slice(0, i) + s + h.slice(i);
+}; })();
+
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act;
+  if (a === "mbclean"){
+    if (!MBCLEAN){ MBCLEAN = true; render(); return; }
+    MBCLEAN = false; const keep = [trSrc(), tl].map(mbTag).concat(["en"]);
+    (PKM || []).filter(t => !keep.includes(t)).forEach(t => { try { TINLens.remove(t); } catch(x){} });
+    toast(T("mbCleaned")); setTimeout(() => { try { TINLens.models("m"); } catch(x){} }, 1200); render();
+  }
+  else if (a === "otsend") otSend();
+  else if (a === "otcheck") otCheck();
+  else if (a === "otpay") otPay();
+  else if (a === "otpaid"){ OT.info = null; await otInfo(); if (OT.info && !(OT.info.credit > 0) && !(OT.info.free > 0)) OT.msg = T("otPayWait"); else { OT.payUrl = ""; OT.msg = ""; } render(); }
+  else if (a === "otredo"){ OT.step = "redo"; OT.msg = ""; OT.inv = null; OT.nm = ""; render(); }
+  else if (a === "otjoin") window.openJoin(el.dataset.u);
+});
+document.addEventListener("change", e => {
+  if (e.target.name === "mbauto"){ RB.trAuto = e.target.value; saveRB(); mbApplyAuto(); render(); }
+  else if (e.target.name === "otch") OT.ch = e.target.value;
+});
+document.addEventListener("input", e => {
+  if (e.target.id === "mbq"){ MBQ = e.target.value.trim().toLowerCase(); const r = $("#mbrest"); if (!r) return;
+    const all = Object.keys(LANGS), now = [trSrc(), tl], have = all.filter(x => !now.includes(x) && window.TINLens && mbHas(x) && mbTag(x) !== "en");
+    r.innerHTML = all.filter(x => !now.includes(x) && !have.includes(x)).filter(x => !MBQ || (M(LANGS[x]) + " " + (LANGS[x].native || "") + " " + (LANGS[x].en || "")).toLowerCase().includes(MBQ)).map(x => mbCard(x, false)).join(""); }
+});
 
 
 applyLang();

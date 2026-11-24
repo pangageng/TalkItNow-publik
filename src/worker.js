@@ -94,6 +94,8 @@ export class Direktori extends DurableObject {
     }
     /* 🛍️ Cari Layanan: usaha yang ditambahkan pengguna, ulasan, klaim pemilik */
     if (u.pathname.startsWith("/lay/")) return this.lay(u.pathname.slice(5), b, sql, okS);
+    /* 📱 verifikasi nomor HP (opsional) — aktif hanya bila rahasia Twilio dipasang pemilik */
+    if (u.pathname.startsWith("/otp/")) return this.otp(u.pathname.slice(5), b, sql, okS);
     if (u.pathname === "/hapus") { if (okS(b.pid, 40)) sql.exec("DELETE FROM d WHERE pid = ?", b.pid); return Response.json({ ok: 1 }); }
     if (u.pathname === "/cari") {
       const hs = Array.isArray(b.h) ? b.h.filter(x => okS(x, 64)).slice(0, 2000) : [], r = [];
@@ -102,6 +104,84 @@ export class Direktori extends DurableObject {
         for (const x of sql.exec(`SELECT h, pid, n, pk FROM d WHERE h IN (${part.map(() => "?").join(",")})`, ...part)) r.push({ h: x.h, pid: x.pid, n: x.n, pk: x.pk });
       }
       return Response.json({ r });
+    }
+    return new Response("tidak ada", { status: 404 });
+  }
+  async otp(op, b, sql, okS) {
+    const E = this.env || {}, on = !!(E.TWILIO_SID && E.TWILIO_TOKEN && E.TWILIO_VERIFY);
+    sql.exec("CREATE TABLE IF NOT EXISTS otm (m TEXT PRIMARY KEY, n INTEGER)");
+    sql.exec("CREATE TABLE IF NOT EXISTS cr (pid TEXT PRIMARY KEY, n INTEGER)");
+    sql.exec("CREATE TABLE IF NOT EXISTS pay (ext TEXT PRIMARY KEY, pid TEXT, ts INTEGER, st TEXT)");
+    sql.exec("CREATE TABLE IF NOT EXISTS otv (h TEXT PRIMARY KEY, pid TEXT, ts INTEGER)");
+    sql.exec("CREATE TABLE IF NOT EXISTS inv (h TEXT, u TEXT, ts INTEGER, PRIMARY KEY (h, u))");
+    sql.exec("CREATE TABLE IF NOT EXISTS otr (k TEXT, ts INTEGER)");
+    sql.exec("CREATE TABLE IF NOT EXISTS au (pid TEXT PRIMARY KEY, sh TEXT, ts INTEGER)");
+    sql.exec("CREATE TABLE IF NOT EXISTS nm (h TEXT PRIMARY KEY, pid TEXT, n TEXT, pk TEXT, sh TEXT, ts INTEGER)");
+    const one = (q, ...a) => { for (const x of sql.exec(q, ...a)) return x; return null; };
+    const now = Date.now(), month = new Date().toISOString().slice(0, 7);
+    const FREE = Math.max(0, parseInt(E.OTP_FREE || "0", 10) || 0), PRICE = Math.max(1000, parseInt(E.OTP_PRICE || "5000", 10) || 5000);
+    const freeLeft = () => Math.max(0, FREE - ((one("SELECT n FROM otm WHERE m = ?", month) || {}).n || 0));
+    const credit = pid => (one("SELECT n FROM cr WHERE pid = ?", pid) || {}).n || 0;
+    /* pembayaran lunas (dipanggil dari penerus webhook Xendit, membawa token rahasia) */
+    if (op === "lunas") {
+      if (!E.XENDIT_CB || b.k !== E.XENDIT_CB) return new Response("tidak sah", { status: 403 });
+      const p = one("SELECT pid, st FROM pay WHERE ext = ?", String(b.ext || ""));
+      if (p && p.st !== "PAID" && /^(PAID|SETTLED)$/.test(String(b.status || ""))) {
+        sql.exec("UPDATE pay SET st = 'PAID' WHERE ext = ?", b.ext);
+        sql.exec("INSERT INTO cr (pid, n) VALUES (?, 1) ON CONFLICT(pid) DO UPDATE SET n = n + 1", p.pid);
+      }
+      return Response.json({ ok: 1 });
+    }
+    if (!on) return Response.json({ on: false });
+    if (!okS(b.pid, 40)) return new Response("tidak sah", { status: 400 });
+    if (op === "info") return Response.json({ on: true, free: freeLeft(), credit: credit(b.pid), price: PRICE, pay: !!E.XENDIT_KEY });
+    if (!okS(b.s, 80)) return new Response("tidak sah", { status: 400 });
+    const sh = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("tin-au|" + b.s)))].map(v => v.toString(16).padStart(2, "0")).join("");
+    const au = one("SELECT sh FROM au WHERE pid = ?", b.pid);
+    if (!au) sql.exec("INSERT INTO au (pid, sh, ts) VALUES (?, ?, ?)", b.pid, sh, now); else if (au.sh !== sh) return Response.json({ err: "bukan pemilik" }, { status: 403 });
+    const hash = async p => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("tin-hp|" + String(p).replace(/^\+/, ""))))].map(v => v.toString(16).padStart(2, "0")).join("");
+    const tw = (path, form) => fetch("https://verify.twilio.com/v2/Services/" + E.TWILIO_VERIFY + "/" + path, { method: "POST",
+      headers: { "Authorization": "Basic " + btoa(E.TWILIO_SID + ":" + E.TWILIO_TOKEN), "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(form) });
+    const hits = k => { sql.exec("DELETE FROM otr WHERE ts < ?", now - 86400000); return (one("SELECT COUNT(*) AS n FROM otr WHERE k = ? AND ts > ?", k, now - 86400000) || {}).n || 0; };
+    const okPh = p => /^\+[1-9]\d{7,14}$/.test(String(p || ""));
+    if (op === "kirim") {
+      if (!okPh(b.ph)) return new Response("nomor", { status: 400 });
+      const hk = "ph:" + await hash(b.ph);
+      if (hits("pid:" + b.pid) >= 6 || hits(hk) >= 4) return Response.json({ err: "batas" }, { status: 429 });
+      if (freeLeft() <= 0 && credit(b.pid) <= 0) return Response.json({ err: "bayar" }, { status: 402 });
+      sql.exec("INSERT INTO otr (k, ts) VALUES (?, ?)", "pid:" + b.pid, now); sql.exec("INSERT INTO otr (k, ts) VALUES (?, ?)", hk, now);
+      const r = await tw("Verifications", { To: b.ph, Channel: b.ch === "sms" ? "sms" : "whatsapp" });
+      return r.ok ? Response.json({ ok: 1 }) : Response.json({ err: "kirim" }, { status: 502 });
+    }
+    if (op === "cek") {
+      if (!okPh(b.ph) || !/^\d{4,10}$/.test(String(b.code || ""))) return new Response("tidak sah", { status: 400 });
+      if (hits("cek:" + b.pid) >= 10) return Response.json({ err: "batas" }, { status: 429 });
+      sql.exec("INSERT INTO otr (k, ts) VALUES (?, ?)", "cek:" + b.pid, now);
+      const r = await tw("VerificationCheck", { To: b.ph, Code: b.code }); let j = {}; try { j = await r.json(); } catch (e) {}
+      if (!r.ok || j.status !== "approved") return Response.json({ ok: 0 });
+      if (freeLeft() > 0) sql.exec("INSERT INTO otm (m, n) VALUES (?, 1) ON CONFLICT(m) DO UPDATE SET n = n + 1", month);
+      else sql.exec("UPDATE cr SET n = MAX(0, n - 1) WHERE pid = ?", b.pid);
+      const h = await hash(b.ph), old = one("SELECT pid FROM otv WHERE h = ?", h);
+      sql.exec("INSERT OR REPLACE INTO otv (h, pid, ts) VALUES (?, ?, ?)", h, b.pid, now);
+      const inv = []; for (const x of sql.exec("SELECT u FROM inv WHERE h = ? ORDER BY ts DESC LIMIT 10", h)) inv.push(x.u);
+      const nm = old ? one("SELECT h FROM nm WHERE pid = ?", old.pid) : one("SELECT h FROM nm WHERE pid = ?", b.pid);
+      return Response.json({ ok: 1, inv, nm: nm ? nm.h : "" });
+    }
+    if (op === "undangan") {
+      const L = Array.isArray(b.items) ? b.items.slice(0, 500) : [];
+      for (const x of L) if (/^[0-9a-f]{64}$/.test(String(x.h || "")) && /^https:\/\/[^\s]{10,1500}$/.test(String(x.u || ""))) sql.exec("INSERT OR REPLACE INTO inv (h, u, ts) VALUES (?, ?, ?)", x.h, x.u, now);
+      sql.exec("DELETE FROM inv WHERE ts < ?", now - 180 * 86400000);
+      return Response.json({ ok: 1 });
+    }
+    if (op === "bayar") {
+      if (!E.XENDIT_KEY) return Response.json({ err: "tidak ada" }, { status: 404 });
+      const ext = "otp-" + b.pid + "-" + now;
+      const r = await fetch("https://api.xendit.co/v2/invoices", { method: "POST", headers: { "Authorization": "Basic " + btoa(E.XENDIT_KEY + ":"), "Content-Type": "application/json" },
+        body: JSON.stringify({ external_id: ext, amount: PRICE, currency: "IDR", description: "TalkItNow — biaya 1 kode verifikasi nomor HP", success_redirect_url: "https://talkitnow.pangageng.workers.dev/#v=lang" }) });
+      let j = {}; try { j = await r.json(); } catch (e) {}
+      if (!r.ok || !j.invoice_url) return Response.json({ err: "bayar" }, { status: 502 });
+      sql.exec("INSERT INTO pay (ext, pid, ts, st) VALUES (?, ?, ?, 'PENDING')", ext, b.pid, now);
+      return Response.json({ url: j.invoice_url });
     }
     return new Response("tidak ada", { status: 404 });
   }
@@ -192,6 +272,13 @@ export default {
       const h = new Headers(r.headers); for (const k in CORS) h.set(k, CORS[k]);
       if (req.method === "POST") return new Response(JSON.stringify(r.ok ? { id } : { err: r.status }), { status: r.status, headers: { ...CORS, "content-type": "application/json" } });
       return new Response(r.body, { status: r.status, headers: h });
+    }
+    /* webhook pembayaran Xendit → kredit 1 kode verifikasi (token rahasia dicek dua kali) */
+    if (u.pathname === "/bayar/xendit" && req.method === "POST") {
+      if (!env.XENDIT_CB || req.headers.get("x-callback-token") !== env.XENDIT_CB) return new Response("tidak sah", { status: 403 });
+      let x = {}; try { x = await req.json(); } catch (e) {}
+      await env.DIREKTORI.get(env.DIREKTORI.idFromName("dir")).fetch(new Request("https://dir/otp/lunas", { method: "POST", body: JSON.stringify({ k: env.XENDIT_CB, ext: x.external_id, status: x.status }) }));
+      return Response.json({ ok: 1 });
     }
     if (u.pathname.startsWith("/dir/")) {
       if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
