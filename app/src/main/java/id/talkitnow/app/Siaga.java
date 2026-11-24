@@ -68,6 +68,7 @@ public class Siaga extends Service {
     final Map<String, String[]> parts = new HashMap<>();
     Ringtone ring;
     String ringCid = "";
+    android.speech.tts.TextToSpeech tts; boolean ttsOk = false;
     String ringName = "";
     final Runnable ringTimeout = () -> { if (!ringCid.isEmpty()) { String n = ringName; stopRinging(); missed(n); } };
 
@@ -255,6 +256,8 @@ public class Siaga extends Service {
             h.post(() -> startRinging(title, cid, lbl1(c, "call", "📞 {p}").replace("{p}", name)));
             return;
         }
+        String mid = raw.split("\\|", 2)[0];
+        if (!MainActivity.alive && o.optInt("auto") != 1 && (t.equals("msg") || t.equals("img") || t.equals("voice") || t.equals("loc") || t.equals("file"))) sendRcp(c, e, mid);
         if (MainActivity.visible || o.optInt("auto") == 1) return;
         String lk = "last_" + e.optString("gid");
         long last = sp(this).getLong(lk, sp(this).getLong("last", 0));
@@ -280,6 +283,39 @@ public class Siaga extends Service {
         }
         if (e.optInt("mute") == 1 && !alert && !t.equals("dm")) return;
         post(name, txt, alert, e.optString("grp", "TalkItNow"));
+        speakMsg(c, t.equals("dm") ? lbl1(c, "spkDm", "{p}").replace("{p}", name) : name + ". " + txt, o.optString("lg"));
+    }
+
+    /** bacakan pesan masuk saat aplikasi tidak di layar (layar mati / aplikasi lain): mode "hs" = hanya bila headset tersambung, "all" = selalu */
+    void speakMsg(JSONObject c, String text, String lg) {
+        String m = c.optString("spk", "off");
+        if (!(m.equals("all") || (m.equals("hs") && Tools.headsetOn(this)))) return;
+        final String say = text.length() > 400 ? text.substring(0, 400) : text;
+        h.post(() -> {
+            if (tts == null) {
+                tts = new android.speech.tts.TextToSpeech(getApplicationContext(), st -> { ttsOk = st == android.speech.tts.TextToSpeech.SUCCESS; if (ttsOk) speakNow(say, lg); });
+                return;
+            }
+            if (ttsOk) speakNow(say, lg);
+        });
+    }
+    void speakNow(String text, String lg) {
+        try {
+            if (lg != null && !lg.isEmpty()) { java.util.Locale l = java.util.Locale.forLanguageTag(lg); if (tts.isLanguageAvailable(l) >= android.speech.tts.TextToSpeech.LANG_AVAILABLE) tts.setLanguage(l); }
+            tts.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+            tts.speak(text, android.speech.tts.TextToSpeech.QUEUE_ADD, null, "tin" + System.nanoTime());
+        } catch (Exception x) { }
+    }
+    /** tanda pesan sudah sampai di HP ini (sama dengan halaman: t "rcp", k "d") */
+    void sendRcp(JSONObject c, JSONObject e, String mid) {
+        try {
+            JSONObject d = new JSONObject().put("ids", new org.json.JSONArray().put(mid)).put("k", "d");
+            JSONObject o = new JSONObject().put("f", c.optString("me")).put("n", c.optString("name")).put("ts", System.currentTimeMillis()).put("t", "rcp").put("d", d).put("lg", "");
+            byte[] rb = new byte[8]; new SecureRandom().nextBytes(rb);
+            String id = Base64.encodeToString(rb, Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING).replaceAll("[^A-Za-z0-9]", "x");
+            WebSocket w = socks.get(e.optString("room"));
+            if (w != null) w.send(id + "|" + e.optString("gid") + "|" + enc(o.toString(), e.optString("k")));
+        } catch (Exception x) { }
     }
 
     String lbl1(JSONObject c, String k, String def) { JSONObject l = c.optJSONObject("lbl"); return l == null ? def : l.optString(k, def); }
@@ -388,6 +424,7 @@ public class Siaga extends Service {
         inst = null;
         stopRinging();
         closeAll();
+        try { if (tts != null) tts.shutdown(); } catch (Exception x) { }
         super.onDestroy();
     }
 

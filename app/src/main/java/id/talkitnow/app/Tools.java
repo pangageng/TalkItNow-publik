@@ -46,6 +46,19 @@ public class Tools {
             return true;
         } catch (Exception e) { return false; }
     }
+    /** headset (Bluetooth / kabel / USB) sedang tersambung? */
+    static boolean headsetOn(android.content.Context c) {
+        try {
+            android.media.AudioManager am = (android.media.AudioManager) c.getSystemService(android.content.Context.AUDIO_SERVICE);
+            for (android.media.AudioDeviceInfo d : am.getDevices(android.media.AudioManager.GET_DEVICES_OUTPUTS)) {
+                int t = d.getType();
+                if (t == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || t == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_SCO || t == android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET
+                    || t == android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES || t == android.media.AudioDeviceInfo.TYPE_USB_HEADSET || (Build.VERSION.SDK_INT >= 31 && t == android.media.AudioDeviceInfo.TYPE_BLE_HEADSET)) return true;
+            }
+        } catch (Exception e) { }
+        return false;
+    }
+    @JavascriptInterface public boolean headset() { return headsetOn(act); }
     @JavascriptInterface public void openFile(String b64, String name, String mime) {
         try {
             File dir = new File(act.getCacheDir(), "foto"); dir.mkdirs();

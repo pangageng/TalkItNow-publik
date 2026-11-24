@@ -791,6 +791,46 @@ html.dark .svbar label,html.dark .svrul{color:#c0cccc}
 html.dark .svtg{background:#203429;color:#bde5cd}
 html.dark .svhb.on{background:#1f3537}
 html.dark .svbarb{background:#403b2c}
+/* ===== v54 ===== */
+.tk{display:inline-flex;align-items:center;margin-left:4px;vertical-align:-1px;color:#6b7b7b}
+.tk.tkr{color:#0b7fd0}
+.tkp i{display:inline-block;width:10px;height:10px;border:1.6px solid currentColor;border-top-color:transparent;border-radius:50%;animation:tkspin 1s linear infinite}
+@keyframes tkspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.tkp i{animation:none;border-top-color:currentColor;border-right-color:transparent}}
+.htabs.h5{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+.htabs.h5 .htab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;min-height:56px;font-size:13px;position:relative;white-space:nowrap}
+.htabs.h5 .htab>span:first-child{font-size:20px;line-height:1}
+.htabs.h5 .htab .hun{position:absolute;top:4px;right:14%}
+.clrow{cursor:default}
+.clmiss{color:#b3261e}
+.clar{font-weight:700;color:#2e7d32}.clar.miss{color:#b3261e}
+.clgo{min-width:48px;min-height:48px;font-size:22px;margin-left:auto}
+.clclr{display:block;margin:12px auto}
+/* ukuran sentuh ≥ 44 px & huruf ≥ 12 px (ISO 9241-411 / WCAG 2.5.5; hasil audit v54) */
+header .hbtn,header button,.chathead .hic,.chathead button{min-width:44px;min-height:44px}
+.dbtn,[data-act="rgo"],[data-act="dgo"]{min-width:44px;min-height:44px}
+.nbset .chip,.ctbar .chip,#hubbody .chip{min-height:44px}
+button.lnk{min-height:44px;display:inline-flex;align-items:center;padding:0 4px}
+p button.lnk,small button.lnk,.small button.lnk{min-height:0;display:inline;padding:0}
+[data-act="rbedit"]{min-width:44px;min-height:44px}
+summary{min-height:44px;box-sizing:border-box}
+#app select{min-height:44px}
+#app input[type=checkbox],#app input[type=radio]{width:22px;height:22px;vertical-align:middle}
+#chin{min-height:44px;box-sizing:border-box}
+.spk{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.lsub,.lang small,.hrm small,.dpos,.rpos{font-size:12px}
+[data-act="panic"],[data-act="appmenu"],[data-act="chatmenu"],[data-act="callbtn"],[data-act="callto"],#backBtn{min-width:44px!important;min-height:44px!important}
+[data-act="sp"]{min-width:44px;min-height:44px}
+.chip.dmode{min-height:44px!important}
+.lbox .lsub,.lbox small{font-size:12px}
+.hun{background:#1a7f37}
+.dmchips .chip.on{background:#00695c}
+
+html.dark .tk{color:#96a4a4}
+html.dark .tk.tkr{color:#65bbf7}
+html.dark .clmiss{color:#e9847e}
+html.dark .clar{color:#afe2b2}
+html.dark .clar.miss{color:#e9847e}
 </style>
 </head>
 <body>
@@ -2935,7 +2975,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "53";
+const APP_VER = "54";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -4369,9 +4409,9 @@ function pushLine(line){
 async function meshSend(t, d, extra){
   if (extra && extra._g){ extra = Object.assign({}, extra); delete extra._g; }
   else if (DMTO && view === "chat" && ["msg", "img", "voice", "loc", "file"].includes(t) && !(extra && extra.auto)) return dmSend(DMTO, t, d, extra);
-  if (!hasGrpKey() || (!nearOn() && !wsOK)) { if (!["grp","pos","mon","monr","hi","stf","dm","edit","del","gce","pin","av","sts","sv","sub","subreq","subjoin","chart","subnew","claim","sch"].includes(t)) toast(T("meshIdle")); return; }
+  if (!hasGrpKey() || (!nearOn() && !wsOK)) { if (hasGrpKey() && QT.includes(t) && !(extra && extra.auto)) return outQ(t, d, extra); if (!["grp","pos","mon","monr","hi","stf","dm","edit","del","gce","pin","av","sts","sv","sub","subreq","subjoin","chart","subnew","claim","sch","rcp"].includes(t)) toast(T("meshIdle")); return; }
   const o = Object.assign({f:RB.me.id, n:RB.me.name || "", ts:Date.now(), t, d, lg:typeof trSrc === "function" ? trSrc() : my}, extra || {}), id = Math.random().toString(36).slice(2, 12);
-  SEEN.add(id); if (!["grp","call","pos","mon","monr","hi","stf","dm","edit","del","gce","pin","av","sts","sv","sub","subreq","subjoin","chart","subnew","claim","sch"].includes(t)){ CH.push(Object.assign({id, me:1}, o, t === "file" ? {d:fileMine(id, d)} : {})); saveCH(); }
+  SEEN.add(id); if (!["grp","call","pos","mon","monr","hi","stf","dm","edit","del","gce","pin","av","sts","sv","sub","subreq","subjoin","chart","subnew","claim","sch","rcp"].includes(t)){ CH.push(Object.assign({id, me:1}, o, t === "file" ? {d:fileMine(id, d)} : {})); saveCH(); }
   if (view === "chat") chatRefresh();
   let body; try { body = await enc(o); } catch(e){ return; }
   const gid = RB.grp.gid;
@@ -4411,6 +4451,7 @@ window.meshIn = async (line, src) => {
   if (o.t === "mon"){ monIn(o); return; }
   if (o.t === "monr"){ monResIn(o); return; }
   if (o.t === "stf"){ if (isBoss(o.f)) sosFoundIn(String(o.d)); return; }
+  if (o.t === "rcp"){ rcpIn(o.f, o.d); return; }
   if (o.t === "dm"){ dmIn(o); return; }
   if (o.t === "edit" || o.t === "del"){ chMod(o.f, o.t, o.d || {}); return; }
   if (o.t === "gce"){ gcMarkEnd((o.d || {}).cid, true); return; }
@@ -4532,7 +4573,7 @@ function chatListHTML(){
   if (DMTO){ RB.dmSeen = RB.dmSeen || {}; RB.dmSeen[DMTO] = Date.now(); }
   return L.length ? L.slice(-80).map(x => `<div class="cm ${x.me ? "me" : ""} ${x.t === "alert" ? "al" : ""} ${x.del ? "cdel" : ""}" data-cid="${esc(x.id || "")}">` +
     (x.me || DMTO ? "" : `<b class="cwho" data-act="mprof" data-p="${esc(x.f || "")}">${esc(nameOf(x))}${roleOf(x.f) ? " " + roleOf(x.f) : ""}</b>`) +
-    `<div>${x.del ? `<i class="small">🚫 ${T(x.me ? "delMine" : "delOther")}</i>` : msgBody(x)}</div><small class="ct">${x.del ? "" : `<button class="cmx" data-act="cmx" data-cid="${esc(x.id || "")}" aria-label="⋮">⋮</button>`}${x.auto ? T("autoTag") + " · " : ""}${x.ed && !x.del ? T("edited") + " · " : ""}${hm(x.ts)}</small></div>`).join("")
+    `<div>${x.del ? `<i class="small">🚫 ${T(x.me ? "delMine" : "delOther")}</i>` : msgBody(x)}</div><small class="ct">${x.del ? "" : `<button class="cmx" data-act="cmx" data-cid="${esc(x.id || "")}" aria-label="⋮">⋮</button>`}${x.auto ? T("autoTag") + " · " : ""}${x.ed && !x.del ? T("edited") + " · " : ""}${hm(x.ts)}${x.me && !x.del ? tickHTML(x) : ""}</small></div>`).join("")
     : `<p class="small cempty">${T("chatEmpty")}</p>`;
 }
 function chatStatusTxt(){
@@ -5982,7 +6023,7 @@ async function dmSend(to, t, d, extra){
   await dmKeys();
   const key = await dmKey(to); if (!key){ toast(T("dmOld").replace("{p}", (memOf(to) || {}).name || T("unnamed"))); return; }
   const inner = Object.assign({t, d, mid:Math.random().toString(36).slice(2, 12)}, extra || {});
-  if (!["edit", "del"].includes(t)){
+  if (!["edit", "del", "rcp"].includes(t)){
     const c = {id:inner.mid, me:1, f:RB.me.id, n:RB.me.name || "", ts:Date.now(), dm:to, t, d:t === "file" ? fileMine(inner.mid, d) : d, lg:typeof trSrc === "function" ? trSrc() : my}; if (inner.sec) c.sec = inner.sec;
     CH.push(c); saveCH(); if (view === "chat") chatRefresh();
   }
@@ -5994,6 +6035,7 @@ async function dmIn(o){
   const d = o.d || {}; if (d.to !== RB.me.id) return;
   const m = memOf(o.f); if (m && d.pk && m.pk !== d.pk){ m.pk = d.pk; saveRB(); }
   let x; try { const key = await dmKey(o.f); if (!key) return; x = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM", iv:ub64u(d.iv)}, key, ub64u(d.c)))); } catch(e){ return; }
+  if (x.t === "rcp"){ rcpIn(o.f, x.d); return; }
   if (x.t === "edit" || x.t === "del"){ chMod(o.f, x.t, x.d || {}); return; }
   if (!["msg", "img", "voice", "loc", "file"].includes(x.t) || DMS.some(c => c.id === x.mid) || (RB.blockP || {})[o.f]) return;
   const c = {id:x.mid, f:o.f, n:o.n, ts:o.ts, lg:o.lg, dm:o.f, t:x.t, d:x.t === "file" ? fileTheirs(x.mid, x.d) : x.d}; if (x.sec) c.sec = x.sec;
@@ -6090,7 +6132,7 @@ async function standbyCfg(){
   const N = window.TINTools; if (!N || !N.standby) return;
   const on = (!!(RB.grp && RB.grp.k) || allGroups().length > 0 || Object.keys(RB.ct || {}).length > 0) && RB.bgOn !== false;
   const c = on ? {on:true, room:RB.grp && RB.grp.k ? await roomId() : "", k:(RB.grp || {}).k || "", gid:(RB.grp || {}).gid || "", me:RB.me.id, name:RB.me.name || "", site:SITE, grp:(RB.grp || {}).name || "TalkItNow",
-    mute:!!(RB.grp || {}).mute, rooms:await bgRooms(), inbox:await roomOf("user|" + RB.me.id), dmT:T("dmLock"), lbl:{file:T("nFile"), video:T("nVid"), img:T("nImg"), voice:T("nVoice"), loc:T("nLoc"), lost:T("nLost"), dm:T("nDm"), call:T("nCall"), missed:T("nMissed")}} : {on:false};
+    mute:!!(RB.grp || {}).mute, rooms:await bgRooms(), inbox:await roomOf("user|" + RB.me.id), dmT:T("dmLock"), spk:RB.readAloud || "off", lbl:{file:T("nFile"), video:T("nVid"), img:T("nImg"), voice:T("nVoice"), loc:T("nLoc"), lost:T("nLost"), dm:T("nDm"), call:T("nCall"), missed:T("nMissed"), spkDm:T("spkDm")}} : {on:false};
   const s = JSON.stringify(c); if (s === standbyLast) return; standbyLast = s;
   try { N.standby(s); } catch(e){}
 }
@@ -6983,7 +7025,7 @@ function hubChatsHTML(){
   const seen = RB.dmSeen || {}, P = {};
   DMS.forEach(c => { if (!c.dm) return; const p = P[c.dm] = P[c.dm] || {n:0, last:null}; if (!c.me && c.ts > (seen[c.dm] || 0)) p.n++; if (!c.del) p.last = c; });
   Object.keys(P).forEach(pid => { if ((RB.blockP || {})[pid] || (RB.req || {})[pid]) return; const c = P[pid].last, nm = nameOfP(pid);
-    rows.push({ts:(c && c.ts) || 0, h:`<button class="hrow" data-act="mdm" data-p="${esc(pid)}">${avTile(nm, avOfP(pid))}<span class="hrt"><b>🔒 ${esc(nm)}</b><small>${c ? esc((c.me ? T("hubYou") : "") + msgText(c)).slice(0, 90) : ""}</small></span><span class="hrm"><small>${tShort(c && c.ts)}</small>${P[pid].n ? `<i class="hun">${P[pid].n}</i>` : ""}</span></button>`}); });
+    rows.push({ts:(c && c.ts) || 0, h:`<button class="hrow" data-act="mdm" data-p="${esc(pid)}">${avTile(nm, avOfP(pid))}<span class="hrt"><b>🔒 ${esc(nm)}</b><small>${c && c.me ? tickHTML(c) + " " : ""}${c ? esc((c.me ? T("hubYou") : "") + msgText(c)).slice(0, 90) : ""}</small></span><span class="hrm"><small>${tShort(c && c.ts)}</small>${P[pid].n ? `<i class="hun">${P[pid].n}</i>` : ""}</span></button>`}); });
   rows.sort((a, b) => b.ts - a.ts);
   const nreq = Object.keys(RB.req || {}).length;
   return (nreq ? `<button class="hrow req" data-act="reqopen"><span class="hav2">📨</span><span class="hrt"><b>${T("hubReq").replace("{n}", nreq)}</b></span></button>` : "") +
@@ -7079,10 +7121,10 @@ async function pmSend(to, inner, quiet){
 async function dmSend(to, t, d, extra){
   await dmKeys();
   const viaGrp = !!memOf(to) && hasGrpKey() && (nearOn() || wsOK);
-  if (!viaGrp && !navigator.onLine && !(MESH && RB.mesh)){ toast(T("dmNoNet")); return; }
+  if (!viaGrp && !navigator.onLine && !(MESH && RB.mesh)){ if (QT.includes(t) && !(extra && extra.auto)) return outQdm(to, t, d, extra); if (t !== "rcp") toast(T("dmNoNet")); return; }
   const key = await dmKey(to); if (!key){ toast(memOf(to) ? T("dmOld").replace("{p}", nameOfP(to)) : T("ctNoPk")); return; }
   const inner = Object.assign({t, d, mid:Math.random().toString(36).slice(2, 12)}, extra || {});
-  if (!["edit", "del", "gcall"].includes(t)){
+  if (!["edit", "del", "gcall", "rcp"].includes(t)){
     const c = {id:inner.mid, me:1, f:RB.me.id, n:RB.me.name || "", ts:Date.now(), dm:to, t, d:t === "file" ? fileMine(inner.mid, d) : d, lg:typeof trSrc === "function" ? trSrc() : my}; if (inner.sec) c.sec = inner.sec;
     DMS.push(c); saveDMS(); if (view === "chat") chatRefresh();
   }
@@ -10712,6 +10754,231 @@ document.addEventListener("change", e => {
   if (t.id === "svar"){ SV.ar = t.value; SV.abroad = false; svLoad(); }
   else if (t.id === "svur"){ SV.ur = t.value; svLoad(); }
   else if (t.id === "svru"){ SV.ru = t.value; svRvReload(); }
+});
+
+
+/* ===================== v54 · OBROLAN GAYA WHATSAPP =====================
+   • Ubin/menu "Obrolan" selalu membuka daftar Obrolan (bukan langsung masuk ke satu grup).
+   • Tab: Obrolan · Pembaruan · Panggilan (riwayat) · Kontak · Sekitar.
+   • Tanda pesan: 🕓 menunggu (berputar) · ✓ terkirim · ✓✓ diterima · ✓✓ biru dibaca. Pesan saat tanpa sinyal disimpan & dikirim otomatis.
+   • Bacakan pesan masuk (mati / hanya saat headset / selalu) — juga saat layar mati lewat layanan latar Android. */
+Object.assign(UI.id, {
+ hubSt:"Pembaruan", hubCl:"Panggilan", clNone:"Belum ada riwayat panggilan.", clOut:"Panggilan keluar", clIn:"Panggilan masuk", clMiss:"Tak terjawab", clGrp:"Panggilan grup",
+ clCall:"Telepon lagi", clClear:"🗑️ Hapus riwayat panggilan", clNew:"Panggilan baru",
+ tkP:"Menunggu sinyal — terkirim otomatis", tkS:"Terkirim", tkD:"Diterima", tkR:"Dibaca", qSent:"✓ {n} pesan tertunda sudah terkirim",
+ rdL:"🔊 Bacakan pesan masuk", rdOff:"Mati", rdHs:"Hanya saat headset tersambung", rdAll:"Selalu (juga saat layar mati)", rdD:"Dibacakan saat aplikasi tidak sedang membuka obrolan itu. Saat layar mati, isi pesan pribadi tidak dibacakan (terkunci), hanya nama pengirimnya.",
+ rcL:"✓✓ Laporan dibaca (centang biru)", rcD:"Bila dimatikan, orang lain tidak melihat pesannya sudah Anda baca, dan Anda juga tidak melihat centang biru dari orang lain.",
+ spkDm:"Pesan pribadi dari {p}"
+});
+Object.assign(UI.en, {
+ hubSt:"Updates", hubCl:"Calls", clNone:"No calls yet.", clOut:"Outgoing", clIn:"Incoming", clMiss:"Missed", clGrp:"Group call",
+ clCall:"Call again", clClear:"🗑️ Clear call history", clNew:"New call",
+ tkP:"Waiting for signal — sends automatically", tkS:"Sent", tkD:"Delivered", tkR:"Read", qSent:"✓ {n} waiting messages sent",
+ rdL:"🔊 Read incoming messages aloud", rdOff:"Off", rdHs:"Only with a headset connected", rdAll:"Always (also with the screen off)", rdD:"Read when the app is not showing that chat. With the screen off, private messages stay locked: only the sender's name is read.",
+ rcL:"✓✓ Read receipts (blue ticks)", rcD:"When off, others don't see that you read their messages, and you don't see their blue ticks either.",
+ spkDm:"Private message from {p}"
+});
+
+/* ---------- 1. "Obrolan" dari beranda / menu samping → daftar Obrolan ---------- */
+document.addEventListener("click", e => {
+  const el = e.target.closest && e.target.closest(".htool[data-act=cat][data-k=chat], .hrow[data-act=cat][data-k=chat], .sdit[data-act=cat][data-k=chat], .bbar [data-act=cat][data-k=chat]");
+  if (el){ e.stopPropagation(); e.preventDefault(); DMTO = null; view = "hub"; HUBTAB = "chats"; render(); window.scrollTo(0, 0); }
+}, true);
+
+/* ---------- 2. tanda pesan ---------- */
+const TKSVG = {
+  s:`<svg viewBox="0 0 16 11" width="16" height="11" aria-hidden="true"><path d="M1.5 6l3.2 3.2L14.5 1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  d:`<svg viewBox="0 0 20 11" width="20" height="11" aria-hidden="true"><path d="M1.2 6l3.2 3.2L12 1.4M8 8.6l.8.7L18.6 1.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+};
+function tkRecips(x){ return x.dm ? [x.dm] : RB.m.filter(m => m.pid && m.pid !== RB.me.id).map(m => m.pid); }
+function tkState(x){
+  if (x.pend) return "p";
+  const R = tkRecips(x); if (!R.length) return "s";
+  const has = (L, p) => (L || []).includes(p);
+  if (RB.rcptOff !== true && R.every(p => has(x.rd, p))) return "r";
+  if (R.every(p => has(x.dv, p) || has(x.rd, p))) return "d";
+  return "s";
+}
+function tickHTML(x){
+  const s = tkState(x), lab = T({p:"tkP", s:"tkS", d:"tkD", r:"tkR"}[s]);
+  if (s === "p") return `<span class="tk tkp" role="img" aria-label="${lab}" title="${lab}"><i></i></span>`;
+  return `<span class="tk tk${s}" role="img" aria-label="${lab}" title="${lab}">${s === "s" ? TKSVG.s : TKSVG.d}</span>`;
+}
+/* terima tanda dari penerima: k "d" = sampai, "r" = dibaca */
+function rcpIn(f, d){
+  if (!d || !Array.isArray(d.ids) || f === RB.me.id) return;
+  let ch = false;
+  for (const id of d.ids.slice(0, 200)){
+    for (const L of [CH, DMS]){ const x = L.find(c => c.id === id && c.me); if (!x) continue;
+      x.dv = x.dv || []; if (!x.dv.includes(f)){ x.dv.push(f); ch = true; }
+      if (d.k === "r"){ x.rd = x.rd || []; if (!x.rd.includes(f)){ x.rd.push(f); ch = true; } } }
+  }
+  if (ch){ saveCH(); saveDMS(); if (view === "chat") chatRefresh(); else if (view === "hub") hubRefresh(); }
+}
+(function(){ const o = pmExtra; pmExtra = function(f, env, x){ if (x && x.t === "rcp"){ rcpIn(f, x.d); return true; } return o.apply(this, arguments); }; })();
+/* kirim tanda: diperiksa berkala (tanpa mengubah jalur penerimaan) */
+const rcNet = () => (typeof wsOK !== "undefined" && wsOK) || (typeof nearOn === "function" && nearOn());
+let RCPBUSY = false;
+async function rcpScan(){
+  if (RCPBUSY || !RB.me || !RB.me.id) return; RCPBUSY = true;
+  try {
+    const now = Date.now(), vis = !document.hidden, rOk = RB.rcptOff !== true;
+    /* grup aktif */
+    if (RB.grp && hasGrpKey() && rcNet()){
+      const here = vis && view === "chat" && !DMTO, D = [], Rr = [];
+      for (const x of CH.slice(-200)){
+        if (x.me || x.dm || !x.id || x.f === RB.me.id || x.del || now - (x.ts || 0) > 3 * 86400000 || !["msg", "img", "voice", "loc", "file"].includes(x.t) || x.auto) continue;
+        if (here && rOk && !x.akr){ Rr.push(x); }
+        else if (!x.akd) D.push(x);
+      }
+      if (Rr.length){ meshSend("rcp", {ids:Rr.map(x => x.id), k:"r"}, {_g:1}); Rr.forEach(x => { x.akr = 1; x.akd = 1; }); saveCH(); }
+      if (D.length){ meshSend("rcp", {ids:D.map(x => x.id), k:"d"}, {_g:1}); D.forEach(x => { x.akd = 1; spkNew(x); }); saveCH(); }
+    }
+    /* pesan pribadi */
+    if (navigator.onLine || rcNet()){
+      const by = {};
+      for (const x of DMS.slice(-300)){
+        if (x.me || !x.dm || !x.id || x.del || now - (x.ts || 0) > 3 * 86400000 || (RB.req || {})[x.dm]) continue;
+        const here = vis && view === "chat" && DMTO === x.dm, k = here && rOk ? (x.akr ? "" : "r") : (x.akd ? "" : "d"); if (!k) continue;
+        const b = by[x.dm + "|" + k] = by[x.dm + "|" + k] || []; b.push(x);
+      }
+      for (const key of Object.keys(by)){
+        const [pid, k] = key.split("|"), L = by[key];
+        try { await dmSend(pid, "rcp", {ids:L.map(x => x.id), k}); } catch(e){ continue; }
+        L.forEach(x => { if (k === "r") x.akr = 1; if (!x.akd){ x.akd = 1; spkNew(x); } });
+      }
+      if (Object.keys(by).length) saveDMS();
+    }
+  } catch(e){}
+  RCPBUSY = false;
+}
+setInterval(rcpScan, 2500);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(rcpScan, 300); });
+
+/* ---------- 3. antrean pesan saat tanpa sinyal ---------- */
+RB.outq = RB.outq || [];
+const QT = ["msg", "img", "voice", "loc"];
+function outQ(t, d, extra){
+  const o = Object.assign({f:RB.me.id, n:RB.me.name || "", ts:Date.now(), t, d, lg:typeof trSrc === "function" ? trSrc() : my}, extra || {}), id = Math.random().toString(36).slice(2, 12);
+  SEEN.add(id); CH.push(Object.assign({id, me:1, pend:1}, o)); saveCH();
+  RB.outq.push({k:"g", g:RB.grp.gid, id, o}); saveRB(); if (view === "chat") chatRefresh();
+}
+function outQdm(to, t, d, extra){
+  const inner = Object.assign({t, d, mid:Math.random().toString(36).slice(2, 12)}, extra || {});
+  DMS.push({id:inner.mid, me:1, pend:1, f:RB.me.id, n:RB.me.name || "", ts:Date.now(), dm:to, t, d, lg:typeof trSrc === "function" ? trSrc() : my}); saveDMS();
+  RB.outq.push({k:"dm", to, id:inner.mid, inner}); saveRB(); if (view === "chat") chatRefresh();
+}
+let QBUSY = false;
+async function outFlush(){
+  if (QBUSY || !RB.outq || !RB.outq.length) return; QBUSY = true; let n = 0;
+  try {
+    for (const q of RB.outq.slice()){
+      if (q.k === "g"){
+        if (!RB.grp || RB.grp.gid !== q.g || !hasGrpKey() || !rcNet()) continue;
+        const body = await enc(q.o), gid = q.g;
+        if (body.length <= PART) pushLine(`${q.id}|${gid}|${body}`);
+        else { const k = Math.ceil(body.length / PART); for (let i = 0; i < k; i++){ const pid = `${q.id}~${i}~${k}`; SEEN.add(pid); pushLine(`${pid}|${gid}|${body.slice(i * PART, (i + 1) * PART)}`); } }
+        const x = CH.find(c => c.id === q.id); if (x) delete x.pend;
+      } else {
+        const viaGrp = !!memOf(q.to) && hasGrpKey() && rcNet();
+        if (!viaGrp && !navigator.onLine) continue;
+        await dmKeys(); const key = await dmKey(q.to); if (!key) continue;
+        if (viaGrp){
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const c = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, new TextEncoder().encode(JSON.stringify(q.inner))));
+          await meshSend("dm", {to:q.to, pk:RB.me.dk.pub, iv:b64u(iv), c:b64u(c)}, {_g:1});
+        } else await pmSend(q.to, q.inner);
+        const x = DMS.find(c => c.id === q.id); if (x) delete x.pend;
+      }
+      RB.outq = RB.outq.filter(z => z !== q); n++;
+    }
+  } catch(e){}
+  if (n){ saveRB(); saveCH(); saveDMS(); toast(T("qSent").replace("{n}", n)); if (view === "chat") chatRefresh(); else if (view === "hub") hubRefresh(); }
+  QBUSY = false;
+}
+setInterval(outFlush, 3000);
+window.addEventListener("online", () => setTimeout(outFlush, 1500));
+
+/* ---------- 4. riwayat panggilan ---------- */
+RB.clog = RB.clog || [];
+function clAdd(x){ RB.clog = [Object.assign({ts:Date.now()}, x)].concat(RB.clog).slice(0, 150); saveRB(); if (view === "hub" && HUBTAB === "cl") hubRefresh(); }
+(function(){ const o = callStop; callStop = function(){
+  const c = CALL;
+  if (c && c.st !== "ended") try { clAdd({k:"p", pid:c.peer, n:c.name || nameOfP(c.peer), dir:c.dir, ok:c.t0 ? 1 : 0, dur:c.t0 ? Math.round((Date.now() - c.t0) / 1000) : 0, ts:c.ts0 || Date.now()}); } catch(e){}
+  return o.apply(this, arguments);
+}; })();
+(function(){ const o = gcClose; gcClose = function(){
+  const g = GC;
+  if (g) try { const mine = g.by === RB.me.id; clAdd({k:"g", gid:(RB.grp || {}).gid || "", n:g.title || T("clGrp"), dir:mine ? "out" : "in", ok:g.t0 || g.st === "on" ? 1 : 0, dur:g.t0 ? Math.round((Date.now() - g.t0) / 1000) : 0}); } catch(e){}
+  return o.apply(this, arguments);
+}; })();
+const clDur = s => s >= 3600 ? Math.floor(s / 3600) + ":" + String(Math.floor(s % 3600 / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0") : Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+function clWhen(ts){
+  const d = new Date(ts), n = new Date(), y = new Date(Date.now() - 86400000);
+  const hmx = hm(ts);
+  if (d.toDateString() === n.toDateString()) return hmx;
+  if (d.toDateString() === y.toDateString()) return (uiId() ? "Kemarin " : "Yesterday ") + hmx;
+  return d.toLocaleDateString(uiId() ? "id-ID" : "en-GB", {day:"numeric", month:"short"}) + " " + hmx;
+}
+function clTabHTML(){
+  const L0 = (RB.clog || []).filter(c => !(c.pid && (RB.blockP || {})[c.pid]));
+  if (!L0.length) return `<p class="small hempty">${T("clNone")}</p>`;
+  /* panggilan berurutan dari orang yang sama, jenis sama, hari sama → satu baris "(3)" seperti WhatsApp */
+  const L = [];
+  L0.forEach(c => { const p = L[L.length - 1], miss = x => x.dir === "in" && !x.ok;
+    if (p && p.k === c.k && (p.pid || p.gid) === (c.pid || c.gid) && p.dir === c.dir && miss(p) === miss(c) && new Date(p.ts).toDateString() === new Date(c.ts).toDateString()) p.cnt = (p.cnt || 1) + 1;
+    else L.push(Object.assign({}, c)); });
+  return L.map((c, i) => {
+    const miss = c.dir === "in" && !c.ok, arrow = c.dir === "out" ? "↗" : "↙", lab = miss ? T("clMiss") : T(c.dir === "out" ? "clOut" : "clIn");
+    const nm = c.k === "g" ? "👥 " + (c.n || T("clGrp")) : (c.pid ? nameOfP(c.pid) : c.n) || T("unnamed");
+    return `<div class="hrow clrow">${avTile(nm.replace("👥 ", ""), c.pid ? avOfP(c.pid) : "", c.k === "g" ? "g" : "")}<span class="hrt"><b class="${miss ? "clmiss" : ""}">${esc(nm)}${c.cnt > 1 ? ` (${c.cnt})` : ""}</b>` +
+      `<small><span class="clar ${miss ? "miss" : ""}" aria-hidden="true">${arrow}</span> ${lab} · ${clWhen(c.ts)}${c.ok && c.dur ? " · " + clDur(c.dur) : ""}</small></span>` +
+      (c.k === "p" && c.pid ? `<button class="hic clgo" data-act="clcall" data-p="${esc(c.pid)}" aria-label="${T("clCall")}: ${esc(nm)}">📞</button>` :
+        c.gid ? `<button class="hic clgo" data-act="hubg" data-g="${esc(c.gid)}" aria-label="${esc(nm)}">💬</button>` : "") + `</div>`;
+  }).join("") + `<button class="lnk clclr" data-act="clclear">${T("clClear")}</button>`;
+}
+hubHTML = function(){
+  const miss = (RB.clog || []).filter(c => c.dir === "in" && !c.ok && c.ts > (RB.clSeen || 0)).length;
+  const tab = (k, ic, lab, n) => `<button class="htab${HUBTAB === k ? " on" : ""}" data-act="hubtab" data-k="${k}" aria-pressed="${HUBTAB === k}"><span aria-hidden="true">${ic}</span><span>${lab}</span>${n ? `<i class="hun">${n}</i>` : ""}</button>`;
+  if (HUBTAB === "cl"){ RB.clSeen = Date.now(); }
+  const body = HUBTAB === "st" && typeof stTabHTML === "function" ? stTabHTML() : HUBTAB === "ct" && typeof ctTabHTML === "function" ? ctTabHTML() : HUBTAB === "nb" && typeof nbTabHTML === "function" ? nbTabHTML() : HUBTAB === "cl" ? clTabHTML() : hubChatsHTML();
+  return `<div class="htabs h5">${tab("chats", "💬", T("hubChats"))}${tab("st", "🟢", T("hubSt"))}${tab("cl", "📞", T("hubCl"), HUBTAB === "cl" ? 0 : miss)}${tab("ct", "👤", T("hubCt"))}${tab("nb", "📡", T("hubNb"))}</div><div id="hubbody">${body}</div>` +
+    `<button class="hfab" data-act="${HUBTAB === "cl" ? "clnew" : "hubplus"}" aria-label="${HUBTAB === "cl" ? T("clNew") : "＋"}">${HUBTAB === "cl" ? "📞" : "＋"}</button>`;
+};
+
+/* ---------- 5. bacakan pesan masuk (saat aplikasi terbuka tetapi tidak di obrolan itu) ---------- */
+function spkNew(x){
+  const m = RB.readAloud || "off"; if (m === "off" || document.hidden || Date.now() - (x.ts || 0) > 120000) return;
+  if (view === "chat" && ((x.dm && DMTO === x.dm) || (!x.dm && !DMTO))) return;
+  if (m === "hs"){ let hs = false; try { hs = !!(window.TINTools && TINTools.headset && TINTools.headset()); } catch(e){} if (!hs) return; }
+  if ((x.dm && (RB.muteP || {})[x.dm]) || (!x.dm && RB.grp && RB.grp.mute)) return;
+  const who = x.n || nameOfP(x.f) || T("unnamed"), tx = typeof msgText === "function" ? msgText(x) : String(x.d || "");
+  try { say(who + ". " + String(tx).slice(0, 300), null, x.lg || my); } catch(e){}
+}
+
+/* ---------- 6. pengaturan obrolan ---------- */
+(function(){ const o = setPageHTML; setPageHTML = function(k){
+  const h = o.apply(this, arguments); if (k !== "chat") return h;
+  const m = RB.readAloud || "off";
+  return h + `<label class="flab" for="rdmode">${T("rdL")}</label><select id="rdmode" class="tin1">` +
+    [["off", "rdOff"], ["hs", "rdHs"], ["all", "rdAll"]].map(([v, l]) => `<option value="${v}"${m === v ? " selected" : ""}>${T(l)}</option>`).join("") + `</select><p class="small">${T("rdD")}</p>` +
+    `<label class="setchk"><input type="checkbox" id="rcpt" ${RB.rcptOff !== true ? "checked" : ""}> <span>${T("rcL")}</span></label><p class="small">${T("rcD")}</p>`;
+}; })();
+document.addEventListener("change", e => {
+  const t = e.target; if (!t) return;
+  if (t.id === "rdmode"){ RB.readAloud = t.value; saveRB(); if (typeof standbyCfg === "function") standbyCfg(); }
+  else if (t.id === "rcpt"){ RB.rcptOff = !t.checked; saveRB(); }
+});
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act;
+  if (a === "clcall") ctCall(el.dataset.p);
+  else if (a === "clclear"){ if (el.dataset.ok){ RB.clog = []; saveRB(); hubRefresh(); } else { el.dataset.ok = "1"; el.textContent = "⚠️ " + T("clClear") + "?"; } }
+  else if (a === "clnew"){ HUBTAB = "ct"; render(); }
+});
+/* grup baru langsung tersambung (sebelumnya menunggu pemeriksaan berkala) */
+document.addEventListener("click", e => {
+  if (e.target.closest && e.target.closest('[data-act="plansave"]')) setTimeout(() => { try { if (RB.grp && hasGrpKey() && !wsOK) netStart(); } catch(x){} }, 150);
 });
 
 

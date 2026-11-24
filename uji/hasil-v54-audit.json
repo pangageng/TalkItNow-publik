@@ -1,0 +1,518 @@
+{
+ "halaman": {
+  "home": {
+   "kendali": 38,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [],
+   "melebar": false,
+   "layar": 1.7,
+   "kontras": []
+  },
+  "lang": {
+   "kendali": 20,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [],
+   "melebar": false,
+   "layar": 2,
+   "kontras": []
+  },
+  "sos": {
+   "kendali": 39,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [
+    "show:sos ×5",
+    "say:sos ×5",
+    "fav:sos ×5"
+   ],
+   "melebar": false,
+   "layar": 1,
+   "kontras": []
+  },
+  "esc": {
+   "kendali": 39,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [
+    "show:esc ×6",
+    "say:esc ×6",
+    "fav:esc ×6"
+   ],
+   "melebar": false,
+   "layar": 1.6,
+   "kontras": []
+  },
+  "group": {
+   "kendali": 38,
+   "kecil": [
+    "mprof 42×42",
+    "mprof 42×42"
+   ],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [],
+   "melebar": false,
+   "layar": 1.6,
+   "kontras": []
+  },
+  "chat": {
+   "kendali": 88,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [],
+   "melebar": false,
+   "layar": 8.6,
+   "kontras": []
+  },
+  "ids": {
+   "kendali": 20,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [
+    "memshare:card ×2",
+    "memshare:lost ×2"
+   ],
+   "melebar": false,
+   "layar": 2.4,
+   "kontras": []
+  },
+  "day": {
+   "kendali": 148,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [
+    "show:day ×19",
+    "say:day ×19",
+    "fav:day ×19",
+    "show:food ×2",
+    "say:food ×2",
+    "fav:food ×2"
+   ],
+   "melebar": false,
+   "layar": 1,
+   "kontras": []
+  },
+  "they": {
+   "kendali": 93,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [],
+   "melebar": false,
+   "layar": 1,
+   "kontras": []
+  },
+  "air": {
+   "kendali": 69,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [
+    "show:ap1 ×6",
+    "say:ap1 ×6",
+    "fav:ap1 ×6"
+   ],
+   "melebar": false,
+   "layar": 1,
+   "kontras": []
+  },
+  "police": {
+   "kendali": 48,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [
+    "show:police ×8",
+    "say:police ×8",
+    "fav:police ×8"
+   ],
+   "melebar": false,
+   "layar": 1.4,
+   "kontras": []
+  },
+  "sick": {
+   "kendali": 35,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [
+    "show:sick ×5",
+    "say:sick ×5",
+    "fav:sick ×5"
+   ],
+   "melebar": false,
+   "layar": 1.2,
+   "kontras": []
+  },
+  "water": {
+   "kendali": 27,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [
+    "show:water ×3",
+    "say:water ×3",
+    "fav:water ×3"
+   ],
+   "melebar": false,
+   "layar": 1.2,
+   "kontras": []
+  },
+  "food": {
+   "kendali": 35,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [
+    "show:food ×5",
+    "say:food ×5",
+    "fav:food ×5"
+   ],
+   "melebar": false,
+   "layar": 1.3,
+   "kontras": []
+  },
+  "toilet": {
+   "kendali": 23,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [
+    "show:toilet ×2",
+    "say:toilet ×2",
+    "fav:toilet ×2"
+   ],
+   "melebar": false,
+   "layar": 1.3,
+   "kontras": []
+  },
+  "dir": {
+   "kendali": 51,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [
+    "show:dir ×9",
+    "say:dir ×9",
+    "fav:dir ×9"
+   ],
+   "melebar": false,
+   "layar": 1.3,
+   "kontras": []
+  },
+  "trip": {
+   "kendali": 69,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [
+    "show:trip ×13",
+    "say:trip ×13",
+    "fav:trip ×13"
+   ],
+   "melebar": false,
+   "layar": 1.2,
+   "kontras": []
+  },
+  "sleep": {
+   "kendali": 27,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [
+    "show:sleep ×3",
+    "say:sleep ×3",
+    "fav:sleep ×3"
+   ],
+   "melebar": false,
+   "layar": 1,
+   "kontras": []
+  },
+  "money": {
+   "kendali": 31,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [
+    "show:money ×4",
+    "say:money ×4",
+    "fav:money ×4"
+   ],
+   "melebar": false,
+   "layar": 1.2,
+   "kontras": []
+  },
+  "net": {
+   "kendali": 62,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [
+    "show:net ×12",
+    "say:net ×12",
+    "fav:net ×12"
+   ],
+   "melebar": false,
+   "layar": 1,
+   "kontras": []
+  },
+  "emb": {
+   "kendali": 30,
+   "kecil": [
+    "A 101×19"
+   ],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [
+    "show:emb ×3",
+    "say:emb ×3",
+    "fav:emb ×3"
+   ],
+   "melebar": false,
+   "layar": 2,
+   "kontras": []
+  },
+  "signs": {
+   "kendali": 85,
+   "kecil": [
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38",
+    "sp 38×38"
+   ],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [],
+   "melebar": false,
+   "layar": 3.8,
+   "kontras": []
+  },
+  "basic": {
+   "kendali": 64,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [
+    "show:basic ×10",
+    "say:basic ×10",
+    "fav:basic ×10"
+   ],
+   "melebar": false,
+   "layar": 1,
+   "kontras": []
+  },
+  "call": {
+   "kendali": 15,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [],
+   "melebar": false,
+   "layar": 1,
+   "kontras": []
+  },
+  "usul": {
+   "kendali": 21,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [],
+   "melebar": false,
+   "layar": 1.4,
+   "kontras": []
+  },
+  "hub": {
+   "kendali": 11,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [],
+   "melebar": false,
+   "layar": 1,
+   "kontras": []
+  },
+  "svc": {
+   "kendali": 30,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [],
+   "melebar": false,
+   "layar": 1,
+   "kontras": []
+  },
+  "safe": {
+   "kendali": 21,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [],
+   "melebar": false,
+   "layar": 1.7,
+   "kontras": []
+  },
+  "hub:st": {
+   "kendali": 13,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [],
+   "melebar": false,
+   "layar": 1,
+   "kontras": []
+  },
+  "hub:cl": {
+   "kendali": 35,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [
+    "clcall:yogv6noo ×13",
+    "clcall:g9ggdjr3 ×12"
+   ],
+   "melebar": false,
+   "layar": 2.2,
+   "kontras": []
+  },
+  "hub:ct": {
+   "kendali": 12,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [],
+   "melebar": false,
+   "layar": 1,
+   "kontras": []
+  },
+  "hub:nb": {
+   "kendali": 17,
+   "kecil": [
+    "nbscan 41×44",
+    "INPUT 13×22"
+   ],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [],
+   "melebar": false,
+   "layar": 1,
+   "kontras": []
+  },
+  "pribadi": {
+   "kendali": 47,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [],
+   "melebar": false,
+   "layar": 3.3,
+   "kontras": []
+  },
+  "obrolanGrup": {
+   "kendali": 88,
+   "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [],
+   "melebar": false,
+   "layar": 8.6,
+   "kontras": []
+  }
+ },
+ "simulasi": [
+  {
+   "tugas": "Balas pesan di grup rombongan",
+   "ketukan": 3,
+   "berhasil": true,
+   "macetDi": "",
+   "akhir": "chat"
+  },
+  {
+   "tugas": "Telepon balik panggilan tak terjawab",
+   "ketukan": 3,
+   "berhasil": true,
+   "macetDi": "",
+   "akhir": "hub"
+  },
+  {
+   "tugas": "Buka pesan pribadi dari Budi",
+   "ketukan": 2,
+   "berhasil": true,
+   "macetDi": "",
+   "akhir": "chat"
+  },
+  {
+   "tugas": "Cari klinik berbahasa Inggris",
+   "ketukan": 4,
+   "berhasil": true,
+   "macetDi": "",
+   "akhir": "svc+ov"
+  },
+  {
+   "tugas": "Minta tolong darurat (tombol panik)",
+   "ketukan": 1,
+   "berhasil": true,
+   "macetDi": "",
+   "akhir": "home"
+  },
+  {
+   "tugas": "Tunjukkan kalimat 'toilet di mana?'",
+   "ketukan": 1,
+   "berhasil": true,
+   "macetDi": "",
+   "akhir": "home"
+  },
+  {
+   "tugas": "Lihat riwayat panggilan",
+   "ketukan": 2,
+   "berhasil": true,
+   "macetDi": "",
+   "akhir": "hub"
+  },
+  {
+   "tugas": "Atur bacakan pesan",
+   "ketukan": 3,
+   "berhasil": true,
+   "macetDi": "",
+   "akhir": "lang"
+  }
+ ]
+}
