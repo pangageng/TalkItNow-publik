@@ -711,6 +711,14 @@ html.dark #ff,html.dark #lv{color:#fff}
 
 html.dark .mbcard{background:#141c1f}
 html.dark .mbtag{background:#1c3c20;color:#b8ebbb}
+/* ===== v49 · layar percakapan satu guliran ===== */
+.cvlog{position:relative}
+.cvopts{margin-top:6px;background:#fff;border-radius:16px;padding:10px;box-shadow:0 1px 4px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:8px}
+.cvfoot{max-height:none;overflow:visible;padding-top:8px}
+.cva .cvr,.cvn .cvr{display:block;font-size:13px;margin-top:1px}
+.cvb.they .cvr{font-size:14px}
+
+html.dark .cvopts{background:#141c1f}
 </style>
 </head>
 <body>
@@ -2855,7 +2863,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "48";
+const APP_VER = "49";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -8534,14 +8542,14 @@ function cvBubble(m, i){
   const o = m.o;
   if (m.w === "me") return `<div class="cvb me" data-act="cvbig" data-i="${i}"><div class="cvl" lang="${cvL()}">${esc(lx(o))}</div>${lro(o) ? `<div class="cvr">${esc(lro(o))}</div>` : ""}<div class="cvm">${esc(M(o))}</div><button class="cvs" data-act="cvsay" data-i="${i}" aria-label="🔊">🔊</button></div>`;
   if (m.x && m.x.heard) return `<div class="cvb they heard"><div class="cvg"><b>${T("lsGist")}:</b> ${m.x.gist}</div>${m.x.tr ? `<div class="cvm"><b>${T("lsFull")}:</b> ${esc(m.x.tr)}</div>` : `<div class="cvm small">${T("lsNoTr")}</div>`}<div class="cvo"><b>${T("lsOrig")}:</b> <span lang="${tl}">${esc(m.x.heard)}</span></div></div>`;
-  return `<div class="cvb they"><div class="cvg"><span class="cvic">${o.ic || ""}</span> ${esc(M(o))}</div><div class="cvl sm" lang="${cvL()}">${esc(lx(o))}</div></div>`;
+  return `<div class="cvb they"><div class="cvg"><span class="cvic">${o.ic || ""}</span> ${esc(M(o))}</div><div class="cvl sm" lang="${cvL()}">${esc(lx(o))}</div>${lro(o) ? `<div class="cvr">${esc(lro(o))}</div>` : ""}</div>`;
 }
 function cvAnsBtn(k){
   const a = CA[k]; if (!a) return "";
   if (a.num) return `<button class="cva" data-act="cvnum" data-k="${k}"><span class="cvic">${a.ic}</span><span><b>${esc(M(a))}</b></span></button>`;
-  return `<button class="cva" data-act="cvans" data-k="${k}"><span class="cvic">${a.ic}</span><span><b lang="${cvL()}">${esc(lx(a))}</b><small>${esc(M(a))}</small></span></button>`;
+  return `<button class="cva" data-act="cvans" data-k="${k}"><span class="cvic">${a.ic}</span><span><b lang="${cvL()}">${esc(lx(a))}</b>${lro(a) ? `<small class="cvr">${esc(lro(a))}</small>` : ""}<small>${esc(M(a))}</small></span></button>`;
 }
-function cvMineBtn(k){ const o = CS[k]; if (!o) return ""; return `<button class="cvn${k === "thanks" || k === "thanksS" ? " ty" : ""}" data-act="cvmine" data-k="${k}"><b>${esc(M(o))}</b><small lang="${cvL()}">${esc(lx(o))}</small></button>`; }
+function cvMineBtn(k){ const o = CS[k]; if (!o) return ""; return `<button class="cvn${k === "thanks" || k === "thanksS" ? " ty" : ""}" data-act="cvmine" data-k="${k}"><b>${esc(M(o))}</b><small lang="${cvL()}">${esc(lx(o))}</small>${lro(o) ? `<small class="cvr">${esc(lro(o))}</small>` : ""}</button>`; }
 function cvRender(){
   if (!CV) return;
   let o = $("#cv"); if (!o){ o = document.createElement("div"); o.id = "cv"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); document.body.appendChild(o); }
@@ -8647,7 +8655,7 @@ function hotelOpen(){
 }
 /* ---------- kalimat sopan ---------- */
 function politeOpen(){
-  ovPlain(`<h2>${T("plT")}</h2>` + POLITE.map(k => { const o = CS[k]; return `<button class="cvn wide" data-act="plsay" data-k="${k}"><b>${esc(M(o))}</b><small lang="${cvL()}">${esc(lx(o))}</small>${lro(o) ? `<small class="ro">${esc(lro(o))}</small>` : ""}</button>`; }).join(""));
+  ovPlain(`<h2>${T("plT")}</h2>` + POLITE.map(k => { const o = CS[k]; return `<button class="cvn wide" data-act="plsay" data-k="${k}"><b>${esc(M(o))}</b><small lang="${cvL()}">${esc(lx(o))}</small>${lro(o) ? `<small class="cvr">${esc(lro(o))}</small>` : ""}${lro(o) ? `<small class="ro">${esc(lro(o))}</small>` : ""}</button>`; }).join(""));
 }
 /* ---------- bahasa lawan bicara ---------- */
 function cvLangOpen(){
@@ -10070,6 +10078,45 @@ document.addEventListener("input", e => {
     const all = Object.keys(LANGS), now = [trSrc(), tl], have = all.filter(x => !now.includes(x) && window.TINLens && mbHas(x) && mbTag(x) !== "en");
     r.innerHTML = all.filter(x => !now.includes(x) && !have.includes(x)).filter(x => !MBQ || (M(LANGS[x]) + " " + (LANGS[x].native || "") + " " + (LANGS[x].en || "")).toLowerCase().includes(MBQ)).map(x => mbCard(x, false)).join(""); }
 });
+
+
+/* ===================== v49 · LAYAR PERCAKAPAN: SATU GULIRAN, CARA BACA LATIN, PESAN PANTAUAN TIDAK BERULANG =====================
+   Dulu pilihan jawaban ada di panel bawah yang bisa digulir sendiri (setinggi 58% layar) sehingga bagian atasnya "tenggelam".
+   Kini semua (gelembung + pilihan) ada dalam satu guliran seperti obrolan; hanya kolom ketik yang tetap di bawah,
+   dan layar otomatis menampilkan gelembung terbaru beserta pilihan di bawahnya. */
+(function(){ const o = cvRender; cvRender = function(){
+  o.apply(this, arguments);
+  const cv = $("#cv"), lg = $("#cvlog"), ft = cv && cv.querySelector(".cvfoot"); if (!cv || !lg || !ft) return;
+  const box = document.createElement("div"); box.className = "cvopts";
+  Array.from(ft.children).forEach(c => { if (!c.matches("form.cvin")) box.appendChild(c); });
+  lg.appendChild(box);
+  cvScroll();
+}; })();
+function cvScroll(){
+  const lg = $("#cvlog"); if (!lg) return;
+  const bs = lg.querySelectorAll(".cvb"), last = bs[bs.length - 1];
+  requestAnimationFrame(() => {
+    if (!last){ lg.scrollTop = 0; return; }
+    const top = last.offsetTop - 8, room = lg.clientHeight;
+    /* tampilkan gelembung terbaru di atas, pilihan jawaban langsung di bawahnya */
+    lg.scrollTop = Math.max(0, Math.min(top - Math.max(0, room * .12), lg.scrollHeight - room));
+  });
+}
+lsLive = function(t){
+  const l = $("#cvlive"); if (l) l.innerHTML = `<div class="cvb they live"><div class="cvo" lang="${tl}">${esc(t)}…</div></div>`;
+  const g = $("#cvlog"); if (g && l) g.scrollTop = Math.max(0, l.offsetTop - g.clientHeight * .3);
+};
+/* hasil pantauan yang sama tidak diproses ulang; "belum mengizinkan pantauan" cukup sekali per anggota per jam */
+const MONDENY = {};
+(function(){ const o = monResIn; monResIn = function(x){
+  const d = (x && x.d) || {};
+  if (d.to === RB.me.id && MONR.some(r => r.f === x.f && r.ts === x.ts && r.k === d.k)) return;
+  if (d.to === RB.me.id && d.k === "deny"){
+    if (Date.now() - (MONDENY[x.f] || 0) < 3600000){ MONR.push({f:x.f, n:x.n, ts:x.ts, k:d.k, d:d.d}); saveMONR(); return; }
+    MONDENY[x.f] = Date.now();
+  }
+  return o.apply(this, arguments);
+}; })();
 
 
 applyLang();

@@ -82,10 +82,10 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await A.evaluate(() => { CV.wait = "their"; CV.ans = ["dk"]; cvRender(); document.querySelector("[data-act=cvans][data-k=dk]").click(); CV.wait = "their"; CV.ans = ["dk"]; cvRender(); document.querySelector("[data-act=cvans][data-k=dk]").click(); });
   ok("5_buntu_tawarkanOrangLain", await A.evaluate(() => { const b = document.querySelector(".cvns .cvn"); return b && b.dataset.k === "other"; }));
   await A.evaluate(() => { CV.wait = "their"; CV.ans = ["follow"]; cvRender(); document.querySelector("[data-act=cvans][data-k=follow]").click(); });
-  ok("5_selesai_terimaKasihTeratas", await A.evaluate(() => { const b = document.querySelector(".cvns .cvn"); return b && b.dataset.k === "thanks" && /sudah terpenuhi/.test($(".cvfoot").textContent); }));
+  ok("5_selesai_terimaKasihTeratas", await A.evaluate(() => { const b = document.querySelector(".cvns .cvn"); return b && b.dataset.k === "thanks" && /sudah terpenuhi/.test($("#cvlog .cvopts").textContent); }));
   await A.screenshot({path:__dirname + "/hasil-v45-percakapan.png"});
   await A.evaluate(() => document.querySelector("[data-act=cvmine][data-k=thanks]").click());
-  ok("5_akhirPercakapan", await A.evaluate(() => CV.wait === "end" && !!document.querySelector(".cvfoot [data-act=cvclose]")));
+  ok("5_akhirPercakapan", await A.evaluate(() => CV.wait === "end" && !!document.querySelector(".cvopts [data-act=cvclose]")));
   /* kalimat sopan, alamat */
   await A.evaluate(() => document.querySelector("[data-act=cvpolite]").click());
   ok("6_kalimatSopan", await A.evaluate(() => document.querySelectorAll("#ov [data-act=plsay]").length >= 10 && /もしよろしければ/.test($("#ov").textContent)));
