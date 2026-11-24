@@ -10,6 +10,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
 import android.media.AudioAttributes;
+import android.media.AudioManager;
 import android.media.Ringtone;
 import android.media.RingtoneManager;
 import android.net.Uri;
@@ -196,6 +197,44 @@ public class Siaga extends Service {
         if (ts <= last || System.currentTimeMillis() - ts > 3 * 86400000L) return;
         sp(this).edit().putLong("lastpm", ts).apply();
         post(env.optString("n", "TalkItNow"), c.optString("dmT", "🔒"), false, "TalkItNow");
+        speakDm(c, env.optString("n", "TalkItNow"), env.optString("pk"), env.optString("iv"), env.optString("c"));
+    }
+
+    /** buka isi pesan pribadi di HP ini (ECDH P-256 + AES-GCM, sama dengan halaman) lalu bacakan */
+    void speakDm(JSONObject c, String name, String pk, String iv, String ct) {
+        String head = lbl1(c, "spkDm", "{p}").replace("{p}", name);
+        String body = "";
+        try { JSONObject in = new JSONObject(dmOpen(c.optJSONObject("dk"), pk, iv, ct)); body = innerText(c, in); } catch (Exception x) { }
+        speakMsg(c, body.isEmpty() ? head : head + ". " + body, "");
+    }
+    String innerText(JSONObject c, JSONObject in) {
+        JSONObject lbl = c.optJSONObject("lbl"); if (lbl == null) lbl = new JSONObject();
+        switch (in.optString("t")) {
+            case "msg": return in.optString("d");
+            case "img": return lbl.optString("img", "");
+            case "voice": return lbl.optString("voice", "");
+            case "loc": return lbl.optString("loc", "");
+            case "file": return lbl.optString("file", "");
+            default: return "";
+        }
+    }
+    static String dmOpen(JSONObject jwk, String pkB64, String ivB64, String cB64) throws Exception {
+        if (jwk == null) throw new Exception("tanpa kunci");
+        java.security.AlgorithmParameters ap = java.security.AlgorithmParameters.getInstance("EC");
+        ap.init(new java.security.spec.ECGenParameterSpec("secp256r1"));
+        java.security.spec.ECParameterSpec ps = ap.getParameterSpec(java.security.spec.ECParameterSpec.class);
+        java.security.KeyFactory kf = java.security.KeyFactory.getInstance("EC");
+        java.security.PrivateKey priv = kf.generatePrivate(new java.security.spec.ECPrivateKeySpec(new java.math.BigInteger(1, ub(jwk.getString("d"))), ps));
+        byte[] raw = ub(pkB64);
+        if (raw.length != 65 || raw[0] != 4) throw new Exception("kunci tidak sah");
+        java.math.BigInteger x = new java.math.BigInteger(1, java.util.Arrays.copyOfRange(raw, 1, 33)), y = new java.math.BigInteger(1, java.util.Arrays.copyOfRange(raw, 33, 65));
+        java.security.PublicKey pub = kf.generatePublic(new java.security.spec.ECPublicKeySpec(new java.security.spec.ECPoint(x, y), ps));
+        javax.crypto.KeyAgreement ka = javax.crypto.KeyAgreement.getInstance("ECDH");
+        ka.init(priv); ka.doPhase(pub, true);
+        byte[] sec = ka.generateSecret();
+        Cipher ci = Cipher.getInstance("AES/GCM/NoPadding");
+        ci.init(Cipher.DECRYPT_MODE, new SecretKeySpec(sec, 0, 32, "AES"), new GCMParameterSpec(128, ub(ivB64)));
+        return new String(ci.doFinal(ub(cB64)), StandardCharsets.UTF_8);
     }
 
     // ---------------- penerimaan ----------------
@@ -283,14 +322,15 @@ public class Siaga extends Service {
         }
         if (e.optInt("mute") == 1 && !alert && !t.equals("dm")) return;
         post(name, txt, alert, e.optString("grp", "TalkItNow"));
-        speakMsg(c, t.equals("dm") ? lbl1(c, "spkDm", "{p}").replace("{p}", name) : name + ". " + txt, o.optString("lg"));
+        if (t.equals("dm")) { JSONObject d = o.optJSONObject("d"); speakDm(c, name, d.optString("pk"), d.optString("iv"), d.optString("c")); }
+        else speakMsg(c, name + ". " + txt, o.optString("lg"));
     }
 
     /** bacakan pesan masuk saat aplikasi tidak di layar (layar mati / aplikasi lain): mode "hs" = hanya bila headset tersambung, "all" = selalu */
     void speakMsg(JSONObject c, String text, String lg) {
         String m = c.optString("spk", "off");
         if (!(m.equals("all") || (m.equals("hs") && Tools.headsetOn(this)))) return;
-        final String say = text.length() > 400 ? text.substring(0, 400) : text;
+        final String say = text.length() > 1000 ? text.substring(0, 1000) : text;
         h.post(() -> {
             if (tts == null) {
                 tts = new android.speech.tts.TextToSpeech(getApplicationContext(), st -> { ttsOk = st == android.speech.tts.TextToSpeech.SUCCESS; if (ttsOk) speakNow(say, lg); });
@@ -299,10 +339,28 @@ public class Siaga extends Service {
             if (ttsOk) speakNow(say, lg);
         });
     }
+    android.media.AudioFocusRequest afr;
+    void focusOn(AudioAttributes aa) {
+        try {
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            if (Build.VERSION.SDK_INT >= 26) { if (afr == null) afr = new android.media.AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(aa).build(); am.requestAudioFocus(afr); }
+            else am.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
+            if (tts != null) tts.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
+                @Override public void onStart(String id) { }
+                @Override public void onDone(String id) { focusOff(); }
+                @Override public void onError(String id) { focusOff(); }
+            });
+        } catch (Exception x) { }
+    }
+    void focusOff() {
+        try { if (tts != null && tts.isSpeaking()) return; AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE); if (Build.VERSION.SDK_INT >= 26 && afr != null) am.abandonAudioFocusRequest(afr); else am.abandonAudioFocus(null); } catch (Exception x) { }
+    }
     void speakNow(String text, String lg) {
         try {
             if (lg != null && !lg.isEmpty()) { java.util.Locale l = java.util.Locale.forLanguageTag(lg); if (tts.isLanguageAvailable(l) >= android.speech.tts.TextToSpeech.LANG_AVAILABLE) tts.setLanguage(l); }
-            tts.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+            AudioAttributes aa = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
+            tts.setAudioAttributes(aa);
+            focusOn(aa);
             tts.speak(text, android.speech.tts.TextToSpeech.QUEUE_ADD, null, "tin" + System.nanoTime());
         } catch (Exception x) { }
     }

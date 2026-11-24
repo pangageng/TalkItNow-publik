@@ -2975,7 +2975,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "54";
+const APP_VER = "55";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -6132,7 +6132,7 @@ async function standbyCfg(){
   const N = window.TINTools; if (!N || !N.standby) return;
   const on = (!!(RB.grp && RB.grp.k) || allGroups().length > 0 || Object.keys(RB.ct || {}).length > 0) && RB.bgOn !== false;
   const c = on ? {on:true, room:RB.grp && RB.grp.k ? await roomId() : "", k:(RB.grp || {}).k || "", gid:(RB.grp || {}).gid || "", me:RB.me.id, name:RB.me.name || "", site:SITE, grp:(RB.grp || {}).name || "TalkItNow",
-    mute:!!(RB.grp || {}).mute, rooms:await bgRooms(), inbox:await roomOf("user|" + RB.me.id), dmT:T("dmLock"), spk:RB.readAloud || "off", lbl:{file:T("nFile"), video:T("nVid"), img:T("nImg"), voice:T("nVoice"), loc:T("nLoc"), lost:T("nLost"), dm:T("nDm"), call:T("nCall"), missed:T("nMissed"), spkDm:T("spkDm")}} : {on:false};
+    mute:!!(RB.grp || {}).mute, rooms:await bgRooms(), inbox:await roomOf("user|" + RB.me.id), dmT:T("dmLock"), spk:RB.readAloud || "off", dk:RB.readAloud && RB.readAloud !== "off" && RB.me.dk ? RB.me.dk.priv : null, lbl:{file:T("nFile"), video:T("nVid"), img:T("nImg"), voice:T("nVoice"), loc:T("nLoc"), lost:T("nLost"), dm:T("nDm"), call:T("nCall"), missed:T("nMissed"), spkDm:T("spkDm")}} : {on:false};
   const s = JSON.stringify(c); if (s === standbyLast) return; standbyLast = s;
   try { N.standby(s); } catch(e){}
 }
@@ -10766,7 +10766,7 @@ Object.assign(UI.id, {
  hubSt:"Pembaruan", hubCl:"Panggilan", clNone:"Belum ada riwayat panggilan.", clOut:"Panggilan keluar", clIn:"Panggilan masuk", clMiss:"Tak terjawab", clGrp:"Panggilan grup",
  clCall:"Telepon lagi", clClear:"🗑️ Hapus riwayat panggilan", clNew:"Panggilan baru",
  tkP:"Menunggu sinyal — terkirim otomatis", tkS:"Terkirim", tkD:"Diterima", tkR:"Dibaca", qSent:"✓ {n} pesan tertunda sudah terkirim",
- rdL:"🔊 Bacakan pesan masuk", rdOff:"Mati", rdHs:"Hanya saat headset tersambung", rdAll:"Selalu (juga saat layar mati)", rdD:"Dibacakan saat aplikasi tidak sedang membuka obrolan itu. Saat layar mati, isi pesan pribadi tidak dibacakan (terkunci), hanya nama pengirimnya.",
+ rdL:"🔊 Bacakan pesan masuk", rdOff:"Mati", rdHs:"Hanya saat headset tersambung", rdAll:"Selalu (juga saat layar mati, mis. berkendara)", rdD:"Nama pengirim dan isi pesan dibacakan — juga saat layar mati, tanpa membuka HP — seperti suara panduan arah: musik/radio dikecilkan sebentar lalu kembali. Pesan pribadi dibuka di HP ini saja. Obrolan yang sedang Anda buka & grup yang dibisukan tidak dibacakan.",
  rcL:"✓✓ Laporan dibaca (centang biru)", rcD:"Bila dimatikan, orang lain tidak melihat pesannya sudah Anda baca, dan Anda juga tidak melihat centang biru dari orang lain.",
  spkDm:"Pesan pribadi dari {p}"
 });
@@ -10774,7 +10774,7 @@ Object.assign(UI.en, {
  hubSt:"Updates", hubCl:"Calls", clNone:"No calls yet.", clOut:"Outgoing", clIn:"Incoming", clMiss:"Missed", clGrp:"Group call",
  clCall:"Call again", clClear:"🗑️ Clear call history", clNew:"New call",
  tkP:"Waiting for signal — sends automatically", tkS:"Sent", tkD:"Delivered", tkR:"Read", qSent:"✓ {n} waiting messages sent",
- rdL:"🔊 Read incoming messages aloud", rdOff:"Off", rdHs:"Only with a headset connected", rdAll:"Always (also with the screen off)", rdD:"Read when the app is not showing that chat. With the screen off, private messages stay locked: only the sender's name is read.",
+ rdL:"🔊 Read incoming messages aloud", rdOff:"Off", rdHs:"Only with a headset connected", rdAll:"Always (also with the screen off)", rdD:"The sender and the message are read aloud — also with the screen off, without touching the phone — like navigation guidance: music/radio dips briefly. Private messages are opened on this phone only. The chat you have open and muted groups are not read.",
  rcL:"✓✓ Read receipts (blue ticks)", rcD:"When off, others don't see that you read their messages, and you don't see their blue ticks either.",
  spkDm:"Private message from {p}"
 });
