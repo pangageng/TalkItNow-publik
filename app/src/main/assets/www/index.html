@@ -719,6 +719,21 @@ html.dark .mbtag{background:#1c3c20;color:#b8ebbb}
 .cvb.they .cvr{font-size:14px}
 
 html.dark .cvopts{background:#141c1f}
+/* ===== v50 · beranda satu pintu ===== */
+.hsec{font-size:15px;font-weight:800;color:var(--mut);margin:18px 4px 8px;letter-spacing:.2px}.hsec.hsfirst{margin-top:12px}
+.pnsub{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:2px 0 10px}.pnsub .lnk{min-height:44px;font-size:15px}
+.hlist{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.hrow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.hlist>.hrow:last-child,.hmore:last-child>.hrow:last-child{border-bottom:0}
+.hric{font-size:26px;width:34px;text-align:center;flex:0 0 auto}.hrow .hrt{flex:1;font-weight:700;font-size:16.5px}.hrow .hrt small{font-weight:400;color:var(--mut);font-size:13.5px}
+.hmore>summary{list-style:none}.hmore>summary::-webkit-details-marker{display:none}.hmore[open]>summary .setgo{transform:rotate(180deg)}
+.htools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.htool{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:#fff;font:inherit;font-weight:700;font-size:15px;color:inherit;text-align:left}
+.htool span{font-size:22px}
+.cvall{display:block;margin:2px auto 0;min-height:44px;font-size:15px}
+
+html.dark .hlist{background:#141c1f}
+html.dark .htool{background:#141c1f}
 </style>
 </head>
 <body>
@@ -2863,7 +2878,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "49";
+const APP_VER = "50";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -10117,6 +10132,41 @@ const MONDENY = {};
   }
   return o.apply(this, arguments);
 }; })();
+
+
+/* ===================== v50 · BERANDA "SATU KEBUTUHAN, SATU PINTU" =====================
+   Urutan menurut tingkat urgensi: bahaya → kebutuhan sekarang → situasi lain → alat.
+   Tidak ada lagi dua tombol untuk tujuan yang sama: 8 kebutuhan hanya lewat kotak "Kebutuhan sekarang"
+   (langsung ke layar percakapan; daftar kalimat lengkap ada di dalamnya), darurat hanya satu tombol merah
+   dengan dua tautan kecil di bawahnya (kalimat darurat, butuh perlindungan) yang tidak memicu alarm. */
+Object.assign(UI.id, {intro:"Sekali ketuk langsung ke percakapan. Semua berfungsi tanpa internet.", hsNeed:"Kebutuhan sekarang", hsSit:"Situasi lain", hsMore:"Lainnya", hsTool:"Alat", pnPhr:"📄 Kalimat darurat", pnEsc:"🛡️ Butuh perlindungan", cvAll:"📚 Semua kalimat «{t}»"});
+Object.assign(UI.en, {intro:"One tap opens the conversation. Everything works without internet.", hsNeed:"What you need now", hsSit:"Other situations", hsMore:"More", hsTool:"Tools", pnPhr:"📄 Emergency sentences", pnEsc:"🛡️ Need protection", cvAll:"📚 All sentences «{t}»"});
+const HOME_SIT = ["they", "air", "trip", "day"], HOME_TOOL = ["chat", "call", "svc", "safe"], HOME_SOS = ["sos", "esc"];
+function homeRow(c){ return `<button class="hrow" data-act="cat" data-k="${c.k}"><span class="hric" aria-hidden="true">${c.ic}</span><span class="hrt">${esc(M(c))}</span><span class="setgo" aria-hidden="true">›</span></button>`; }
+function homeTool(c){ return `<button class="htool" data-act="cat" data-k="${c.k}"><span aria-hidden="true">${c.ic}</span>${esc(M(c))}</button>`; }
+function homeLayout(){
+  const app = $("#app"); if (!app || view !== "home" || sQuery) return;
+  const grid = app.querySelector(".grid"); if (!grid || app.querySelector(".hsec")) return;
+  const vis = CATS.filter(c => catVisible(c) && !HOME_HIDE.includes(c.k)), need = NEEDS.map(n => n[0]);
+  const by = k => vis.find(c => c.k === k);
+  const sit = HOME_SIT.map(by).filter(Boolean), tool = HOME_TOOL.map(by).filter(Boolean);
+  const more = vis.filter(c => !need.includes(c.k) && !HOME_SOS.includes(c.k) && !HOME_SIT.includes(c.k) && !HOME_TOOL.includes(c.k));
+  grid.outerHTML = `<h3 class="hsec">${T("hsSit")}</h3><div class="hlist">${sit.map(homeRow).join("")}` +
+    (more.length ? `<details class="hmore"><summary class="hrow"><span class="hric" aria-hidden="true">➕</span><span class="hrt">${T("hsMore")} <small>(${more.map(c => esc(M(c)).split(/[ (&/]/)[0]).slice(0, 3).join(", ")}…)</small></span><span class="setgo" aria-hidden="true">⌄</span></summary>${more.map(homeRow).join("")}</details>` : "") +
+    `</div><h3 class="hsec">${T("hsTool")}</h3><div class="htools">${tool.map(homeTool).join("")}</div>`;
+  app.querySelectorAll("p").forEach(p => { if (p.innerHTML.includes(T("flowHint"))) { p.innerHTML = T("intro"); p.classList.add("hint1"); } });
+  const nd = app.querySelector(".needs"); if (nd) nd.insertAdjacentHTML("beforebegin", `<h3 class="hsec hsfirst">${T("hsNeed")}</h3>`);
+  const pn = app.querySelector(".pnhome"); if (pn && !app.querySelector(".pnsub")) pn.insertAdjacentHTML("afterend", `<div class="pnsub">${by("sos") ? `<button class="lnk" data-act="cat" data-k="sos">${T("pnPhr")}</button>` : ""}${by("esc") ? `<button class="lnk" data-act="cat" data-k="esc">${T("pnEsc")}</button>` : ""}</div>`);
+}
+(function(){ const o = render; render = function(){ const r = o.apply(this, arguments); try { homeLayout(); } catch(e){} return r; }; })();
+/* di layar percakapan: jalan ke daftar kalimat lengkap topik ini (satu-satunya pintu ke daftar itu dari kebutuhan) */
+const FLOW_CAT = {sleep:"sleep", food:"food", toilet:"toilet", water:"water", dir:"dir", sick:"sick", lost:"police", pay:"money", off:"emb"};
+(function(){ const o = cvRender; cvRender = function(){
+  o.apply(this, arguments);
+  const k = CV && FLOW_CAT[CV.k], c = k && CATS.find(x => x.k === k), box = document.querySelector("#cvlog .cvopts");
+  if (c && box && !box.querySelector('[data-act="cvall"]')) box.insertAdjacentHTML("beforeend", `<button class="lnk cvall" data-act="cvall" data-k="${k}">${T("cvAll").replace("{t}", esc(M(c)))}</button>`);
+}; })();
+document.addEventListener("click", e => { const el = e.target.closest('[data-act="cvall"]'); if (!el) return; const k = el.dataset.k; cvClose(); view = k; render(); window.scrollTo(0, 0); });
 
 
 applyLang();

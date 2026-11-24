@@ -83,7 +83,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
 
   /* 1. Cari Layanan */
   await A.evaluate(() => { view = "home"; render(); });
-  ok("1_ubinCariLayanan_diBeranda", await A.evaluate(() => !!document.querySelector('.tile[data-k="svc"]') && !!document.querySelector('.tile[data-k="safe"]')));
+  ok("1_ubinCariLayanan_diBeranda", await A.evaluate(() => !!document.querySelector('#app [data-k="svc"]') && !!document.querySelector('#app [data-k="safe"]')));
   await A.evaluate(() => { view = "svc"; render(); }); await sl(500);
   ok("1_halaman_kategori", await A.evaluate(() => document.querySelectorAll('[data-act="svcat"]').length === 13 && /Belum ada/.test($("#svlist").textContent)));
   await A.click('[data-act="svadd"]'); await sl(200);

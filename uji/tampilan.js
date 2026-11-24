@@ -58,7 +58,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   ok("1_tombolDarurat_beranda", await A.evaluate(() => !!document.querySelector(".pnhome") && !!$("#sosHdr")));
   ok("1_kebutuhanCepat", await A.evaluate(() => document.querySelectorAll(".needs .need").length >= 6));
   ok("1_ubinRombongan_kartu_hilang", await A.evaluate(() => !document.querySelector('.tile[data-k=group]') && !document.querySelector('.tile[data-k=ids]')));
-  ok("1_ubinObrolan", await A.evaluate(() => /Obrolan/.test((document.querySelector('.tile[data-k=chat]') || {}).textContent || "") && !/rombongan/i.test(document.querySelector('.tile[data-k=chat]').textContent)));
+  ok("1_ubinObrolan", await A.evaluate(() => /Obrolan/.test((document.querySelector('#app [data-k=chat]') || {}).textContent || "") && !/rombongan/i.test(document.querySelector('#app [data-k=chat]').textContent)));
   ok("2_bilahBawah_beranda", await A.evaluate(() => !$("#cbar").hidden && document.querySelectorAll("#cbar .cbi").length >= 3));
   await A.evaluate(() => document.querySelector('.need[data-k=sleep]').click()); await sl(300);
   ok("2_kebutuhan_buka_percakapan", await A.evaluate(() => !!CV && CV.k === "sleep"));
