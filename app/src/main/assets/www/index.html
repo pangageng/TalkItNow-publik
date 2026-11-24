@@ -741,6 +741,30 @@ html.dark .htool{background:#141c1f}
 .trro{text-align:center;color:#1565c0;font-size:17px;margin:-4px 0 10px}
 
 html.dark .trro{color:#73adf0}
+/* ===== v52 ===== */
+.svaw{color:#1f5f99!important;font-weight:700}
+.svptl{display:block;color:#245c3a!important;line-height:1.35;margin-top:2px}
+.svawd{background:#eef5fb;border-radius:10px;padding:8px 10px;color:#1f4f7a}
+.svpt{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}
+.svpt.bad{background:#fbf3f3;border-color:#e3c4c4}
+.svptwarn{color:#a52a2a;font-weight:700;font-size:14px;margin-bottom:4px}
+.svptx{font-weight:700;font-size:17px;line-height:1.35}
+.svptb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.svptb .chip{min-height:44px}
+.svptb .chip.on{background:#2e7d32;color:#fff;border-color:#2e7d32}
+.svptb .chip.on.no{background:#a52a2a;border-color:#a52a2a}
+.svptb .chip[disabled]{opacity:.55}
+.svpin{display:flex;gap:8px;align-items:stretch}.svpin .tin1{flex:1;min-width:0}.svpin .b{flex:0 0 auto;white-space:nowrap}
+.svacts{flex-wrap:wrap}.svacts>.b{flex:1 1 calc(50% - 8px);min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;margin:0}
+.svptb .chip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:0 16px}.svptb .chip b{font-variant-numeric:tabular-nums}
+.svptb .chip{flex-direction:row}
+
+html.dark .svaw{color:#98c3ea!important}
+html.dark .svptl{color:#bde5cd!important}
+html.dark .svawd{background:#132433;color:#b6d3ec}
+html.dark .svpt{background:#141c1f}
+html.dark .svpt.bad{background:#2f1212;border-color:#442020}
+html.dark .svptwarn{color:#e18989}
 </style>
 </head>
 <body>
@@ -2885,7 +2909,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "51";
+const APP_VER = "52";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -10337,6 +10361,140 @@ document.addEventListener("click", e => {
   else if (a === "jakdel") jaKanjiDel();
 });
 function cvRoFill(o, t){ if (!o || cvL() !== "ja") return; latinOf(t, "ja").then(ro => { if (ro && CV && !o.ro){ o.ro = ro; cvRender(); } }); }
+
+
+/* ===================== v52 · CARI LAYANAN: PILIHAN AWAL TALKITNOW + POIN KEUNGGULAN YANG BISA DIBENARKAN PENGGUNA =====================
+   • Data awal (layanan-awal.json) ikut di aplikasi: tetap tampil tanpa internet, menurut negara yang dipilih.
+   • Tiap usaha punya poin keunggulan berupa fakta. Pengguna lain menekan 👍 Benar / 👎 Tidak sesuai (satu suara per orang per poin).
+   • Bukan ulasan karangan: poin awal TalkItNow selalu menyebut sumbernya. */
+Object.assign(UI.id, {
+ svAw:"⭐ Pilihan awal TalkItNow", svAwD:"Dipilih dari sumber resmi/terbuka, bukan iklan. Poin keunggulannya bisa Anda benarkan atau bantah.",
+ svWhole:"Seluruh negeri", svWeb:"🌐 Situs resmi", svOffList:"Tanpa internet: menampilkan Pilihan awal TalkItNow yang tersimpan di HP.",
+ svPts:"✅ Keunggulan", svPtsD:"Fakta yang bisa dicek. Tekan 👍 Benar atau 👎 Tidak sesuai menurut pengalaman Anda.",
+ svPtY:"👍 Benar", svPtN:"👎 Tidak sesuai", svPtBad:"⚠️ Banyak pengguna menyatakan tidak sesuai", svPtSrc:"Sumber", svPtChk:"dicek {d}",
+ svPtAw:"TalkItNow, dari sumber resmi", svPtOwn:"Pemilik usaha", svPtUsr:"Pengguna", svPtMine:"Poin Anda",
+ svPtAdd:"＋ Tambah poin", svPtPh:"Contoh: Staf bisa bahasa Indonesia", svPtHelp:"Tulis fakta yang bisa dicek orang lain. Paling banyak 3 poin per orang per usaha; poin dari akun baru tampil setelah 24 jam.",
+ svPtOk:"✓ Poin ditambahkan", svPtShort:"Tulis minimal 3 huruf.", svPtDup:"Poin yang sama sudah ada — cukup tekan 👍 Benar.", svPtLim:"Batas poin tercapai.",
+ svPtNet:"Perlu internet untuk menilai dan menambah poin.", svPtDel:"Hapus", svPtVoted:"✓ Terima kasih, penilaian tersimpan.", svPtNone:"Belum ada poin. Jadilah yang pertama menambahkan.",
+ svCall:"📞 Telepon"
+});
+Object.assign(UI.en, {
+ svAw:"⭐ TalkItNow starter pick", svAwD:"Picked from official/public sources, not an ad. You can confirm or dispute its strong points.",
+ svWhole:"Nationwide", svWeb:"🌐 Official site", svOffList:"No internet: showing TalkItNow starter picks saved on this phone.",
+ svPts:"✅ Strong points", svPtsD:"Checkable facts. Tap 👍 True or 👎 Not true based on your experience.",
+ svPtY:"👍 True", svPtN:"👎 Not true", svPtBad:"⚠️ Many users say this is not true", svPtSrc:"Source", svPtChk:"checked {d}",
+ svPtAw:"TalkItNow, from official sources", svPtOwn:"Business owner", svPtUsr:"User", svPtMine:"Your point",
+ svPtAdd:"＋ Add a point", svPtPh:"Example: Staff speak Indonesian", svPtHelp:"Write a fact others can check. Up to 3 points per person per business; points from new accounts appear after 24 hours.",
+ svPtOk:"✓ Point added", svPtShort:"Write at least 3 letters.", svPtDup:"That point already exists — just tap 👍 True.", svPtLim:"Point limit reached.",
+ svPtNet:"Internet is needed to rate and add points.", svPtDel:"Delete", svPtVoted:"✓ Thanks, your rating is saved.", svPtNone:"No points yet. Be the first to add one.",
+ svCall:"📞 Call"
+});
+
+let AWALD = null;
+async function awalGet(){
+  if (AWALD && Array.isArray(AWALD.r)) return AWALD;
+  try { const r = await fetch("layanan-awal.json", {cache:"no-cache"}); const j = await r.json(); AWALD = j && Array.isArray(j.r) ? j : {r:[]}; } catch(e){ AWALD = {r:[]}; }
+  return AWALD;
+}
+const svTx = p => (!uiId() && p.en) ? p.en : p.tx;
+const svDs = x => (!uiId() && x.en) ? x.en : (x.d || "");
+function svKm(a, c, d, e){ const R = 6371, r = Math.PI / 180, dl = (d - a) * r, dn = (e - c) * r, h = Math.sin(dl / 2) ** 2 + Math.cos(a * r) * Math.cos(d * r) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+/* data awal di HP → bentuk yang sama dengan hasil server */
+function awalRows(D, p){
+  const q = (SV.q || "").toLowerCase();
+  return (D.r || []).filter(x => x.cc === locC && (!SV.cat || x.cat === SV.cat) && (!q || (x.n + " " + x.d + " " + (x.en || "")).toLowerCase().includes(q)))
+    .map(x => Object.assign({}, x, {aw:1, own:"", rn:0, av:0, pt:(x.pt || []).slice(0, 2).map(t => ({tx:t.tx, en:t.en, y:0})),
+      km:p && x.la != null ? Math.round(svKm(p.latitude, p.longitude, x.la, x.lo) * 100) / 100 : null}))
+    .sort((a, c) => (a.km ?? 1e9) - (c.km ?? 1e9));
+}
+svLoad = async function(){
+  const L = $("#svlist"); if (!L) return;
+  L.innerHTML = `<p class="small">${T("dkLoad")}</p>`;
+  const p = lastPos || await (typeof ambilPos === "function" ? ambilPos().catch(() => null) : null);
+  const D = await awalGet();
+  let list = null, off = !navigator.onLine;
+  if (!off){
+    try {
+      const r = await dirPost("lay/cari", {cat:SV.cat, q:SV.q, la:p ? p.latitude : null, lo:p ? p.longitude : null, cc:locC});
+      if (r.ok && r.j && Array.isArray(r.j.r)) list = r.j.r; else off = true;
+    } catch(e){ off = true; }
+  }
+  if (off) list = awalRows(D, p);
+  SV.list = list;
+  if (!$("#svlist")) return;
+  $("#svlist").innerHTML = (off ? `<div class="tip small">${T("svOffList")}</div>` : "") + (list.length ? list.map(svRow).join("") : `<p class="small">${T("svNone")}</p>`);
+};
+const svTag = x => x.own ? `<small class="svown">${T("svOwned")}</small>` : x.aw ? `<small class="svaw">${T("svAw")}</small>` : `<small class="svusr">${T("svByUser")}</small>`;
+svRow = function(x){
+  const where = x.km != null ? T("svFar").replace("{d}", fmtDist(x.km * 1000)) : x.aw && x.la == null ? T("svWhole") : "";
+  const pts = (x.pt || []).map(p => `<small class="svptl">✓ ${esc(svTx(p))}${p.y ? ` · 👍 ${p.y}` : ""}</small>`).join("");
+  return `<button class="svrow" data-act="svopen" data-id="${esc(x.id)}"><span class="svic">${SVIC[x.cat] || "➕"}</span><span class="hrt"><b>${esc(x.n)}</b>` +
+    `<small>${esc(svCatName(x))}${where ? " · " + where : ""} ${svStars(x.av || 0, x.rn || 0)}</small>${pts}${svTag(x)}</span><span class="setgo">›</span></button>`;
+};
+/* nomor telepon di teks kontak bisa langsung ditekan */
+function svTel(t){
+  return esc(t || "").replace(/(\+?\d[\d\- ]{5,}\d)/g, m => `<a href="tel:${m.replace(/[^\d+]/g, "")}">${m}</a>`);
+}
+const svWho = p => p.mine ? T("svPtMine") : T({aw:"svPtAw", own:"svPtOwn", usr:"svPtUsr"}[p.w] || "svPtUsr");
+const svHost = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch(e){ return ""; } };
+function svPtsHTML(x, off){
+  const chk = AWALD && AWALD.cek ? new Date(AWALD.cek + "T00:00:00").toLocaleDateString(uiId() ? "id-ID" : "en-GB", {day:"numeric", month:"short", year:"numeric"}) : "";
+  const L = x.pts || [];
+  const rows = L.map(p => `<div class="svpt${p.bad ? " bad" : ""}">` + (p.bad ? `<div class="svptwarn">${T("svPtBad")}</div>` : "") +
+    `<div class="svptx">${esc(svTx(p))}</div><div class="small">${svWho(p)}${p.src ? ` · <a href="${esc(p.src)}" target="_blank" rel="noopener">${T("svPtSrc")}: ${esc(svHost(p.src))}</a>${chk && p.w === "aw" ? " · " + T("svPtChk").replace("{d}", chk) : ""}` : ""}</div>` +
+    `<div class="svptb">` + (p.mine ? `<span class="small">👍 ${p.y} · 👎 ${p.t}</span><button class="lnk" data-act="svpdel" data-p="${esc(p.id)}">${T("svPtDel")}</button>` :
+      `<button class="chip${p.mv > 0 ? " on" : ""}" data-act="svpv" data-p="${esc(p.id)}" data-v="1" aria-pressed="${p.mv > 0}"${off ? " disabled" : ""}>${T("svPtY")} <b>${p.y || 0}</b></button>` +
+      `<button class="chip${p.mv < 0 ? " on no" : ""}" data-act="svpv" data-p="${esc(p.id)}" data-v="-1" aria-pressed="${p.mv < 0}"${off ? " disabled" : ""}>${T("svPtN")} <b>${p.t || 0}</b></button>`) + `</div></div>`).join("");
+  return `<h3>${T("svPts")}</h3><p class="small">${T("svPtsD")}</p>${rows || `<p class="small">${T("svPtNone")}</p>`}` +
+    (off ? `<div class="tip small">${T("svPtNet")}</div>` : `<div class="svpadd"><label class="flab" for="svpi">${T("svPtAdd")}</label><div class="svpin"><input id="svpi" class="tin1" maxlength="80" placeholder="${T("svPtPh")}"><button class="b" data-act="svpadd">${T("svPtAdd")}</button></div><p class="small">${T("svPtHelp")}</p></div>`);
+}
+svOpen = async function(id){
+  ovPlain(`<p class="small">${T("dkLoad")}</p>`);
+  let x = null, off = false;
+  if (navigator.onLine) try { const r = await dirPost("lay/lihat", {id, pid:RB.me.id}); x = r.ok && r.j && r.j.x; } catch(e){}
+  if (!x && String(id).startsWith("a-")){
+    const D = await awalGet(), s = (D.r || []).find(r => r.id === id);
+    if (s){ off = true; x = Object.assign({}, s, {aw:1, own:"", rn:0, av:0, rv:[], pts:(s.pt || []).map((p, i) => ({id:s.id + "-" + i, tx:p.tx, en:p.en, src:p.src, w:"aw", y:0, t:0, mv:0}))}); }
+  }
+  if (!x){ ovPlain(`<div class="tip warn">${T("svFail")}</div>`); return; }
+  SVCUR = x; SVSTAR = (x.mine || {}).st || 0;
+  const own = x.own && x.own === RB.me.id, mp = x.mp || (x.la != null ? mapURL(x.la, x.lo, x.n) : "");
+  const tel = ((x.kt || "").match(/\+?\d[\d\- ]{5,}\d/) || [])[0];
+  const rv = (x.rv || []).map(r => `<div class="svrv"><div><b>${"★".repeat(r.st)}${"☆".repeat(5 - r.st)}</b> <small>${esc(r.n || "")} · ${new Date(r.ts).toLocaleDateString()}</small></div>${r.tx ? `<p>${esc(r.tx)}</p>` : ""}` +
+    (r.rep ? `<div class="svrep"><small>${T("svReplied")}</small><p>${esc(r.rep)}</p></div>` : "") +
+    `<div class="acts" style="margin:0">${own && !r.rep ? `<button class="lnk" data-act="svreply" data-p="${esc(r.pid)}">${T("svReply")}</button>` : ""}${r.pid !== RB.me.id ? `<button class="lnk" data-act="svreprv" data-p="${esc(r.pid)}">${T("svReport")}</button>` : ""}</div></div>`).join("");
+  ovPlain(`<div class="svhead"><span class="svic big">${SVIC[x.cat] || "➕"}</span><div><h2>${esc(x.n)}</h2><p class="small">${esc(svCatName(x))} · ${svTag(x)}</p></div></div>` +
+    (x.aw && !x.own ? `<p class="small svawd">${T("svAwD")}</p>` : "") +
+    (svDs(x) ? `<p>${esc(svDs(x))}</p>` : "") + (x.kt ? `<div class="crow"><span>${T("svCtL")}</span><b>${svTel(x.kt)}</b></div>` : "") + `<div class="tip small">${T("svWarn")}</div>` +
+    `<div class="acts svacts">${tel ? `<a class="b" href="tel:${tel.replace(/[^\d+]/g, "")}">${T("svCall")}</a>` : ""}${mp ? `<a class="b sec" href="${esc(mp)}" target="_blank" rel="noopener">${T("svMap")}</a>` : ""}${x.web ? `<a class="b sec" href="${esc(x.web)}" target="_blank" rel="noopener">${T("svWeb")}</a>` : ""}` +
+    `${off ? "" : own ? `<button class="b sec" data-act="svedit">${T("svEdit")}</button>` : x.own ? "" : `<button class="b sec" data-act="svclaim">${T("svMine")}</button>`}</div>` +
+    svPtsHTML(x, off) +
+    `<h3>${T("svRev")} ${svStars(x.av || 0, x.rn || 0)}</h3>${rv || `<p class="small">${T("svNoRev")}</p>`}` +
+    (own || off ? "" : `<h3>${T("svRate")}</h3><div class="svstars" role="radiogroup" aria-label="${T("svRate")}">${[1, 2, 3, 4, 5].map(i => `<button class="svstar${i <= SVSTAR ? " on" : ""}" data-act="svstar" data-v="${i}" role="radio" aria-checked="${i === SVSTAR}" aria-label="${i}">★</button>`).join("")}</div>` +
+      `<textarea id="svrt" class="tin" maxlength="600" placeholder="${T("svRevPh")}">${esc((x.mine || {}).tx || "")}</textarea><p class="small">${T("svRevHold")}</p><button class="b wide" data-act="svrevsave">${T("svRevSave")}</button>`) +
+    (off ? "" : `<button class="lnk svrepb" data-act="svrep">${T("svRepBiz")}</button>`));
+};
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act;
+  if (a === "svpv"){
+    if (!SVCUR) return; const p = (SVCUR.pts || []).find(q => q.id === el.dataset.p); if (!p) return;
+    const v = +el.dataset.v, nv = p.mv === v ? 0 : v;
+    if (await svDo("lay/nilai", {pt:p.id, v:nv}, nv ? T("svPtVoted") : "")) svOpen(SVCUR.id);
+  } else if (a === "svpadd"){
+    const t = (($("#svpi") || {}).value || "").trim().replace(/\s+/g, " ");
+    if (t.length < 3){ toast(T("svPtShort")); return; }
+    try {
+      const r = await dirPost("lay/poin", Object.assign({id:SVCUR.id, tx:t.slice(0, 80)}, svAuth()));
+      if (r.st === 409){ toast(T("svPtDup")); return; }
+      if (r.st === 429){ toast(T("svPtLim")); return; }
+      if (!r.ok){ toast(T("svFail")); return; }
+      toast(T("svPtOk")); svOpen(SVCUR.id);
+    } catch(x){ toast(T("svFail")); }
+  } else if (a === "svpdel"){
+    if (await svDo("lay/poinhapus", {pt:el.dataset.p}, T("svDone"))) svOpen(SVCUR.id);
+  }
+});
 
 
 applyLang();

@@ -1,0 +1,139 @@
+{
+ "v": 1,
+ "cek": "2026-11-24",
+ "catatan": "Pilihan awal TalkItNow: penyedia nyata dari sumber resmi/terbuka. Setiap poin keunggulan punya sumber dan bisa dibenarkan atau dibantah pengguna. Dicek 24 Nov 2026.",
+ "r": [
+  {"id":"a-kbritokyo","cc":"JP","cat":"wni","n":"KBRI Tokyo (Kedutaan Besar RI)","la":35.6297,"lo":139.7226,
+   "d":"Perwakilan resmi Indonesia di Jepang. Alamat: 5-2-9 Higashi-Gotanda, Shinagawa-ku, Tokyo.","en":"Official Embassy of Indonesia in Japan. Address: 5-2-9 Higashi-Gotanda, Shinagawa-ku, Tokyo.",
+   "kt":"Kantor 03-3441-4201 · Hotline darurat WNI +81-80-3506-8612 / +81-80-4940-7419","web":"https://kemlu.go.id/tokyo",
+   "mp":"https://www.google.com/maps/search/?api=1&query=Embassy+of+Indonesia+5-2-9+Higashi-Gotanda+Shinagawa+Tokyo",
+   "pt":[
+    {"tx":"Hotline darurat WNI: +81-80-3506-8612 dan +81-80-4940-7419","en":"Emergency hotline for Indonesians: +81-80-3506-8612 and +81-80-4940-7419","src":"https://tirto.id/kbri-tokyo-imbau-wni-waspadai-tsunami-usai-gempa-kamchatka-he51"},
+    {"tx":"Mengirim tim tanggap darurat ke lokasi bencana (gempa Kumamoto, Agustus 2026)","en":"Sent an emergency response team to disaster sites (Kumamoto earthquake, Aug 2026)","src":"https://rri.co.id/en/international/2620485/indonesian-embassy-delivers-earthquake-aid-to-citizens-in-kumamoto"},
+    {"tx":"Melayani WNI di seluruh Jepang kecuali wilayah kerja KJRI Osaka","en":"Serves Indonesians across Japan except the Osaka consulate's area","src":"https://treeglobalpartners.com/id/articles/komunitas-indonesia-di-jepang/"}
+   ]},
+  {"id":"a-kjriosaka","cc":"JP","cat":"wni","n":"KJRI Osaka (Konsulat Jenderal RI)","la":34.6918,"lo":135.4881,
+   "d":"Konsulat Jenderal RI. Nakanoshima Intes Building lt. 22, 6-2-40 Nakanoshima, Kita-ku, Osaka.","en":"Consulate-General of Indonesia. Nakanoshima Intes Bldg 22F, 6-2-40 Nakanoshima, Kita-ku, Osaka.",
+   "kt":"Kantor 06-6449-9898 · Hotline darurat WNI +81-80-3113-1003","web":"https://kemlu.go.id/osaka",
+   "mp":"https://www.google.com/maps/search/?api=1&query=Consulate+General+of+Indonesia+Osaka+Nakanoshima+Intes",
+   "pt":[
+    {"tx":"Hotline darurat WNI: +81-80-3113-1003","en":"Emergency hotline for Indonesians: +81-80-3113-1003","src":"https://voi.id/en/news/587874"},
+    {"tx":"Wilayah kerja: Kinki (Osaka, Kyoto, Hyogo, Nara, Wakayama, Shiga, Mie), Fukui, Chugoku, Shikoku","en":"Covers Kinki (Osaka, Kyoto, Hyogo, Nara, Wakayama, Shiga, Mie), Fukui, Chugoku and Shikoku","src":"https://treeglobalpartners.com/id/articles/komunitas-indonesia-di-jepang/"}
+   ]},
+  {"id":"a-masjidtokyo","cc":"JP","cat":"wni","n":"Masjid Indonesia Tokyo (Masjid Meguro)","la":35.6283,"lo":139.7052,
+   "d":"Masjid yang dibangun atas prakarsa warga Indonesia di Tokyo. 4-6-6 Meguro, Meguro-ku, Tokyo.","en":"Mosque built on the initiative of Indonesians in Tokyo. 4-6-6 Meguro, Meguro-ku, Tokyo.",
+   "kt":"","web":"https://en.wikipedia.org/wiki/Masjid_Indonesia_Tokyo",
+   "mp":"https://www.google.com/maps/search/?api=1&query=Masjid+Indonesia+Tokyo+4-6-6+Meguro",
+   "pt":[
+    {"tx":"Dibangun atas prakarsa warga Indonesia bersama KBRI Tokyo","en":"Built on the initiative of Indonesians together with the Embassy","src":"https://p2k.stekom.ac.id/ensiklopedia/Masjid_Indonesia-Tokyo"},
+    {"tx":"Kapasitas sekitar 270 orang","en":"Capacity around 270 people","src":"https://p2k.stekom.ac.id/ensiklopedia/Masjid_Indonesia-Tokyo"}
+   ]},
+  {"id":"a-stluke","cc":"JP","cat":"klinik","n":"St. Luke's International Hospital","la":35.6676,"lo":139.7772,
+   "d":"Rumah sakit umum besar di Tokyo yang terbiasa menerima pasien asing. 9-1 Akashi-cho, Chuo-ku, Tokyo.","en":"Large general hospital in Tokyo used to foreign patients. 9-1 Akashi-cho, Chuo-ku, Tokyo.",
+   "kt":"03-3541-5151","web":"https://hospital.luke.ac.jp/eng/",
+   "mp":"https://www.google.com/maps/search/?api=1&query=St.+Luke's+International+Hospital+Tokyo",
+   "pt":[
+    {"tx":"Melayani bahasa Inggris, Mandarin, Korea, dan Rusia","en":"Serves English, Chinese, Korean and Russian","src":"https://www.hokeniryo.metro.tokyo.lg.jp/iryo/iryo_hoken/medical_info_eng/hospitals_list/chiyodaku"},
+    {"tx":"Sekitar 30.000 pasien asing per tahun, 40 bagian spesialis","en":"About 30,000 foreign patients a year, 40 departments","src":"https://maj.emergency.co.jp/en/?p=10"},
+    {"tx":"Ada dokter dari luar negeri yang boleh menangani pasien asing","en":"Foreign doctors are allowed to treat foreign patients here","src":"https://www.investtokyo.metro.tokyo.lg.jp/en/oursupports/life/data-medical/hospital_and_medilocus.pdf"}
+   ]},
+  {"id":"a-rinku","cc":"JP","cat":"klinik","n":"Rinku General Medical Center (dekat Bandara Kansai)","la":34.4106,"lo":135.2980,
+   "d":"Rumah sakit umum dekat Bandara Internasional Kansai. 2-23 Rinku Orai-Kita, Izumisano, Osaka.","en":"General hospital near Kansai International Airport. 2-23 Rinku Orai-Kita, Izumisano, Osaka.",
+   "kt":"Bagian layanan medis internasional 072-469-3111","web":"https://www.rgmc.izumisano.osaka.jp/10_E/00_en/06_nonresidents.html",
+   "mp":"https://www.google.com/maps/search/?api=1&query=Rinku+General+Medical+Center+Izumisano",
+   "pt":[
+    {"tx":"Punya bagian layanan medis internasional untuk pasien asing","en":"Has an international medical care department","src":"https://www.rgmc.izumisano.osaka.jp/10_E/00_en/06_nonresidents.html"},
+    {"tx":"5 menit jalan kaki dari Stasiun Rinku-Town (jalur Bandara Kansai)","en":"5-minute walk from Rinku-Town Station (Kansai Airport line)","src":"https://en.medicaldoc.jp/m/recommend-m/5-english-friendly-internal-medicine-clinics-in-osaka-prefecture/"},
+    {"tx":"Bisa bayar dengan kartu kredit (Visa, Mastercard, JCB)","en":"Accepts credit cards (Visa, Mastercard, JCB)","src":"https://en.medicaldoc.jp/?p=528"}
+   ]},
+  {"id":"a-himawari","cc":"JP","cat":"klinik","n":"Himawari — Info Rumah Sakit Berbahasa Asing (Pemprov Tokyo)","la":null,"lo":null,
+   "d":"Layanan telepon Pemerintah Tokyo untuk mencari rumah sakit/klinik yang melayani bahasa asing di wilayah Tokyo.","en":"Tokyo Government phone service to find hospitals/clinics with foreign-language support in Tokyo.",
+   "kt":"03-5285-8181 (setiap hari 09.00–20.00)","web":"https://www.hokeniryo.metro.tokyo.lg.jp/iryo/iryo_hoken/medical_info_eng/himawari",
+   "mp":"",
+   "pt":[
+    {"tx":"Buka setiap hari 09.00–20.00, 365 hari","en":"Open daily 9:00–20:00, 365 days","src":"https://www.hokeniryo.metro.tokyo.lg.jp/iryo/iryo_hoken/medical_info_eng/himawari"},
+    {"tx":"Bahasa Inggris, Mandarin, Korea, Thai, Spanyol","en":"English, Chinese, Korean, Thai, Spanish","src":"https://www.hokeniryo.metro.tokyo.lg.jp/iryo/iryo_hoken/medical_info_eng/himawari"},
+    {"tx":"Konsultasi gratis (hanya biaya telepon)","en":"Free consultation (only call charges)","src":"https://www.hokeniryo.metro.tokyo.lg.jp/iryo/iryo_hoken/medical_info/himawari"}
+   ]},
+  {"id":"a-amda","cc":"JP","cat":"klinik","n":"AMDA International Medical Information Center","la":null,"lo":null,
+   "d":"Lembaga nirlaba yang memberi info rumah sakit berbahasa asing dan sistem kesehatan Jepang lewat telepon (Tokyo & Kansai).","en":"Non-profit giving phone info on foreign-language hospitals and Japan's health system (Tokyo & Kansai).",
+   "kt":"Tokyo 03-5285-8088 · Kansai 06-4395-0555","web":"https://www.amdamedicalcenter.com/",
+   "mp":"",
+   "pt":[
+    {"tx":"Mencarikan rumah sakit yang stafnya bisa bahasa pasien","en":"Finds hospitals with staff who speak the patient's language","src":"https://en.amda.or.jp/content/content0044.html"},
+    {"tx":"Bahasa Inggris: Senin–Jumat 10.00–16.00","en":"English: Mon–Fri 10:00–16:00","src":"https://www.city.chuo.lg.jp/en/consultation/medical.html"}
+   ]},
+  {"id":"a-jvh","cc":"JP","cat":"juru","n":"Japan Visitor Hotline (JNTO)","la":null,"lo":null,
+   "d":"Pusat panggilan resmi Badan Pariwisata Jepang untuk wisatawan: kecelakaan, sakit, bencana, dan info wisata.","en":"Japan National Tourism Organization call center for visitors: accidents, illness, disasters and tourist info.",
+   "kt":"050-3816-2787 (dari luar negeri +81-50-3816-2787)","web":"https://www.japan.travel/en/plan/hotline/",
+   "mp":"",
+   "pt":[
+    {"tx":"Buka 24 jam, 365 hari","en":"Open 24 hours, 365 days","src":"https://www.japan.travel/en/plan/hotline/"},
+    {"tx":"Bahasa Inggris, Mandarin, Korea","en":"English, Chinese, Korean","src":"https://www.japan.travel/en/plan/hotline/"},
+    {"tx":"Membantu saat kecelakaan, sakit, dan bencana alam","en":"Helps with accidents, illness and natural disasters","src":"https://www.hokeniryo.metro.tokyo.lg.jp/iryo/iryo_hoken/medical_info_eng/japan_visitor_hotline"}
+   ]},
+  {"id":"a-sevenbank","cc":"JP","cat":"uang","n":"ATM Seven Bank (di 7-Eleven)","la":null,"lo":null,
+   "d":"ATM untuk menarik yen dengan kartu luar negeri, ada di 7-Eleven seluruh Jepang, bandara, dan stasiun besar.","en":"ATMs to withdraw yen with foreign cards, at 7-Eleven stores nationwide, airports and major stations.",
+   "kt":"Telepon di mesin ATM (24 jam, Jepang/Inggris)","web":"https://www.sevenbank.co.jp/intlcard/service2.html",
+   "mp":"",
+   "pt":[
+    {"tx":"Layar ATM tersedia dalam bahasa Indonesia","en":"ATM screen available in Indonesian","src":"https://www.sevenbank.co.jp/english/support/info2015121701.html"},
+    {"tx":"Kartu Visa bisa dipakai 24 jam","en":"Visa cards work 24 hours","src":"https://www.sevenbank.co.jp/intlcard/service2.html"},
+    {"tx":"Telepon bantuan di mesin 24 jam (bahasa Jepang & Inggris)","en":"24-hour help phone at the machine (Japanese & English)","src":"https://faqsearch.en.sevenbank.co.jp/answer/68c02480700e23540e35df7f"}
+   ]},
+  {"id":"a-tfg","cc":"JP","cat":"pandu","n":"Tokyo Free Guide (pemandu sukarela)","la":35.6812,"lo":139.7671,
+   "d":"Pemandu sukarela gratis di Tokyo dan sekitarnya. Tamu menanggung ongkos jalan, tiket masuk, dan makan pemandu.","en":"Free volunteer guides in and around Tokyo. Guests cover the guide's transport, entry fees and meals.",
+   "kt":"Pesan lewat situs, paling lambat 2 minggu sebelumnya","web":"https://www.tokyofreeguide.org/en/tour-guide-service/",
+   "mp":"",
+   "pt":[
+    {"tx":"Tanpa biaya pemandu (lembaga sukarela nirlaba)","en":"No guiding fee (non-profit volunteer group)","src":"https://tokyofreeguide.org"},
+    {"tx":"Rombongan paling banyak 6 orang","en":"Groups of up to 6 people","src":"https://tokyofreeguide.org/eng/"},
+    {"tx":"Pemesanan paling lambat 2 minggu sebelum tanggal tur","en":"Book at least 2 weeks before the tour date","src":"https://www.tokyofreeguide.org/?p=302"}
+   ]},
+  {"id":"a-tvg","cc":"JP","cat":"pandu","n":"Tokyo Volunteer Guides (resmi Pemprov Tokyo)","la":35.6880,"lo":139.7003,
+   "d":"Tur berpemandu sukarela multibahasa yang diakui Pemerintah Tokyo; berangkat dari Pusat Info Wisata Shinjuku.","en":"Multilingual volunteer guided tours recognized by the Tokyo Government; starting from the Shinjuku tourist info center.",
+   "kt":"","web":"https://www.gotokyo.org/en/guide-services/index.html",
+   "mp":"https://www.google.com/maps/search/?api=1&query=Tokyo+Tourist+Information+Center+Shinjuku+Expressway+Bus+Terminal",
+   "pt":[
+    {"tx":"Layanan pemandu gratis yang diakui Pemerintah Tokyo","en":"Free guide service recognized by the Tokyo Government","src":"https://www.japan-guide.com/ad/tokyo-volunteer-guides/"},
+    {"tx":"Paling banyak 5 orang per tur, dipandu 2 orang","en":"Up to 5 people per tour, led by 2 guides","src":"https://www.gotokyo.org/en/guide-services/index.html"}
+   ]},
+  {"id":"a-bimckuta","cc":"ID","cat":"klinik","n":"BIMC Hospital Kuta (Bali)","la":-8.7387,"lo":115.1786,
+   "d":"Rumah sakit gawat darurat & trauma berstandar internasional. Jl. Bypass Ngurah Rai No. 100X, Kuta, Bali.","en":"International-standard emergency & trauma hospital. Jl. Bypass Ngurah Rai No. 100X, Kuta, Bali.",
+   "kt":"+62 361 761 263 (24 jam)","web":"https://bimcbali.com/bimc-hospital-kuta",
+   "mp":"https://www.google.com/maps/search/?api=1&query=BIMC+Hospital+Kuta",
+   "pt":[
+    {"tx":"IGD dan dokter umum buka 24 jam","en":"Emergency room and GP open 24 hours","src":"https://bimcbali.com/bimc-hospital-kuta/24-hours-accident-medical-center"},
+    {"tx":"Sekitar 7 menit dari Bandara Ngurah Rai","en":"About 7 minutes from Ngurah Rai Airport","src":"https://bimcbali.com/bimc-hospital-kuta"},
+    {"tx":"Akreditasi KARS Paripurna dari Kemenkes","en":"Plenary KARS accreditation (Ministry of Health)","src":"https://careers.smartrecruiters.com/SiloamCareers/region-3---bimckuta"}
+   ]},
+  {"id":"a-sosjkt","cc":"ID","cat":"klinik","n":"SOS Medika Klinik Cipete (Jakarta)","la":-6.2794,"lo":106.8033,
+   "d":"Klinik International SOS di Jakarta Selatan dengan layanan darurat dan ambulans.","en":"International SOS clinic in South Jakarta with emergency and ambulance services.",
+   "kt":"Pusat bantuan 24 jam Jakarta +62 21 750 6001","web":"https://internationalsos.com/locations/indonesia/sos-medika-cipete",
+   "mp":"https://www.google.com/maps/search/?api=1&query=SOS+Medika+Klinik+Cipete",
+   "pt":[
+    {"tx":"Ambulans dan ruang gawat darurat 24 jam","en":"24/7 ambulance and emergency room","src":"https://internationalsos.com/locations/indonesia/sos-medika-cipete"},
+    {"tx":"Staf bisa bahasa Inggris, Jepang, Mandarin, Belanda, Indonesia","en":"Staff speak English, Japanese, Chinese, Dutch, Indonesian","src":"https://www.rumah123.com/en/property-guide/?p=198961"},
+    {"tx":"Beroperasi sejak 1984","en":"Operating since 1984","src":"https://media.internationalsos.com/locations/indonesia"}
+   ]},
+  {"id":"a-centralkuta","cc":"ID","cat":"uang","n":"Central Kuta Money Exchange (Bali)","la":-8.7069,"lo":115.1742,
+   "d":"Penukaran uang resmi dengan banyak cabang di Kuta, Legian, Seminyak, Nusa Dua, Ubud, Sanur, dan Denpasar.","en":"Authorized money changer with many branches in Kuta, Legian, Seminyak, Nusa Dua, Ubud, Sanur and Denpasar.",
+   "kt":"+62 361 4741940","web":"https://www.centralkutabali.com/",
+   "mp":"https://www.google.com/maps/search/?api=1&query=Central+Kuta+Money+Exchange",
+   "pt":[
+    {"tx":"Cabang terbanyak di jalur Kuta–Legian–Seminyak","en":"Most branches along Kuta–Legian–Seminyak","src":"https://no.hotels.com/see/go/indonesia/bali-money-changer"},
+    {"tx":"Disebut sebagai pilihan tepercaya oleh panduan wisata (tanpa komisi)","en":"Named a trusted choice by travel guides (no commission)","src":"https://www.hoteles.com/go/indonesia/bali-money-changer"},
+    {"tx":"Tip: pilih money changer berlogo izin Bank Indonesia","en":"Tip: choose changers showing the Bank Indonesia license logo","src":"https://pickyourtrail.com/currency-exchange-in-bali"}
+   ]},
+  {"id":"a-trac","cc":"ID","cat":"sewa","n":"TRAC Astra Rent a Car","la":null,"lo":null,
+   "d":"Sewa mobil dengan atau tanpa pengemudi, antar-jemput bandara, dan sewa bus. Pesan lewat aplikasi TRACtoGo.","en":"Car rental with or without driver, airport transfer and bus rental. Book via the TRACtoGo app.",
+   "kt":"1500009 (24 jam) · WhatsApp 0899 9500 009","web":"https://www.trac.astra.co.id/",
+   "mp":"",
+   "pt":[
+    {"tx":"Pusat bantuan pelanggan 24 jam di 1500009","en":"24-hour customer assistance at 1500009","src":"https://www.trac.astra.co.id/en/blog/news/trac-car-rental-quality-that-drives-every-journey/1410"},
+    {"tx":"Bisa dengan pengemudi atau lepas kunci","en":"With a driver or self-drive","src":"https://apps.apple.com/us/app/-/id1459840738"},
+    {"tx":"Tersedia di lebih dari 24 kota besar","en":"Available in more than 24 major cities","src":"https://www.antaranews.com/berita/5445198/persiapan-mudik-nyaman-bersama-keluarga-rental-mobil-trac-jadi-solusi"},
+    {"tx":"Peringatan resmi: jangan bayar ke rekening atas nama perorangan","en":"Official warning: never pay to personal bank accounts","src":"https://www.trac.astra.co.id/en/blog/news/car-and-bus-rentals-made-easier-on-the-trac-website/778"}
+   ]}
+ ]
+}

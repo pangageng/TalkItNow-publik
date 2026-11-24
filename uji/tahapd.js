@@ -19,7 +19,7 @@ const srv = http.createServer((q, r) => {
 let DIRO = null;
 const sl = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
-  { const src = fs.readFileSync(path.join(__dirname, "..", "src/worker.js"), "utf8").replace('import { DurableObject } from "cloudflare:workers";', "class DurableObject { constructor(ctx, env){ this.ctx = ctx; this.env = env; } }");
+  { const src = fs.readFileSync(path.join(__dirname, "..", "src/worker.js"), "utf8").replace('import { DurableObject } from "cloudflare:workers";', "class DurableObject { constructor(ctx, env){ this.ctx = ctx; this.env = env; } }").replace(/^import AWAL from .*$/m, "const AWAL = " + fs.readFileSync(path.join(__dirname, "..", "app/src/main/assets/www/layanan-awal.json"), "utf8") + ";");
     fs.writeFileSync("/tmp/_wk_uji.mjs", src); const W = await import("/tmp/_wk_uji.mjs"), { DatabaseSync } = require("node:sqlite"), db = new DatabaseSync(":memory:");
     global.__db = db; DIRO = new W.Direktori({storage:{sql:{exec(qq, ...a){ const st = db.prepare(qq); if (/^\s*SELECT/i.test(qq)) return st.all(...a); st.run(...a); return []; }}}}, {}); }
   await new Promise(r => srv.listen(8774, r));
@@ -85,7 +85,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await A.evaluate(() => { view = "home"; render(); });
   ok("1_ubinCariLayanan_diBeranda", await A.evaluate(() => !!document.querySelector('#app [data-k="svc"]') && !!document.querySelector('#app [data-k="safe"]')));
   await A.evaluate(() => { view = "svc"; render(); }); await sl(500);
-  ok("1_halaman_kategori", await A.evaluate(() => document.querySelectorAll('[data-act="svcat"]').length === 13 && /Belum ada/.test($("#svlist").textContent)));
+  ok("1_halaman_kategori", await A.evaluate(() => document.querySelectorAll('[data-act="svcat"]').length === 13 && (!!document.querySelector("#svlist .svrow") || /Belum ada/.test($("#svlist").textContent))));
   await A.click('[data-act="svadd"]'); await sl(200);
   await A.type("#svn", "Hotel Sakura Tokyo"); await A.select("#svc", "hotel"); await A.type("#svm", "https://www.google.com/maps/place/x/@35.6820,139.7680,17z"); await A.type("#svk", "WA +81 90 1234");
   await A.click('[data-act="svsave"]'); await sl(900);
