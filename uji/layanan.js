@@ -108,7 +108,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await A.evaluate(() => { Object.defineProperty(navigator, "onLine", {get:() => false, configurable:true}); closeShow(); view = "svc"; render(); }); await sl(900);
   ok("6_tanpaInternet_tetapAdaDaftar", await A.evaluate(() => /Tanpa internet/.test(document.querySelector("#svlist").textContent) && !!document.querySelector('#svlist [data-id="a-kbritokyo"]')));
   await A.evaluate(() => svOpen("a-kbritokyo")); await sl(500);
-  ok("6_tanpaInternet_detail", await A.evaluate(() => document.querySelectorAll(".svpt").length === 3 && [...document.querySelectorAll('[data-act="svpv"]')].every(b => b.disabled) && !!document.querySelector('a[href="tel:+818035068612"]')));
+  ok("6_tanpaInternet_detail", await A.evaluate(() => document.querySelectorAll(".svpt").length === 4 && [...document.querySelectorAll('[data-act="svpv"]')].every(b => b.disabled) && !!document.querySelector('a[href="tel:+818035068612"]')));
   await A.evaluate(() => { closeShow(); setSp("ID", "id"); view = "svc"; render(); }); await sl(900);
   const idr = await A.evaluate(() => [...document.querySelectorAll("#svlist .svrow")].map(b => b.dataset.id));
   ok("6_negaraIndonesia", idr.includes("a-bimckuta") && idr.includes("a-trac") && !idr.includes("a-kbritokyo"));

@@ -765,6 +765,32 @@ html.dark .svawd{background:#132433;color:#b6d3ec}
 html.dark .svpt{background:#141c1f}
 html.dark .svpt.bad{background:#2f1212;border-color:#442020}
 html.dark .svptwarn{color:#e18989}
+/* ===== v53 ===== */
+.svbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
+.svbar label,.svrul{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700;color:#3c4a4a}
+.svbar select,.svrul select{min-height:48px;font-size:16px}
+.svkql{margin:4px 0 4px}
+.svkq{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:thin}
+.svkq .chip{flex:0 0 auto;white-space:nowrap}
+.chip.sm{min-height:44px;padding:6px 12px;font-size:14px}
+.svcount{margin:8px 0 4px}
+.svtg{display:inline-block;background:#e8f1ec;color:#245c3a;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;margin-top:4px}
+#svptg{margin-bottom:8px;min-height:48px}
+.svhist{display:flex;flex-direction:column;gap:2px;margin:4px 0 10px}
+.svhb{display:grid;grid-template-columns:44px 1fr 36px;align-items:center;gap:8px;border:0;background:none;padding:6px 4px;min-height:36px;border-radius:8px;font-size:14px;color:inherit;text-align:left}
+.svhb.on{background:#e6f0f1;outline:2px solid #1d6f78}
+.svbarb{height:10px;background:#e5e2d9;border-radius:6px;overflow:hidden}.svbarb i{display:block;height:100%;background:#e0a100}
+.svrul{margin:0 0 8px}
+.svrva{align-items:center;flex-wrap:wrap}
+.schrow .chip{margin-left:auto}
+.rte{white-space:nowrap}
+@media (max-width:380px){.svbar{grid-template-columns:1fr}}
+.svrva .chip,.svkq .chip,.schrow .chip{flex-direction:row;align-items:center}
+
+html.dark .svbar label,html.dark .svrul{color:#c0cccc}
+html.dark .svtg{background:#203429;color:#bde5cd}
+html.dark .svhb.on{background:#1f3537}
+html.dark .svbarb{background:#403b2c}
 </style>
 </head>
 <body>
@@ -2909,7 +2935,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "52";
+const APP_VER = "53";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -4227,7 +4253,7 @@ const annHTML = () => RB.grp && RB.grp.ann ? `<div class="tip warn">${T("annT")}
 /* rencana tampil di menu Perjalanan */
 function planTripHTML(){
   const g = RB.grp; if (!g || !g.plan.length) return annHTML();
-  return annHTML() + `<h3>${T("planT")}: ${esc(g.name || "")}</h3>` + g.plan.map((x, i) => `<div class="ph"><div><b>${i + 1}. ${esc(x.p || "—")}</b>${x.t ? ` · 🕒 ${esc(x.t)}` : ""}</div>${x.a ? `<div class="ja">${esc(x.a).replace(/\n/g,"<br>")}</div>` : ""}${x.a ? `<div class="acts"><button class="b show" data-act="planshow" data-i="${i}">👉 ${T("planShow")}</button></div>` : ""}</div>`).join("");
+  return annHTML() + `<h3>${T("planT")}: ${esc(g.name || "")}</h3>` + g.plan.map((x, i) => `<div class="ph"><div><b>${i + 1}. ${esc(x.p || "—")}</b>${x.t ? ` · 🕒 ${esc(x.t)}` : ""}</div>${x.a ? `<div class="ja">${esc(x.a).replace(/\n/g,"<br>")}</div>` : ""}${x.a ? `<div class="acts"><button class="b show" data-act="planshow" data-i="${i}">👉 ${T("planShow")}</button><a class="b sec rte" href="${routeQ(x.a)}" target="_blank" rel="noopener">${T("rte")}</a></div>` : ""}</div>`).join("");
 }
 const _closeShow2 = closeShow;
 closeShow = function(){ stopScan(); planDraft = null; _closeShow2(); };
@@ -4475,7 +4501,7 @@ function locBody(x){
   let s = `📍 <b>${T("locMsg")}</b> <span class="small">±${acc || "?"} m · ${hm(x.ts)}</span><div class="small">${(+lat).toFixed(5)}, ${(+lon).toFixed(5)}</div>`;
   if (!x.me && lastPos){ const [d, br] = distBear({lat:lastPos.latitude, lon:lastPos.longitude}, {lat, lon}); s += `<div><b>${fmtDist(d)}</b> · ${cardinal(br)}</div>`; }
   return s + `<div class="acts">` + (!x.me ? `<button class="chip" data-act="mgo" data-lat="${lat}" data-lon="${lon}" data-n="${esc(x.n || "")}">${T("goThere")}</button>` : "") +
-    `<a class="chip" href="${mapURL(lat, lon, x.n)}" target="_blank" rel="noopener">🗺️ ${T("mapOpen")}</a></div>`;
+    `<a class="chip" href="${mapURL(lat, lon, x.n)}" target="_blank" rel="noopener">🗺️ ${T("mapOpen")}</a><a class="chip rte" href="${routeURL(lat, lon)}" target="_blank" rel="noopener">${T("rte")}</a></div>`;
 }
 function msgBody(x){
   if (x.t === "file") return fileBubble(x);
@@ -4878,7 +4904,7 @@ function drawRadar(){
     L.innerHTML = `<p class="small" style="text-align:center">${T("posNorth")} · ${T("posRadius").replace("{d}", fmtDist(far))} · ±${Math.round(lastPos.accuracy)} m</p>`;
   }
   L.innerHTML += rows.length ? rows.map(r => `<div class="posrow${r.x.st === "lost" ? " lost" : ""}"><div><b>${esc(r.x.name || T("unnamed"))}</b>${roleOf(r.x.pid) ? " " + roleOf(r.x.pid) : ""}${r.x.st === "lost" ? " 🔴" : ""}<div class="small">${r.d != null ? `<b>${fmtDist(r.d)}</b> · ${cardinal(r.b)} · ` : ""}${agoTxt(r.x.loc.t)} · ±${r.x.loc.acc || "?"} m</div></div>` +
-    `<div class="acts" style="margin:0">${isBoss(RB.me.id) && RB.grp.mon ? `<button class="chip" data-act="monopen" data-p="${r.x.pid}">🛡️</button>` : ""}<button class="chip" data-act="mgo" data-lat="${r.x.loc.lat}" data-lon="${r.x.loc.lon}" data-n="${esc(r.x.name || "")}">🧭</button><a class="chip" href="${mapURL(r.x.loc.lat, r.x.loc.lon, r.x.name)}" target="_blank" rel="noopener">🗺️</a></div></div>`).join("")
+    `<div class="acts" style="margin:0">${isBoss(RB.me.id) && RB.grp.mon ? `<button class="chip" data-act="monopen" data-p="${r.x.pid}">🛡️</button>` : ""}<button class="chip" data-act="mgo" data-lat="${r.x.loc.lat}" data-lon="${r.x.loc.lon}" data-n="${esc(r.x.name || "")}">🧭</button><a class="chip" href="${mapURL(r.x.loc.lat, r.x.loc.lon, r.x.name)}" target="_blank" rel="noopener">🗺️</a><a class="chip rte" href="${routeURL(r.x.loc.lat, r.x.loc.lon)}" target="_blank" rel="noopener" aria-label="${T("rteL")}">🚗</a></div></div>`).join("")
     : `<div class="tip">${T("posNone")}</div>`;
 }
 document.addEventListener("click", e => {
@@ -5219,7 +5245,7 @@ function monResHTML(){
   if (!MONR.length) return `<p class="small">${T("monNone")}</p>`;
   return MONR.map((r, i) => [r, i]).reverse().map(([r, i]) => `<div class="ph monit"><b>${esc(r.n || "")}</b> <small>${hm(r.ts)}</small>${["img","aud","loc"].includes(r.k) ? ` <button class="chip" data-act="monfwd" data-i="${i}">${T("monFwd")}</button>` : ""}<div>` +
     (r.k === "img" ? `<img class="cimg" src="${r.d}" data-act="cimg" alt="">${r.face === "front" ? "🤳" : "📷"}` : r.k === "aud" ? `<audio controls src="${r.d}"></audio>` :
-     r.k === "loc" ? `📍 ${r.d[0].toFixed(5)}, ${r.d[1].toFixed(5)} ±${r.d[2]} m <a class="chip" href="${mapURL(r.d[0], r.d[1], r.n)}" target="_blank" rel="noopener">🗺️</a> <button class="chip" data-act="mgo" data-lat="${r.d[0]}" data-lon="${r.d[1]}" data-n="${esc(r.n || "")}">🧭</button>` :
+     r.k === "loc" ? `📍 ${r.d[0].toFixed(5)}, ${r.d[1].toFixed(5)} ±${r.d[2]} m <a class="chip" href="${mapURL(r.d[0], r.d[1], r.n)}" target="_blank" rel="noopener">🗺️</a><a class="chip rte" href="${routeURL(r.d[0], r.d[1])}" target="_blank" rel="noopener" aria-label="${T("rteL")}">🚗</a> <button class="chip" data-act="mgo" data-lat="${r.d[0]}" data-lon="${r.d[1]}" data-n="${esc(r.n || "")}">🧭</button>` :
      r.k === "deny" ? `⛔ ${T("monNoOK")}` : `⚠️ ${T("monNoCam")}`) + `</div></div>`).join("");
 }
 document.addEventListener("click", e => {
@@ -5799,7 +5825,7 @@ function joinStatusHTML(){ const p = RB.jpend; return p ? `<div class="tip">${T(
 function sosAlert(m, auto){
   if (!m || m.st !== "lost") return;
   const i = RB.m.indexOf(m), nm = esc(mLabel(m));
-  const loc = m.loc ? `${T("lsLast").replace("{a}", agoTxt(m.loc.t))} <a class="chip" href="${mapURL(m.loc.lat, m.loc.lon, m.name)}" target="_blank" rel="noopener">🗺️</a> <button class="chip" data-act="mgo" data-lat="${m.loc.lat}" data-lon="${m.loc.lon}" data-n="${nm}">🧭</button>` : T("lsNoLoc");
+  const loc = m.loc ? `${T("lsLast").replace("{a}", agoTxt(m.loc.t))} <a class="chip" href="${mapURL(m.loc.lat, m.loc.lon, m.name)}" target="_blank" rel="noopener">🗺️</a><a class="chip rte" href="${routeURL(m.loc.lat, m.loc.lon)}" target="_blank" rel="noopener" aria-label="${T("rteL")}">🚗</a> <button class="chip" data-act="mgo" data-lat="${m.loc.lat}" data-lon="${m.loc.lon}" data-n="${nm}">🧭</button>` : T("lsNoLoc");
   ovPlain(`<div class="sosbox" data-sos="${i}"><h2>${T("lsT").replace("{p}", nm)}</h2><div class="tip warn">${m.t ? T("lsSince").replace("{t}", hm(m.t)) + "<br>" : ""}${loc}</div>` +
     `<button class="b wide sosbig" data-act="sosguide">${T("lsGuide")}</button><p class="small">${T("lsOffer")}</p>` +
     `<div class="chips">${m.pid ? `<button class="chip" data-act="callto" data-p="${m.pid}">${T("lsCall")}</button>` : ""}<button class="chip" data-act="radar">${T("lsMap")}</button><button class="chip" data-act="soscard" data-i="${i}">${T("lsCard")}</button>${isBoss(RB.me.id) && m.pid ? `<button class="chip" data-act="monopen" data-p="${m.pid}">🛡️</button>` : ""}</div>` +
@@ -6052,7 +6078,7 @@ function openProfile(pid){
     `<button class="b wide" data-act="mdm" data-p="${esc(pid)}">${T("dmBtn")}</button><div class="sgrid2 pfgrid">` +
     it("📞", T("pfCall"), `data-act="callto" data-p="${esc(pid)}"`) +
     (m.phone ? `<a class="sit" href="tel:${esc(m.phone)}"><span class="sic">☎️</span><span>${esc(m.phone)}</span></a>` : "") +
-    (m.loc ? `<a class="sit" href="${mapURL(m.loc.lat, m.loc.lon, m.name)}" target="_blank" rel="noopener"><span class="sic">🗺️</span><span>${T("pfMap")}</span></a>` : "") +
+    (m.loc ? `<a class="sit" href="${mapURL(m.loc.lat, m.loc.lon, m.name)}" target="_blank" rel="noopener"><span class="sic">🗺️</span><span>${T("pfMap")}</span></a><a class="sit" href="${routeURL(m.loc.lat, m.loc.lon)}" target="_blank" rel="noopener"><span class="sic">🚗</span><span>${T("rteL")}</span></a>` : "") +
     it("🪪", T("lsCard").replace("🪪 ", ""), `data-act="soscard" data-i="${i}"`) +
     (isBoss(RB.me.id) ? it("🛡️", T("monT").replace("🛡️ ", ""), `data-act="monopen" data-p="${esc(pid)}"`, "red") : "") + `</div>`);
 }
@@ -9208,7 +9234,7 @@ drawRadar = function(){
     L.innerHTML = `<p class="small" style="text-align:center">${T("posNorth")} · ${T("posRadius").replace("{d}", fmtDist(far))} · ±${Math.round(lastPos.accuracy)} m</p>`;
   }
   L.innerHTML += rows.length ? rows.map(r => `<div class="posrow${r.x.st === "lost" ? " lost" : ""}"><div class="rdwho">${avTile(r.x.name, r.x.av || r.x.photo || "")}<div><b>${esc(r.x.name || T("unnamed"))}</b>${roleOf(r.x.pid) ? " " + roleOf(r.x.pid) : ""}${r.x.st === "lost" ? " 🔴" : ""}<div class="small">${r.d != null ? `<b>${fmtDist(r.d)}</b> · ${cardinal(r.b)} · ` : ""}${agoTxt(r.x.loc.t)} · ±${r.x.loc.acc || "?"} m</div></div></div>` +
-    `<div class="acts" style="margin:0">${isBoss(RB.me.id) && RB.grp.mon ? `<button class="chip" data-act="monopen" data-p="${r.x.pid}" aria-label="🛡️">🛡️</button>` : ""}<button class="chip" data-act="mgo" data-lat="${r.x.loc.lat}" data-lon="${r.x.loc.lon}" data-n="${esc(r.x.name || "")}" aria-label="🧭">🧭</button><a class="chip" href="${mapURL(r.x.loc.lat, r.x.loc.lon, r.x.name)}" target="_blank" rel="noopener" aria-label="🗺️">🗺️</a></div></div>`).join("")
+    `<div class="acts" style="margin:0">${isBoss(RB.me.id) && RB.grp.mon ? `<button class="chip" data-act="monopen" data-p="${r.x.pid}" aria-label="🛡️">🛡️</button>` : ""}<button class="chip" data-act="mgo" data-lat="${r.x.loc.lat}" data-lon="${r.x.loc.lon}" data-n="${esc(r.x.name || "")}" aria-label="🧭">🧭</button><a class="chip" href="${mapURL(r.x.loc.lat, r.x.loc.lon, r.x.name)}" target="_blank" rel="noopener" aria-label="🗺️">🗺️</a><a class="chip rte" href="${routeURL(r.x.loc.lat, r.x.loc.lon)}" target="_blank" rel="noopener" aria-label="${T("rteL")}">🚗</a></div></div>`).join("")
     : `<div class="tip">${T("posNone")}</div>`;
 };
 (function(){ const o = openRadar; openRadar = function(){
@@ -9239,7 +9265,7 @@ function schSectionHTML(){
   const L = schUpcoming(g).slice(0, 6), boss = isBoss(RB.me.id);
   if (!L.length && !boss) return "";
   return `<details class="gsec"${L.length || boss ? " open" : ""}><summary>${T("scT")}</summary>` +
-    (L.length ? L.map(x => `<div class="schrow"><b>${schFmt(x)}</b><span>${esc(x.tx)}</span></div>`).join("") : `<p class="small">${T("scNone")}</p>`) +
+    (L.length ? L.map(x => `<div class="schrow"><b>${schFmt(x)}</b><span>${esc(x.tx)}</span><button class="chip sm" data-act="schcal" data-id="${esc(x.id)}" aria-label="${T("calAdd")}">${T("calAdd")}</button></div>`).join("") : `<p class="small">${T("scNone")}</p>`) +
     (boss ? `<button class="lnk" data-act="schopen">${T("scEdit")}</button>` : "") + `</details>`;
 }
 (function(){ const o = groupHTML; groupHTML = function(){
@@ -9624,7 +9650,7 @@ async function svSaveNew(force){
       if (L.length){ ovPlain(`<h2>${T("svDup")}</h2>${L.slice(0, 5).map(svRow).join("")}<button class="b sec wide" data-act="svaddforce">${T("svDupNo")}</button>`); return; } } catch(e){}
   }
   try {
-    const r = await dirPost("lay/tambah", Object.assign({}, o, svAuth()));
+    const r = await dirPost("lay/tambah", Object.assign({cc:locC}, o, svAuth()));
     if (r.st === 429){ toast(T("svLimit")); return; }
     if (!r.ok || !r.j || !r.j.id){ toast(T("svFail")); return; }
     SVDRAFT = null; toast(T("svAdded")); closeShow(); if (view === "svc") render(); svOpen(r.j.id);
@@ -9888,7 +9914,7 @@ SETP.splice(SETP.findIndex(p => p.k === "about"), 0, {k:"dukung", ic:"💝", t:"
 document.addEventListener("click", async e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   const a = el.dataset.act;
-  if (a === "svcat"){ SV.cat = el.dataset.k; render(); }
+  if (a === "svcat"){ svCatSet(el.dataset.k); }
   else if (a === "svadd"){ SVDRAFT = null; ovPlain(`<h2>${T("svAdd")}</h2>${svFormHTML()}<button class="b wide" data-act="svsave">${T("svSave")}</button>`); }
   else if (a === "svsave") svSaveNew(false);
   else if (a === "svaddforce") svSaveNew(true);
@@ -10485,7 +10511,7 @@ document.addEventListener("click", async e => {
     const t = (($("#svpi") || {}).value || "").trim().replace(/\s+/g, " ");
     if (t.length < 3){ toast(T("svPtShort")); return; }
     try {
-      const r = await dirPost("lay/poin", Object.assign({id:SVCUR.id, tx:t.slice(0, 80)}, svAuth()));
+      const r = await dirPost("lay/poin", Object.assign({id:SVCUR.id, tx:t.slice(0, 80), tg:(($("#svptg") || {}).value || "")}, svAuth()));
       if (r.st === 409){ toast(T("svPtDup")); return; }
       if (r.st === 429){ toast(T("svPtLim")); return; }
       if (!r.ok){ toast(T("svFail")); return; }
@@ -10494,6 +10520,198 @@ document.addEventListener("click", async e => {
   } else if (a === "svpdel"){
     if (await svDo("lay/poinhapus", {pt:el.dataset.p}, T("svDone"))) svOpen(SVCUR.id);
   }
+});
+
+
+/* ===================== v53 · CARI LAYANAN: AREA, URUTAN, SARING KEUNGGULAN, URUTAN ULASAN · 🚗 RUTE · 📅 KALENDER =====================
+   • Baris kategori tidak lompat lagi (halaman tidak digambar ulang saat memilih kategori).
+   • Area: Dekat saya (5/20/50 km) · kota · seluruh negeri (otomatis seluruh negeri bila HP tidak di negara tujuan).
+   • Urutkan: terdekat · rating tertinggi (≥ 3 ulasan didahulukan) · ulasan terbanyak · keunggulan paling dibenarkan.
+   • Saring keunggulan: hanya poin yang lebih banyak dibenarkan daripada dibantah (poin bersumber resmi: tidak lebih banyak dibantah).
+   • Ulasan: paling relevan · terbaru · tertinggi · terendah · pengulas paling berpengalaman; saring bintang; 👍 Membantu. */
+Object.assign(UI.id, {
+ svArL:"📍 Area", svAr5:"Dekat saya · 5 km", svAr20:"Dekat saya · 20 km", svAr50:"Dekat saya · 50 km", svArAll:"🗺️ Seluruh negeri", svArCity:"🏙️ {c}",
+ svUrL:"↕️ Urutkan", svUrDist:"Terdekat", svUrRate:"⭐ Rating tertinggi", svUrRev:"💬 Ulasan terbanyak", svUrPt:"👍 Keunggulan paling dibenarkan",
+ svKqL:"Saring keunggulan (bisa lebih dari satu)", svKqClear:"Hapus saringan", svAbroad:"Posisi HP di luar negara tujuan — menampilkan seluruh negeri. Pilih kota di 📍 Area.",
+ svTg_24j:"🕐 Buka 24 jam", svTg_id:"🇮🇩 Bahasa Indonesia", svTg_en:"🇬🇧 Bahasa Inggris", svTg_gratis:"🆓 Gratis", svTg_bandara:"✈️ Dekat bandara", svTg_kartu:"💳 Terima kartu", svTg_:"✏️ Lainnya",
+ svTgL:"Jenis poin", svN:"{n} usaha",
+ svRuL:"Urutkan ulasan", svRuRel:"Paling relevan", svRuNew:"Terbaru", svRuHi:"Tertinggi", svRuLo:"Terendah", svRuExp:"Pengulas paling berpengalaman",
+ svRsAll:"Semua bintang", svRsOn:"Hanya ★ {s}", svHelp:"👍 Membantu", svHelpN:"{n} orang terbantu", svUn:"{n} ulasan", svRvNone2:"Belum ada ulasan dengan bintang ini.",
+ rteL:"Rute", rte:"🚗 Rute", calAdd:"📅 Kalender", calNo:"Tidak ada aplikasi kalender di HP ini.", calOk:"Silakan simpan di aplikasi kalender."
+});
+Object.assign(UI.en, {
+ svArL:"📍 Area", svAr5:"Near me · 5 km", svAr20:"Near me · 20 km", svAr50:"Near me · 50 km", svArAll:"🗺️ Nationwide", svArCity:"🏙️ {c}",
+ svUrL:"↕️ Sort", svUrDist:"Nearest", svUrRate:"⭐ Highest rated", svUrRev:"💬 Most reviews", svUrPt:"👍 Most confirmed strong points",
+ svKqL:"Filter by strong point (pick any)", svKqClear:"Clear filters", svAbroad:"Your phone is outside the destination country — showing nationwide. Pick a city under 📍 Area.",
+ svTg_24j:"🕐 Open 24 hours", svTg_id:"🇮🇩 Indonesian", svTg_en:"🇬🇧 English", svTg_gratis:"🆓 Free", svTg_bandara:"✈️ Near airport", svTg_kartu:"💳 Cards accepted", svTg_:"✏️ Other",
+ svTgL:"Point type", svN:"{n} businesses",
+ svRuL:"Sort reviews", svRuRel:"Most relevant", svRuNew:"Newest", svRuHi:"Highest", svRuLo:"Lowest", svRuExp:"Most experienced reviewers",
+ svRsAll:"All stars", svRsOn:"Only ★ {s}", svHelp:"👍 Helpful", svHelpN:"{n} found this helpful", svUn:"{n} reviews", svRvNone2:"No reviews with this rating yet.",
+ rteL:"Route", rte:"🚗 Route", calAdd:"📅 Calendar", calNo:"No calendar app on this phone.", calOk:"Save it in your calendar app."
+});
+const SVTG = ["24j", "id", "en", "gratis", "bandara", "kartu"];
+/* kota per negara (pusat kota & radius km) — titik acuan untuk "Pilih kota" */
+const SVCITY = {
+  JP:[["Tokyo", 35.681, 139.767, 40], ["Osaka", 34.702, 135.495, 50], ["Kyoto", 35.011, 135.768, 25], ["Nagoya", 35.170, 136.882, 30], ["Fukuoka", 33.590, 130.402, 30], ["Sapporo", 43.068, 141.351, 30]],
+  ID:[["Jakarta", -6.200, 106.816, 40], ["Bali", -8.650, 115.216, 60], ["Surabaya", -7.257, 112.752, 30], ["Yogyakarta", -7.797, 110.370, 30], ["Bandung", -6.917, 107.619, 30], ["Malang", -7.966, 112.632, 30], ["Medan", 3.595, 98.672, 30]]
+};
+Object.assign(SV, {ar:"", ur:"jarak", kq:[], ru:"", rs:0, cc:"", abroad:false});
+/* apakah HP berada di negara tujuan? (kota terdekat negara itu ≤ 400 km) */
+function svInCountry(p){
+  const L = SVCITY[locC]; if (!p || !L) return !!p;
+  return L.some(c => svKm(p.latitude, p.longitude, c[1], c[2]) <= 400);
+}
+function svArDefault(p){ return svInCountry(p) ? "dekat:20" : "negeri"; }
+function svArOpts(){
+  const o = [["dekat:5", T("svAr5")], ["dekat:20", T("svAr20")], ["dekat:50", T("svAr50")]].concat((SVCITY[locC] || []).map(c => ["kota:" + c[0], T("svArCity").replace("{c}", c[0])]), [["negeri", T("svArAll")]]);
+  return o.map(([v, l]) => `<option value="${v}"${SV.ar === v ? " selected" : ""}>${esc(l)}</option>`).join("");
+}
+function svKqHTML(){
+  return `<div class="svkq" role="group" aria-label="${T("svKqL")}">${SVTG.map(t => `<button class="chip sm${SV.kq.includes(t) ? " on" : ""}" data-act="svkq" data-t="${t}" aria-pressed="${SV.kq.includes(t)}">${T("svTg_" + t)}</button>`).join("")}</div>`;
+}
+svHTML = function(){
+  const ch = (k, lab) => `<button class="chip${SV.cat === k ? " on" : ""}" data-act="svcat" data-k="${k}" aria-pressed="${SV.cat === k}">${lab}</button>`;
+  return `<p class="small">${T("svTip")}</p><form class="svq" data-svform="1"><input id="svq" class="tin1" type="search" placeholder="🔎 ${T("svFind")}" value="${esc(SV.q)}" aria-label="${T("svFind")}"></form>` +
+    `<div class="svcats" id="svcats">${ch("", T("svAll"))}${SVC.map(k => ch(k, SVIC[k] + " " + T("svC_" + k))).join("")}</div>` +
+    `<div class="svbar"><label><span>${T("svArL")}</span><select id="svar" class="tin1">${svArOpts()}</select></label><label><span>${T("svUrL")}</span><select id="svur" class="tin1">` +
+    [["jarak", "svUrDist"], ["rating", "svUrRate"], ["ulasan", "svUrRev"], ["poin", "svUrPt"]].map(([v, k]) => `<option value="${v}"${SV.ur === v ? " selected" : ""}>${T(k)}</option>`).join("") + `</select></label></div>` +
+    `<p class="small svkql">${T("svKqL")}</p>${svKqHTML()}` +
+    `<button class="b wide" data-act="svadd">${T("svAdd")}</button><div id="svlist" aria-live="polite"></div>`;
+};
+/* pilih kategori tanpa menggambar ulang halaman → baris kategori tetap di tempatnya */
+function svCatSet(k){
+  SV.cat = k;
+  document.querySelectorAll('#svcats [data-act="svcat"]').forEach(b => { const on = b.dataset.k === k; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); if (on) b.scrollIntoView({block:"nearest", inline:"nearest", behavior:"smooth"}); });
+  svLoad();
+}
+function svArgs(p){
+  const a = {cat:SV.cat, q:SV.q, cc:locC, ur:SV.ur, kq:SV.kq};
+  const [m, v] = SV.ar.split(":");
+  if (m === "dekat"){ a.ar = "dekat"; a.r = +v || 20; if (p){ a.la = p.latitude; a.lo = p.longitude; } }
+  else if (m === "kota"){ const c = (SVCITY[locC] || []).find(c => c[0] === v); a.ar = "kota"; if (c){ a.ka = c[1]; a.ko = c[2]; a.r = c[3]; } if (p){ a.la = p.latitude; a.lo = p.longitude; } }
+  else a.ar = "negeri";
+  return a;
+}
+/* data awal di HP (tanpa internet) dengan aturan yang sama */
+awalRows = function(D, p){
+  const A = svArgs(p), q = (SV.q || "").toLowerCase();
+  const ra = A.ar === "kota" ? A.ka : A.la, ro = A.ar === "kota" ? A.ko : A.lo;
+  let L = (D.r || []).filter(x => x.cc === locC && (!SV.cat || x.cat === SV.cat) && (!q || (x.n + " " + x.d + " " + (x.en || "")).toLowerCase().includes(q)))
+    .map(x => Object.assign({}, x, {aw:1, own:"", rn:0, av:0, sk:0, pt:(x.pt || []).slice(0, 2).map(t => ({tx:t.tx, en:t.en, y:0})), tg:[...new Set((x.pt || []).map(t => t.tg).filter(Boolean))],
+      km:ra != null && x.la != null ? Math.round(svKm(ra, ro, x.la, x.lo) * 100) / 100 : null}));
+  if (A.ar !== "negeri" && ra != null) L = L.filter(x => x.km == null || x.km <= A.r);
+  if (SV.kq.length) L = L.filter(x => SV.kq.every(t => x.tg.includes(t)));
+  return L.sort((a, c) => (a.km ?? 1e9) - (c.km ?? 1e9));
+};
+svLoad = async function(){
+  const L = $("#svlist"); if (!L) return;
+  L.innerHTML = `<p class="small">${T("dkLoad")}</p>`;
+  const p = lastPos || await (typeof ambilPos === "function" ? ambilPos().catch(() => null) : null);
+  if (SV.cc !== locC || !SV.ar){ SV.cc = locC; SV.ar = svArDefault(p); SV.abroad = !!p && !svInCountry(p); const s = $("#svar"); if (s) s.innerHTML = svArOpts(); }
+  if (SV.ar.startsWith("dekat") && !p) SV.ar = "negeri";
+  const D = await awalGet();
+  let list = null, off = !navigator.onLine;
+  if (!off){
+    try { const r = await dirPost("lay/cari", svArgs(p)); if (r.ok && r.j && Array.isArray(r.j.r)) list = r.j.r; else off = true; } catch(e){ off = true; }
+  }
+  if (off) list = awalRows(D, p);
+  SV.list = list;
+  const box = $("#svlist"); if (!box) return;
+  const ab = SV.abroad && SV.ar === "negeri" ? `<div class="tip small">${T("svAbroad")}</div>` : "";
+  box.innerHTML = (off ? `<div class="tip small">${T("svOffList")}</div>` : "") + ab +
+    (list.length ? `<p class="small svcount">${T("svN").replace("{n}", list.length)}</p>` + list.map(svRow).join("") :
+      `<p class="small">${T("svNone")}</p>${SV.kq.length ? `<button class="lnk" data-act="svkqclear">${T("svKqClear")}</button>` : ""}`);
+};
+
+/* ---------- 🚗 Rute (Google Maps / aplikasi peta di HP) ---------- */
+const routeURL = (lat, lon) => `https://www.google.com/maps/dir/?api=1&destination=${(+lat).toFixed(6)},${(+lon).toFixed(6)}`;
+const routeQ = q => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(String(q || "").slice(0, 200))}`;
+function svRouteOf(x){
+  if (x.la != null && x.lo != null) return routeURL(x.la, x.lo);
+  try { const u = new URL(x.mp || ""); const q = u.searchParams.get("query") || u.searchParams.get("q"); if (q) return routeQ(q); } catch(e){}
+  return "";
+}
+
+/* ---------- ulasan ---------- */
+function svHistHTML(x){
+  const h = x.hist || {}, n = Object.values(h).reduce((a, b) => a + b, 0); if (!n) return "";
+  return `<div class="svhist" role="group" aria-label="${T("svRuL")}">` + [5, 4, 3, 2, 1].map(s => { const k = h[s] || 0, w = Math.round(k / n * 100);
+    return `<button class="svhb${SV.rs === s ? " on" : ""}" data-act="svrs" data-s="${s}" aria-pressed="${SV.rs === s}" aria-label="${T("svRsOn").replace("{s}", s)} (${k})"><span>${s} ★</span><span class="svbarb"><i style="width:${w}%"></i></span><span>${k}</span></button>`; }).join("") + `</div>`;
+}
+function svRvHTML(x){
+  const own = x.own && x.own === RB.me.id;
+  const rv = (x.rv || []).map(r => `<div class="svrv"><div><b>${"★".repeat(r.st)}${"☆".repeat(5 - r.st)}</b> <small>${esc(r.n || "")}${r.un ? " · " + T("svUn").replace("{n}", r.un) : ""} · ${new Date(r.ts).toLocaleDateString(uiId() ? "id-ID" : "en-GB", {day:"numeric", month:"short", year:"numeric"})}</small></div>${r.tx ? `<p>${esc(r.tx)}</p>` : ""}` +
+    (r.rep ? `<div class="svrep"><small>${T("svReplied")}</small><p>${esc(r.rep)}</p></div>` : "") +
+    `<div class="acts svrva">` + (r.pid !== RB.me.id ? `<button class="chip sm${r.hm ? " on" : ""}" data-act="svhelp" data-p="${esc(r.pid)}" aria-pressed="${!!r.hm}">${T("svHelp")}${r.hn ? " · " + r.hn : ""}</button>` : (r.hn ? `<small>${T("svHelpN").replace("{n}", r.hn)}</small>` : "")) +
+    `${own && !r.rep ? `<button class="lnk" data-act="svreply" data-p="${esc(r.pid)}">${T("svReply")}</button>` : ""}${r.pid !== RB.me.id ? `<button class="lnk" data-act="svreprv" data-p="${esc(r.pid)}">${T("svReport")}</button>` : ""}</div></div>`).join("");
+  const sel = (x.rn || 0) > 1 || SV.rs ? `<label class="svrul"><span>${T("svRuL")}</span><select id="svru" class="tin1">` +
+    [["", "svRuRel"], ["baru", "svRuNew"], ["tinggi", "svRuHi"], ["rendah", "svRuLo"], ["pengalaman", "svRuExp"]].map(([v, k]) => `<option value="${v}"${SV.ru === v ? " selected" : ""}>${T(k)}</option>`).join("") + `</select></label>` : "";
+  return svHistHTML(x) + sel + (SV.rs ? `<button class="lnk" data-act="svrs" data-s="0">✕ ${T("svRsAll")}</button>` : "") +
+    (rv || `<p class="small">${SV.rs ? T("svRvNone2") : T("svNoRev")}</p>`);
+}
+async function svRvReload(){
+  if (!SVCUR || !navigator.onLine) return;
+  try { const r = await dirPost("lay/lihat", {id:SVCUR.id, pid:RB.me.id, ru:SV.ru, rs:SV.rs}); const x = r.ok && r.j && r.j.x; if (!x) return;
+    SVCUR.rv = x.rv; SVCUR.hist = x.hist; const b = $("#svrvbox"); if (b) b.innerHTML = svRvHTML(SVCUR); } catch(e){}
+}
+const svTagChip = p => p.tg ? `<span class="svtg">${T("svTg_" + p.tg)}</span>` : "";
+svOpen = async function(id){
+  ovPlain(`<p class="small">${T("dkLoad")}</p>`);
+  let x = null, off = false;
+  if (navigator.onLine) try { const r = await dirPost("lay/lihat", {id, pid:RB.me.id, ru:SV.ru, rs:SV.rs}); x = r.ok && r.j && r.j.x; } catch(e){}
+  if (!x && String(id).startsWith("a-")){
+    const D = await awalGet(), s = (D.r || []).find(r => r.id === id);
+    if (s){ off = true; x = Object.assign({}, s, {aw:1, own:"", rn:0, av:0, rv:[], pts:(s.pt || []).map((p, i) => ({id:s.id + "-" + i, tx:p.tx, en:p.en, src:p.src, tg:p.tg || "", w:"aw", y:0, t:0, mv:0}))}); }
+  }
+  if (!x){ ovPlain(`<div class="tip warn">${T("svFail")}</div>`); return; }
+  SVCUR = x; SVSTAR = (x.mine || {}).st || 0;
+  const own = x.own && x.own === RB.me.id, mp = x.mp || (x.la != null ? mapURL(x.la, x.lo, x.n) : ""), rt = svRouteOf(x);
+  const tel = ((x.kt || "").match(/\+?\d[\d\- ]{5,}\d/) || [])[0];
+  ovPlain(`<div class="svhead"><span class="svic big">${SVIC[x.cat] || "➕"}</span><div><h2>${esc(x.n)}</h2><p class="small">${esc(svCatName(x))} · ${svTag(x)}</p></div></div>` +
+    (x.aw && !x.own ? `<p class="small svawd">${T("svAwD")}</p>` : "") +
+    (svDs(x) ? `<p>${esc(svDs(x))}</p>` : "") + (x.kt ? `<div class="crow"><span>${T("svCtL")}</span><b>${svTel(x.kt)}</b></div>` : "") + `<div class="tip small">${T("svWarn")}</div>` +
+    `<div class="acts svacts">${tel ? `<a class="b" href="tel:${tel.replace(/[^\d+]/g, "")}">${T("svCall")}</a>` : ""}${rt ? `<a class="b" href="${esc(rt)}" target="_blank" rel="noopener">${T("rte")}</a>` : ""}${mp ? `<a class="b sec" href="${esc(mp)}" target="_blank" rel="noopener">${T("svMap")}</a>` : ""}${x.web ? `<a class="b sec" href="${esc(x.web)}" target="_blank" rel="noopener">${T("svWeb")}</a>` : ""}` +
+    `${off ? "" : own ? `<button class="b sec" data-act="svedit">${T("svEdit")}</button>` : x.own ? "" : `<button class="b sec" data-act="svclaim">${T("svMine")}</button>`}</div>` +
+    svPtsHTML(x, off) +
+    `<h3>${T("svRev")} ${svStars(x.av || 0, x.rn || 0)}</h3><div id="svrvbox">${svRvHTML(x)}</div>` +
+    (own || off ? "" : `<h3>${T("svRate")}</h3><div class="svstars" role="radiogroup" aria-label="${T("svRate")}">${[1, 2, 3, 4, 5].map(i => `<button class="svstar${i <= SVSTAR ? " on" : ""}" data-act="svstar" data-v="${i}" role="radio" aria-checked="${i === SVSTAR}" aria-label="${i}">★</button>`).join("")}</div>` +
+      `<textarea id="svrt" class="tin" maxlength="600" placeholder="${T("svRevPh")}">${esc((x.mine || {}).tx || "")}</textarea><p class="small">${T("svRevHold")}</p><button class="b wide" data-act="svrevsave">${T("svRevSave")}</button>`) +
+    (off ? "" : `<button class="lnk svrepb" data-act="svrep">${T("svRepBiz")}</button>`));
+};
+/* poin: tampilkan jenis & pilih jenis saat menambah */
+(function(){ const o = svPtsHTML; svPtsHTML = function(x, off){
+  let h = o.apply(this, arguments);
+  (x.pts || []).forEach(p => { if (p.tg){ const k = `<div class="svptx">${esc(svTx(p))}</div>`; h = h.replace(k, `<div class="svptx">${esc(svTx(p))}</div>${svTagChip(p)}`); } });
+  return h.replace(`<div class="svpin"><input id="svpi"`, `<select id="svptg" class="tin1" aria-label="${T("svTgL")}">${SVTG.concat([""]).map(t => `<option value="${t}"${t ? "" : " selected"}>${T("svTg_" + t)}</option>`).join("")}</select><div class="svpin"><input id="svpi"`);
+}; })();
+
+/* ---------- 📅 kalender untuk pengumuman terjadwal ---------- */
+function calAdd(title, desc, start, end, daily){
+  if (window.TINTools && TINTools.calendar){ if (!TINTools.calendar(title, desc, start, end, !!daily)) toast(T("calNo")); return; }
+  const f = t => new Date(t).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const e = s => String(s || "").replace(/[\\,;]/g, m => "\\" + m).replace(/\n/g, "\\n");
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//TalkItNow//ID", "BEGIN:VEVENT", "UID:" + start + "-" + Math.random().toString(36).slice(2) + "@talkitnow", "DTSTAMP:" + f(Date.now()), "DTSTART:" + f(start), "DTEND:" + f(end),
+    "SUMMARY:" + e(title), "DESCRIPTION:" + e(desc)].concat(daily ? ["RRULE:FREQ=DAILY"] : [], ["BEGIN:VALARM", "TRIGGER:-PT10M", "ACTION:DISPLAY", "DESCRIPTION:" + e(title), "END:VALARM", "END:VEVENT", "END:VCALENDAR"]).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], {type:"text/calendar"})); a.download = "talkitnow-agenda.ics"; document.body.appendChild(a); a.click(); a.remove(); toast(T("calOk"));
+}
+
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act;
+  if (a === "svkq"){ const t = el.dataset.t; SV.kq = SV.kq.includes(t) ? SV.kq.filter(x => x !== t) : SV.kq.concat([t]); el.classList.toggle("on", SV.kq.includes(t)); el.setAttribute("aria-pressed", SV.kq.includes(t)); svLoad(); }
+  else if (a === "svkqclear"){ SV.kq = []; document.querySelectorAll('[data-act="svkq"]').forEach(b => { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); }); svLoad(); }
+  else if (a === "svrs"){ const s = +el.dataset.s; SV.rs = SV.rs === s ? 0 : s; svRvReload(); }
+  else if (a === "svhelp"){ if (!SVCUR) return; const on = el.getAttribute("aria-pressed") !== "true"; if (await svDo("lay/bantu", {rp:el.dataset.p, v:on ? 1 : 0}, "")) svRvReload(); }
+  else if (a === "schcal"){
+    const g = RB.grp, x = g && schUpcoming(g).find(s => s.id === el.dataset.id); if (!x) return;
+    const st = x.nx || x.at; calAdd((g.name ? g.name + ": " : "") + x.tx.slice(0, 60), x.tx, st, st + 1800000, x.d);
+  }
+});
+document.addEventListener("change", e => {
+  const t = e.target; if (!t || !t.id) return;
+  if (t.id === "svar"){ SV.ar = t.value; SV.abroad = false; svLoad(); }
+  else if (t.id === "svur"){ SV.ur = t.value; svLoad(); }
+  else if (t.id === "svru"){ SV.ru = t.value; svRvReload(); }
 });
 
 

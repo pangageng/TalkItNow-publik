@@ -195,6 +195,9 @@ export class Direktori extends DurableObject {
     sql.exec("CREATE TABLE IF NOT EXISTS pv (pt TEXT, pid TEXT, v INTEGER, ts INTEGER, PRIMARY KEY (pt, pid))");
     sql.exec("CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)");
     for (const c of ["cc TEXT", "web TEXT", "en TEXT"]) { try { sql.exec("ALTER TABLE lay ADD COLUMN " + c); } catch (e) {} }
+    try { sql.exec("ALTER TABLE pt ADD COLUMN tg TEXT"); } catch (e) {}
+    sql.exec("CREATE TABLE IF NOT EXISTS rh (id TEXT, rpid TEXT, pid TEXT, ts INTEGER, PRIMARY KEY (id, rpid, pid))");
+    const TAGS = ["24j", "id", "en", "gratis", "bandara", "kartu"];
     const CATS = ["hotel", "inap", "makan", "sewa", "alat", "paket", "pandu", "juru", "uang", "klinik", "wni", "lain"];
     /* data awal (Pilihan awal TalkItNow): dimuat ulang bila versinya berubah; usaha yang sudah diambil alih pemiliknya tidak ditimpa */
     { let kvr = null; for (const x of sql.exec("SELECT v FROM kv WHERE k = 'awal'")) kvr = x;
@@ -203,7 +206,7 @@ export class Direktori extends DurableObject {
         for (const x of AWAL.r) {
           sql.exec("INSERT INTO lay (id, cat, cx, n, d, mp, la, lo, kt, by, own, ts, rp, cc, web, en) VALUES (?, ?, '', ?, ?, ?, ?, ?, ?, 'talkitnow', '', ?, 0, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET cat = excluded.cat, n = excluded.n, d = excluded.d, mp = excluded.mp, la = excluded.la, lo = excluded.lo, kt = excluded.kt, cc = excluded.cc, web = excluded.web, en = excluded.en WHERE lay.own = ''",
             x.id, x.cat, x.n, x.d || "", x.mp || "", x.la ?? null, x.lo ?? null, x.kt || "", Date.now(), x.cc, x.web || "", x.en || "");
-          (x.pt || []).forEach((p, i) => sql.exec("INSERT INTO pt (id, lid, tx, en, src, by, ts) VALUES (?, ?, ?, ?, ?, 'talkitnow', ?) ON CONFLICT(id) DO UPDATE SET tx = excluded.tx, en = excluded.en, src = excluded.src", x.id + "-" + i, x.id, p.tx, p.en || "", p.src || "", Date.now()));
+          (x.pt || []).forEach((p, i) => sql.exec("INSERT INTO pt (id, lid, tx, en, src, by, ts, tg) VALUES (?, ?, ?, ?, ?, 'talkitnow', ?, ?) ON CONFLICT(id) DO UPDATE SET tx = excluded.tx, en = excluded.en, src = excluded.src, tg = excluded.tg", x.id + "-" + i, x.id, p.tx, p.en || "", p.src || "", Date.now(), p.tg || ""));
           sql.exec("DELETE FROM pt WHERE lid = ? AND by = 'talkitnow' AND CAST(substr(id, length(lid) + 2) AS INTEGER) >= ?", x.id, (x.pt || []).length);
         }
         for (const r of [...sql.exec("SELECT id FROM lay WHERE by = 'talkitnow' AND own = ''")]) if (!ids.includes(r.id)) { sql.exec("DELETE FROM lay WHERE id = ?", r.id); sql.exec("DELETE FROM pt WHERE lid = ? AND by = 'talkitnow'", r.id); }
@@ -214,17 +217,25 @@ export class Direktori extends DurableObject {
     const num = (x, lim) => typeof x === "number" && isFinite(x) && Math.abs(x) <= lim ? x : null;
     const km = (a, c, d, e) => { const R = 6371, r = Math.PI / 180, dl = (d - a) * r, dn = (e - c) * r, h = Math.sin(dl / 2) ** 2 + Math.cos(a * r) * Math.cos(d * r) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
     const HOLD = 86400000, now = Date.now();
-    const visible = id => { const L = []; for (const r of sql.exec("SELECT rv.pid, rv.n, rv.st, rv.tx, rv.rep, rv.ts FROM rv JOIN au ON au.pid = rv.pid WHERE rv.id = ? AND rv.rp < 5 AND au.ts < ? ORDER BY rv.ts DESC LIMIT 100", id, now - HOLD)) L.push(r); return L; };
+    /* ulasan: hn = jumlah "membantu", un = jumlah ulasan yang ditulis orang itu; urutan gaya Google Maps */
+    const visible = (id, ru, rs, me) => {
+      const L = [];
+      for (const r of sql.exec("SELECT rv.pid, rv.n, rv.st, rv.tx, rv.rep, rv.ts, (SELECT COUNT(*) FROM rh WHERE rh.id = rv.id AND rh.rpid = rv.pid) AS hn, (SELECT COUNT(*) FROM rv r2 WHERE r2.pid = rv.pid AND r2.rp < 5) AS un, (SELECT COUNT(*) FROM rh WHERE rh.id = rv.id AND rh.rpid = rv.pid AND rh.pid = ?) AS hm FROM rv JOIN au ON au.pid = rv.pid WHERE rv.id = ? AND rv.rp < 5 AND au.ts < ?" + (rs ? " AND rv.st = ?" : ""), me || "-", id, now - HOLD, ...(rs ? [rs] : []))) L.push(r);
+      const rel = r => r.hn * 3 + (r.tx ? 2 : 0) + Math.min(r.un, 20) * 0.1 + 3 * Math.exp(-(now - r.ts) / (180 * 86400000));
+      const f = { baru: (a, c) => c.ts - a.ts, tinggi: (a, c) => c.st - a.st || c.ts - a.ts, rendah: (a, c) => a.st - c.st || c.ts - a.ts, pengalaman: (a, c) => c.un - a.un || c.ts - a.ts }[ru] || ((a, c) => rel(c) - rel(a));
+      return L.sort(f).slice(0, 100);
+    };
     const stat = id => { const x = one("SELECT COUNT(*) AS n, AVG(rv.st) AS a FROM rv JOIN au ON au.pid = rv.pid WHERE rv.id = ? AND rv.rp < 5 AND au.ts < ?", id, now - HOLD); return { rn: x ? x.n : 0, av: x && x.a ? Math.round(x.a * 10) / 10 : 0 }; };
     const pub = x => ({ id: x.id, cat: x.cat, cx: x.cx, n: x.n, d: x.d, en: x.en || "", mp: x.mp, la: x.la, lo: x.lo, kt: x.kt, own: x.own || "", aw: x.by === "talkitnow" ? 1 : 0, cc: x.cc || "", web: x.web || "" });
     /* poin keunggulan: benar (y) & tidak sesuai (t) dihitung dari akun berumur > 24 jam; poin pengguna baru tampil setelah 24 jam */
     const pts = (id, me, lim) => {
       const L = [];
-      for (const p of sql.exec("SELECT pt.id, pt.tx, pt.en, pt.src, pt.by, pt.ts, COALESCE((SELECT SUM(CASE WHEN pv.v > 0 THEN 1 ELSE 0 END) FROM pv JOIN au ON au.pid = pv.pid WHERE pv.pt = pt.id AND au.ts < ?), 0) AS y, COALESCE((SELECT SUM(CASE WHEN pv.v < 0 THEN 1 ELSE 0 END) FROM pv JOIN au ON au.pid = pv.pid WHERE pv.pt = pt.id AND au.ts < ?), 0) AS t FROM pt LEFT JOIN au ON au.pid = pt.by WHERE pt.lid = ? AND (pt.by = 'talkitnow' OR pt.by = ? OR au.ts < ?)", now - HOLD, now - HOLD, id, me || "-", now - HOLD)) L.push(p);
+      for (const p of sql.exec("SELECT pt.id, pt.tx, pt.en, pt.src, pt.by, pt.ts, pt.tg, COALESCE((SELECT SUM(CASE WHEN pv.v > 0 THEN 1 ELSE 0 END) FROM pv JOIN au ON au.pid = pv.pid WHERE pv.pt = pt.id AND au.ts < ?), 0) AS y, COALESCE((SELECT SUM(CASE WHEN pv.v < 0 THEN 1 ELSE 0 END) FROM pv JOIN au ON au.pid = pv.pid WHERE pv.pt = pt.id AND au.ts < ?), 0) AS t FROM pt LEFT JOIN au ON au.pid = pt.by WHERE pt.lid = ? AND (pt.by = 'talkitnow' OR pt.by = ? OR au.ts < ?)", now - HOLD, now - HOLD, id, me || "-", now - HOLD)) L.push(p);
       const own = (one("SELECT own FROM lay WHERE id = ?", id) || {}).own || "";
       const mv = {}; if (me) for (const v of sql.exec("SELECT pv.pt, pv.v FROM pv JOIN pt ON pt.id = pv.pt WHERE pt.lid = ? AND pv.pid = ?", id, me)) mv[v.pt] = v.v;
-      const out = L.map(p => ({ id: p.id, tx: p.tx, en: p.en || "", src: p.src || "", w: p.by === "talkitnow" ? "aw" : p.by === own && own ? "own" : "usr", y: p.y, t: p.t, ts: p.ts, mine: p.by === me ? 1 : 0, mv: mv[p.id] || 0, bad: p.t >= 3 && p.t > p.y ? 1 : 0 }));
+      const out = L.map(p => ({ id: p.id, tx: p.tx, en: p.en || "", src: p.src || "", w: p.by === "talkitnow" ? "aw" : p.by === own && own ? "own" : "usr", y: p.y, t: p.t, ts: p.ts, mine: p.by === me ? 1 : 0, mv: mv[p.id] || 0, bad: p.t >= 3 && p.t > p.y ? 1 : 0, tg: p.tg || "", ok: (p.by === "talkitnow" ? p.y >= p.t : p.y > p.t) ? 1 : 0 }));
       out.sort((a, c) => a.bad - c.bad || (c.y - c.t) - (a.y - a.t) || a.ts - c.ts);
+      if (lim === -1) return out;
       return lim ? out.filter(p => !p.bad).slice(0, lim).map(p => ({ tx: p.tx, en: p.en, y: p.y })) : out;
     };
     if (op === "cari") {
@@ -233,17 +244,30 @@ export class Direktori extends DurableObject {
       if (cat) { w += " AND cat = ?"; args.push(cat); }
       if (q) { w += " AND (lower(n) LIKE ? OR lower(d) LIKE ? OR lower(cx) LIKE ?)"; args.push("%" + q + "%", "%" + q + "%", "%" + q + "%"); }
       const cc = /^[A-Z]{2}$/.test(String(b.cc || "")) ? b.cc : "";
-      if (la != null && lo != null) { const dl = b.mirip ? 0.02 : 0.5; w += " AND ((la BETWEEN ? AND ? AND lo BETWEEN ? AND ?)" + (cc && !b.mirip ? " OR (la IS NULL AND by = 'talkitnow' AND cc = ?)" : "") + ")"; args.push(la - dl, la + dl, lo - dl * 1.5, lo + dl * 1.5); if (cc && !b.mirip) args.push(cc); }
-      else if (cc) { w += " AND (cc = ? OR cc IS NULL OR cc = '')"; args.push(cc); }
-      for (const x of sql.exec(`SELECT * FROM lay WHERE ${w} ORDER BY ts DESC LIMIT 200`, ...args)) L.push(x);
-      L = L.map(x => Object.assign(pub(x), stat(x.id), { pt: pts(x.id, "", 2) }, la != null && x.la != null ? { km: Math.round(km(la, lo, x.la, x.lo) * 100) / 100 } : {}));
-      if (la != null) L.sort((a, c) => (a.km ?? 1e9) - (c.km ?? 1e9));
-      return Response.json({ r: L.slice(0, b.mirip ? 5 : 60) });
+      const ar = ["dekat", "kota", "negeri"].includes(b.ar) ? b.ar : "", rad = Math.min(Math.max(+b.r || 50, 1), 300);
+      /* titik acuan jarak: posisi HP (la/lo) atau pusat kota (ka/ko) */
+      const ka = num(b.ka, 90), ko = num(b.ko, 180), ra = ar === "kota" && ka != null ? ka : la, ro = ar === "kota" && ko != null ? ko : lo;
+      if (b.mirip || !ar) {
+        if (la != null && lo != null) { const dl = b.mirip ? 0.02 : 0.5; w += " AND ((la BETWEEN ? AND ? AND lo BETWEEN ? AND ?)" + (cc && !b.mirip ? " OR (la IS NULL AND by = 'talkitnow' AND cc = ?)" : "") + ")"; args.push(la - dl, la + dl, lo - dl * 1.5, lo + dl * 1.5); if (cc && !b.mirip) args.push(cc); }
+        else if (cc) { w += " AND (cc = ? OR cc IS NULL OR cc = '')"; args.push(cc); }
+      } else if (ar === "negeri" || ra == null) { if (cc) { w += " AND cc = ?"; args.push(cc); } }
+      else { const dl = rad / 111 + 0.01; w += " AND ((la BETWEEN ? AND ? AND lo BETWEEN ? AND ?)" + (cc ? " OR (la IS NULL AND cc = ?)" : "") + ")"; args.push(ra - dl, ra + dl, ro - dl * 2, ro + dl * 2); if (cc) args.push(cc); }
+      for (const x of sql.exec(`SELECT * FROM lay WHERE ${w} ORDER BY ts DESC LIMIT 300`, ...args)) L.push(x);
+      const kq = Array.isArray(b.kq) ? b.kq.filter(t => TAGS.includes(t)) : [];
+      L = L.map(x => { const P = pts(x.id, "", -1); const o = Object.assign(pub(x), stat(x.id), { pt: P.filter(p => !p.bad).slice(0, 2).map(p => ({ tx: p.tx, en: p.en, y: p.y })), sk: P.filter(p => !p.bad).reduce((a, p) => a + p.y - p.t, 0), tg: [...new Set(P.filter(p => p.tg && p.ok).map(p => p.tg))] }, ra != null && x.la != null ? { km: Math.round(km(ra, ro, x.la, x.lo) * 100) / 100 } : {}); return o; });
+      if (ar && ar !== "negeri" && ra != null && !b.mirip) L = L.filter(x => x.km == null || x.km <= rad);
+      if (kq.length) L = L.filter(x => kq.every(t => x.tg.includes(t)));
+      const ur = ["jarak", "rating", "ulasan", "poin"].includes(b.ur) ? b.ur : "jarak", dk = x => x.km ?? 1e9;
+      if (ur === "rating") L.sort((a, c) => (c.rn >= 3) - (a.rn >= 3) || c.av - a.av || c.rn - a.rn || dk(a) - dk(c));
+      else if (ur === "ulasan") L.sort((a, c) => c.rn - a.rn || c.av - a.av || dk(a) - dk(c));
+      else if (ur === "poin") L.sort((a, c) => c.sk - a.sk || dk(a) - dk(c));
+      else if (ra != null) L.sort((a, c) => dk(a) - dk(c));
+      return Response.json({ r: L.slice(0, b.mirip ? 5 : 80) });
     }
     if (op === "lihat") {
       const x = one("SELECT * FROM lay WHERE id = ? AND rp < 5", str(b.id, 20)); if (!x) return Response.json({});
       const mine = okS(b.pid, 40) ? one("SELECT st, tx FROM rv WHERE id = ? AND pid = ?", x.id, b.pid) : null;
-      return Response.json({ x: Object.assign(pub(x), stat(x.id), { rv: visible(x.id), mine, pts: pts(x.id, okS(b.pid, 40) ? b.pid : "") }) });
+      return Response.json({ x: Object.assign(pub(x), stat(x.id), { rv: visible(x.id, b.ru, [1, 2, 3, 4, 5].includes(+b.rs) ? +b.rs : 0, okS(b.pid, 40) ? b.pid : ""), mine, pts: pts(x.id, okS(b.pid, 40) ? b.pid : ""), hist: (() => { const h = {}; for (const r of sql.exec("SELECT rv.st, COUNT(*) AS k FROM rv JOIN au ON au.pid = rv.pid WHERE rv.id = ? AND rv.rp < 5 AND au.ts < ? GROUP BY rv.st", x.id, now - HOLD)) h[r.st] = r.k; return h; })() }) });
     }
     /* yang mengubah data wajib membuktikan pemilik ID (rahasia di HP; hanya hash yang disimpan) */
     if (!okS(b.pid, 40) || !okS(b.s, 80)) return new Response("tidak sah", { status: 400 });
@@ -255,7 +279,7 @@ export class Direktori extends DurableObject {
       const n = str(b.n, 80), cat = CATS.includes(b.cat) ? b.cat : ""; if (!n || !cat) return new Response("tidak sah", { status: 400 });
       const c = one("SELECT COUNT(*) AS k FROM lay WHERE by = ? AND ts > ?", b.pid, now - 86400000); if (c && c.k >= 20) return Response.json({ err: "batas" }, { status: 429 });
       const mp = /^https?:\/\//i.test(String(b.mp || "")) ? str(b.mp, 300) : "", id = [...crypto.getRandomValues(new Uint8Array(8))].map(v => v.toString(16).padStart(2, "0")).join("");
-      sql.exec("INSERT INTO lay (id, cat, cx, n, d, mp, la, lo, kt, by, own, ts, rp) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, 0)", id, cat, cat === "lain" ? str(b.cx, 40) : "", n, str(b.d, 400), mp, num(b.la, 90), num(b.lo, 180), str(b.kt, 160), b.pid, now);
+      sql.exec("INSERT INTO lay (id, cat, cx, n, d, mp, la, lo, kt, by, own, ts, rp, cc) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, 0, ?)", id, cat, cat === "lain" ? str(b.cx, 40) : "", n, str(b.d, 400), mp, num(b.la, 90), num(b.lo, 180), str(b.kt, 160), b.pid, now, /^[A-Z]{2}$/.test(String(b.cc || "")) ? b.cc : "");
       return Response.json({ id });
     }
     const x = one("SELECT * FROM lay WHERE id = ?", str(b.id, 20)); if (!x) return Response.json({ err: "tidak ada" }, { status: 404 });
@@ -270,7 +294,7 @@ export class Direktori extends DurableObject {
       const d = one("SELECT COUNT(*) AS k FROM pt WHERE by = ? AND ts > ?", b.pid, now - 86400000); if (d && d.k >= 20) return Response.json({ err: "batas" }, { status: 429 });
       if (one("SELECT 1 AS k FROM pt WHERE lid = ? AND lower(tx) = lower(?)", x.id, tx)) return Response.json({ err: "sudah" }, { status: 409 });
       const id = "p" + [...crypto.getRandomValues(new Uint8Array(8))].map(v => v.toString(16).padStart(2, "0")).join("");
-      sql.exec("INSERT INTO pt (id, lid, tx, en, src, by, ts) VALUES (?, ?, ?, '', '', ?, ?)", id, x.id, tx, b.pid, now);
+      sql.exec("INSERT INTO pt (id, lid, tx, en, src, by, ts, tg) VALUES (?, ?, ?, '', '', ?, ?, ?)", id, x.id, tx, b.pid, now, TAGS.includes(b.tg) ? b.tg : "");
       return Response.json({ id });
     }
     if (op === "nilai") {
@@ -279,6 +303,11 @@ export class Direktori extends DurableObject {
       const v = Math.sign(+b.v || 0);
       if (!v) sql.exec("DELETE FROM pv WHERE pt = ? AND pid = ?", p.id, b.pid);
       else sql.exec("INSERT INTO pv (pt, pid, v, ts) VALUES (?, ?, ?, ?) ON CONFLICT(pt, pid) DO UPDATE SET v = excluded.v, ts = excluded.ts", p.id, b.pid, v, now);
+      return Response.json({ ok: 1 });
+    }
+    if (op === "bantu") {
+      const rp = str(b.rp, 40); if (!one("SELECT 1 AS k FROM rv WHERE id = ? AND pid = ?", x.id, rp) || rp === b.pid) return Response.json({ err: "tidak sah" }, { status: 400 });
+      if (b.v) sql.exec("INSERT OR IGNORE INTO rh (id, rpid, pid, ts) VALUES (?, ?, ?, ?)", x.id, rp, b.pid, now); else sql.exec("DELETE FROM rh WHERE id = ? AND rpid = ? AND pid = ?", x.id, rp, b.pid);
       return Response.json({ ok: 1 });
     }
     if (op === "poinhapus") { const p = one("SELECT id FROM pt WHERE id = ? AND lid = ? AND by = ?", str(b.pt, 40), x.id, b.pid); if (p) { sql.exec("DELETE FROM pt WHERE id = ?", p.id); sql.exec("DELETE FROM pv WHERE pt = ?", p.id); } return Response.json({ ok: 1 }); }

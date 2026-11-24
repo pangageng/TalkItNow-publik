@@ -32,6 +32,20 @@ public class Tools {
         if (Build.VERSION.SDK_INT < 29 || text == null) return "";
         try { return android.icu.text.Transliterator.getInstance("Any-Latin; Latin-ASCII").transliterate(text); } catch (Exception e) { return ""; }
     }
+    /** Tambah ke kalender HP (aplikasi kalender bawaan); false bila tidak ada aplikasi kalender. */
+    @JavascriptInterface public boolean calendar(String title, String desc, double start, double end, boolean daily) {
+        try {
+            Intent i = new Intent(Intent.ACTION_INSERT).setData(android.provider.CalendarContract.Events.CONTENT_URI)
+                .putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, (long) start)
+                .putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME, (long) end)
+                .putExtra(android.provider.CalendarContract.Events.TITLE, title)
+                .putExtra(android.provider.CalendarContract.Events.DESCRIPTION, desc)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (daily) i.putExtra(android.provider.CalendarContract.Events.RRULE, "FREQ=DAILY");
+            act.startActivity(i);
+            return true;
+        } catch (Exception e) { return false; }
+    }
     @JavascriptInterface public void openFile(String b64, String name, String mime) {
         try {
             File dir = new File(act.getCacheDir(), "foto"); dir.mkdirs();
