@@ -734,6 +734,13 @@ html.dark .cvopts{background:#141c1f}
 
 html.dark .hlist{background:#141c1f}
 html.dark .htool{background:#141c1f}
+/* ===== v51 ===== */
+.cvhead{display:flex;align-items:center}.cvhead .cvtitle{flex:1}
+.cvsnd{margin-left:auto;font-size:20px;min-width:48px}.cvsnd.off{opacity:.85}
+.cvb.they{position:relative;padding-right:52px}
+.trro{text-align:center;color:#1565c0;font-size:17px;margin:-4px 0 10px}
+
+html.dark .trro{color:#73adf0}
 </style>
 </head>
 <body>
@@ -2878,7 +2885,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "50";
+const APP_VER = "51";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -6630,7 +6637,7 @@ const IDB = (() => { let p; const db = () => p || (p = new Promise((ok, no) => {
   const tx = (m, fn) => db().then(d => new Promise(ok => { try { const t = d.transaction("f", m), r = fn(t.objectStore("f")); t.oncomplete = () => ok(r && r.result !== undefined ? r.result : 1); t.onerror = () => ok(null); } catch(e){ ok(null); } })).catch(() => null);
   return {put:(k, v) => tx("readwrite", s => s.put(v, k)), get:k => tx("readonly", s => s.get(k)), del:k => tx("readwrite", s => s.delete(k)), keys:() => tx("readonly", s => s.getAllKeys())}; })();
 /* berkas lebih dari 30 hari dibersihkan dari HP */
-setTimeout(async () => { const ks = await IDB.keys() || []; for (const k of ks){ const v = await IDB.get(k); if (!v || Date.now() - (v.ts || 0) > 30 * 86400000) IDB.del(k); } }, 15000);
+setTimeout(async () => { const ks = await IDB.keys() || []; for (const k of ks){ if (String(k).startsWith("kamus:")) continue; const v = await IDB.get(k); if (!v || Date.now() - (v.ts || 0) > 30 * 86400000) IDB.del(k); } }, 15000);
 const fmtSize = n => n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
 const fileIc = (nm, kind) => kind === "video" ? "🎬" : /\.pdf$/i.test(nm) ? "📕" : /\.(docx?|odt|rtf|txt)$/i.test(nm) ? "📝" : /\.(xlsx?|csv|ods)$/i.test(nm) ? "📊" : /\.(pptx?|odp)$/i.test(nm) ? "📽️" : /\.(apk|exe|msi)$/i.test(nm) ? "⚙️" : /\.(zip|rar|7z)$/i.test(nm) ? "🗜️" : "📄";
 let FPEND = null;
@@ -8263,9 +8270,9 @@ async function sayFree(text){
   const out = await trP(text, trSrc(), tl);
   if (out){
     LOGC.add("me", text, out);
-    ovPlain(`<h2>${T("trT")}</h2><p class="trme">${esc(text)}</p><div class="trbig" lang="${tl}">${esc(out)}</div><p class="small">⚙️ ${T("trMt")}</p>` +
+    ovPlain(`<h2>${T("trT")}</h2><p class="trme">${esc(text)}</p><div class="trbig" lang="${tl}">${esc(out)}</div><div class="trro" id="trro"></div><p class="small">⚙️ ${T("trMt")}</p>` +
       `<div class="gacts"><button class="b" data-act="trsay">${T("trSay")}</button><button class="b sec" data-act="trshow">${T("trShow")}</button></div>`);
-    window.__tr = out; return;
+    window.__tr = out; latinOf(out, tl).then(ro => { const x = $("#trro"); if (x && ro && window.__tr === out) x.textContent = ro; }); return;
   }
   sQuery = text;
   const res = searchHTML();
@@ -8541,7 +8548,7 @@ function cvMine(o, first){
   CV.msgs.push({w:"me", o}); LOGC.add("me", M(o), lx(o));
   CV.ans = o.a || []; CV.wait = CV.ans.length ? "their" : "mine";
   if (o === CS.thanks || o === CS.other){ CV.done = true; CV.wait = "end"; }
-  cvRender(); cvSay(lx(o));
+  cvRender(); if (!RB.cvMute) cvSay(lx(o));
 }
 function cvTheir(a, extra){
   if (!CV) return;
@@ -8556,8 +8563,8 @@ const CVLANG_OK = () => cvL() === "ja" || tl === "en";
 function cvBubble(m, i){
   const o = m.o;
   if (m.w === "me") return `<div class="cvb me" data-act="cvbig" data-i="${i}"><div class="cvl" lang="${cvL()}">${esc(lx(o))}</div>${lro(o) ? `<div class="cvr">${esc(lro(o))}</div>` : ""}<div class="cvm">${esc(M(o))}</div><button class="cvs" data-act="cvsay" data-i="${i}" aria-label="🔊">🔊</button></div>`;
-  if (m.x && m.x.heard) return `<div class="cvb they heard"><div class="cvg"><b>${T("lsGist")}:</b> ${m.x.gist}</div>${m.x.tr ? `<div class="cvm"><b>${T("lsFull")}:</b> ${esc(m.x.tr)}</div>` : `<div class="cvm small">${T("lsNoTr")}</div>`}<div class="cvo"><b>${T("lsOrig")}:</b> <span lang="${tl}">${esc(m.x.heard)}</span></div></div>`;
-  return `<div class="cvb they"><div class="cvg"><span class="cvic">${o.ic || ""}</span> ${esc(M(o))}</div><div class="cvl sm" lang="${cvL()}">${esc(lx(o))}</div>${lro(o) ? `<div class="cvr">${esc(lro(o))}</div>` : ""}</div>`;
+  if (m.x && m.x.heard) return `<div class="cvb they heard"><div class="cvg"><b>${T("lsGist")}:</b> ${m.x.gist}</div>${m.x.tr ? `<div class="cvm"><b>${T("lsFull")}:</b> ${esc(m.x.tr)}</div>` : `<div class="cvm small">${T("lsNoTr")}</div>`}<div class="cvo"><b>${T("lsOrig")}:</b> <span lang="${tl}">${esc(m.x.heard)}</span></div>${m.x.ro ? `<div class="cvr">${esc(m.x.ro)}</div>` : ""}<button class="cvs" data-act="cvsayh" data-i="${i}" aria-label="🔊">🔊</button></div>`;
+  return `<div class="cvb they"><div class="cvg"><span class="cvic">${o.ic || ""}</span> ${esc(M(o))}</div><div class="cvl sm" lang="${cvL()}">${esc(lx(o))}</div>${lro(o) ? `<div class="cvr">${esc(lro(o))}</div>` : ""}<button class="cvs" data-act="cvsay" data-i="${i}" aria-label="🔊">🔊</button></div>`;
 }
 function cvAnsBtn(k){
   const a = CA[k]; if (!a) return "";
@@ -8658,7 +8665,7 @@ async function cvListen(){
 function cvConfirm(){
   const k = CV && CV.confirm; if (!k) return;
   const a = CA[k], t = cvL() === "ja" ? a.ja.replace(/[。．]$/, "") + "ということですね？" : `You mean: ${a.en}, right?`;
-  CV.msgs.push({w:"me", o:{ja:t, en:t, ro:"", id:(uiId() ? "Maksud Anda: " : "You mean: ") + M(a) + "?", a:["yes", "no"]}}); CV.ans = ["yes", "no"]; CV.wait = "their"; cvRender(); cvSay(t);
+  CV.msgs.push({w:"me", o:{ja:t, en:t, ro:"", id:(uiId() ? "Maksud Anda: " : "You mean: ") + M(a) + "?", a:["yes", "no"]}}); CV.ans = ["yes", "no"]; CV.wait = "their"; cvRender(); if (!RB.cvMute) cvSay(t); cvRoFill(CV.msgs[CV.msgs.length - 1].o, t);
 }
 /* ---------- alamat penginapan: satu ketukan ---------- */
 function hotelOpen(){
@@ -8798,7 +8805,7 @@ document.addEventListener("click", e => {
   else if (a === "cblisten"){ e.stopImmediatePropagation(); const f = NEED_FLOW[view] || "dir"; cvOpen(f); setTimeout(cvListen, 300); }
 }, true);
 document.addEventListener("submit", e => { if (e.target.dataset && e.target.dataset.cvform){ e.preventDefault(); const t = ($("#cvtx").value || "").trim(); if (!t || !CV) return; $("#cvtx").value = "";
-  trP(t, trSrc(), cvL() === "ja" ? "ja" : (CVLANG_OK() ? tl : "en")).then(out => { if (!CV) return; if (out) cvMine({ja:out, en:out, ro:"", id:t, a:["yes", "no", "dk", "there"]}); else { cvClose(); sayFree(t); } }); } });
+  trP(t, trSrc(), cvL() === "ja" ? "ja" : (CVLANG_OK() ? tl : "en")).then(out => { if (!CV) return; if (out){ const oo = {ja:out, en:out, ro:"", id:t, a:["yes", "no", "dk", "there"]}; cvMine(oo); cvRoFill(oo, out); } else { cvClose(); sayFree(t); } }); } });
 
 
 /* ===================== v46 · TAHAP C: TAMPILAN, HEMAT, AKUN, KARTU, POSISI, JADWAL =====================
@@ -8930,7 +8937,7 @@ function pyHTML(){
     btn("media", T("pyMedia")) + btn("files", T("pyFilesDel")) + btn("log", T("pyLogDel")) + `<p class="small">${T("pyKeep")}</p>`;
 }
 async function pyFill(){
-  let fs = 0; try { const ks = await IDB.keys() || []; for (const k of ks){ const v = await IDB.get(k); if (v && v.b && v.b.size) fs += v.b.size; } } catch(e){}
+  let fs = 0; try { const ks = await IDB.keys() || []; for (const k of ks){ if (String(k).startsWith("kamus:")) continue; const v = await IDB.get(k); if (v && v.b && v.b.size) fs += v.b.size; } } catch(e){}
   const f = $("#py_files"); if (f) f.textContent = fmtSize(fs);
   let tot = pyLS(k => /^bt_/.test(k)) + fs;
   try { if (navigator.storage && navigator.storage.estimate){ const e = await navigator.storage.estimate(); if (e && e.usage > tot) tot = e.usage; } } catch(e){}
@@ -8941,7 +8948,7 @@ async function pyClean(k){
     const strip = a => { let ch = 0; (a || []).forEach(x => { if (MEDIA_T.includes(x.t) && x.d){ x.d = ""; ch = 1; } }); return ch; };
     try { for (let i = localStorage.length - 1; i >= 0; i--){ const key = localStorage.key(i); if (!key || !pyChatK(key)) continue; const a = JSON.parse(localStorage.getItem(key) || "[]"); if (Array.isArray(a) && strip(a)) localStorage.setItem(key, JSON.stringify(a)); } } catch(e){}
     strip(CH); strip(DMS);
-  } else if (k === "files"){ const ks = await IDB.keys() || []; for (const x of ks) await IDB.del(x); }
+  } else if (k === "files"){ const ks = await IDB.keys() || []; for (const x of ks) if (!String(x).startsWith("kamus:")) await IDB.del(x); }
   else if (k === "log"){ try { localStorage.removeItem("bt_clog"); } catch(e){} try { if (typeof LOGC !== "undefined" && Array.isArray(LOGC)) LOGC.length = 0; } catch(e){} }
   toast(T("pyDone"));
 }
@@ -10167,6 +10174,169 @@ const FLOW_CAT = {sleep:"sleep", food:"food", toilet:"toilet", water:"water", di
   if (c && box && !box.querySelector('[data-act="cvall"]')) box.insertAdjacentHTML("beforeend", `<button class="lnk cvall" data-act="cvall" data-k="${k}">${T("cvAll").replace("{t}", esc(M(c)))}</button>`);
 }; })();
 document.addEventListener("click", e => { const el = e.target.closest('[data-act="cvall"]'); if (!el) return; const k = el.dataset.k; cvClose(); view = k; render(); window.scrollTo(0, 0); });
+
+
+/* ===================== v51 · SUARA PERCAKAPAN BISA DIMATIKAN, 🔊 DI JAWABAN, HURUF LATIN UNTUK KALIMAT KETIKAN =====================
+   • 🔊/🔇 di kepala layar percakapan: suara otomatis kalimat saya bisa dimatikan (tempat umum); tombol 🔊 di tiap gelembung tetap memutar.
+   • Gelembung jawaban lawan bicara (pilihan maupun yang didengar) punya tombol 🔊.
+   • Cara baca latin untuk kalimat ketikan/dengaran: Jepang (kana langsung; kanji lewat modul unduhan "Cara baca kanji" ± 18 MB),
+     Korea (bawaan), Kiril (bawaan), huruf lain lewat pembaca bawaan Android 10+. */
+Object.assign(UI.id, {
+ cvSndOn:"🔊", cvSndOff:"🔇", cvSndOnL:"Suara otomatis nyala — tekan untuk mematikan", cvSndOffL:"Suara otomatis mati — tekan untuk menyalakan",
+ cvSndOffT:"🔇 Suara otomatis dimatikan. Tekan 🔊 di gelembung bila ingin memutar.", cvSndOnT:"🔊 Suara otomatis dinyalakan.",
+ jaKanji:"Cara baca kanji (huruf latin) · ± 18 MB", jaKanjiD:"Untuk kalimat ketikan & dengaran. Kalimat bawaan sudah punya cara baca.",
+ jaKanjiHint:"Cara baca kalimat ini butuh modul «Cara baca kanji» (± 18 MB). Unduh di Pengaturan → Modul bahasa & suara → Jepang.", jaKanjiIng:"⏳ Mengunduh {p}%…", jaKanjiFail:"Gagal mengunduh. Pastikan ada internet (sebaiknya Wi-Fi), lalu coba lagi.", jaKanjiOk:"✓ Cara baca kanji siap dipakai tanpa internet."
+});
+Object.assign(UI.en, {
+ cvSndOn:"🔊", cvSndOff:"🔇", cvSndOnL:"Auto voice on — tap to turn off", cvSndOffL:"Auto voice off — tap to turn on",
+ cvSndOffT:"🔇 Auto voice off. Tap 🔊 on a bubble to play it.", cvSndOnT:"🔊 Auto voice on.",
+ jaKanji:"Kanji reading (Latin letters) · ± 18 MB", jaKanjiD:"For typed & heard sentences. Built-in sentences already have readings.",
+ jaKanjiHint:"Reading this sentence needs the «Kanji reading» module (± 18 MB). Get it in Settings → Language modules & voice → Japanese.", jaKanjiIng:"⏳ Downloading {p}%…", jaKanjiFail:"Download failed. Check the internet (Wi-Fi is best) and try again.", jaKanjiOk:"✓ Kanji reading ready offline."
+});
+
+/* ---------- suara otomatis bisa dimatikan ---------- */
+(function(){ const o = cvRender; cvRender = function(){
+  o.apply(this, arguments);
+  const h = document.querySelector("#cv .cvhead"); if (!h || h.querySelector(".cvsnd")) return;
+  h.insertAdjacentHTML("beforeend", `<button class="hbtn cvsnd${RB.cvMute ? " off" : ""}" data-act="cvsnd" aria-pressed="${!RB.cvMute}" aria-label="${RB.cvMute ? T("cvSndOffL") : T("cvSndOnL")}" title="${RB.cvMute ? T("cvSndOffL") : T("cvSndOnL")}">${RB.cvMute ? T("cvSndOff") : T("cvSndOn")}</button>`);
+}; })();
+
+/* ---------- huruf latin: kana → romaji (Hepburn) ---------- */
+const KANA = (() => {
+  const m = {}, add = (k, r) => { m[k] = r; };
+  "あa いi うu えe おo かka きki くku けke こko さsa しshi すsu せse そso たta ちchi つtsu てte とto なna にni ぬnu ねne のno はha ひhi ふfu へhe ほho まma みmi むmu めme もmo やya ゆyu よyo らra りri るru れre ろro わwa をo んn がga ぎgi ぐgu げge ごgo ざza じji ずzu ぜze ぞzo だda ぢji づzu でde どdo ばba びbi ぶbu べbe ぼbo ぱpa ぴpi ぷpu ぺpe ぽpo ゔvu ぁa ぃi ぅu ぇe ぉo ゃya ゅyu ょyo ゎwa"
+    .split(" ").forEach(x => add(x[0], x.slice(1)));
+  "きゃkya きゅkyu きょkyo しゃsha しゅshu しょsho ちゃcha ちゅchu ちょcho にゃnya にゅnyu にょnyo ひゃhya ひゅhyu ひょhyo みゃmya みゅmyu みょmyo りゃrya りゅryu りょryo ぎゃgya ぎゅgyu ぎょgyo じゃja じゅju じょjo びゃbya びゅbyu びょbyo ぴゃpya ぴゅpyu ぴょpyo てぃti でぃdi とぅtu ふぁfa ふぃfi ふぇfe ふぉfo うぃwi うぇwe うぉwo しぇshe ちぇche じぇje つぁtsa ゔぁva ゔぃvi ゔぇve ゔぉvo でゅdyu"
+    .split(" ").forEach(x => add(x.slice(0, 2), x.slice(2)));
+  return m;
+})();
+const MAC = {a:"ā", i:"ī", u:"ū", e:"ē", o:"ō"};
+function kanaRomaji(s){
+  s = String(s || "").replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+  let out = "", dbl = false;
+  for (let i = 0; i < s.length; i++){
+    const c = s[i], two = s.slice(i, i + 2);
+    if (c === "っ"){ dbl = true; continue; }
+    if (c === "ー"){ const v = out.slice(-1); if (MAC[v]) out = out.slice(0, -1) + MAC[v]; continue; }
+    let r = KANA[two] !== undefined && two.length === 2 ? (i++, KANA[two]) : KANA[c];
+    if (r === undefined){ r = ({"。":". ", "、":", ", "？":"? ", "！":"! ", "　":" ", "「":"\"", "」":"\"", "・":" "})[c] ?? c; dbl = false; out += r; continue; }
+    if (dbl){ out += r.startsWith("ch") ? "t" : r[0]; dbl = false; }
+    if (c === "ん" && /^[aiueoy]/.test(KANA[s[i + 1]] || "")) r = "n'";
+    out += r;
+  }
+  return out.replace(/ +/g, " ").trim();
+}
+const capFirst = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+
+/* ---------- Korea (Romanisasi Revisi, sederhana) ---------- */
+function koRoman(s){
+  const I = ["g", "kk", "n", "d", "tt", "r", "m", "b", "pp", "s", "ss", "", "j", "jj", "ch", "k", "t", "p", "h"],
+    V = ["a", "ae", "ya", "yae", "eo", "e", "yeo", "ye", "o", "wa", "wae", "oe", "yo", "u", "wo", "we", "wi", "yu", "eu", "ui", "i"],
+    F = ["", "k", "k", "k", "n", "n", "n", "t", "l", "k", "m", "l", "l", "l", "p", "l", "m", "p", "p", "t", "t", "ng", "t", "t", "k", "t", "p", "t"],
+    FL = ["", "g", "kk", "ks", "n", "nj", "nh", "d", "r", "lg", "lm", "lb", "ls", "lt", "lp", "lh", "m", "b", "bs", "s", "ss", "", "j", "ch", "k", "t", "p", "h"];
+  const ch = [...String(s || "")]; let out = "";
+  ch.forEach((c, i) => {
+    const k = c.charCodeAt(0) - 0xac00;
+    if (k < 0 || k > 11171){ out += c; return; }
+    const ini = Math.floor(k / 588), med = Math.floor((k % 588) / 28), fin = k % 28;
+    const nx = ch[i + 1], nk = nx ? nx.charCodeAt(0) - 0xac00 : -1, nextSilent = nk >= 0 && nk <= 11171 && Math.floor(nk / 588) === 11;
+    out += (i === 0 || out.endsWith(" ") ? I[ini].replace("r", "r") : I[ini]) + V[med] + (fin ? (nextSilent ? FL[fin] : F[fin]) : "");
+  });
+  return capFirst(out);
+}
+/* ---------- Kiril ---------- */
+function cyrRoman(s){
+  const T2 = {а:"a", б:"b", в:"v", г:"g", ґ:"g", д:"d", е:"e", ё:"yo", є:"ye", ж:"zh", з:"z", и:"i", і:"i", ї:"yi", й:"y", к:"k", л:"l", м:"m", н:"n", о:"o", п:"p", р:"r", с:"s", т:"t", у:"u", ф:"f", х:"kh", ц:"ts", ч:"ch", ш:"sh", щ:"shch", ъ:"", ы:"y", ь:"", э:"e", ю:"yu", я:"ya"};
+  return String(s || "").replace(/[Ѐ-ӿ]/g, c => { const l = c.toLowerCase(), r = T2[l] ?? c; return c !== l && r ? r.charAt(0).toUpperCase() + r.slice(1) : r; });
+}
+
+/* ---------- modul "Cara baca kanji" (kuromoji + kamus IPADIC, disimpan di HP) ---------- */
+const JAK = ["kuromoji.js", "base.dat.gz", "cc.dat.gz", "check.dat.gz", "tid.dat.gz", "tid_map.dat.gz", "tid_pos.dat.gz", "unk.dat.gz", "unk_char.dat.gz", "unk_compat.dat.gz", "unk_invoke.dat.gz", "unk_map.dat.gz", "unk_pos.dat.gz"];
+let KURO = null, KUROP = null, JADL = null, JAHINT = 0;
+async function jaKanjiDl(){
+  if (JADL !== null) return;
+  JADL = 0; render();
+  try {
+    for (let i = 0; i < JAK.length; i++){
+      const r = await fetch(SITE + "/kamus/ja/" + JAK[i], {cache:"no-store"}); if (!r.ok) throw new Error("http");
+      await IDB.put("kamus:ja:" + JAK[i], {b:await r.blob(), ts:Date.now()});
+      JADL = Math.round((i + 1) / JAK.length * 100); const x = $("#jadl"); if (x) x.textContent = T("jaKanjiIng").replace("{p}", JADL);
+    }
+    RB.kamusJa = 1; saveRB(); JADL = null; toast(T("jaKanjiOk"));
+  } catch(e){ JADL = null; toast(T("jaKanjiFail")); }
+  render();
+}
+async function jaKanjiDel(){ for (const f of JAK) try { await IDB.del("kamus:ja:" + f); } catch(e){} RB.kamusJa = 0; saveRB(); KURO = null; KUROP = null; render(); }
+function kuroGet(){
+  if (KURO) return Promise.resolve(KURO);
+  if (KUROP) return KUROP;
+  KUROP = (async () => {
+    if (!window.kuromoji){
+      const lib = await IDB.get("kamus:ja:kuromoji.js"); if (!lib || !lib.b) throw new Error("modul");
+      const u = URL.createObjectURL(lib.b);
+      await new Promise((ok, no) => { const s = document.createElement("script"); s.src = u; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    }
+    window.KUROJI_LOAD = (url, done) => { IDB.get("kamus:ja:" + String(url).split("/").pop()).then(v => v && v.b ? v.b.arrayBuffer().then(ab => done(null, ab)) : done("tidak ada", null)).catch(e => done(e, null)); };
+    return await new Promise((ok, no) => kuromoji.builder({dicPath:"kamus/"}).build((err, t) => err ? no(err) : ok(KURO = t)));
+  })().catch(e => { KUROP = null; throw e; });
+  return KUROP;
+}
+function jaRomaji(tokens){
+  /* kata dikumpulkan dulu dalam kana (agar っ di ujung token tetap terbaca), baru diubah ke huruf latin */
+  const parts = []; let prev = null;
+  tokens.forEach(t => {
+    const sf = t.surface_form, pr = t.pronunciation && t.pronunciation !== "*" ? t.pronunciation : t.reading && t.reading !== "*" ? t.reading : sf;
+    if (t.pos === "記号"){ parts.push({p:({"。":".", "、":",", "？":"?", "！":"!", "「":" \"", "」":"\"", "（":" (", "）":")", "・":" "})[sf] ?? (/[\w]/.test(sf) ? sf : "")}); prev = t; return; }
+    const glue = prev && parts.length && parts[parts.length - 1].k !== undefined && (
+      !/^(です|だ)$/.test(t.basic_form) && (["動詞", "助動詞"].includes(prev.pos) && (t.pos === "助動詞" || t.pos_detail_1 === "接続助詞" || t.pos_detail_1 === "接尾" || t.pos_detail_1 === "非自立")) ||
+      (prev.pos === "形容詞" && (t.pos_detail_1 === "接続助詞" || (t.pos === "助動詞" && !/^(です|だ)$/.test(t.basic_form)))));
+    if (glue) parts[parts.length - 1].k += pr; else parts.push({k:pr, cap:t.pos_detail_1 === "固有名詞"});
+    prev = t;
+  });
+  let out = "";
+  parts.forEach(x => { if (x.k === undefined){ out += x.p; return; } const r = kanaRomaji(x.k); out += (out && !/[\s"(]$/.test(out) ? " " : "") + (x.cap ? capFirst(r) : r); });
+  return capFirst(out.replace(/\s+([.,?!)])/g, "$1").replace(/ +/g, " ").trim());
+}
+async function latinOf(text, lang){
+  text = String(text || "").trim(); lang = String(lang || "").split("-")[0];
+  if (!text) return "";
+  try {
+    if (lang === "ja"){
+      if (RB.kamusJa) try { const k = await kuroGet(); return jaRomaji(k.tokenize(text)); } catch(e){}
+      if (/[㐀-鿿々〆]/.test(text)){
+        if (!JAHINT){ JAHINT = 1; toast(T("jaKanjiHint")); }
+        return "";
+      }
+      return capFirst(kanaRomaji(text));
+    }
+    if (lang === "ko") return koRoman(text);
+    if (/[Ѐ-ӿ]/.test(text)) return cyrRoman(text);
+    if (window.TINTools && TINTools.latin && /[^\u0000-ɏḀ-ỿ\s\d.,!?'"()-]/.test(text)) return TINTools.latin(text) || "";
+  } catch(e){}
+  return "";
+}
+/* modul di halaman Modul bahasa (kartu Jepang) */
+(function(){ const o = mbCard; mbCard = function(x, open){
+  const h = o.apply(this, arguments); if (x !== "ja") return h;
+  const row = `<div class="mbrow${RB.kamusJa ? " on" : ""}"><span>🔤</span><span class="hrt"><b>${T("jaKanji")}</b><small id="jadl">${JADL !== null ? T("jaKanjiIng").replace("{p}", JADL) : RB.kamusJa ? T("pkOk") : T("jaKanjiD")}</small></span>` +
+    (JADL !== null ? "" : RB.kamusJa ? `<button class="chip" data-act="jakdel">🗑️ ${T("pkDel")}</button>` : `<button class="chip" data-act="jakdl">${T("pkDl")}</button>`) + `</div>`;
+  return h.replace(/<\/details>$/, row + "</details>");
+}; })();
+/* jawaban yang didengar: tambahkan cara baca setelah dikenali */
+(function(){ const o = cvTheir; cvTheir = function(a, extra){
+  const r = o.apply(this, arguments);
+  if (extra && extra.heard && !extra.ro){ const cv = CV; latinOf(extra.heard, tl).then(ro => { if (ro && CV === cv){ extra.ro = ro; cvRender(); } }); }
+  return r;
+}; })();
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act;
+  if (a === "cvsnd"){ RB.cvMute = !RB.cvMute; saveRB(); if (RB.cvMute) try { speechSynthesis.cancel(); } catch(x){} toast(RB.cvMute ? T("cvSndOffT") : T("cvSndOnT")); cvRender(); }
+  else if (a === "cvsayh"){ const m = CV && CV.msgs[+el.dataset.i]; if (m && m.x && m.x.heard) try { say(m.x.heard, null, tl); } catch(x){} e.stopPropagation(); }
+  else if (a === "jakdl") jaKanjiDl();
+  else if (a === "jakdel") jaKanjiDel();
+});
+function cvRoFill(o, t){ if (!o || cvL() !== "ja") return; latinOf(t, "ja").then(ro => { if (ro && CV && !o.ro){ o.ro = ro; cvRender(); } }); }
 
 
 applyLang();

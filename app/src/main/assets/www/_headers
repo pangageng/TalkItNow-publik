@@ -1,3 +1,7 @@
 /unduh/*
   Access-Control-Allow-Origin: *
   Cache-Control: no-cache
+
+/kamus/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=604800

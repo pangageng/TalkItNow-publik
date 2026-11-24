@@ -27,6 +27,11 @@ public class Tools {
     static String safeName(String n) { n = n == null ? "berkas" : n.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_"); return n.isEmpty() ? "berkas" : (n.length() > 100 ? n.substring(n.length() - 100) : n); }
 
     /** Buka berkas obrolan (PDF, DOC, XLS, APK, …) dengan aplikasi yang sesuai di HP. */
+    /** Huruf latin untuk huruf asing (Android 10+, ICU bawaan). Tidak dipakai untuk kanji Jepang. */
+    @JavascriptInterface public String latin(String text) {
+        if (Build.VERSION.SDK_INT < 29 || text == null) return "";
+        try { return android.icu.text.Transliterator.getInstance("Any-Latin; Latin-ASCII").transliterate(text); } catch (Exception e) { return ""; }
+    }
     @JavascriptInterface public void openFile(String b64, String name, String mime) {
         try {
             File dir = new File(act.getCacheDir(), "foto"); dir.mkdirs();
