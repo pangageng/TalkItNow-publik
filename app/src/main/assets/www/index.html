@@ -946,6 +946,46 @@ html.dark .ffshow{background:#141c1f;color:#c0d2e2}
 html.dark .ffph{color:#929ca4}
 html.dark .ffkb{background:#223232;color:#c0d2e2}
 html.dark .ffkb.fn{background:#2e4445}
+/* v57: TalkItNow Support */
+#sup{position:fixed;inset:0;z-index:10003;background:#eef3f3;display:flex;flex-direction:column}
+.suphead{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#00695c;color:#fff}
+.suphead .hic{min-width:44px;min-height:44px;background:none;border:0;color:#fff;font-size:22px}
+.supav,.supav2{width:42px;height:42px;border-radius:50%;overflow:hidden;background:#fff;flex:none;display:inline-flex}
+.supav img,.supav2 img{width:100%;height:100%;object-fit:cover}
+.supti{flex:1;display:flex;flex-direction:column;min-width:0}
+.supti b{font-size:17px}
+.supti small{font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.supok{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#1d9bf0;color:#fff;font-size:11px;vertical-align:2px}
+.supbody{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.supm{max-width:86%;padding:10px 12px;border-radius:14px;background:#fff;color:#14202b;box-shadow:0 1px 2px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:6px}
+.supm p{margin:0;line-height:1.45}
+.supm.me{align-self:flex-end;background:#d9fdd3}
+.supm.bot{align-self:flex-start}
+.supt{align-self:flex-end;font-size:11px;color:#5b6770}
+.supgo{align-self:flex-start;min-height:44px}
+.suprel{display:flex;flex-direction:column;gap:4px;border-top:1px solid #e2e7ec;padding-top:6px}
+.suprq{text-align:left;min-height:44px;padding:8px 10px;border:1px solid #cfe3df;border-radius:10px;background:#f3faf8;color:#00695c;font:inherit;font-weight:600;cursor:pointer}
+.supfb{padding:0;overflow:hidden;gap:0}
+.supfb p{padding:10px 12px}
+.supbtn{min-height:48px;border:0;border-top:1px solid #e2e7ec;background:none;color:#00897b;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.suptp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.suptp .chip{min-height:40px}
+.suptip{margin:0;padding:2px 12px;text-align:center}
+.supbar{display:flex;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dde3e6}
+.supbar .tin1{flex:1}
+.supbar .b{min-width:48px;min-height:48px}
+.supmic.on{background:#f9a825}
+.suprow .hrt b{display:flex;align-items:center;gap:6px}
+
+html.dark #sup{background:#202d2d}
+html.dark .supav,html.dark .supav2{background:#141c1f}
+html.dark .supm{background:#141c1f;color:#c0d2e2}
+html.dark .supm.me{background:#1f4319}
+html.dark .supt{color:#a0aab2}
+html.dark .suprel{border-top:1px solid #252f39}
+html.dark .suprq{border:1px solid #2c4b45;background:#142f27;color:#a3fff4}
+html.dark .supbtn{border-top:1px solid #252f39;color:#a3fff6}
+html.dark .supbar{background:#141c1f;border-top:1px solid #2c373c}
 </style>
 </head>
 <body>
@@ -3090,7 +3130,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "56";
+const APP_VER = "57";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -11810,6 +11850,170 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("input", e => { if (e.target.id === "ffsys"){ FFT.buf = [...e.target.value]; ffShowUpd(); } });
 document.addEventListener("keydown", e => { if (e.target.id === "ffsys" && e.key === "Enter"){ e.preventDefault(); e.target.blur(); ffTheirSend(); } });
+
+
+/* ======================================================================
+   v57 — 💬 TalkItNow Support (seperti "WhatsApp Support")
+   Kontak tersemat di daftar Obrolan & Kontak. Menjawab otomatis dari panduan di dalam aplikasi —
+   selalu ada, tanpa internet, tanpa mengirim pertanyaan ke mana pun. Tiap jawaban: langkah singkat,
+   tombol "Buka fitur ini", topik terkait, lalu "Apakah ini menjawab pertanyaan Anda? Ya / Tidak".
+   "Tidak" → topik lain + kirim pertanyaan ke pengembang (Usulan).
+   ====================================================================== */
+Object.assign(UI.id, {
+  supName:"TalkItNow Support", supSub:"Selalu ada · jawaban otomatis, tanpa internet", supLast:"Tanya apa saja tentang cara pakai aplikasi",
+  supHello:"Halo! 👋 Saya TalkItNow Support. Tanyakan apa saja tentang cara memakai aplikasi ini — ketik atau tekan 🎤. Contoh: \"cara gabung grup\", \"pesan tidak sampai\", \"mode pendamping\".",
+  supPh:"Tulis pertanyaan…", supAsk:"Apakah ini menjawab pertanyaan Anda?", supYes:"Ya", supNo:"Tidak", supThanks:"Senang bisa membantu 🙏 Tanya lagi kapan saja.",
+  supNoHit:"Maaf, saya belum menemukan jawaban yang pas. Coba kata lain, atau pilih topik di bawah.", supMore:"Mungkin ini yang Anda maksud:", supDev:"✉️ Kirim pertanyaan ke pengembang",
+  supNoMore:"Silakan kirim pertanyaan Anda ke pengembang agar dijawab & panduannya diperbaiki.", supOpen:"Buka", supRel:"Terkait", supAuto:"Otomatis", supTopics:"Topik",
+  supClear:"Hapus riwayat", supClearQ:"Hapus riwayat percakapan dengan Support?", supTip:"Pertanyaan Anda tidak dikirim ke mana pun; jawabannya dari panduan di dalam aplikasi."
+});
+Object.assign(UI.en, {
+  supName:"TalkItNow Support", supSub:"Always here · automatic answers, offline", supLast:"Ask anything about using the app",
+  supHello:"Hi! 👋 I'm TalkItNow Support. Ask anything about using this app — type or tap 🎤. Example: \"join a group\", \"message not delivered\", \"companion mode\".",
+  supPh:"Type a question…", supAsk:"Did this answer your question?", supYes:"Yes", supNo:"No", supThanks:"Glad to help 🙏 Ask again any time.",
+  supNoHit:"Sorry, I couldn't find a good answer yet. Try other words, or pick a topic below.", supMore:"Maybe you mean:", supDev:"✉️ Send the question to the developer",
+  supNoMore:"Please send your question to the developer so it gets answered and the guide improved.", supOpen:"Open", supRel:"Related", supAuto:"Automatic", supTopics:"Topics",
+  supClear:"Clear history", supClearQ:"Clear the conversation with Support?", supTip:"Your questions are not sent anywhere; answers come from the guide inside the app."
+});
+/* basis pengetahuan: k = kata kunci, q = pertanyaan, a = jawaban, go = [label, tujuan], tp = topik */
+const SUPKB = [
+ {id:"start", tp:"mulai", k:"mulai pertama baru awal cara pakai bingung tutorial panduan pengenalan", q:"Saya baru, mulai dari mana?",
+  a:"1. Di Beranda pilih Bahasa Saya & Bahasa Lawan Bicara.\n2. Ketuk kebutuhan cepat (Makan, Toilet, Arah…) → kalimat siap ditunjukkan & diputar.\n3. Ketik di bilah bawah lalu ➤ untuk menerjemahkan kalimat sendiri.\n4. Dalam bahaya: tekan 🆘 merah di pojok atas.", go:["Lihat pengenalan singkat", "act:onbopen"]},
+ {id:"lang", tp:"bahasa", k:"bahasa ganti ubah negara tujuan lawan bicara jepang korea arab", q:"Bagaimana mengganti bahasa?", a:"Di Beranda ketuk kotak \"Bahasa Saya\" atau \"Bahasa Lawan Bicara\", lalu pilih. Tombol ⇄ menukar keduanya.", go:["Pengaturan bahasa", "set:lang"]},
+ {id:"offline", tp:"bahasa", k:"tanpa internet offline sinyal kuota paket unduh", q:"Apakah bisa tanpa internet?", a:"Ya. Kalimat, kartu, dan darurat jalan tanpa internet. Penerjemah bebas & pengenal suara perlu paket bahasa yang diunduh sekali: Pengaturan → Paket bahasa & suara.", go:["Paket bahasa & suara", "set:pack"]},
+ {id:"voice", tp:"bahasa", k:"suara tidak keluar bacakan bunyi volume speaker pembaca", q:"Suara tidak keluar saat dibacakan?", a:"1. Naikkan volume media HP.\n2. Pengaturan → Paket bahasa & suara → pasang suara bahasa tujuan.\n3. Coba lagi tombol 🔊.", go:["Paket bahasa & suara", "set:pack"]},
+ {id:"mic", tp:"bahasa", k:"mikrofon dengar pengenal suara tidak jalan bicara rekam", q:"Fitur dengar / mikrofon tidak jalan?", a:"1. Izinkan mikrofon untuk TalkItNow.\n2. Pasang pengenal suara di Pengaturan → Paket bahasa & suara.\n3. Bila tetap gagal, tekan ✍️ agar lawan bicara menulis.", go:["Paket bahasa & suara", "set:pack"]},
+ {id:"face", tp:"bahasa", k:"berhadapan dua arah papan layar terbelah lawan bicara ketik keyboard asing cara baca", q:"Bagaimana bercakap berhadapan dengan orang asing?", a:"Buka 👂 Dia bertanya / bicara ke saya → 🔄 Mode berhadapan. Letakkan HP di meja: bagian atas menghadap dia. Dia bisa 🎤 bicara atau ⌨️ mengetik dengan huruf Latin/hurufnya sendiri. Di sisi Anda muncul arti, cara baca, dan 🔊 dua bahasa.", go:["Buka mode berhadapan", "act:ffopen"]},
+ {id:"signs", tp:"bahasa", k:"rambu papan tulisan baca foto kamera terjemah menu huruf", q:"Bagaimana membaca rambu / papan tulisan?", a:"Beranda → 🪧 Baca rambu & papan. Di aplikasi Android ada 📹 kamera terjemah langsung; atau ambil foto tulisan.", go:["Baca rambu & papan", "cat:signs"]},
+ {id:"sos", tp:"darurat", k:"darurat sos bahaya terpisah hilang tolong tersesat", q:"Bagaimana kalau saya dalam bahaya / terpisah?", a:"Tekan 🆘 merah di pojok atas. Lokasi terkirim ke grup & penolong sekitar, HP bisa berbunyi minta tolong. Di obrolan grup bisa juga ＋ → 🔴 Saya terpisah.", go:["Buka Darurat", "cat:sos"]},
+ {id:"call", tp:"darurat", k:"nomor darurat polisi ambulans kedutaan kbri telepon", q:"Di mana nomor darurat & kedutaan?", a:"Beranda → 📞 Nomor darurat (sesuai negara), dan 🇮🇩 Pulang / Kedutaan RI.", go:["Nomor darurat", "cat:call"]},
+ {id:"join", tp:"grup", k:"gabung grup masuk undang kode qr rombongan tautan", q:"Bagaimana bergabung ke grup?", a:"Obrolan → ＋ → 🔢 Gabung pakai kode, atau 📷 Pindai kode QR dari HP ketua, atau buka tautan undangan.", go:["Obrolan baru", "act:hubplus"]},
+ {id:"newgrp", tp:"grup", k:"buat grup baru bikin jenis keluarga kerja sekolah rombongan", q:"Bagaimana membuat grup baru?", a:"Obrolan → ＋ → 👥 Grup baru → pilih jenis grup (Keluarga, Rombongan perjalanan, Kerja, …) → isi nama → Simpan. Lalu bagikan kode/QR ke anggota.", go:["Buat grup baru", "act:newgrp"]},
+ {id:"agenda", tp:"grup", k:"agenda jadwal berkas file excel pdf google sheets onedrive tautan link unduh", q:"Bagaimana menaruh agenda / berkas di grup?", a:"Ketua: Info grup → Program & agenda → 📎 Berkas & tautan agenda → 🔗 Tambah tautan (Google Sheets, Drive, OneDrive) atau 📎 Tambah berkas. Anggota bisa Buka, Unduh Excel/PDF, atau Salin.", go:["Info grup", "cat:group"]},
+ {id:"struct", tp:"grup", k:"struktur bertingkat kelompok bawah cabang bagan piramida", q:"Bagaimana membuat kelompok di bawah grup?", a:"Ketua: Info grup → 🏛️ Struktur grup → ＋ Buat kelompok di bawah. Tiap kelompok punya ketua sendiri.", go:["Info grup", "cat:group"]},
+ {id:"import", tp:"grup", k:"impor excel peserta daftar banyak sekaligus csv", q:"Bagaimana mengimpor peserta dari Excel?", a:"Ketua: Info grup → Struktur grup → 📥 Impor peserta dari Excel. Unduh templatenya dari layar yang sama.", go:["Info grup", "cat:group"]},
+ {id:"radar", tp:"grup", k:"peta radar posisi lokasi anggota dimana pergerakan live lacak", q:"Di mana melihat posisi anggota di peta?", a:"Info grup → 🗺️ Buka peta, atau ikon 🗺️ di atas obrolan grup. Posisi diperbarui ± tiap 2 menit bila grup mengaktifkan \"saling berbagi lokasi\".", go:["Buka peta", "act:radar"]},
+ {id:"monitor", tp:"grup", k:"pantau anggota pantauan darurat foto suara ketua wakil", q:"Apa itu Pantau anggota?", a:"Khusus ketua/wakil saat darurat: profil anggota → 🛡️ Pantau, untuk meminta lokasi langsung/foto/suara — hanya bila anggota mengizinkan.", go:["Info grup", "cat:group"]},
+ {id:"chatlist", tp:"obrolan", k:"obrolan chat daftar pesan whatsapp tab pembaruan panggilan", q:"Di mana daftar obrolan?", a:"Beranda → 💬 Obrolan. Ada tab Obrolan, Pembaruan, Panggilan, Kontak, Sekitar — mirip WhatsApp.", go:["Buka Obrolan", "hub:chats"]},
+ {id:"dm", tp:"obrolan", k:"pesan pribadi tidak sampai muncul balasan hilang terkirim centang satu", q:"Pesan pribadi tidak sampai / balasan tidak muncul?", a:"1. Pastikan kedua HP memakai versi terbaru (Pengaturan → Tentang → Perbarui).\n2. Pastikan ada internet.\n3. ✓ = terkirim, ✓✓ = sampai, biru = dibaca. Bila lama tetap ✓, buka aplikasi di HP penerima.", go:["Perbarui aplikasi", "set:about"]},
+ {id:"ticks", tp:"obrolan", k:"centang dua biru dibaca terkirim jam berputar status pesan", q:"Apa arti centang pesan?", a:"⏳ berputar = menunggu sinyal · ✓ = terkirim · ✓✓ abu = sampai di HP · ✓✓ biru = dibaca. Laporan dibaca bisa dimatikan di Pengaturan → Obrolan."},
+ {id:"contact", tp:"obrolan", k:"kontak tambah teman orang id profil qr", q:"Bagaimana menambah kontak?", a:"Obrolan → ＋ → 👤 Kontak baru: lewat QR/tautan profil, ID pribadi, anggota grup, atau kontak HP.", go:["Obrolan baru", "act:hubplus"]},
+ {id:"attach", tp:"obrolan", k:"kirim foto video dokumen lampiran berkas file", q:"Bagaimana mengirim foto, video, atau dokumen?", a:"Di obrolan tekan ＋ (kiri bawah) → Galeri, Video, Dokumen, atau Lokasi. 📷 di kolom ketik untuk foto langsung."},
+ {id:"vnote", tp:"obrolan", k:"pesan suara rekam tahan mikrofon voice note", q:"Bagaimana mengirim pesan suara?", a:"Di obrolan tahan tombol 🎙️ sambil bicara, lepaskan untuk mengirim. Geser ke atas untuk mengunci rekaman."},
+ {id:"readaloud", tp:"obrolan", k:"bacakan pesan otomatis layar mati headset nyetir mengemudi", q:"Bisakah pesan dibacakan saat layar mati?", a:"Pengaturan → Obrolan → 🔊 Bacakan pesan masuk: Hanya saat headset / Selalu. Pesan dibacakan seperti suara panduan arah.", go:["Pengaturan obrolan", "set:chat"]},
+ {id:"callapp", tp:"obrolan", k:"telepon panggilan video internet tidak tersambung berdering", q:"Bagaimana menelepon lewat TalkItNow?", a:"Buka obrolan → 📞 di atas. Riwayat ada di tab Panggilan. Perlu internet; bila tidak tersambung, coba lagi di tempat bersinyal."},
+ {id:"near", tp:"obrolan", k:"sekitar nearby orang dekat ditemukan tidak muncul terlihat", q:"Kenapa orang di sekitar tidak muncul?", a:"1. Di HP lain: Obrolan → Sekitar → nyalakan \"Tampilkan saya ke orang di sekitar\".\n2. Nyalakan Lokasi/GPS di kedua HP.\n3. Biarkan aplikasi terbuka sebentar (sinyal tiap 20 detik).", go:["Buka Sekitar", "hub:nb"]},
+ {id:"pend", tp:"keluarga", k:"pendamping anak orang tua jawab suara tanpa menyentuh layar mati dengar otomatis", q:"Apa itu Mode Pendamping (HP anak)?", a:"Di HP anak: Pengaturan → Mode Pendamping → centang orang tua → nyalakan. Pesan dari mereka diputar sendiri walau layar mati, lalu HP bertanya \"ingin menjawab?\" → jawab \"ya\", bicara, \"Kirim?\" → \"ya\".", go:["Mode Pendamping", "set:pend"]},
+ {id:"oneway", tp:"keluarga", k:"satu arah siaran pengumuman arahan tanpa balasan massal", q:"Apa itu Satu arah?", a:"Ketua/admin (atau siapa saja di obrolan pribadi): di obrolan ＋ → 📣 Satu arah. Penerima hanya mendengar, tidak ditanya membalas — cocok untuk arahan beruntun."},
+ {id:"simple", tp:"keluarga", k:"sederhana mudah anak lansia tombol besar panik", q:"Apa itu Mode Sederhana?", a:"Beranda hanya 4 tombol besar: Darurat, Bicara, Arah & rambu, Keluarga. Nyalakan di Pengaturan → Mode Sederhana. Kembali lewat \"Tampilan lengkap\".", go:["Mode Sederhana", "set:simp"]},
+ {id:"svc", tp:"layanan", k:"cari layanan hotel makan usaha bisnis tambah ulasan rating", q:"Bagaimana mencari & menambah layanan/usaha?", a:"Beranda → 🛍️ Cari Layanan. Pilih kategori & area. Tambah usaha: ＋ Tambah, isi nama, negara usaha, tautan Google Maps. Isian tersimpan otomatis.", go:["Cari Layanan", "cat:svc"]},
+ {id:"svcmine", tp:"layanan", k:"usaha saya hilang tambahan tidak muncul ketemu cari layanan", q:"Usaha yang saya tambahkan tidak muncul?", a:"Cari Layanan → 📝 Tambahan saya. Daftar utama hanya menampilkan usaha sesuai Area & negara yang dipilih; pilih Area: seluruh negeri bila perlu.", go:["Cari Layanan", "cat:svc"]},
+ {id:"cards", tp:"dokumen", k:"kartu dokumen paspor identitas alamat hotel alergi", q:"Bagaimana menyimpan kartu & alamat hotel?", a:"Beranda → 🪪 Kartu & dokumen. Alamat menginap bisa ditunjukkan besar dengan tombol peta.", go:["Kartu & dokumen", "cat:ids"]},
+ {id:"air", tp:"perjalanan", k:"bandara pesawat check in imigrasi bagasi naik", q:"Ada panduan di bandara?", a:"Beranda → ✈️ Perjalanan bandara: tahap demi tahap, lengkap dengan pertanyaan yang biasa ditanyakan petugas.", go:["Perjalanan bandara", "cat:air"]},
+ {id:"back", tp:"mulai", k:"tombol kembali back keluar aplikasi tertutup", q:"Tombol kembali HP membuat aplikasi keluar?", a:"Mulai v56 tombol kembali HP mundur satu langkah seperti ← di aplikasi. Di Beranda tekan dua kali untuk keluar. Pastikan APK sudah versi terbaru.", go:["Perbarui aplikasi", "set:about"]},
+ {id:"battery", tp:"mulai", k:"baterai hemat boros kuota data latar belakang siaga notifikasi tidak masuk", q:"Pesan/telepon tidak masuk saat aplikasi ditutup?", a:"Pengaturan → Sambungan & baterai → izinkan baterai tanpa batasan & mulai otomatis. Mode hemat ada di Pengaturan → Hemat baterai.", go:["Sambungan & baterai", "set:net"]},
+ {id:"privacy", tp:"mulai", k:"privasi rekam data aman disimpan dimana", q:"Apakah suara/data saya direkam?", a:"Tidak. Suara hanya diubah jadi tulisan. Catatan percakapan disimpan di HP ini saja; pesan grup & pribadi tersandi.", go:["Privasi", "set:priv"]},
+ {id:"backup", tp:"mulai", k:"cadangan akun pindah hp baru pulihkan", q:"Bagaimana pindah ke HP baru?", a:"Pengaturan → Akun & cadangan → buat cadangan, lalu pulihkan di HP baru.", go:["Akun & cadangan", "set:acct"]},
+ {id:"update", tp:"mulai", k:"perbarui update versi terbaru apk unduh", q:"Bagaimana memperbarui aplikasi?", a:"Pengaturan → Tentang → Perbarui, atau unduh APK terbaru dari situs TalkItNow.", go:["Tentang & perbarui", "set:about"]},
+ {id:"look", tp:"mulai", k:"tampilan tema gelap huruf besar kecil ukuran", q:"Bagaimana memperbesar huruf / tema gelap?", a:"Pengaturan → Tampilan: tema Terang/Gelap, ukuran huruf Biasa sampai Sangat besar.", go:["Tampilan", "set:look"]},
+ {id:"usul", tp:"mulai", k:"usul saran masukan lapor pengembang kesalahan error", q:"Bagaimana mengirim saran ke pengembang?", a:"Beranda → 💡 Usulan & permintaan ke pengembang. Tulis saran/kendala Anda.", go:["Kirim usulan", "act:usul"]}
+];
+/* FAQ lama di Panduan ikut dipakai */
+(typeof FAQ !== "undefined" ? FAQ : []).forEach((f, i) => { if (!SUPKB.some(x => x.q === f[1])) SUPKB.push({id:"faq" + i, tp:"mulai", k:f[0], q:f[1], a:f[2]}); });
+const SUPTP = [["mulai", "🚀 Mulai"], ["bahasa", "🗣️ Bahasa"], ["obrolan", "💬 Obrolan"], ["grup", "👥 Grup"], ["darurat", "🆘 Darurat"], ["keluarga", "👪 Anak & keluarga"], ["layanan", "🛍️ Layanan"]];
+const SUPSYN = {wa:"obrolan", chat:"obrolan", chatting:"obrolan", grup:"grup", group:"grup", rombongan:"grup", foto:"foto", gambar:"foto", vidio:"video", hp:"hp", handphone:"hp", ponsel:"hp", maps:"peta", map:"peta", gps:"lokasi", sharelok:"lokasi", nyasar:"tersesat", ilang:"hilang", gak:"tidak", ga:"tidak", nggak:"tidak", enggak:"tidak", kagak:"tidak", gimana:"cara", bagaimana:"cara", caranya:"cara", ngirim:"kirim", kirimin:"kirim", nelpon:"telepon", telpon:"telepon", call:"telepon", anak:"anak", ortu:"orang tua", keyboard:"keyboard", papan:"papan", status:"status", notif:"notifikasi"};
+const supTok = s => String(s || "").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(w => w.length > 1).map(w => SUPSYN[w] || w.replace(/^(meng|mem|men|me|di|ber|ter|ke)(?=\w{4,})/, "").replace(/(nya|kan|lah)$/, ""));
+const SUPSTOP = new Set(["cara", "saya", "aku", "yang", "dan", "di", "ke", "ini", "itu", "apa", "ada", "tidak", "bisa", "mau", "untuk", "dengan", "kok", "kenapa", "mengapa", "the", "how", "to", "is", "my", "a", "an", "do", "i", "can"]);
+function supFind(q){
+  const W = supTok(q).filter(w => !SUPSTOP.has(w));
+  if (!W.length) return [];
+  return SUPKB.map(e => {
+    const K = supTok(e.k), Q = supTok(e.q), A = (e.a || "").toLowerCase();
+    let s = 0; W.forEach(w => { if (K.some(k => k === w || (w.length > 3 && (k.startsWith(w) || w.startsWith(k))))) s += 3; else if (Q.includes(w)) s += 2; else if (w.length > 3 && A.includes(w)) s += 1; });
+    return {e, s};
+  }).filter(x => x.s >= 3).sort((a, b) => b.s - a.s).map(x => x.e);
+}
+
+/* ---- riwayat & tampilan ---- */
+RB.sup = RB.sup || [];
+const supSave = () => { RB.sup = RB.sup.slice(-80); saveRB(); };
+function supBot(m){ RB.sup.push(Object.assign({w:"bot", ts:Date.now()}, m)); supSave(); }
+function supGoBtn(go){ return go ? `<button class="chip supgo" data-act="supgo" data-v="${esc(go[1])}">↗ ${esc(go[0])}</button>` : ""; }
+function supMsgHTML(m, i, last){
+  const tm = `<small class="supt">${m.w === "bot" ? T("supAuto") + " · " : ""}${hm(m.ts)}</small>`;
+  if (m.w === "me") return `<div class="supm me"><p>${esc(m.t)}</p>${tm}</div>`;
+  if (m.e){ const e = SUPKB.find(x => x.id === m.e); if (!e) return "";
+    const rel = (m.rel || []).map(id => SUPKB.find(x => x.id === id)).filter(Boolean);
+    return `<div class="supm bot"><b>${esc(e.q)}</b><p>${esc(e.a).replace(/\n/g, "<br>")}</p>${supGoBtn(e.go)}` +
+      (rel.length ? `<div class="suprel"><small>${T("supRel")}:</small>${rel.map(r => `<button class="suprq" data-act="supq" data-id="${r.id}">${esc(r.q)}</button>`).join("")}</div>` : "") + tm + `</div>` +
+      (last && !m.fb ? `<div class="supm bot supfb"><p>${T("supAsk")}</p><button class="supbtn" data-act="supfb" data-v="1" data-i="${i}">↩ ${T("supYes")}</button><button class="supbtn" data-act="supfb" data-v="0" data-i="${i}">↩ ${T("supNo")}</button></div>` : ""); }
+  if (m.list) return `<div class="supm bot"><p>${esc(m.t)}</p>${m.list.map(id => SUPKB.find(x => x.id === id)).filter(Boolean).map(r => `<button class="suprq" data-act="supq" data-id="${r.id}">${esc(r.q)}</button>`).join("")}${m.dev ? `<button class="chip supgo" data-act="supdev">${T("supDev")}</button>` : ""}${tm}</div>`;
+  return `<div class="supm bot"><p>${esc(m.t)}</p>${m.dev ? `<button class="chip supgo" data-act="supdev">${T("supDev")}</button>` : ""}${tm}</div>`;
+}
+function supListHTML(){
+  const L = RB.sup; let lastE = -1; L.forEach((m, i) => { if (m.e) lastE = i; });
+  return `<div class="supm bot"><p>${esc(T("supHello"))}</p></div>` + L.map((m, i) => supMsgHTML(m, i, i === lastE)).join("") +
+    `<div class="suptp"><small>${T("supTopics")}:</small>${SUPTP.map(([k, l]) => `<button class="chip sm" data-act="suptp" data-k="${k}">${l}</button>`).join("")}</div>`;
+}
+function supOpen(){
+  if ($("#sup")) return;
+  document.body.insertAdjacentHTML("beforeend", `<div id="sup" role="dialog" aria-label="${T("supName")}"><div class="suphead"><button class="hic" data-act="supx" aria-label="${T("back")}">←</button>` +
+    `<span class="supav" aria-hidden="true"><img src="icon-192.png" alt=""></span><span class="supti"><b>${T("supName")} <span class="supok" title="✓">✔</span></b><small>${T("supSub")}</small></span>` +
+    `<button class="hic" data-act="supclr" aria-label="${T("supClear")}">🗑️</button></div><div class="supbody" id="supbody" aria-live="polite">${supListHTML()}</div><p class="small suptip">${T("supTip")}</p>` +
+    `<form class="supbar" data-supform="1"><input id="supin" class="tin1" placeholder="${T("supPh")}" autocomplete="off" aria-label="${T("supPh")}"><button class="b sec supmic" type="button" data-act="supmic" aria-label="🎤">🎤</button><button class="b" type="submit" aria-label="➤">➤</button></form></div>`);
+  supScroll();
+}
+function supDraw(){ const b = $("#supbody"); if (b){ b.innerHTML = supListHTML(); supScroll(); } }
+function supScroll(){ setTimeout(() => { const b = $("#supbody"); if (b) b.scrollTop = b.scrollHeight; }, 30); }
+function supClose(){ const s = $("#sup"); if (s) s.remove(); }
+function supAnswer(q){
+  q = String(q || "").trim(); if (!q) return;
+  RB.sup.push({w:"me", t:q.slice(0, 300), ts:Date.now()});
+  const L = supFind(q);
+  if (L.length) supBot({e:L[0].id, rel:L.slice(1, 3).map(x => x.id), q});
+  else supBot({t:T("supNoHit"), list:["start", "dm", "join", "sos"], dev:1, q});
+  supDraw();
+}
+/* tombol kembali menutup Support dulu */
+(function(){ const o = tinBack; tinBack = function(){ if ($("#sup")){ supClose(); return 1; } return o.apply(this, arguments); }; window.tinBack = tinBack; })();
+
+/* ---- kontak tersemat ---- */
+function supRowHTML(){
+  const last = RB.sup.length ? RB.sup[RB.sup.length - 1] : null;
+  const prev = last ? (last.w === "me" ? last.t : (SUPKB.find(x => x.id === last.e) || {}).q || last.t || "") : T("supLast");
+  return `<button class="hrow suprow" data-act="supopen"><span class="hav2 supav2"><img src="icon-192.png" alt=""></span><span class="hrt"><b>${T("supName")} <span class="supok" aria-label="✓">✔</span></b><small>${esc(String(prev).slice(0, 70))}</small></span><span class="hrm"><small>${last ? tShort(last.ts) : ""}</small></span></button>`;
+}
+(function(){ const o = hubChatsHTML; hubChatsHTML = function(){ return supRowHTML() + o.apply(this, arguments); }; })();
+(function(){ const o = ctTabHTML; ctTabHTML = function(){ return supRowHTML() + o.apply(this, arguments); }; })();
+/* juga di Panduan */
+(function(){ const o = setPageHTML; setPageHTML = function(k){ const h = o.apply(this, arguments); return k === "guide" ? `<button class="b wide" data-act="supopen">💬 ${T("supName")}</button>` + h : h; }; })();
+
+document.addEventListener("submit", e => { if (e.target.dataset && e.target.dataset.supform){ e.preventDefault(); const i = $("#supin"), v = (i.value || "").trim(); i.value = ""; supAnswer(v); } });
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act;
+  if (a === "supopen"){ supOpen(); }
+  else if (a === "supx") supClose();
+  else if (a === "supclr"){ if (confirm(T("supClearQ"))){ RB.sup = []; supSave(); supDraw(); } }
+  else if (a === "supq"){ const x = SUPKB.find(y => y.id === el.dataset.id); if (!x) return; RB.sup.push({w:"me", t:x.q, ts:Date.now()}); supBot({e:x.id, rel:[], q:x.q}); supDraw(); }
+  else if (a === "suptp"){ const k = el.dataset.k, L = SUPKB.filter(x => x.tp === k).slice(0, 8); RB.sup.push({w:"me", t:el.textContent.trim(), ts:Date.now()}); supBot({t:T("supMore"), list:L.map(x => x.id)}); supDraw(); }
+  else if (a === "supfb"){
+    const i = +el.dataset.i, m = RB.sup[i]; if (!m) return; m.fb = el.dataset.v === "1" ? "y" : "n";
+    RB.sup.push({w:"me", t:T(m.fb === "y" ? "supYes" : "supNo"), ts:Date.now()});
+    if (m.fb === "y") supBot({t:T("supThanks")});
+    else { const L = supFind(m.q || "").filter(x => x.id !== m.e).slice(0, 4); supBot(L.length ? {t:T("supMore"), list:L.map(x => x.id), dev:1, q:m.q} : {t:T("supNoMore"), dev:1, q:m.q}); }
+    supDraw();
+  }
+  else if (a === "supdev"){ const q = [...RB.sup].reverse().find(x => x.w === "me" && x.t !== T("supNo") && x.t !== T("supYes")); supClose(); openUsul(q ? q.t : ""); }
+  else if (a === "supmic"){ el.classList.add("on"); let r = null; try { r = await listen(trSrc()); } catch(err){} el.classList.remove("on"); if (r && r.text) supAnswer(r.text); else toast(r && r.err === "perm" ? T("lsPerm") : T("lsNone")); }
+  else if (a === "supgo"){
+    const [kind, v] = String(el.dataset.v).split(":"); supClose(); if (!$("#ov").hidden) closeShow();
+    if (kind === "set"){ setPg = v; view = "lang"; render(); window.scrollTo(0, 0); }
+    else if (kind === "cat"){ view = v; render(); window.scrollTo(0, 0); }
+    else if (kind === "hub"){ view = "hub"; HUBTAB = v; render(); if (v === "nb" && typeof nbScan === "function") nbScan(true); }
+    else if (kind === "act"){ const b = document.createElement("button"); b.dataset.act = v; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); }
+  }
+});
 
 
 applyLang();
