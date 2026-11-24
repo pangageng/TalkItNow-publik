@@ -337,7 +337,7 @@ body.inchat #toast.show{bottom:96px}
 #stov{position:fixed;inset:0;z-index:9000;background:#000;color:#fff;display:flex;flex-direction:column}.stbars{display:flex;gap:4px;padding:10px 10px 4px}.stbars i{flex:1;height:3px;background:rgba(255,255,255,.35);border-radius:2px;overflow:hidden;position:relative}.stbars i.full{background:#fff}.stbars i.run::after{content:"";position:absolute;inset:0;background:#fff;animation:strun 5s linear forwards;transform-origin:left}@keyframes strun{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .sthead{display:flex;align-items:center;gap:10px;padding:6px 12px}.sthead .hav2{width:38px;height:38px;font-size:16px}.sthead small{opacity:.75}.stx{margin-left:auto;border:0;background:none;color:#fff;font-size:24px;width:44px;height:44px}
 .stbody{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}.stbody img,.stbody video{max-width:100%;max-height:100%}.sttx{align-self:stretch;width:100%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;text-align:center;padding:24px;line-height:1.35;white-space:pre-wrap;word-break:break-word}.stmed{font-size:30px}
-.stnav{position:absolute;top:0;bottom:0;width:35%;border:0;background:none}.stnav.l{left:0}.stnav.r{right:0}.stfoot{display:flex;justify-content:center;gap:10px;padding:12px}.stfoot .chip{background:rgba(255,255,255,.2);color:#fff}
+.stzone{position:absolute;top:0;bottom:0;width:35%;border:0;background:none}.stzone.l{left:0}.stzone.r{right:0}.stfoot{display:flex;justify-content:center;gap:10px;padding:12px}.stfoot .chip{background:rgba(255,255,255,.2);color:#fff}
 .sttin{min-height:200px;font-size:22px;font-weight:700;text-align:center;border-radius:14px}.stcol{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #999}
 .imbox{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}.imtbl{max-height:46vh;overflow:auto;margin:8px 0;border:1px solid var(--line);border-radius:12px}.imrow{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-bottom:1px solid var(--line)}.imrow.bad{background:#fff3e0}.imrow small{color:var(--mut)}.imrow span{font-size:13px;font-weight:700}
 /* v45: tampilan dasar */
@@ -831,6 +831,121 @@ html.dark .tk.tkr{color:#65bbf7}
 html.dark .clmiss{color:#e9847e}
 html.dark .clar{color:#afe2b2}
 html.dark .clar.miss{color:#e9847e}
+/* v56: Mode Sederhana, Mode Pendamping, Satu arah */
+.sgridbig{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.sbig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:150px;padding:14px 10px;border:2px solid #c9d3dc;border-radius:18px;background:#fff;color:#14202b;font:inherit;text-align:center;cursor:pointer}
+.sbig .sbic{font-size:54px;line-height:1}
+.sbig b{font-size:22px}
+.sbig small{font-size:14px;color:#46525c;line-height:1.3}
+.sbig.sos{background:#b3261e;border-color:#b3261e;color:#fff}
+.sbig.sos small{color:#ffe3e0}
+.sbig.fam{background:#e6f4ea;border-color:#1a7f37}
+.sbig:active{transform:scale(.98)}
+.simprow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 4px}
+.simprow .chip{min-height:44px;font-size:15px}
+.pdbadge{border-left:4px solid #1a7f37}
+.pdlist{display:flex;flex-direction:column;gap:2px;margin:6px 0 10px}
+.pdrow{min-height:44px}
+.famrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #e2e7ec}
+.famrow b{flex:1;font-size:18px}
+.famrow .b{min-width:56px;min-height:48px;font-size:22px;padding:0 12px}
+.owbar{position:fixed;left:0;right:0;bottom:72px;z-index:6;max-width:680px;margin:0 auto;box-sizing:border-box;border-radius:14px 14px 0 0;box-shadow:0 -4px 14px rgba(0,0,0,.12);display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff4e0;border-top:2px solid #b45309;color:#5c2d00}
+.owbar span{flex:1;display:flex;flex-direction:column}
+.owbar small{font-size:12px;line-height:1.3}
+.owbar .chip{min-height:44px}
+.owtag{font-size:12px;font-weight:700;color:#8a4500;margin-bottom:2px}
+.sit.on{outline:3px solid #b45309}
+body.wide .owbar{left:280px}
+.cpad.owp{height:190px}
+/* v56: obrolan baru, jenis grup, agenda, cari layanan */
+.nclist{display:flex;flex-direction:column;margin:6px 0 10px}
+.ncrow{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 4px;border:0;border-bottom:1px solid #e2e7ec;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.ncrow b{font-size:16px;font-weight:600}
+.ncic,.ncav{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#00695c;color:#fff;font-size:20px;flex:none}
+.ncav{background:#b2dfdb;color:#004d40;font-weight:800}
+.ncrow[hidden]{display:none}
+.gkgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.gkb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:104px;padding:12px;border:2px solid #c9d3dc;border-radius:14px;background:#fff;color:#14202b;font:inherit;text-align:left;cursor:pointer}
+.gkb span{font-size:28px}
+.gkb b{font-size:16px}
+.gkb small{font-size:12.5px;color:#46525c;line-height:1.3}
+.agbox{margin:4px 0 12px}
+.agrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #e2e7ec}
+.agic{font-size:26px;width:36px;text-align:center}
+.agtx{flex:1;min-width:150px;display:flex;flex-direction:column}
+.agtx small{color:#46525c;font-size:12px;word-break:break-all}
+.agbt{display:flex;flex-wrap:wrap;gap:6px}
+.agbt .chip{min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+.agadd{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.agadd .b{min-height:44px;display:inline-flex;align-items:center}
+.svtop{display:flex;gap:8px}
+.svtop .b{flex:1;min-height:48px}
+.svhint{margin-top:8px}
+.cimgbig{max-width:100%;border-radius:10px}
+.agbt a.chip{color:inherit}
+.gkind{display:inline-block;margin:2px 0 4px;padding:2px 10px;border-radius:999px;background:#e0f2f1;color:#004d40;font-size:13px;font-weight:600}
+.nbme{margin:4px 0 8px}
+.nbme.warn{color:#8a4500;font-weight:600}
+.nbhow{margin-top:14px;border-top:1px solid #e2e7ec;padding-top:10px}
+.nbtop{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #e2e7ec}
+.nbsw{flex:1;display:flex;align-items:center;gap:10px;min-height:48px;font-weight:600}
+.nbsw input{width:22px;height:22px}
+.nbopt{min-width:44px;min-height:44px;font-size:22px;background:none;border:0;color:inherit}
+.nblist{display:flex;flex-direction:column}
+.nbrow{display:flex;align-items:center;gap:12px;min-height:68px;padding:8px 2px;border:0;border-bottom:1px solid #eef1f4;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}
+.nbrow .hrt{flex:1;display:flex;flex-direction:column}
+.nbrow .hrt b{font-size:17px}
+.nbrow .hrt small{font-size:14px;color:#46525c}
+.nbgo{font-size:20px;opacity:.7}
+.nbempty{text-align:center;padding:40px 16px;color:#46525c}
+.nbpin{font-size:64px;line-height:1;margin-bottom:12px}
+.nbempty p{margin:6px 0 14px}
+.nbpc{margin-top:14px}
+/* v56: mode berhadapan dua arah */
+#ff.kbon .fftop{flex:1.9}
+.ffbar2{flex-wrap:nowrap}
+.ffshow{flex:1;min-height:48px;padding:10px 12px;border-radius:12px;background:#fff;color:#14202b;font-size:20px;font-weight:600;display:flex;align-items:center;overflow-x:auto;white-space:nowrap}
+.ffph{color:#6b7780;font-weight:400}
+.ffmic.sm{width:52px;height:52px;font-size:22px;background:#2e5f63}
+.ffmic[aria-pressed="true"]{outline:3px solid #f9a825}
+.ffkbd{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.ffkr{display:flex;gap:4px;justify-content:center}
+.ffkb{flex:1;min-width:0;max-width:44px;height:40px;border:0;border-radius:8px;background:#e9f0f0;color:#14202b;font-size:19px;font-weight:600;padding:0}
+.ffkb.sp{background:none}
+.ffkb.fn{max-width:none;flex:1.6;font-size:14px;background:#b8cfd0}
+.ffkb.spc{max-width:none;flex:3}
+.ffkb.go{max-width:none;flex:1.8;font-size:15px;background:#f9a825;color:#14202b}
+.ffkb:active{background:#f9a825}
+.ffsys{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.fftx .ffro{font-size:16px;font-style:italic;font-weight:500;opacity:.9}
+.fftx .fffor{font-size:22px;font-weight:600;color:#ffe08a}
+.fftx .ffwho{font-size:13px;opacity:.7}
+.ffspks{display:flex;flex-wrap:wrap;gap:8px}
+.ffspk{min-height:44px;background:rgba(255,255,255,.15);color:#fff}
+
+html.dark .sbig{border:2px solid #28333d;background:#141c1f;color:#c0d2e2}
+html.dark .sbig small{color:#b1bbc3}
+html.dark .sbig.fam{background:#193a23}
+html.dark .famrow{border-bottom:1px solid #252f39}
+html.dark .owbar{background:#392d16;color:#ffd0a3}
+html.dark .owtag{color:#ffd1a3}
+html.dark .ncrow{border-bottom:1px solid #252f39}
+html.dark .ncav{background:#204e4a;color:#a3fff0}
+html.dark .gkb{border:2px solid #28333d;background:#141c1f;color:#c0d2e2}
+html.dark .gkb small{color:#b1bbc3}
+html.dark .agrow{border-bottom:1px solid #252f39}
+html.dark .agtx small{color:#b1bbc3}
+html.dark .gkind{background:#1b403e;color:#a3fff0}
+html.dark .nbme.warn{color:#ffd1a3}
+html.dark .nbhow{border-top:1px solid #252f39}
+html.dark .nbtop{border-bottom:1px solid #252f39}
+html.dark .nbrow{border-bottom:1px solid #1e262e}
+html.dark .nbrow .hrt small{color:#b1bbc3}
+html.dark .nbempty{color:#b1bbc3}
+html.dark .ffshow{background:#141c1f;color:#c0d2e2}
+html.dark .ffph{color:#929ca4}
+html.dark .ffkb{background:#223232;color:#c0d2e2}
+html.dark .ffkb.fn{background:#2e4445}
 </style>
 </head>
 <body>
@@ -2975,7 +3090,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "55";
+const APP_VER = "56";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -4165,7 +4280,7 @@ const isLead = () => !!RB.grp && RB.grp.lid === RB.me.id;
 const isAdm = () => !!RB.grp && (RB.grp.adm || []).includes(RB.me.id);
 const bumpG = () => { if (RB.grp) RB.grp.ver = (RB.grp.ver || 0) + 1; };
 const roleOf = pid => !RB.grp || !pid ? "" : pid === RB.grp.lid ? T("roleLead") : (RB.grp.adm || []).includes(pid) ? T("roleAdm") : "";
-const groupRec = () => ({v:1, t:"g", g:RB.grp.gid, l:RB.grp.lid, ad:RB.grp.adm || [], ver:RB.grp.ver || 0, k:RB.grp.k || "", ls:RB.grp.ls ? 1 : 0, mon:RB.grp.mon ? 1 : 0, par:RB.grp.par || "", lv:RB.grp.lv || 1, cv:RB.grp.cv ? 1 : 0, n:RB.grp.name, an:RB.grp.ann || "", pl:RB.grp.plan.map(x => [x.p, x.a, x.t]), m:RB.grp.meet ? [RB.grp.meet.lat, RB.grp.meet.lon, RB.grp.meet.name || ""] : 0,
+const groupRec = () => ({v:1, t:"g", g:RB.grp.gid, l:RB.grp.lid, ad:RB.grp.adm || [], ver:RB.grp.ver || 0, k:RB.grp.k || "", ls:RB.grp.ls ? 1 : 0, mon:RB.grp.mon ? 1 : 0, par:RB.grp.par || "", lv:RB.grp.lv || 1, cv:RB.grp.cv ? 1 : 0, n:RB.grp.name, an:RB.grp.ann || "", pl:RB.grp.plan.map(x => [x.p, x.a, x.t]), kd:RB.grp.kind || "", ag:RB.grp.ag || [], m:RB.grp.meet ? [RB.grp.meet.lat, RB.grp.meet.lon, RB.grp.meet.name || ""] : 0,
   pp:[meRec()].concat(RB.m.filter(x => x.pid).map(x => [x.pid, x.name || "", x.phone || "", x.age || "", x.note || "", x.pk || ""]))});
 /* ---------- gambar kode QR (berganti otomatis bila beberapa bagian) ---------- */
 let qrTimer = null;
@@ -4244,7 +4359,7 @@ function applyQR(o){
   if (o.t === "g"){
     if (RB.grp && RB.grp.gid === o.g && (o.ver || 0) < (RB.grp.ver || 0)){ toast(T("oldCode")); stopScan(); closeShow(); return; }
     const OLD = RB.grp;
-    RB.grp = {gid:o.g, k:o.k || (RB.grp && RB.grp.gid === o.g ? RB.grp.k : "") || "", ls:o.ls ? 1 : 0, mon:o.mon ? 1 : 0, lid:o.l, adm:o.ad || [], ver:o.ver || 0, name:o.n || "", ann:o.an || "", plan:(o.pl || []).map(a => ({p:a[0], a:a[1], t:a[2]})), meet:o.m ? {lat:o.m[0], lon:o.m[1], name:o.m[2]} : null, by:((o.pp || []).find(r => r[0] === o.l) || [])[1] || ""};
+    RB.grp = {gid:o.g, k:o.k || (RB.grp && RB.grp.gid === o.g ? RB.grp.k : "") || "", ls:o.ls ? 1 : 0, mon:o.mon ? 1 : 0, lid:o.l, adm:o.ad || [], ver:o.ver || 0, name:o.n || "", ann:o.an || "", plan:(o.pl || []).map(a => ({p:a[0], a:a[1], t:a[2]})), kind:o.kd || "", ag:Array.isArray(o.ag) ? o.ag.slice(0, 12) : [], meet:o.m ? {lat:o.m[0], lon:o.m[1], name:o.m[2]} : null, by:((o.pp || []).find(r => r[0] === o.l) || [])[1] || ""};
     grpKeep(OLD, o);
     (o.pp || []).forEach(upsertPerson);
     if (RB.grp.meet) RB.pt = {lat:RB.grp.meet.lat, lon:RB.grp.meet.lon, name:RB.grp.meet.name || T("meetT").replace("📍 ",""), t:Date.now()};
@@ -4469,7 +4584,7 @@ window.meshIn = async (line, src) => {
   CH.push(Object.assign({id:mid}, o)); saveCH();
   if (o.t === "alert") showAlert(o);
   else {
-    if (o.t === "voice" && RB.autoPlay !== false) playVoice(o.d);
+    if (o.t === "voice" && RB.autoPlay !== false && !(document.hidden && window.TINTools && pendTrust(o.f))) playVoice(o.d);
     if (!o.auto && (!(RB.grp || {}).mute || o.t === "alert")) notifyMsg(o.n || T("unnamed"), msgText(o));
   }
   if (view === "chat") chatRefresh(); else if (["group","sos"].includes(view)) render();
@@ -4481,7 +4596,7 @@ function grpKeep(old, o){
 }
 function mergeGroup(o){
   const gid = RB.grp && RB.grp.gid, key = RB.grp && RB.grp.k, OLD = RB.grp;
-  RB.grp = {gid:o.g, k:o.k || (gid === o.g ? key : ""), ls:o.ls ? 1 : 0, mon:o.mon ? 1 : 0, lid:o.l, adm:o.ad || [], ver:o.ver || 0, name:o.n || "", ann:o.an || "", plan:(o.pl || []).map(a => ({p:a[0], a:a[1], t:a[2]})), meet:o.m ? {lat:o.m[0], lon:o.m[1], name:o.m[2]} : null, by:((o.pp || []).find(r => r[0] === o.l) || [])[1] || ""};
+  RB.grp = {gid:o.g, k:o.k || (gid === o.g ? key : ""), ls:o.ls ? 1 : 0, mon:o.mon ? 1 : 0, lid:o.l, adm:o.ad || [], ver:o.ver || 0, name:o.n || "", ann:o.an || "", plan:(o.pl || []).map(a => ({p:a[0], a:a[1], t:a[2]})), kind:o.kd || "", ag:Array.isArray(o.ag) ? o.ag.slice(0, 12) : [], meet:o.m ? {lat:o.m[0], lon:o.m[1], name:o.m[2]} : null, by:((o.pp || []).find(r => r[0] === o.l) || [])[1] || ""};
   grpKeep(OLD, o);
   (o.pp || []).forEach(upsertPerson);
   if (RB.grp.meet) RB.pt = {lat:RB.grp.meet.lat, lon:RB.grp.meet.lon, name:RB.grp.meet.name || T("meetT").replace("📍 ",""), t:Date.now()};
@@ -4647,7 +4762,7 @@ let sheetOpen = false;
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   const a = el.dataset.act, sh = $("#csheet");
-  if (a === "csheet"){ sheetOpen = !sheetOpen; if (sh) sh.hidden = !sheetOpen; return; }
+  if (a === "csheet"){ sheetOpen = !sheetOpen; if (sh) sh.hidden = !sheetOpen; else if (view === "chat") render(); return; }
   if (a === "reccancel"){ pttStop(true); return; }
   if (sh && sh.contains(el) && ["mloc","mst","malert","callbtn","radar","cat","monopen","bkopen","gshare","sosguide","gcstart","setgo"].includes(a)){ sheetOpen = false; sh.hidden = true; }
 });
@@ -5509,7 +5624,8 @@ Object.assign(UI.ms, {
 /* ---------- penolong umum ---------- */
 const tunda = ms => new Promise(r => setTimeout(r, ms));
 const uniq = a => a.filter((v, i) => a.indexOf(v) === i);
-const ambilPos = () => new Promise(ok => { if (!navigator.geolocation) return ok(null); navigator.geolocation.getCurrentPosition(p => { lastPos = p.coords; ok(p.coords); }, () => ok(null), {enableHighAccuracy:true, timeout:20000, maximumAge:5000}); });
+const ambilPos = () => new Promise(ok => { if (!navigator.geolocation) return ok(null); let done = false; const fin = v => { if (!done){ done = true; ok(v); } }, G = navigator.geolocation, got = p => { lastPos = p.coords; lastPosT = Date.now(); fin(p.coords); }; setTimeout(() => fin(lastPos || null), lastPos ? 8000 : 25000); G.getCurrentPosition(got, () => G.getCurrentPosition(got, () => fin(lastPos || null), {enableHighAccuracy:false, timeout:10000, maximumAge:600000}), {enableHighAccuracy:true, timeout:12000, maximumAge:5000}); });
+let lastPosT = 0;
 const kindW = k => k === "live" ? T("wLoc") : k === "aud" ? T("wAud") : T("wPhoto");
 function salin(t){ const ok = () => toast(T("copied")); try { navigator.clipboard.writeText(t).then(ok, () => { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); ok(); } catch(e){} a.remove(); }); } catch(e){} }
 function bagiTeks(t){ if (TOOLS){ try { TOOLS.share(t, null, ""); return; } catch(e){} } if (navigator.share){ navigator.share({text:t}).catch(() => {}); return; } salin(t); }
@@ -6063,7 +6179,7 @@ function dmChipsHTML(){
 }
 (function(){ const r = render; render = function(){ if (view !== "chat") { DMTO = null; EDIT = null; } return r.apply(this, arguments); }; })();
 /* tombol Kembali (juga tombol kembali Android) di obrolan pribadi → kembali ke obrolan grup */
-document.addEventListener("click", e => { if (DMTO && view === "chat" && e.target.closest("#backBtn")){ e.stopPropagation(); e.preventDefault(); DMTO = null; EDIT = null; view = "hub"; render(); } }, true);
+document.addEventListener("click", e => { if (DMTO && view === "chat" && e.target.closest("#backBtn")){ e.stopImmediatePropagation(); e.preventDefault(); dmLeave(); } }, true);
 
 /* ---------- ubah & hapus pesan (ala WhatsApp: ubah ≤15 menit, hapus untuk semua ≤2 hari) ---------- */
 function chMod(f, k, d){
@@ -6132,7 +6248,7 @@ async function standbyCfg(){
   const N = window.TINTools; if (!N || !N.standby) return;
   const on = (!!(RB.grp && RB.grp.k) || allGroups().length > 0 || Object.keys(RB.ct || {}).length > 0) && RB.bgOn !== false;
   const c = on ? {on:true, room:RB.grp && RB.grp.k ? await roomId() : "", k:(RB.grp || {}).k || "", gid:(RB.grp || {}).gid || "", me:RB.me.id, name:RB.me.name || "", site:SITE, grp:(RB.grp || {}).name || "TalkItNow",
-    mute:!!(RB.grp || {}).mute, rooms:await bgRooms(), inbox:await roomOf("user|" + RB.me.id), dmT:T("dmLock"), spk:RB.readAloud || "off", dk:RB.readAloud && RB.readAloud !== "off" && RB.me.dk ? RB.me.dk.priv : null, lbl:{file:T("nFile"), video:T("nVid"), img:T("nImg"), voice:T("nVoice"), loc:T("nLoc"), lost:T("nLost"), dm:T("nDm"), call:T("nCall"), missed:T("nMissed"), spkDm:T("spkDm")}} : {on:false};
+    mute:!!(RB.grp || {}).mute, rooms:await bgRooms(), inbox:await roomOf("user|" + RB.me.id), dmT:T("dmLock"), spk:RB.readAloud || "off", dk:((RB.readAloud && RB.readAloud !== "off") || pendOn()) && RB.me.dk ? RB.me.dk.priv : null, dkp:pendOn() && RB.me.dk ? RB.me.dk.pub : null, pend:pendCfg(), lbl:{file:T("nFile"), video:T("nVid"), img:T("nImg"), voice:T("nVoice"), loc:T("nLoc"), lost:T("nLost"), dm:T("nDm"), call:T("nCall"), missed:T("nMissed"), spkDm:T("spkDm")}} : {on:false};
   const s = JSON.stringify(c); if (s === standbyLast) return; standbyLast = s;
   try { N.standby(s); } catch(e){}
 }
@@ -6156,7 +6272,7 @@ document.addEventListener("click", e => {
   const a = el.dataset.act;
   if (a === "mprof") openProfile(el.dataset.p);
   else if (a === "mdm") openDM(el.dataset.p);
-  else if (a === "dmback"){ DMTO = null; EDIT = null; render(); }
+  else if (a === "dmback") dmLeave();
   else if (a === "mmcopy"){ const c = chFind(el.dataset.cid); if (c) salin(c.d); closeShow(); }
   else if (a === "mmedit"){ const c = chFind(el.dataset.cid); closeShow(); if (!c) return; EDIT = {id:c.id}; const t = $("#chin"); if (t){ t.value = c.d; chatDraft = c.d; t.focus(); mainBtn(); } editBar(); }
   else if (a === "editx"){ EDIT = null; editBar(); const t = $("#chin"); if (t){ t.value = ""; chatDraft = ""; mainBtn(); } }
@@ -6839,7 +6955,7 @@ document.addEventListener("click", e => {
   else if (a === "mmpin" || a === "unpin"){ const id = el.dataset.cid, c = chFind(id), on = a === "mmpin" && !((RB.grp.pins || []).some(p => p.id === id));
     if (on && (RB.grp.pins || []).length >= 3) toast(T("pinMax"));
     const d = {id, on:on ? 1 : 0, d:c ? (c.t === "file" ? "📎 " + (c.d || {}).name : String(c.d || "")) : ""}; pinIn(RB.me.id, d); meshSend("pin", d, {_g:1}); closeShow(); }
-  else if (a === "vopen"){ sheetOpen = false; const s = $("#csheet"); if (s) s.remove(); vrOpen(); }
+  else if (a === "vopen"){ sheetOpen = false; const s = $("#csheet"); if (s) s.hidden = true; vrOpen(); }
   else if (a === "vrflip"){ vrOpen(VR && VR.face === "user" ? "environment" : "user"); }
   else if (a === "vrgo") vrGo();
   else if (a === "vragain"){ vrOpen(VR ? VR.face : ""); }
@@ -6913,11 +7029,12 @@ async function bgLine(gid, line, src){
   if (/~/.test(id)) return;
   let o; try { o = await decK(G.grp.k, body); } catch(e){ return; }
   try { bgLight(G, o); } catch(e){}
+  try { if (o && o.f !== RB.me.id && o.t === "dm" && o.d && o.d.to === RB.me.id) dmIn(o); else if (o && o.f !== RB.me.id && o.t === "rcp") rcpIn(o.f, o.d); } catch(e){}
 }
 function bgMem(G, pid, n){ G.mem = G.mem || []; let m = G.mem.find(x => x.pid === pid); if (!m && pid && pid !== RB.me.id){ m = {pid, name:n || "", st:"with"}; G.mem.push(m); } return m; }
 function bgMerge(G, o){
   const g = G.grp;
-  Object.assign(g, {lid:o.l, adm:o.ad || [], ver:o.ver || 0, name:o.n || g.name, ann:o.an || "", plan:(o.pl || []).map(a => ({p:a[0], a:a[1], t:a[2]})), meet:o.m ? {lat:o.m[0], lon:o.m[1], name:o.m[2]} : null, ls:o.ls ? 1 : 0, mon:o.mon ? 1 : 0});
+  Object.assign(g, {lid:o.l, adm:o.ad || [], ver:o.ver || 0, name:o.n || g.name, ann:o.an || "", plan:(o.pl || []).map(a => ({p:a[0], a:a[1], t:a[2]})), kind:o.kd || "", ag:Array.isArray(o.ag) ? o.ag.slice(0, 12) : [], meet:o.m ? {lat:o.m[0], lon:o.m[1], name:o.m[2]} : null, ls:o.ls ? 1 : 0, mon:o.mon ? 1 : 0});
   if (o.par !== undefined) g.par = o.par || ""; if (o.lv) g.lv = o.lv; if (o.cv !== undefined) g.cv = o.cv; if (o.pn) g.pins = o.pn;
   (o.pp || []).forEach(r => { const m = bgMem(G, r[0], r[1]); if (m){ if (r[1]) m.name = r[1]; if (r[5]) m.pk = r[5]; } });
 }
@@ -7120,7 +7237,7 @@ async function pmSend(to, inner, quiet){
 /* kirim pesan pribadi: lewat grup bila satu grup & tersambung; selain itu lewat kotak masuk / sekitar */
 async function dmSend(to, t, d, extra){
   await dmKeys();
-  const viaGrp = !!memOf(to) && hasGrpKey() && (nearOn() || wsOK);
+  const viaGrp = !navigator.onLine && !!memOf(to) && hasGrpKey() && nearOn();
   if (!viaGrp && !navigator.onLine && !(MESH && RB.mesh)){ if (QT.includes(t) && !(extra && extra.auto)) return outQdm(to, t, d, extra); if (t !== "rcp") toast(T("dmNoNet")); return; }
   const key = await dmKey(to); if (!key){ toast(memOf(to) ? T("dmOld").replace("{p}", nameOfP(to)) : T("ctNoPk")); return; }
   const inner = Object.assign({t, d, mid:Math.random().toString(36).slice(2, 12)}, extra || {});
@@ -7419,7 +7536,7 @@ async function stShow(){
   let el = $("#stov"); if (!el){ el = document.createElement("div"); el.id = "stov"; document.body.appendChild(el); }
   el.innerHTML = `<div class="stbars">${STV.list.map((x, i) => `<i class="${i < STV.i ? "full" : i === STV.i ? "run" : ""}"></i>`).join("")}</div>` +
     `<div class="sthead">${avTile(nm, own ? RB.me.av : avOfP(STV.p))}<b>${esc(nm)}</b><small>${hm(it.ts)}</small><button class="stx" data-act="stclose">✕</button></div>` +
-    `<div class="stbody">${body}<button class="stnav l" data-act="stprev" aria-label="‹"></button><button class="stnav r" data-act="stnext" aria-label="›"></button></div>` +
+    `<div class="stbody">${body}<button class="stzone l" data-act="stprev" aria-label="‹"></button><button class="stzone r" data-act="stnext" aria-label="›"></button></div>` +
     (own ? `<div class="stfoot"><button class="chip" data-act="stviews">${T("stViews").replace("{n}", Object.keys(it.v || {}).length)}</button><button class="chip" data-act="stdel">${T("stDel")}</button></div>` : "");
   if (!own) stSeen(STV.p, it);
   if (it.k === "txt" || it.k === "img") STV.t = setTimeout(() => { if (STV){ STV.i++; stShow(); } }, it.k === "txt" ? 5000 : 6000);
@@ -10980,6 +11097,719 @@ document.addEventListener("click", e => {
 document.addEventListener("click", e => {
   if (e.target.closest && e.target.closest('[data-act="plansave"]')) setTimeout(() => { try { if (RB.grp && hasGrpKey() && !wsOK) netStart(); } catch(x){} }, 150);
 });
+
+
+/* ======================================================================
+   v56 — usulan 18, 19, 23
+   18. Mode Pendamping: pesan dari kontak tepercaya diputar/dibacakan di HP ini walau layar mati,
+       lalu HP bertanya "ingin menjawab?" → jawaban suara dikirim tanpa menyentuh HP (dikerjakan layanan Android).
+   19. Satu arah: pengirim (ketua/admin grup, atau di obrolan pribadi) menandai pesan → penerima hanya mendengar.
+   23. Mode Sederhana: beranda 4 tombol besar untuk anak, lansia, atau saat panik.
+   ====================================================================== */
+Object.assign(UI.id, {
+  sPend:"Mode Pendamping (HP anak/peserta)", sPendD:"Pesan orang tua/pendamping diputar sendiri, dijawab dengan suara tanpa menyentuh HP",
+  sSimp:"Mode Sederhana", sSimpD:"Beranda 4 tombol besar: Darurat, Bicara, Arah, Keluarga",
+  pdTip:"Pasang di HP yang dibawa anak/peserta. Pesan dari orang yang Anda pilih di bawah akan <b>dibacakan atau diputar sendiri</b> — juga saat layar mati dan HP di saku. Setelah itu HP bertanya <b>\"Apakah kamu ingin menjawab?\"</b>. Jawab <b>\"ya\"</b> → bicara setelah bunyi → HP bertanya \"Kirim?\" → \"ya\" → terkirim sebagai pesan suara.",
+  pdNative:"Mode ini bekerja di aplikasi Android TalkItNow (bukan di peramban), karena perlu layanan latar & mikrofon HP.",
+  pdOn:"Nyalakan Mode Pendamping", pdWho:"Siapa yang boleh berbicara lewat HP ini?", pdWhoD:"Hanya orang yang dicentang. Pesan dari orang lain tidak diputar sendiri dan tidak memicu pertanyaan — demi keamanan anak.",
+  pdNone:"Belum ada orang yang bisa dipilih. Tambahkan orang tua/pendamping sebagai kontak, atau bergabung di grup yang sama dulu.", pdGoCt:"👤 Buka Kontak",
+  pdAsk:"Tanyakan \"Apakah kamu ingin menjawab?\" setelah pesan", pdAskD:"Matikan bila HP ini hanya untuk mendengar.",
+  pdMic:"🎙️ Izinkan mikrofon", pdMicOk:"✓ Mikrofon diizinkan", pdMicNo:"Mikrofon belum diizinkan — izinkan agar bisa menjawab dengan suara.",
+  pdTest:"▶️ Coba sekarang di HP ini", pdTestD:"Contoh pesan dibacakan, lalu pertanyaan & rekaman dicoba. Tidak ada yang dikirim.", pdSample:"Ini contoh pesan dari orang tua. Kamu baik-baik saja?",
+  pdNeed:"Pilih minimal satu orang dulu.", pdOff:"Mode Pendamping mati.",
+  pdNotes:"• Lampu hijau mikrofon menyala hanya saat HP mendengar jawaban; tidak ada penyadapan, suara tidak disimpan.<br>• Saat ada telepon, pertanyaan tidak diajukan.<br>• Setelah HP dinyalakan ulang, buka TalkItNow sekali agar Android mengizinkan mikrofon di latar.<br>• Agar tidak dimatikan sistem, izinkan baterai tanpa batasan:",
+  pdBadge:"👪 Mode Pendamping aktif — pesan dari {n} orang diputar sendiri",
+  pVoice:"Pesan suara dari {p}", pAskQ:"Apakah kamu ingin menjawab? Katakan ya atau tidak.", pTalk:"Silakan bicara setelah bunyi.", pNoVoice:"Tidak terdengar. Tidak dikirim.",
+  pSendQ:"Kirim jawaban? Katakan ya atau tidak.", pNotSent:"Tidak dikirim.", pSent:"Terkirim.", pFail:"Belum terkirim, sambungan internet terputus.", pAgain:"Maaf, ulangi: ya atau tidak?", pTestDone:"Uji selesai. Tidak ada yang dikirim.",
+  pYes:"ya,iya,yes,ok,oke,boleh,mau,kirim,he eh,nggih,iyo,yo,muhun,enya", pNo:"tidak,nggak,gak,enggak,ndak,no,jangan,batal,mboten,ora,henteu,teu",
+  owSheet:"Satu arah", owOnL:"📣 Satu arah HIDUP", owTip:"Penerima hanya mendengar — tidak ditanya \"ingin menjawab?\". Cocok untuk arahan beruntun.", owOffB:"Matikan", owTag:"Satu arah",
+  owNo:"Satu arah hanya untuk ketua/admin grup. Di obrolan pribadi semua orang bisa memakainya.",
+  smTitle:"Mode Sederhana", smOn:"Nyalakan Mode Sederhana", smTip:"Beranda hanya berisi tombol besar yang paling penting. Cocok untuk anak, lansia, atau saat panik. Semua fitur lain tetap ada di Pengaturan.",
+  smSos:"Darurat", smSosD:"Minta tolong & nomor darurat", smTalk:"Bicara", smTalkD:"Kalimat penting, tunjukkan & putar", smDir:"Arah & rambu", smDirD:"Tanya jalan, baca papan", smFam:"Keluarga", smFamD:"Telepon / pesan orang terdekat",
+  smSigns:"🪧 Rambu & papan", smThey:"👂 Dia bicara ke saya", smChat:"💬 Obrolan", smFull:"Tampilan lengkap", smFullQ:"Kembali ke tampilan lengkap?",
+  smFamT:"📞 Keluarga & pendamping", smFamNone:"Belum ada kontak. Minta orang tua/pendamping menambahkan kontak, atau gabung grupnya.", smSetFam:"⚙️ Atur orang tepercaya",
+  dirSigns:"🪧 Baca rambu & papan (kamera)"
+});
+Object.assign(UI.en, {
+  sPend:"Companion mode (child's / member's phone)", sPendD:"Messages from parents/companions play by themselves, answered by voice without touching the phone",
+  sSimp:"Simple mode", sSimpD:"Home with 4 big buttons: Emergency, Speak, Directions, Family",
+  pdTip:"Set this up on the phone a child/member carries. Messages from the people you tick below are <b>read or played by themselves</b> — also with the screen off and the phone in a pocket. Then the phone asks <b>\"Do you want to reply?\"</b>. Say <b>\"yes\"</b> → speak after the beep → the phone asks \"Send?\" → \"yes\" → sent as a voice message.",
+  pdNative:"This mode works in the TalkItNow Android app (not in a browser), because it needs the background service and microphone.",
+  pdOn:"Turn on companion mode", pdWho:"Who may speak through this phone?", pdWhoD:"Only ticked people. Messages from anyone else never play by themselves and never trigger the question — for the child's safety.",
+  pdNone:"No one to choose yet. Add the parent/companion as a contact, or join the same group first.", pdGoCt:"👤 Open contacts",
+  pdAsk:"Ask \"Do you want to reply?\" after a message", pdAskD:"Turn off if this phone should only listen.",
+  pdMic:"🎙️ Allow microphone", pdMicOk:"✓ Microphone allowed", pdMicNo:"Microphone not allowed yet — allow it to reply by voice.",
+  pdTest:"▶️ Try it now on this phone", pdTestD:"A sample message is read, then the question and recording are tried. Nothing is sent.", pdSample:"This is a sample message from a parent. Are you okay?",
+  pdNeed:"Choose at least one person first.", pdOff:"Companion mode is off.",
+  pdNotes:"• The green microphone light is on only while the phone listens for a reply; no eavesdropping, nothing is stored.<br>• During a phone call the question is not asked.<br>• After restarting the phone, open TalkItNow once so Android allows the microphone in the background.<br>• So the system does not stop it, allow unrestricted battery:",
+  pdBadge:"👪 Companion mode on — messages from {n} people play by themselves",
+  pVoice:"Voice message from {p}", pAskQ:"Do you want to reply? Say yes or no.", pTalk:"Please speak after the beep.", pNoVoice:"Nothing heard. Not sent.",
+  pSendQ:"Send the reply? Say yes or no.", pNotSent:"Not sent.", pSent:"Sent.", pFail:"Not sent yet, the internet connection dropped.", pAgain:"Sorry, again: yes or no?", pTestDone:"Test finished. Nothing was sent.",
+  pYes:"yes,yeah,yep,ok,okay,sure,send,ya", pNo:"no,nope,don't,cancel,not",
+  owSheet:"One-way", owOnL:"📣 One-way ON", owTip:"Receivers only listen — they are not asked \"want to reply?\". Good for a stream of instructions.", owOffB:"Turn off", owTag:"One-way",
+  owNo:"One-way is for group leaders/admins. In private chats anyone can use it.",
+  smTitle:"Simple mode", smOn:"Turn on simple mode", smTip:"Home shows only the most important big buttons. Good for children, the elderly, or in a panic. Everything else stays in Settings.",
+  smSos:"Emergency", smSosD:"Ask for help & emergency numbers", smTalk:"Speak", smTalkD:"Key phrases to show & play", smDir:"Directions & signs", smDirD:"Ask the way, read signs", smFam:"Family", smFamD:"Call / message your people",
+  smSigns:"🪧 Signs & boards", smThey:"👂 They speak to me", smChat:"💬 Chats", smFull:"Full view", smFullQ:"Back to the full view?",
+  smFamT:"📞 Family & companions", smFamNone:"No contacts yet. Ask a parent/companion to add you, or join their group.", smSetFam:"⚙️ Set trusted people",
+  dirSigns:"🪧 Read signs & boards (camera)"
+});
+Object.assign(UI.ms, {pYes:"ya,boleh,okey,ok,yes,hantar", pNo:"tidak,tak,jangan,batal,no"});
+Object.assign(UI.zh, {pYes:"是,好,要,对,发送,yes,ok", pNo:"不,不要,取消,no"});
+
+RB.pend = RB.pend || {on:false, who:[], ask:true};
+const pendOn = () => !!(RB.pend && RB.pend.on && (RB.pend.who || []).length);
+const pendTrust = pid => pendOn() && (RB.pend.who || []).includes(pid);
+const ULOC = {id:"id-ID", en:"en-US", ms:"ms-MY", jv:"jv-ID", su:"su-ID", zh:"zh-CN"};
+function pendCfg(){
+  if (!pendOn()) return null;
+  const boss = {}; allGroups().forEach(g => { boss[g.gid] = [g.lid].concat(g.adm || []).filter(Boolean); });
+  const L = {}; ["pVoice", "pAskQ", "pTalk", "pNoVoice", "pSendQ", "pNotSent", "pSent", "pFail", "pAgain", "pTestDone"].forEach(k => { L[k[1].toLowerCase() + k.slice(2)] = T(k); });
+  L.yesW = T("pYes"); L.noW = T("pNo"); L.ask = RB.pend.ask === false ? "0" : "1";
+  return {on:true, who:RB.pend.who.slice(0, 30), ul:ULOC[lang] || "id-ID", boss, lbl:L};
+}
+/* calon orang tepercaya: kontak + anggota semua grup (tanpa diri sendiri) */
+function pendCands(){
+  const P = {};
+  Object.keys(RB.ct || {}).forEach(pid => { P[pid] = 1; });
+  (RB.m || []).forEach(m => { P[m.pid] = 1; });
+  Object.values(RB.gs || {}).forEach(G => (G.mem || []).forEach(m => { P[m.pid] = 1; }));
+  (RB.pend.who || []).forEach(pid => { P[pid] = 1; });
+  delete P[RB.me.id];
+  return Object.keys(P).filter(Boolean).map(pid => ({pid, n:nameOfP(pid)})).sort((a, b) => a.n.localeCompare(b.n));
+}
+function pendHTML(){
+  const N = window.TINTools && TINTools.pendTest;
+  const chk = (id, on, lab, d, dis) => `<label class="setchk"><input type="checkbox" id="${id}" ${on ? "checked" : ""} ${dis ? "disabled" : ""}> <span>${lab}${d ? `<small class="sd">${d}</small>` : ""}</span></label>`;
+  const C = pendCands(), who = RB.pend.who || [];
+  let h = `<div class="tip">${T("pdTip")}</div>` + (N ? "" : `<div class="tip warn">${T("pdNative")}</div>`);
+  h += chk("pdon", !!RB.pend.on, `<b>${T("pdOn")}</b>`, "", !N);
+  h += `<h3>${T("pdWho")}</h3><p class="small">${T("pdWhoD")}</p>`;
+  h += C.length ? `<div class="pdlist">` + C.map(c => `<label class="setchk pdrow"><input type="checkbox" class="pdwho" data-p="${esc(c.pid)}" ${who.includes(c.pid) ? "checked" : ""}> <span>${esc(c.n)}</span></label>`).join("") + `</div>`
+    : `<p class="small">${T("pdNone")}</p><button class="b sec wide" data-act="pdct">${T("pdGoCt")}</button>`;
+  h += chk("pdask", RB.pend.ask !== false, T("pdAsk"), T("pdAskD"));
+  h += `<button class="b sec wide" data-act="pdmic">${RB.pend.mic ? T("pdMicOk") : T("pdMic")}</button>`;
+  if (N) h += `<button class="b wide" data-act="pdtest">${T("pdTest")}</button><p class="small">${T("pdTestD")}</p>`;
+  h += `<p class="small">${T("pdNotes")}</p>` + (window.TINTools && TINTools.batteryOk ? `<button class="b sec wide" data-act="bgbat">${(() => { try { return TINTools.batteryOk() ? T("bgBatOk") : T("bgBat"); } catch(e){ return T("bgBat"); } })()}</button>` : "");
+  return h;
+}
+function pendMic(then){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast(T("pdMicNo")); return; }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(s => { s.getTracks().forEach(t => t.stop()); RB.pend.mic = 1; saveRB(); standbyLast = ""; standbyCfg(); if (then) then(); })
+    .catch(() => { RB.pend.mic = 0; saveRB(); toast(T("pdMicNo")); if (then) then(); });
+}
+function pendSave(){ saveRB(); standbyLast = ""; standbyCfg(); }
+
+/* ---------- Mode Sederhana ---------- */
+function simpleHTML(){
+  const big = (act, k, ic, t, d, cls) => `<button class="sbig ${cls || ""}" data-act="${act}" ${k ? `data-k="${k}"` : ""}><span class="sbic" aria-hidden="true">${ic}</span><b>${T(t)}</b><small>${T(d)}</small></button>`;
+  return (typeof barHTML === "function" ? barHTML() : "") +
+    (pendOn() ? `<div class="tip pdbadge">${T("pdBadge").replace("{n}", RB.pend.who.length)}</div>` : "") +
+    `<div class="sgridbig">` + big("cat", "sos", "🆘", "smSos", "smSosD", "sos") + big("cat", "basic", "🗣️", "smTalk", "smTalkD") +
+    big("cat", "dir", "🧭", "smDir", "smDirD") + big("simpfam", "", "📞", "smFam", "smFamD", "fam") + `</div>` +
+    `<div class="simprow"><button class="chip" data-act="cat" data-k="signs">${T("smSigns")}</button><button class="chip" data-act="cat" data-k="they">${T("smThey")}</button><button class="chip" data-act="cat" data-k="hub">${T("smChat")}</button></div>` +
+    `<p class="foot"><button class="lnk" data-act="simpoff">${T("smFull")}</button> · v${APP_VER}</p>`;
+}
+function simpFam(){
+  let L = (RB.pend.who || []).slice();
+  if (!L.length){ L = Object.keys(RB.ct || {}); if (RB.grp && RB.grp.lid && RB.grp.lid !== RB.me.id) L.unshift(RB.grp.lid); }
+  L = [...new Set(L)].filter(p => p && p !== RB.me.id);
+  const rows = L.map(pid => `<div class="famrow"><b>${esc(nameOfP(pid))}</b><button class="b" data-act="ctcall" data-p="${esc(pid)}" aria-label="📞">📞</button><button class="b sec" data-act="mdm" data-p="${esc(pid)}" aria-label="💬">💬</button></div>`).join("");
+  ovPlain(`<h3>${T("smFamT")}</h3>` + (rows || `<p>${T("smFamNone")}</p>`) + `<button class="b sec wide" data-act="pdgo">${T("smSetFam")}</button><button class="b wide" data-act="close">${T("okGot")}</button>`);
+}
+const simpHTMLPage = () => `<div class="tip">${T("smTip")}</div><label class="setchk"><input type="checkbox" id="simpon" ${RB.simple ? "checked" : ""}> <span><b>${T("smOn")}</b></span></label>`;
+
+SETP.splice(SETP.findIndex(p => p.k === "about"), 0,
+  {k:"simp", ic:"🧒", t:"sSimp", d:"sSimpD", kw:"mode sederhana mudah anak lansia tombol besar panik simple easy kids elderly big buttons"},
+  {k:"pend", ic:"👪", t:"sPend", d:"sPendD", kw:"mode pendamping anak orang tua jawab suara tanpa menyentuh layar mati tepercaya companion parent child reply voice hands free"});
+(function(){ const o = setPageHTML; setPageHTML = function(k){
+  if (k === "pend") return pendHTML();
+  if (k === "simp") return simpHTMLPage();
+  const h = o.apply(this, arguments);
+  return k === "look" ? h + `<h3>🧒 ${T("smTitle")}</h3>` + simpHTMLPage() : h;
+}; })();
+
+/* beranda sederhana + jalan pintas rambu di halaman arah */
+(function(){ const o = render; render = function(){
+  const r = o.apply(this, arguments);
+  if (view === "home" && RB.simple){ const a = $("#app"); if (a){ a.innerHTML = simpleHTML(); } }
+  else if (view === "dir"){ const h2 = $("#app h2"); if (h2 && !$("#dirsg")) h2.insertAdjacentHTML("afterend", `<button class="b sec wide" id="dirsg" data-act="cat" data-k="signs">${T("dirSigns")}</button>`); }
+  return r;
+}; })();
+
+/* ---------- Satu arah (pengirim) ---------- */
+RB.ow = RB.ow || {};
+const owKey = () => DMTO ? "p:" + DMTO : "g:" + ((RB.grp || {}).gid || "");
+const owAllowed = () => !!DMTO || isBoss(RB.me.id);
+const owIsOn = () => view === "chat" && owAllowed() && !!RB.ow[owKey()];
+(function(){ const o = chatSheetHTML; chatSheetHTML = function(){
+  const h = o.apply(this, arguments);
+  return h + `<h4 class="shh">${T("owSheet")}</h4><div class="sgrid2"><button class="sit${owIsOn() ? " on" : ""}" data-act="owtog" aria-pressed="${owIsOn()}"><span class="sic">📣</span><span>${T("owSheet")}${owIsOn() ? " ✓" : ""}</span></button></div>`;
+}; })();
+(function(){ const o = chatHTML; chatHTML = function(){
+  const h = o.apply(this, arguments);
+  return owIsOn() ? h.replace('<div class="cpad"></div>', '<div class="cpad owp"></div>').replace('<div class="composer" id="composer">', `<div class="owbar" role="status"><span><b>${T("owOnL")}</b><small>${T("owTip")}</small></span><button class="chip" data-act="owtog">${T("owOffB")}</button></div><div class="composer" id="composer">`) : h;
+}; })();
+(function(){ const o = meshSend; meshSend = function(t, d, extra){
+  if (owIsOn() && ["msg", "voice", "img", "loc"].includes(t) && !(extra && (extra._g || extra.auto))) extra = Object.assign({}, extra || {}, {ow:1});
+  return o.call(this, t, d, extra);
+}; })();
+(function(){ const o = msgBody; msgBody = function(x){ const h = o.apply(this, arguments); return x && x.ow ? `<div class="owtag">📣 ${T("owTag")}</div>` + h : h; }; })();
+
+/* ---------- jawaban suara yang dikirim layanan saat aplikasi tertutup → tampil di obrolan ---------- */
+function takeMine(){
+  let a = []; try { a = JSON.parse((window.TINTools && TINTools.takeMine && TINTools.takeMine()) || "[]"); } catch(e){}
+  if (!Array.isArray(a) || !a.length) return 0;
+  a.forEach(m => {
+    const c = {id:m.id, me:1, f:RB.me.id, n:RB.me.name || "", ts:m.ts || Date.now(), t:"voice", d:m.d, sec:m.sec, lg:my};
+    if (m.dm){ if (!DMS.some(x => x.id === m.id)) DMS.push(Object.assign(c, {dm:m.dm})); }
+    else if (m.g){
+      if (RB.grp && m.g === RB.grp.gid){ if (!CH.some(x => x.id === m.id)){ CH.push(c); SEEN.add(m.id); } }
+      else { const k = "bt_chat_" + m.g; try { const L = JSON.parse(localStorage.getItem(k) || "[]"); if (!L.some(x => x.id === m.id)){ L.push(c); localStorage.setItem(k, JSON.stringify(L.slice(-300))); } } catch(e){} }
+    }
+  });
+  saveDMS(); saveCH(); if (view === "chat" || view === "hub") render();
+  return a.length;
+}
+setTimeout(takeMine, 1600); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(takeMine, 400); });
+
+document.addEventListener("change", e => {
+  const t = e.target; if (!t) return;
+  if (t.id === "pdon"){
+    if (t.checked && !(RB.pend.who || []).length){ t.checked = false; toast(T("pdNeed")); return; }
+    RB.pend.on = t.checked; if (t.checked){ RB.bgOn = true; if (!RB.pend.mic) pendMic(() => render()); } else toast(T("pdOff"));
+    pendSave();
+  } else if (t.classList && t.classList.contains("pdwho")){
+    const w = new Set(RB.pend.who || []); t.checked ? w.add(t.dataset.p) : w.delete(t.dataset.p); RB.pend.who = [...w];
+    if (!RB.pend.who.length && RB.pend.on){ RB.pend.on = false; const on = $("#pdon"); if (on) on.checked = false; toast(T("pdOff")); }
+    pendSave();
+  } else if (t.id === "pdask"){ RB.pend.ask = t.checked; pendSave(); }
+  else if (t.id === "simpon"){ RB.simple = t.checked; saveRB(); }
+});
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act;
+  if (a === "pdmic") pendMic(() => render());
+  else if (a === "pdtest"){ if (!RB.pend.mic) return pendMic(() => { try { TINTools.pendTest(T("pdSample")); } catch(e){} }); try { if (!TINTools.pendTest(T("pdSample"))){ standbyLast = ""; standbyCfg(); toast("…"); setTimeout(() => { try { TINTools.pendTest(T("pdSample")); } catch(e){} }, 1500); } } catch(err){} }
+  else if (a === "pdct"){ HUBTAB = "ct"; view = "hub"; render(); }
+  else if (a === "pdgo"){ closeShow(); setPg = "pend"; view = "lang"; render(); window.scrollTo(0, 0); }
+  else if (a === "simpfam") simpFam();
+  else if (a === "simpoff"){ if (confirm(T("smFullQ"))){ RB.simple = false; saveRB(); render(); } }
+  else if (a === "owtog"){
+    if (!owAllowed()){ toast(T("owNo")); return; }
+    const k = owKey(); RB.ow[k] = !RB.ow[k]; if (!RB.ow[k]) delete RB.ow[k]; saveRB();
+    sheetOpen = false; render();
+  }
+});
+
+/* ======================================================================
+   v56 — perbaikan laporan pemilik (25 Nov 2026, 03:58 & 04:01)
+   A. tombol kembali (atas & tombol HP): mundur satu langkah; di beranda tekan 2× untuk keluar
+   B. ＋ di daftar Obrolan → "Obrolan baru" (pilih tujuan seperti WhatsApp); menu tidak lagi tenggelam
+   C. grup baru: pilih jenis grup dulu → isi nama (rencana perjalanan hanya untuk jenis perjalanan)
+   D. agenda grup: tautan (Google Sheets/Docs/Drive, OneDrive) & berkas — lihat, buka, unduh
+   E. Cari Layanan: isian tidak hilang, negara usaha dipilih, "Tambahan saya"
+   ====================================================================== */
+Object.assign(UI.id, {
+  backExit:"Tekan kembali sekali lagi untuk keluar",
+  ncT:"✉️ Obrolan baru", ncFind:"Cari nama…", ncGrp:"Grup baru", ncCt:"Kontak baru", ncJoin:"Gabung pakai kode", ncScan:"Pindai kode QR", ncNear:"Orang di sekitar",
+  ncList:"Kontak di TalkItNow", ncNone:"Belum ada kontak. Tambahkan lewat Kontak baru atau pindai kode QR.",
+  gkT:"Grup baru — jenis grup apa?", gkTip:"Pilih dulu, nanti isi nama grup. Pengaturan disesuaikan dengan jenisnya dan bisa diubah kapan saja.",
+  gk_trip:"Rombongan perjalanan", gk_tripD:"Wisata, umrah/haji, studi banding — ada agenda & titik kumpul",
+  gk_fam:"Keluarga", gk_famD:"Orang tua, anak, saudara",
+  gk_frn:"Teman & komunitas", gk_frnD:"Teman, tetangga, komunitas",
+  gk_work:"Kerja", gk_workD:"Kantor, proyek, tim",
+  gk_edu:"Sekolah / kelas", gk_eduD:"Guru, murid, wali murid",
+  gk_act:"Kegiatan / acara", gk_actD:"Pengajian, lomba, acara sekali jalan",
+  gk_etc:"Lainnya", gk_etcD:"Jenis lain",
+  gkChange:"Ganti jenis", gkName:"Nama grup", gkNamePh:"Mis. Keluarga Ageng", gkNeed:"Isi nama grup dulu.",
+  agT:"📎 Berkas & tautan agenda", agNone:"Belum ada. Ketua bisa menambahkan berkas (PDF, Excel, foto) atau tautan Google Sheets / OneDrive.",
+  agAddL:"🔗 Tambah tautan", agAddF:"📎 Tambah berkas", agTitle:"Judul (mis. Agenda hari ke-1)", agUrl:"Tautan (Google Sheets, Google Drive, OneDrive, dll.)", agSave:"Simpan",
+  agBadUrl:"Tautan harus diawali https://", agOpen:"Buka", agDl:"⬇️ Unduh", agDlX:"⬇️ Excel", agDlP:"⬇️ PDF", agCopy:"Salin", agDel:"Hapus", agDelQ:"Hapus dari agenda?",
+  agUp:"Mengunggah berkas agenda…", agUpOk:"✓ Berkas agenda tersimpan untuk semua anggota", agNet:"Perlu internet untuk menyimpan berkas agenda.", agKeep:"Berkas disimpan di server ± 4 bulan (terkunci, hanya anggota yang bisa membuka). Setelah dibuka, salinannya tersimpan di HP.",
+  agFull:"Agenda maksimal 12 berkas/tautan.", agLeadOnly:"Hanya ketua yang bisa mengubah agenda.",
+  svCcL:"Negara usaha", svDraftBack:"Isian sebelumnya dipulihkan.", svDraftClr:"Kosongkan isian",
+  svMineB:"📝 Tambahan saya", svMineT:"📝 Usaha yang saya tambahkan", svMineNone:"Belum ada usaha yang Anda tambahkan dari HP ini/akun ini.",
+  svMineTip:"Tidak ketemu di daftar? Usaha hanya tampil sesuai Area & negara yang dipilih. Lihat 📝 Tambahan saya atau pilih Area: seluruh negeri."
+});
+Object.assign(UI.en, {
+  backExit:"Press back again to exit",
+  ncT:"✉️ New chat", ncFind:"Search name…", ncGrp:"New group", ncCt:"New contact", ncJoin:"Join with a code", ncScan:"Scan QR code", ncNear:"People nearby",
+  ncList:"Contacts on TalkItNow", ncNone:"No contacts yet. Add one with New contact or scan a QR code.",
+  gkT:"New group — what kind?", gkTip:"Choose first, then name the group. Settings follow the kind and can be changed any time.",
+  gk_trip:"Travel group", gk_tripD:"Tours, pilgrimage, study trips — agenda & meeting point",
+  gk_fam:"Family", gk_famD:"Parents, children, relatives",
+  gk_frn:"Friends & community", gk_frnD:"Friends, neighbours, communities",
+  gk_work:"Work", gk_workD:"Office, project, team",
+  gk_edu:"School / class", gk_eduD:"Teachers, students, parents",
+  gk_act:"Activity / event", gk_actD:"Gatherings, competitions, one-off events",
+  gk_etc:"Other", gk_etcD:"Another kind",
+  gkChange:"Change kind", gkName:"Group name", gkNamePh:"e.g. The Smith family", gkNeed:"Enter a group name first.",
+  agT:"📎 Agenda files & links", agNone:"Nothing yet. The leader can add files (PDF, Excel, photos) or Google Sheets / OneDrive links.",
+  agAddL:"🔗 Add link", agAddF:"📎 Add file", agTitle:"Title (e.g. Day 1 agenda)", agUrl:"Link (Google Sheets, Google Drive, OneDrive, etc.)", agSave:"Save",
+  agBadUrl:"The link must start with https://", agOpen:"Open", agDl:"⬇️ Download", agDlX:"⬇️ Excel", agDlP:"⬇️ PDF", agCopy:"Copy", agDel:"Delete", agDelQ:"Remove from the agenda?",
+  agUp:"Uploading agenda file…", agUpOk:"✓ Agenda file saved for all members", agNet:"Internet is needed to save an agenda file.", agKeep:"Files are kept on the server for ~4 months (locked, members only). Once opened, a copy stays on the phone.",
+  agFull:"The agenda holds at most 12 files/links.", agLeadOnly:"Only the leader can change the agenda.",
+  svCcL:"Country of the business", svDraftBack:"Your previous entry was restored.", svDraftClr:"Clear entry",
+  svMineB:"📝 My additions", svMineT:"📝 Businesses I added", svMineNone:"You haven't added any business from this phone/account yet.",
+  svMineTip:"Not in the list? Businesses show by the chosen Area & country. Check 📝 My additions or choose Area: whole country."
+});
+
+/* ---------- A. kembali satu langkah ---------- */
+let DMFROM = "hub", backT = 0;
+(function(){ const o = openDM; openDM = function(pid){ DMFROM = view === "chat" && !DMTO ? "chat" : "hub"; return o.apply(this, arguments); }; })();
+function dmLeave(){ DMTO = null; EDIT = null; view = DMFROM === "chat" && RB.grp ? "chat" : "hub"; DMFROM = "hub"; render(); window.scrollTo(0, 0); }
+function tinBack(){
+  try {
+    const ov = $("#ov"); if (ov && !ov.hidden){ closeShow(); return 1; }
+    if (document.getElementById("dmenu")){ dropClose(); return 1; }
+    if ($("#lv") && typeof lvClose === "function"){ lvClose(); return 1; }
+    if ($("#ff") && typeof ffClose === "function"){ ffClose(); return 1; }
+    if (typeof sheetOpen !== "undefined" && sheetOpen){ sheetOpen = false; const s = $("#csheet"); if (s) s.hidden = true; return 1; }
+    if (view === "chat" && DMTO){ dmLeave(); return 1; }
+    if (view === "home"){
+      if (typeof sQuery !== "undefined" && sQuery){ sQuery = ""; render(); return 1; }
+      const d = document.querySelector("#app details[open]"); if (d){ d.open = false; return 1; }
+      if (Date.now() - backT < 2200) return 0;
+      backT = Date.now(); toast(T("backExit")); return 1;
+    }
+    const b = $("#backBtn"); if (b && !b.hidden){ b.click(); return 1; }
+    view = "home"; render(); return 1;
+  } catch(e){ return 0; }
+}
+window.tinBack = tinBack;
+
+/* ---------- B. menu tidak tenggelam di tepi bawah + "Obrolan baru" ---------- */
+(function(){ const o = dropMenu; dropMenu = function(items, anchor){
+  o.apply(this, arguments);
+  const m = document.getElementById("dmenu"); if (!m || !anchor) return;
+  const r = anchor.getBoundingClientRect(), h = m.getBoundingClientRect().height;
+  if (r.bottom + 4 + h > window.innerHeight - 8){ m.style.top = Math.max(8, r.top - 4 - h) + "px"; }
+}; })();
+function ncPeople(){
+  const P = {};
+  Object.keys(RB.ct || {}).forEach(p => { P[p] = 1; });
+  (RB.m || []).forEach(m => { if (m.pid) P[m.pid] = 1; });
+  Object.values(RB.gs || {}).forEach(G => (G.mem || []).forEach(m => { if (m.pid) P[m.pid] = 1; }));
+  delete P[RB.me.id];
+  return Object.keys(P).map(pid => ({pid, n:nameOfP(pid)})).sort((a, b) => a.n.localeCompare(b.n));
+}
+function newChat(){
+  const act = (ic, lab, a, ex) => `<button class="ncrow" data-act="${a}" ${ex || ""}><span class="ncic" aria-hidden="true">${ic}</span><b>${lab}</b></button>`;
+  const L = ncPeople();
+  ovPlain(`<h2>${T("ncT")}</h2><input id="ncq" class="tin1" type="search" placeholder="🔎 ${T("ncFind")}" aria-label="${T("ncFind")}">` +
+    `<div class="nclist">${act("👥", T("ncGrp"), "newgrp")}${act("👤", T("ncCt"), "ctadd")}${act("🔢", T("ncJoin"), "gjopen")}${act("📷", T("ncScan"), "qrscan")}${act("📡", T("ncNear"), "hubtab", `data-k="nb"`)}</div>` +
+    `<h4 class="shh">${T("ncList")}</h4><div class="nclist" id="ncppl">` +
+    (L.length ? L.map(x => `<button class="ncrow ncp" data-act="mdm" data-p="${esc(x.pid)}" data-n="${esc(x.n.toLowerCase())}"><span class="ncav" aria-hidden="true">${esc((x.n || "?").charAt(0).toUpperCase())}</span><b>${esc(x.n)}</b></button>`).join("") : `<p class="small">${T("ncNone")}</p>`) + `</div>`);
+}
+document.addEventListener("input", e => {
+  if (e.target.id === "ncq"){ const q = e.target.value.trim().toLowerCase(); document.querySelectorAll("#ncppl .ncp").forEach(b => { b.hidden = !!q && !b.dataset.n.includes(q); }); }
+});
+document.addEventListener("click", e => {
+  const el = e.target.closest('[data-act="hubplus"]'); if (!el) return;
+  e.stopPropagation(); e.preventDefault(); newChat();
+}, true);
+document.addEventListener("click", e => {
+  const el = e.target.closest('#ov [data-act="hubtab"]'); if (el) closeShow();
+}, true);
+/* tab Sekitar: tombol ＋ tidak menutupi tombol kirim obrolan umum */
+(function(){ const o = hubHTML; hubHTML = function(){ const h = o.apply(this, arguments); return HUBTAB === "nb" ? h.replace(/<button class="hfab"[^>]*>[^<]*<\/button>/, "") : h; }; })();
+
+/* ---------- C. grup baru: jenis dulu, lalu nama ---------- */
+const GK = [["trip", "🚌"], ["fam", "👨‍👩‍👧"], ["frn", "🧑‍🤝‍🧑"], ["work", "💼"], ["edu", "🎓"], ["act", "🎪"], ["etc", "➕"]];
+const gkIc = k => (GK.find(x => x[0] === k) || [0, "👥"])[1];
+let GKCHANGE = false;
+function gkPick(change){
+  GKCHANGE = !!change;
+  ovPlain(`<h2>${T("gkT")}</h2><p class="small">${T("gkTip")}</p><div class="gkgrid">` +
+    GK.map(([k, ic]) => `<button class="gkb" data-act="gkset" data-k="${k}"><span aria-hidden="true">${ic}</span><b>${T("gk_" + k)}</b><small>${T("gk_" + k + "D")}</small></button>`).join("") + `</div>`);
+}
+newGroup = function(){ if (RB.grp){ parkActive(); saveRB(); } gkPick(false); };
+(function(){ const o = drawPlan; drawPlan = function(){
+  const r = o.apply(this, arguments);
+  const d = planDraft; if (!d || !d.kind) return r;
+  const h2 = document.querySelector("#ov h2");
+  if (h2) h2.innerHTML = `${gkIc(d.kind)} ${esc(T("gk_" + d.kind))} <button class="chip sm" data-act="gkchange">${T("gkChange")}</button>`;
+  const lab = document.querySelector('#ov label.flab'); if (lab && lab.nextElementSibling && lab.nextElementSibling.id === "gname") lab.textContent = T("gkName");
+  const gn = $("#gname"); if (gn){ gn.placeholder = T("gkNamePh"); if (!gn.value) setTimeout(() => { try { gn.focus(); } catch(e){} }, 50); }
+  if (d.kind !== "trip"){ document.querySelectorAll("#ov .planrow").forEach(x => x.remove()); const pa = document.querySelector('#ov [data-act="planadd"]'); if (pa) pa.remove(); }
+  return r;
+}; })();
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act;
+  if (a === "gkset"){
+    const k = el.dataset.k;
+    if (GKCHANGE && planDraft){ planDraft.kind = k; GKCHANGE = false; drawPlan(); return; }
+    openPlan(); planDraft.kind = k;
+    if (k !== "trip"){ planDraft.ls = k === "fam" ? 1 : 0; planDraft.mon = k === "fam" ? 1 : 0; }
+    drawPlan();
+  } else if (a === "gkchange"){ readPlan(); gkPick(true); }
+  else if (a === "plansave" && planDraft && planDraft.kind && !(($("#gname") || {}).value || "").trim()){ e.stopImmediatePropagation(); toast(T("gkNeed")); const g = $("#gname"); if (g) g.focus(); }
+}, true);
+
+/* ---------- D. agenda grup: tautan & berkas ---------- */
+function agKind(u){
+  u = String(u || "");
+  let m;
+  if ((m = /docs\.google\.com\/spreadsheets\/d\/([\w-]+)/.exec(u))) return {ic:"📊", dl:[["agDlX", `https://docs.google.com/spreadsheets/d/${m[1]}/export?format=xlsx`], ["agDlP", `https://docs.google.com/spreadsheets/d/${m[1]}/export?format=pdf`]]};
+  if ((m = /docs\.google\.com\/document\/d\/([\w-]+)/.exec(u))) return {ic:"📄", dl:[["agDlP", `https://docs.google.com/document/d/${m[1]}/export?format=pdf`]]};
+  if ((m = /docs\.google\.com\/presentation\/d\/([\w-]+)/.exec(u))) return {ic:"📽️", dl:[["agDlP", `https://docs.google.com/presentation/d/${m[1]}/export/pdf`]]};
+  if ((m = /drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/.exec(u))) return {ic:"📁", dl:[["agDl", `https://drive.google.com/uc?export=download&id=${m[1]}`]]};
+  if (/(1drv\.ms|onedrive\.live\.com)/.test(u)){ const b = btoa(unescape(encodeURIComponent(u))).replace(/=+$/, "").replace(/\//g, "_").replace(/\+/g, "-"); return {ic:"☁️", dl:[["agDl", `https://api.onedrive.com/v1.0/shares/u!${b}/root/content`]]}; }
+  if (/sharepoint\.com/.test(u)) return {ic:"☁️", dl:[["agDl", u + (u.includes("?") ? "&" : "?") + "download=1"]]};
+  return {ic:"🔗", dl:[]};
+}
+function agHTML(g){
+  g = g || RB.grp; if (!g) return "";
+  const L = g.ag || [], lead = isLead();
+  const row = x => {
+    if (x.u){ const k = agKind(x.u);
+      return `<div class="agrow"><span class="agic" aria-hidden="true">${k.ic}</span><span class="agtx"><b>${esc(x.t || x.u)}</b><small>${esc(x.u.replace(/^https?:\/\//, "").slice(0, 48))}</small></span><span class="agbt">` +
+        `<a class="chip" href="${esc(x.u)}" target="_blank" rel="noopener">${T("agOpen")}</a>` + k.dl.map(([l, h]) => `<a class="chip" href="${esc(h)}" target="_blank" rel="noopener">${T(l)}</a>`).join("") +
+        `<button class="chip" data-act="agcopy" data-id="${esc(x.id)}">${T("agCopy")}</button>${lead ? `<button class="chip" data-act="agdel" data-id="${esc(x.id)}" aria-label="${T("agDel")}">🗑️</button>` : ""}</span></div>`; }
+    const f = x.f || {};
+    return `<div class="agrow"><span class="agic" aria-hidden="true">${fileIc(f.name || "", f.kind)}</span><span class="agtx"><b>${esc(x.t || f.name || "")}</b><small>${esc(f.name || "")} · ${fmtSize(f.size || 0)}</small></span><span class="agbt">` +
+      `<button class="chip" data-act="agfopen" data-id="${esc(x.id)}">${T("agOpen")}</button><button class="chip" data-act="agfsave" data-id="${esc(x.id)}">${T("agDl")}</button>${lead ? `<button class="chip" data-act="agdel" data-id="${esc(x.id)}" aria-label="${T("agDel")}">🗑️</button>` : ""}</span></div>`;
+  };
+  return `<div class="agbox"><h4 class="shh">${T("agT")}</h4>` + (L.length ? L.map(row).join("") : `<p class="small">${T("agNone")}</p>`) +
+    (lead ? `<div class="agadd"><button class="b sec" data-act="aglink">${T("agAddL")}</button><label class="b sec">${T("agAddF")}<input type="file" id="agfile" hidden accept=".pdf,.xls,.xlsx,.csv,.doc,.docx,.ppt,.pptx,.txt,image/*"></label></div><p class="small">${T("agKeep")}</p>` : "") + `</div>`;
+}
+(function(){ const o = groupHTML; groupHTML = function(){
+  const h = o.apply(this, arguments);
+  const mk = `<summary>${T("gpAgenda")}</summary>`;
+  let x = RB.grp && h.includes(mk) ? h.replace(mk, mk + agHTML()) : h;
+  if (RB.grp && RB.grp.kind) x = x.replace(/(<div class="gcard">[\s\S]*?<\/h2>)/, `$1<span class="gkind">${gkIc(RB.grp.kind)} ${esc(T("gk_" + RB.grp.kind))}</span>`);
+  return x;
+}; })();
+function agPut(fn){
+  if (!isLead()){ toast(T("agLeadOnly")); return false; }
+  const L = (RB.grp.ag || []).slice(); const r = fn(L); if (r === false) return false;
+  if (L.length > 12){ toast(T("agFull")); return false; }
+  RB.grp.ag = L; bumpG(); saveRB(); if (view === "group") render(); return true;
+}
+const agFind = id => ((RB.grp || {}).ag || []).find(x => x.id === id);
+async function agGet(x){
+  const v = await IDB.get("ag:" + x.id); if (v && v.b) return v.b;
+  const f = x.f || {}; if (!f.fid) return null;
+  toast(T("fGetting"));
+  try {
+    const r = await fetch(SITE + "/berkas/" + f.fid); if (!r.ok) return null;
+    const key = await crypto.subtle.importKey("raw", ub64u(f.fk), "AES-GCM", false, ["decrypt"]);
+    const b = new Blob([await crypto.subtle.decrypt({name:"AES-GCM", iv:ub64u(f.iv)}, key, await r.arrayBuffer())], {type:f.mime || ""});
+    IDB.put("ag:" + x.id, {b, ts:Date.now()}); return b;
+  } catch(e){ return null; }
+}
+async function agFile(file){
+  if (!file) return; if (!isLead()){ toast(T("agLeadOnly")); return; }
+  if (file.size > FILE_MAX){ toast(T("fTooBig")); return; }
+  if (!navigator.onLine){ toast(T("agNet")); return; }
+  if (((RB.grp || {}).ag || []).length >= 12){ toast(T("agFull")); return; }
+  toast(T("agUp"));
+  try {
+    const raw = new Uint8Array(await file.arrayBuffer()), fk = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await crypto.subtle.importKey("raw", fk, "AES-GCM", false, ["encrypt"]);
+    const ct = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, raw));
+    const r = await fetch(SITE + "/berkas?hari=120", {method:"POST", body:ct}); if (!r.ok) throw 0;
+    const fid = (await r.json()).id; if (!fid) throw 0;
+    const id = Math.random().toString(36).slice(2, 10);
+    await IDB.put("ag:" + id, {b:file, ts:Date.now()});
+    if (agPut(L => { L.push({id, t:file.name.replace(/\.[^.]+$/, "").slice(0, 80), f:{name:String(file.name).slice(0, 120), size:file.size, mime:file.type || "", kind:/^image\//.test(file.type) ? "img" : "doc", fk:b64u(fk), iv:b64u(iv), fid}, ts:Date.now()}); })) toast(T("agUpOk"));
+  } catch(e){ toast(T("fUpFail")); }
+}
+document.addEventListener("change", e => { if (e.target.id === "agfile" && e.target.files[0]){ const f = e.target.files[0]; e.target.value = ""; agFile(f); } });
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act, id = el.dataset.id;
+  if (a === "aglink"){
+    ovPlain(`<h2>${T("agAddL")}</h2><label class="flab" for="agt">${T("agTitle")}</label><input id="agt" class="tin1" maxlength="80">` +
+      `<label class="flab" for="agu">${T("agUrl")}</label><input id="agu" class="tin1" type="url" inputmode="url" placeholder="https://docs.google.com/spreadsheets/…"><div id="agmsg" class="small" role="alert"></div><button class="b wide" data-act="aglinksave">${T("agSave")}</button>`);
+  } else if (a === "aglinksave"){
+    const u = (($("#agu") || {}).value || "").trim(), t = (($("#agt") || {}).value || "").trim();
+    if (!/^https:\/\/\S+$/i.test(u)){ const m = $("#agmsg"); if (m) m.textContent = T("agBadUrl"); return; }
+    if (agPut(L => { L.push({id:Math.random().toString(36).slice(2, 10), t:t.slice(0, 80), u:u.slice(0, 500), ts:Date.now()}); })) closeShow();
+  } else if (a === "agdel"){ if (confirm(T("agDelQ"))) agPut(L => { const i = L.findIndex(x => x.id === id); if (i < 0) return false; L.splice(i, 1); }); }
+  else if (a === "agcopy"){ const x = agFind(id); if (x && x.u) salin(x.u); }
+  else if (a === "agfopen" || a === "agfsave"){
+    const x = agFind(id); if (!x || !x.f) return; const b = await agGet(x); if (!b){ toast(T("fGone")); return; }
+    const N = window.TINTools;
+    if (N && a === "agfopen" && N.openFile){ try { N.openFile(await blobB64(b), x.f.name || "berkas", x.f.mime || ""); return; } catch(err){} }
+    if (N && a === "agfsave" && N.saveFile){ try { if (N.saveFile(await blobB64(b), x.f.name || "berkas", x.f.mime || "")){ toast("✓ " + T("fSave")); return; } } catch(err){} }
+    if (a === "agfopen" && /^image\//.test(x.f.mime || "")){ ovPlain(`<img class="cimgbig" src="${URL.createObjectURL(b)}" alt="">`); return; }
+    const l = document.createElement("a"); l.href = URL.createObjectURL(b); l.download = x.f.name || "berkas"; document.body.appendChild(l); l.click(); l.remove();
+  }
+});
+
+/* ---------- E. Cari Layanan: isian tersimpan otomatis, negara usaha, tambahan saya ---------- */
+const SVF = ["svn", "svc", "svcx", "svm", "svd", "svk", "svcc"];
+function svGuessCc(la, lo){
+  const near = (a, b) => { let best = null, bd = 1e9; Object.keys(SVCITY).forEach(c => SVCITY[c].forEach(x => { const d = svKm(a, b, x[1], x[2]); if (d < bd){ bd = d; best = c; } })); return bd <= 400 ? best : null; };
+  if (la != null && lo != null){ const c = near(la, lo); if (c) return c; }
+  if (lastPos){ const c = near(lastPos.latitude, lastPos.longitude); if (c) return c; }
+  try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone; const c = Object.keys(CTRY).find(k => CTRY[k].tz && CTRY[k].tz.test(tz)); if (c && c !== "XX") return c; } catch(e){}
+  return locC || "ID";
+}
+function svCcSel(v){
+  const ks = [...new Set(Object.keys(CTRY).filter(k => k !== "XX"))];
+  return `<label class="flab" for="svcc">${T("svCcL")}</label><select id="svcc" class="tin1">` +
+    ks.map(k => `<option value="${k}"${k === v ? " selected" : ""}>${CTRY[k].flag} ${esc(String(CTRY[k][lang === "en" ? "en" : "id"] || k).replace(/ \((daerah|WNI)\)$/, ""))}</option>`).join("") + `</select>`;
+}
+(function(){ const o = svFormHTML; svFormHTML = function(x){
+  const h = o.apply(this, arguments); x = x || {};
+  return x.id ? h : h.replace(`<label class="flab" for="svd">`, svCcSel(x.cc || svGuessCc(x.la, x.lo)) + `<label class="flab" for="svd">`);
+}; })();
+(function(){ const o = svRead; svRead = function(){ const r = o.apply(this, arguments); const c = $("#svcc"); if (c && c.value) r.cc = c.value; return r; }; })();
+function svDraftSave(){ if (!$("#svn")) return; const d = {}; SVF.forEach(k => { const el = $("#" + k); if (el) d[k] = el.value; }); try { localStorage.setItem("bt_svdraft", JSON.stringify(d)); } catch(e){} }
+function svDraftGet(){ try { const d = JSON.parse(localStorage.getItem("bt_svdraft") || "null"); return d && (d.svn || d.svd || d.svm || d.svk) ? d : null; } catch(e){ return null; } }
+function svDraftClear(){ try { localStorage.removeItem("bt_svdraft"); } catch(e){} }
+document.addEventListener("input", e => { if (SVF.includes(e.target.id) && $("#svn") && !document.querySelector('#ov [data-act="svsave"][data-edit]')) svDraftSave(); });
+document.addEventListener("change", e => { if (SVF.includes(e.target.id) && $("#svn")) svDraftSave(); });
+document.addEventListener("click", e => {
+  const el = e.target.closest('[data-act="svadd"]'); if (!el) return;
+  setTimeout(() => {
+    const d = svDraftGet(); if (!d || !$("#svn")) return;
+    SVF.forEach(k => { const x = $("#" + k); if (x && d[k] != null && d[k] !== "") x.value = d[k]; });
+    const m = $("#svmsg"); if (m) m.innerHTML = `✓ ${T("svDraftBack")} <button class="lnk" data-act="svdraftclr">${T("svDraftClr")}</button>`;
+  }, 0);
+});
+/* catat usaha yang berhasil ditambahkan (dari jawaban server) */
+(function(){ const o = dirPost; dirPost = async function(path, body){
+  const r = await o.apply(this, arguments);
+  try { if (path === "lay/tambah" && r && r.ok && r.j && r.j.id){ svDraftClear(); RB.svMine = (RB.svMine || []).filter(x => x.id !== r.j.id).concat({id:r.j.id, n:String(body.n || "").slice(0, 80), cat:body.cat, cc:body.cc || "", ts:Date.now()}).slice(-60); saveRB(); } } catch(e){}
+  return r;
+}; })();
+async function svMine(){
+  ovPlain(`<h2>${T("svMineT")}</h2><p class="small">${T("dkLoad")}</p>`);
+  let L = []; try { const r = await dirPost("lay/saya", svAuth()); L = (r.ok && r.j && r.j.r) || []; } catch(e){}
+  const seen = new Set(L.map(x => x.id));
+  (RB.svMine || []).forEach(x => { if (!seen.has(x.id)) L.push(x); });
+  if ($("#ov").hidden) return;
+  ovPlain(`<h2>${T("svMineT")}</h2>` + (L.length ? L.sort((a, b) => (b.ts || 0) - (a.ts || 0)).map(x => `<button class="svrow" data-act="svopen" data-id="${esc(x.id)}"><span class="svic">${SVIC[x.cat] || "➕"}</span><span class="hrt"><b>${esc(x.n)}</b><small>${x.cc && CTRY[x.cc] ? CTRY[x.cc].flag + " " : ""}${esc(typeof svCatName === "function" ? svCatName(x) : x.cat || "")}</small></span><span class="setgo">›</span></button>`).join("") : `<p class="small">${T("svMineNone")}</p>`) +
+    `<button class="b sec wide" data-act="close">${T("okGot")}</button>`);
+}
+(function(){ const o = svHTML; svHTML = function(){
+  const h = o.apply(this, arguments);
+  return h.replace(`<button class="b wide" data-act="svadd">`, `<div class="svtop"><button class="b sec" data-act="svmine">${T("svMineB")}</button><button class="b" data-act="svadd">`).replace(/(data-act="svadd">[^<]*<\/button>)/, "$1</div>") + `<p class="small svhint">${T("svMineTip")}</p>`;
+}; })();
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  if (el.dataset.act === "svmine") svMine();
+  else if (el.dataset.act === "svdraftclr"){ svDraftClear(); SVF.forEach(k => { const x = $("#" + k); if (x && x.tagName !== "SELECT") x.value = ""; }); const m = $("#svmsg"); if (m) m.textContent = ""; }
+});
+
+/* ---------- F. status "Saya aman / terpisah" di obrolan pribadi → hanya ke orang itu (laporan 04:16) ---------- */
+Object.assign(UI.id, {stDmSent:"Terkirim ke {p} saja"});
+Object.assign(UI.en, {stDmSent:"Sent to {p} only"});
+document.addEventListener("click", e => {
+  const el = e.target.closest('[data-act="mst"]'); if (!el || !(view === "chat" && DMTO)) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  sheetOpen = false; const s = $("#csheet"); if (s) s.hidden = true;
+  dmSend(DMTO, "msg", T(el.dataset.v === "lost" ? "stLostMe" : "stSafeMe"));
+  toast(T("stDmSent").replace("{p}", nameOfP(DMTO)));
+}, true);
+(function(){ const o = chatSheetHTML; chatSheetHTML = function(){ const h = o.apply(this, arguments); return DMTO ? h.replace(/<button class="sit [^"]*" data-act="malert"[^>]*>[\s\S]*?<\/button>/, "") : h; }; })();
+
+/* ---------- G. Sekitar: lokasi lebih mudah didapat + status "terlihat" + sinyal lebih sering (laporan 04:18) ---------- */
+Object.assign(UI.id, {nbMeNo:"Anda tidak terlihat oleh orang lain.", nbMeOk:"✓ Anda terlihat di Sekitar — sinyal terakhir {t} lalu", nbMeCt:"✓ Terlihat oleh kontak saja — sinyal terakhir {t} lalu",
+  nbMePos:"⚠️ Belum terlihat: lokasi HP belum didapat. Nyalakan Lokasi/GPS lalu ketuk 🔄.", nbMeNet:"⚠️ Tanpa internet: hanya terlihat lewat Bluetooth/Wi-Fi jarak dekat.", nbMeWait:"Mengirim sinyal…",
+  nbHow:"Agar saling menemukan: di HP lain pilih <b>Tampilkan saya: Semua</b>, nyalakan Lokasi, dan biarkan aplikasi terbuka sebentar. Di HP ini juga nyalakan Lokasi."});
+Object.assign(UI.en, {nbMeNo:"You are not visible to others.", nbMeOk:"✓ You are visible Nearby — last signal {t} ago", nbMeCt:"✓ Visible to contacts only — last signal {t} ago",
+  nbMePos:"⚠️ Not visible yet: no phone location. Turn on Location/GPS and tap 🔄.", nbMeNet:"⚠️ No internet: visible only via Bluetooth/Wi-Fi close by.", nbMeWait:"Sending signal…",
+  nbHow:"To find each other: on the other phone choose <b>Show me: Everyone</b>, turn on Location and keep the app open for a moment. Turn on Location on this phone too."});
+let NBLAST = 0, NBERR = "";
+(function(){ const o = nbBeacon; nbBeacon = async function(){
+  if (RB.nbVis !== "all" && RB.nbVis !== "ct") return o.apply(this, arguments);
+  NBERR = ""; const r = await o.apply(this, arguments);
+  if (!lastPos) NBERR = "pos"; else if (!navigator.onLine) NBERR = "net"; else NBLAST = Date.now();
+  if (view === "hub" && HUBTAB === "nb"){ const s = $("#nbme"); if (s) s.outerHTML = nbMeHTML(); }
+  return r;
+}; })();
+function nbMeHTML(){
+  const v = RB.nbVis || "no";
+  const t = v === "no" ? T("nbMeNo") : NBERR === "pos" ? T("nbMePos") : NBERR === "net" ? T("nbMeNet") : NBLAST ? T(v === "ct" ? "nbMeCt" : "nbMeOk").replace("{t}", agoShort(NBLAST)) : T("nbMeWait");
+  return `<p class="small nbme${NBERR ? " warn" : ""}" id="nbme" role="status">${t}</p>`;
+}
+/* tampilan Sekitar sederhana ala aplikasi "Pengguna di Sekitar": tanpa lokasi → minta izin; ada lokasi → daftar "Dalam X km" */
+Object.assign(UI.id, {nbNoPos:"Untuk menemukan pengguna TalkItNow di sekitar, izinkan TalkItNow mengakses lokasi Anda.", nbPosBtn:"📍 Izinkan lokasi", nbPosFail:"Lokasi belum didapat. Nyalakan Lokasi/GPS di HP, lalu coba lagi.",
+  nbVisQ:"Tampilkan saya ke orang di sekitar", nbOptT:"⚙️ Pengaturan Sekitar", nbIn:"Dalam {d}", nbEmpty:"Belum ada pengguna TalkItNow di sekitar.", nbEmptyTip:"Orang lain akan tampil di sini bila mereka menyalakan \"Tampilkan saya ke orang di sekitar\".",
+  nbViaBt:"Bluetooth", nbPcRow:"💬 Obrolan umum sekitar"});
+Object.assign(UI.en, {nbNoPos:"To find TalkItNow users nearby, allow TalkItNow to access your location.", nbPosBtn:"📍 Allow location", nbPosFail:"No location yet. Turn on Location/GPS, then try again.",
+  nbVisQ:"Show me to people nearby", nbOptT:"⚙️ Nearby settings", nbIn:"Within {d}", nbEmpty:"No TalkItNow users nearby yet.", nbEmptyTip:"People appear here when they turn on \"Show me to people nearby\".",
+  nbViaBt:"Bluetooth", nbPcRow:"💬 Nearby public chat"});
+const nbKm = m => m < 1000 ? "< 1 km" : Math.ceil(m / 1000) + " km";
+nbListHTML = function(){
+  const R = RB.nbR || 10000;
+  const S = Object.keys(NBSOS).map(p => ({p, x:NBSOS[p], r:relTo(NBSOS[p].la, NBSOS[p].lo)}));
+  const L = Object.keys(NB).map(p => ({p, x:NB[p], r:relTo(NB[p].la, NB[p].lo)})).filter(y => !NBSOS[y.p] && (y.r.m <= R || !lastPos)).sort((a, b) => a.r.m - b.r.m);
+  const row = (y, sos) => `<button class="nbrow${sos ? " sosrow" : ""}" data-act="${sos ? "sosopen2" : "nbchat"}" data-p="${esc(y.p)}">${avTile(y.x.n || nameOfP(y.p), avOfP(y.p))}<span class="hrt"><b>${sos ? "🆘 " : ""}${esc(y.x.n || nameOfP(y.p))}${RB.ct[y.p] ? " 👤" : ""}</b><small>${y.r.m < 1000 ? "< 1 km" : T("nbIn").replace("{d}", nbKm(y.r.m))}${y.x.via === "near" ? " · " + T("nbViaBt") : ""} · ${agoShort(y.x.ts)}</small></span><span class="nbgo" aria-hidden="true">💬</span></button>`;
+  return S.map(y => row(y, true)).join("") + (L.length ? L.map(y => row(y)).join("") : (S.length ? "" : `<div class="nbempty"><div class="nbpin" aria-hidden="true">👥</div><p>${T("nbEmpty")}</p><p class="small">${T("nbEmptyTip")}</p></div>`));
+};
+nbTabHTML = function(){
+  const pc = `<details class="gsec nbpc"${RB.pubChat ? " open" : ""}><summary>${T("nbPcRow")}</summary>${pcHTML()}</details>`;
+  if (!lastPos) return `<div class="nbempty"><div class="nbpin" aria-hidden="true">📍</div><p>${T("nbNoPos")}</p><button class="b" data-act="nbpos">${T("nbPosBtn")}</button></div>` + pc;
+  const v = RB.nbVis || "no";
+  return `<div class="nbtop"><label class="nbsw"><input type="checkbox" id="nbvisq" ${v !== "no" ? "checked" : ""}> <span>${T("nbVisQ")}</span></label><button class="hic nbopt" data-act="nbopt" aria-label="${T("nbOptT")}">⋮</button></div>` +
+    (v !== "no" && NBERR ? nbMeHTML() : "") +
+    `<div id="nblist" class="nblist">${nbListHTML()}</div>` + pc;
+};
+function nbOpt(){
+  const v = RB.nbVis || "no", R = RB.nbR || 10000, c = (on, act, val, lab) => `<button class="chip${on ? " on" : ""}" data-act="${act}" data-v="${val}" aria-pressed="${on}">${lab}</button>`;
+  ovPlain(`<h2>${T("nbOptT")}</h2><label class="flab">${T("nbVis")}</label><div class="chips">${c(v === "no", "nbvis", "no", T("nbNo"))}${c(v === "ct", "nbvis", "ct", T("nbCt"))}${c(v === "all", "nbvis", "all", T("nbAll"))}</div>` +
+    `<label class="flab">${T("nbR")}</label><div class="chips">${[2000, 10000, 25000].map(r => c(R === r, "nbr", r, fmtD(r))).join("")}</div>` + nbMeHTML() +
+    `<button class="b wide" data-act="close">${T("okGot")}</button>`);
+}
+document.addEventListener("change", e => { if (e.target.id === "nbvisq"){ RB.nbVis = e.target.checked ? "all" : "no"; saveRB(); try { meshRestart(); } catch(x){} nbScan(true); render(); } });
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act;
+  if (a === "nbpos"){ const p = await ambilPos(); if (!p){ toast(T("nbPosFail")); return; } nbScan(true); render(); }
+  else if (a === "nbopt") nbOpt();
+  else if ((a === "nbvis" || a === "nbr") && !$("#ov").hidden) setTimeout(() => { if (!$("#ov").hidden) nbOpt(); }, 0);
+});
+/* saat tab Sekitar terbuka: sinyal & pemindaian tiap 20 detik (bukan 60) */
+setInterval(() => { if (view === "hub" && HUBTAB === "nb" && !document.hidden){ NBSCAN = Date.now(); if (RB.nbVis === "all" || RB.nbVis === "ct") nbBeacon(); else cellSub(); } }, 20000);
+
+/* ======================================================================
+   v56 — 🔄 Mode berhadapan dua arah (laporan 04:47)
+   - sisi lawan bicara (atas, terbalik): 🎤 + papan ketik di layar yang MENGHADAP DIA,
+     bisa ganti huruf Latin (ABC) ⇄ huruf bahasanya (あ / 한 / Я / ع); bisa juga keyboard HP
+   - sisi saya (bawah): arti + cara baca (huruf Latin) + 🔊 dalam kedua bahasa
+   ====================================================================== */
+Object.assign(UI.id, {ffKb:"⌨️ Ketik", ffKbH:"Papan ketik untuk lawan bicara", ffSend:"Kirim", ffSys:"⌨️ HP", ffRead:"Cara baca", ffSayMe:"🔊 {l}", ffTheirT:"Dia:", ffMineT:"Saya:", ffWait:"…"});
+Object.assign(UI.en, {ffKb:"⌨️ Type", ffKbH:"Keyboard for the other person", ffSend:"Send", ffSys:"⌨️ Phone", ffRead:"Reading", ffSayMe:"🔊 {l}", ffTheirT:"They:", ffMineT:"Me:", ffWait:"…"});
+/* teks tombol untuk lawan bicara, dalam bahasanya */
+const FFK = {ja:{type:"入力", send:"送信", abc:"ABC", nat:"かな", sys:"キーボード"}, ko:{type:"입력", send:"보내기", abc:"ABC", nat:"한글", sys:"키보드"}, zh:{type:"输入", send:"发送", abc:"ABC", nat:"ABC", sys:"键盘"},
+  ru:{type:"Ввод", send:"Отпр.", abc:"ABC", nat:"АБВ", sys:"Клавиатура"}, ar:{type:"اكتب", send:"إرسال", abc:"ABC", nat:"عربي", sys:"لوحة المفاتيح"}, th:{type:"พิมพ์", send:"ส่ง", abc:"ABC", nat:"ABC", sys:"แป้นพิมพ์"},
+  en:{type:"Type", send:"Send", abc:"ABC", nat:"ABC", sys:"Keyboard"}, es:{type:"Escribir", send:"Enviar", abc:"ABC", nat:"ABC", sys:"Teclado"}, fr:{type:"Écrire", send:"Envoyer", abc:"ABC", nat:"ABC", sys:"Clavier"}, de:{type:"Tippen", send:"Senden", abc:"ABC", nat:"ABC", sys:"Tastatur"}, ms:{type:"Taip", send:"Hantar", abc:"ABC", nat:"ABC", sys:"Papan kekunci"}};
+const ffk = k => (FFK[tl] || FFK.en)[k];
+const FFLAY = {
+  abc:["qwertyuiop", "asdfghjkl", "zxcvbnm", "?!.,'"],
+  ja:["あかさたなはまやらわ", "いきしちにひみ り を", "うくすつぬふむゆるん", "えけせてねへめ れー", "おこそとのほもよろ、", "゛゜っゃゅょぁぃ。？"],
+  ko:["ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ", "ㅁㄴㅇㄹㅎㅗㅓㅏㅣ", "ㅋㅌㅊㅍㅠㅜㅡ", "ㅃㅉㄸㄲㅆㅒㅖ?."],
+  ru:["йцукенгшщзх", "фывапролджэ", "ячсмитьбю", "ъё?!.,"],
+  ar:["ضصثقفغعهخحج", "شسيبلاتنمكط", "ئءؤرىةوزظد", "؟!.،"]
+};
+const ffHasNat = () => !!FFLAY[tl];
+/* ---- penggabung hangul dari jamo ---- */
+const HG = {L:"ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", V:"ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ", T:" ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ",
+  VV:{"ㅗㅏ":"ㅘ", "ㅗㅐ":"ㅙ", "ㅗㅣ":"ㅚ", "ㅜㅓ":"ㅝ", "ㅜㅔ":"ㅞ", "ㅜㅣ":"ㅟ", "ㅡㅣ":"ㅢ"}, TT:{"ㄱㅅ":"ㄳ", "ㄴㅈ":"ㄵ", "ㄴㅎ":"ㄶ", "ㄹㄱ":"ㄺ", "ㄹㅁ":"ㄻ", "ㄹㅂ":"ㄼ", "ㄹㅅ":"ㄽ", "ㄹㅌ":"ㄾ", "ㄹㅍ":"ㄿ", "ㄹㅎ":"ㅀ", "ㅂㅅ":"ㅄ"}};
+function hgCompose(jamo){
+  const out = []; let l = -1, v = "", t = "";
+  const flush = () => { if (l >= 0 && v){ out.push(String.fromCharCode(0xAC00 + (l * 21 + HG.V.indexOf(v)) * 28 + Math.max(0, HG.T.indexOf(t)))); } else { if (l >= 0) out.push(HG.L[l]); if (v) out.push(v); } l = -1; v = ""; t = ""; };
+  for (const c of jamo){
+    const isV = HG.V.includes(c), isL = HG.L.includes(c);
+    if (!isV && !isL){ flush(); out.push(c); continue; }
+    if (isL){
+      if (l < 0 && !v){ l = HG.L.indexOf(c); continue; }
+      if (l >= 0 && v && !t && HG.T.includes(c)){ t = c; continue; }
+      if (l >= 0 && v && t && HG.TT[t + c]){ t = HG.TT[t + c]; continue; }
+      flush(); l = HG.L.indexOf(c); continue;
+    }
+    /* vokal */
+    if (l >= 0 && !v){ v = c; continue; }
+    if (v && !t && HG.VV[v + c]){ v = HG.VV[v + c]; continue; }
+    if (t){ /* konsonan akhir pindah ke suku kata berikut */
+      const split = Object.entries(HG.TT).find(([k, x]) => x === t);
+      let carry; if (split){ t = split[0][0]; carry = split[0][1]; } else { carry = t; t = ""; }
+      flush(); l = HG.L.indexOf(carry); v = c; continue;
+    }
+    flush(); out.push(c);
+  }
+  flush(); return out.join("");
+}
+/* ---- romaji → hiragana (untuk lawan bicara Jepang yang mengetik huruf Latin) ---- */
+const RJ = {kya:"きゃ",kyu:"きゅ",kyo:"きょ",sha:"しゃ",shu:"しゅ",sho:"しょ",shi:"し",cha:"ちゃ",chu:"ちゅ",cho:"ちょ",chi:"ち",tsu:"つ",nya:"にゃ",nyu:"にゅ",nyo:"にょ",hya:"ひゃ",hyu:"ひゅ",hyo:"ひょ",mya:"みゃ",myu:"みゅ",myo:"みょ",rya:"りゃ",ryu:"りゅ",ryo:"りょ",gya:"ぎゃ",gyu:"ぎゅ",gyo:"ぎょ",ja:"じゃ",ju:"じゅ",jo:"じょ",ji:"じ",bya:"びゃ",byu:"びゅ",byo:"びょ",pya:"ぴゃ",pyu:"ぴゅ",pyo:"ぴょ",fu:"ふ",
+  ka:"か",ki:"き",ku:"く",ke:"け",ko:"こ",sa:"さ",si:"し",su:"す",se:"せ",so:"そ",ta:"た",ti:"ち",tu:"つ",te:"て",to:"と",na:"な",ni:"に",nu:"ぬ",ne:"ね",no:"の",ha:"は",hi:"ひ",hu:"ふ",he:"へ",ho:"ほ",ma:"ま",mi:"み",mu:"む",me:"め",mo:"も",ya:"や",yu:"ゆ",yo:"よ",ra:"ら",ri:"り",ru:"る",re:"れ",ro:"ろ",wa:"わ",wo:"を",
+  ga:"が",gi:"ぎ",gu:"ぐ",ge:"げ",go:"ご",za:"ざ",zi:"じ",zu:"ず",ze:"ぜ",zo:"ぞ",da:"だ",di:"ぢ",du:"づ",de:"で",do:"ど",ba:"ば",bi:"び",bu:"ぶ",be:"べ",bo:"ぼ",pa:"ぱ",pi:"ぴ",pu:"ぷ",pe:"ぺ",po:"ぽ",a:"あ",i:"い",u:"う",e:"え",o:"お",nn:"ん","-":"ー"};
+function romajiKana(s){
+  let out = "", i = 0; s = String(s).toLowerCase();
+  while (i < s.length){
+    const c = s[i];
+    if (c === s[i + 1] && /[bcdfghjkmprstvwz]/.test(c)){ out += "っ"; i++; continue; }
+    let hit = ""; for (const n of [3, 2, 1]){ const p = s.substr(i, n); if (RJ[p]){ hit = p; break; } }
+    if (hit){ out += RJ[hit]; i += hit.length; continue; }
+    if (c === "n" && !/[aiueoy]/.test(s[i + 1] || "")){ out += "ん"; i++; continue; }
+    out += c; i++;
+  }
+  return out;
+}
+const DAKU = {か:"が",き:"ぎ",く:"ぐ",け:"げ",こ:"ご",さ:"ざ",し:"じ",す:"ず",せ:"ぜ",そ:"ぞ",た:"だ",ち:"ぢ",つ:"づ",て:"で",と:"ど",は:"ば",ひ:"び",ふ:"ぶ",へ:"べ",ほ:"ぼ",う:"ゔ"}, HANDA = {は:"ぱ",ひ:"ぴ",ふ:"ぷ",へ:"ぺ",ほ:"ぽ"};
+
+/* ---- papan ketik lawan bicara ---- */
+let FFT = {buf:[], mode:"nat", kb:false};
+function ffText(){ return tl === "ko" && FFT.mode === "nat" ? hgCompose(FFT.buf) : FFT.buf.join(""); }
+function ffKbHTML(){
+  const mode = FFT.mode === "nat" && ffHasNat() ? tl : "abc", L = FFLAY[mode];
+  const rows = L.map(r => `<div class="ffkr">${[...r].map(k => k === " " ? `<span class="ffkb sp"></span>` : `<button class="ffkb" data-act="ffk" data-k="${esc(k)}">${esc(k)}</button>`).join("")}</div>`).join("");
+  return `<div class="ffkbd" lang="${mode === "abc" ? "en" : tl}">${rows}<div class="ffkr">` +
+    (ffHasNat() ? `<button class="ffkb fn" data-act="ffkmode">${mode === "abc" ? ffk("nat") : ffk("abc")}</button>` : "") +
+    `<button class="ffkb fn" data-act="ffksys">${ffk("sys")}</button><button class="ffkb spc" data-act="ffk" data-k=" ">␣</button><button class="ffkb fn" data-act="ffkdel" aria-label="⌫">⌫</button><button class="ffkb go" data-act="ffksend">${ffk("send")}</button></div></div>`;
+}
+function ffTopBar(){
+  return `<div class="ffbar ffbar2"><div class="ffshow" id="ffshow" lang="${tl}">${esc(ffText()) || `<span class="ffph">${esc(ffk("type"))}…</span>`}</div>` +
+    `<button class="ffmic sm" data-act="ffkbtog" aria-label="${T("ffKbH")}" aria-pressed="${FFT.kb}">⌨️</button><button class="ffmic" data-act="ffthem" aria-label="🎤">🎤</button></div>` + (FFT.kb ? ffKbHTML() : "") +
+    `<input id="ffsys" class="ffsys" lang="${tl}" autocomplete="off" aria-hidden="true" tabindex="-1">`;
+}
+function ffTopDraw(){ const b = document.querySelector("#ff .fftop .ffbarwrap"); if (b) b.innerHTML = ffTopBar(); const f = $("#ff"); if (f) f.classList.toggle("kbon", FFT.kb); }
+function ffShowUpd(){ const s = $("#ffshow"); if (s) s.innerHTML = esc(ffText()) || `<span class="ffph">${esc(ffk("type"))}…</span>`; }
+
+ffOpen = function(){
+  FF = {top:"", bot:""}; FFT = {buf:[], mode:"nat", kb:false};
+  document.body.insertAdjacentHTML("beforeend", `<div id="ff" role="dialog" aria-label="${T("ffT")}"><div class="ffhalf fftop" lang="${tl}"><div class="fftx" id="fftop">${esc(FF_HELLO[tl] || FF_HELLO.en)}</div><div class="ffbarwrap">${ffTopBar()}</div></div>` +
+    `<div class="ffmid"><button class="lnk" data-act="ffx">${T("ffClose")}</button><small>${T("ffTip")}</small></div>` +
+    `<div class="ffhalf ffbot"><div class="fftx" id="ffbot">${T("ffHello")}</div><form class="ffbar" data-ffform="1"><input id="ffin" class="tin1" placeholder="${T("ffType")}" autocomplete="off"><button class="ffmic" type="button" data-act="ffme" aria-label="${T("ffMe")}">🎤</button></form></div></div>`);
+};
+const ffLn = l => { const L = typeof LANGS !== "undefined" && LANGS[String(l).split("-")[0]]; return L ? L.flag + " " + (lang === "en" ? L.en : L.id) : l; };
+function ffSpk(text, lang, lab){ return text ? `<button class="chip ffspk" data-act="ffsay" data-l="${esc(lang)}" data-t="${esc(text)}">🔊 ${esc(lab)}</button>` : ""; }
+async function ffReadHTML(text, lang){ let r = ""; try { r = await latinOf(text, lang); } catch(e){} return r && r.toLowerCase() !== String(text).toLowerCase() ? `<i class="ffro">${T("ffRead")}: ${esc(r)}</i>` : ""; }
+/* pesan saya → dia */
+ffMine = async function(text){
+  if (!text) return;
+  $("#ffbot").innerHTML = `<b>${esc(text)}</b><small>${T("ffWait")}</small>`;
+  const tr = await trP(text, trSrc(), tl);
+  $("#fftop").innerHTML = tr ? `<span>${esc(tr)}</span>` + ffSpk(tr, tl, "🔁") : `${esc(text)}<br><small>${T("ffNoTr")}</small>`;
+  const ro = tr ? await ffReadHTML(tr, tl) : "";
+  $("#ffbot").innerHTML = `<small class="ffwho">${T("ffMineT")}</small><b>${esc(text)}</b>` + (tr ? `<span class="fffor" lang="${tl}">${esc(tr)}</span>${ro}<div class="ffspks">${ffSpk(tr, tl, ffLn(tl))}${ffSpk(text, trSrc(), ffLn(trSrc()))}</div>` : `<small>${T("ffNoTr")}</small>`);
+  if (tr) try { say(tr, null, tl); } catch(e){}
+};
+/* pesan dia → saya */
+async function ffTheirs(text){
+  text = String(text || "").trim(); if (!text) return;
+  $("#fftop").innerHTML = `<span>${esc(text)}</span>`;
+  $("#ffbot").innerHTML = `<small class="ffwho">${T("ffTheirT")}</small><span class="fffor" lang="${tl}">${esc(text)}</span><small>${T("ffWait")}</small>`;
+  const [tr, ro] = await Promise.all([trP(text, tl, trSrc()), ffReadHTML(text, tl)]);
+  $("#ffbot").innerHTML = `<small class="ffwho">${T("ffTheirT")}</small>` + (tr ? `<b>${esc(tr)}</b>` : "") + `<span class="fffor" lang="${tl}">${esc(text)}</span>${ro}` +
+    (tr ? "" : `<small>${T("ffNoTr")}</small>`) + `<div class="ffspks">${ffSpk(text, tl, ffLn(tl))}${tr ? ffSpk(tr, trSrc(), ffLn(trSrc())) : ""}</div>`;
+}
+ffListen = async function(who){
+  const b = document.querySelector(who === "me" ? '[data-act="ffme"]' : '[data-act="ffthem"]'); if (b) b.classList.add("on");
+  const r = await listen(who === "me" ? trSrc() : tl); if (b) b.classList.remove("on");
+  if (!r || r.err || !r.text){ toast(r && r.err === "perm" ? T("lsPerm") : r && r.err === "none" ? T("lsNoSR") : T("lsNone")); return; }
+  if (who === "me") return ffMine(r.text);
+  return ffTheirs(r.text);
+};
+function ffTheirSend(){
+  let t = ffText().trim(); if (!t) return;
+  if (tl === "ja" && /^[a-z\s'.,!?-]+$/i.test(t)) t = romajiKana(t);   // romaji → kana agar terjemahan tepat
+  FFT.buf = []; ffShowUpd(); ffTheirs(t);
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest("#ff [data-act]"); if (!el) return;
+  const a = el.dataset.act;
+  if (a === "ffk"){
+    const k = el.dataset.k, B = FFT.buf;
+    if (k === "゛" || k === "゜"){ const p = B[B.length - 1], m = (k === "゛" ? DAKU : HANDA)[p]; if (m) B[B.length - 1] = m; }
+    else if ("っゃゅょぁぃ".includes(k) || k.length === 1) B.push(k);
+    ffShowUpd();
+  } else if (a === "ffkdel"){ FFT.buf.pop(); ffShowUpd(); }
+  else if (a === "ffkmode"){ FFT.mode = FFT.mode === "nat" ? "abc" : "nat"; ffTopDraw(); }
+  else if (a === "ffkbtog"){ FFT.kb = !FFT.kb; ffTopDraw(); }
+  else if (a === "ffksend") ffTheirSend();
+  else if (a === "ffksys"){ const s = $("#ffsys"); if (s){ s.value = ffText(); s.focus(); } }
+  else if (a === "ffsay"){ try { say(el.dataset.t, null, el.dataset.l); } catch(err){} }
+});
+document.addEventListener("input", e => { if (e.target.id === "ffsys"){ FFT.buf = [...e.target.value]; ffShowUpd(); } });
+document.addEventListener("keydown", e => { if (e.target.id === "ffsys" && e.key === "Enter"){ e.preventDefault(); e.target.blur(); ffTheirSend(); } });
 
 
 applyLang();

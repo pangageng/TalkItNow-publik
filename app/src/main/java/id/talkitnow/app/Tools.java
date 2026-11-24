@@ -141,6 +141,19 @@ public class Tools {
         keepAlive(on);
     }
 
+    /** Jawaban suara yang dikirim layanan saat aplikasi tertutup (Mode Pendamping): diserahkan sekali ke halaman agar tampil di obrolan. */
+    @JavascriptInterface public String takeMine() {
+        synchronized (Siaga.class) {
+            android.content.SharedPreferences p = Siaga.sp(act);
+            String v = p.getString("mine", "[]");
+            p.edit().remove("mine").apply();
+            return v;
+        }
+    }
+
+    /** Uji Mode Pendamping di HP ini: bacakan contoh, tanya "ingin menjawab?", rekam — tidak mengirim apa pun. */
+    @JavascriptInterface public boolean pendTest(String text) { return Siaga.test(text); }
+
     /** Apakah layanan siaga sedang tersambung ke perantara internet. */
     @JavascriptInterface public boolean standbyNet() { return Siaga.netAlive; }
 

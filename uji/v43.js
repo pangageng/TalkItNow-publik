@@ -57,7 +57,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   async function give(L, Ms){ const q = await L.evaluate(() => packQR(groupRec())); for (const M of Ms) { for (const x of q) await M.evaluate(s => gotQR(s), x); await M.evaluate(() => { closeShow(); netStart(); }); } }
 
   /* ========== 1. grup tingkat 1 "Biro" ========== */
-  await A.evaluate(() => { newGroup(); $("#gname").value = "Biro Wisata"; document.querySelector("[data-act=plansave]").click(); });
+  await A.evaluate(() => { newGroup(); document.querySelector('#ov .gkb[data-k="trip"]').click(); $("#gname").value = "Biro Wisata"; document.querySelector("[data-act=plansave]").click(); });
   for (const M of [B, C, D, E]) await join(A, M);
   await A.evaluate(() => { closeShow(); netStart(); });
   await give(A, [B, C, D, E]); await sl(1500);

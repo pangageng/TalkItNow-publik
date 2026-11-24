@@ -131,6 +131,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await A.evaluate(() => { RB.mesh = true; saveRB(); view = "hub"; HUBTAB = "nb"; render(); });
   await B.evaluate(() => { RB.mesh = true; saveRB(); view = "hub"; HUBTAB = "nb"; render(); });
   ok("3_bawaanMati", await A.evaluate(() => !RB.pubChat && !$("#pcin")));
+  for (const P of [A, B]) await P.evaluate(() => { const d = document.querySelector(".nbpc"); if (d) d.open = true; });
   await A.click("#pcon"); await B.click("#pcon"); await sl(300);
   await A.type("#pcin", "Ada yang tahu tempat berteduh?"); await A.evaluate(() => document.querySelector('[data-pcform]').requestSubmit()); await sl(700);
   ok("3_pesanSampai_sekitar", await B.evaluate(() => PC.some(x => /berteduh/.test(x.tx)) && /berteduh/.test(($("#pclist") || {}).textContent || "")));

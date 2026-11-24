@@ -197,6 +197,7 @@ public class Siaga extends Service {
         if (ts <= last || System.currentTimeMillis() - ts > 3 * 86400000L) return;
         sp(this).edit().putLong("lastpm", ts).apply();
         post(env.optString("n", "TalkItNow"), c.optString("dmT", "🔒"), false, "TalkItNow");
+        if (pendTrust(c, env.optString("f"))) { pendDm(c, env.optString("f"), env.optString("n", "TalkItNow"), env.optString("pk"), env.optString("iv"), env.optString("c"), null); return; }
         speakDm(c, env.optString("n", "TalkItNow"), env.optString("pk"), env.optString("iv"), env.optString("c"));
     }
 
@@ -320,20 +321,34 @@ public class Siaga extends Service {
             }
             default: return;
         }
+        boolean owBoss = o.optInt("ow") == 1 && isBoss(c, e.optString("gid"), f);
+        if (pendOn(c) && (pendTrust(c, f) || owBoss) && !t.equals("st")) {
+            post(name, txt, alert, e.optString("grp", "TalkItNow"));
+            if (t.equals("dm")) { JSONObject d = o.optJSONObject("d"); if (pendTrust(c, f)) pendDm(c, f, name, d.optString("pk"), d.optString("iv"), d.optString("c"), e); else speakDm(c, name, d.optString("pk"), d.optString("iv"), d.optString("c")); }
+            else {
+                Item it = new Item(); it.lg = o.optString("lg"); it.ask = o.optInt("ow") != 1 && !t.equals("alert");
+                if (t.equals("voice")) { it.say = pl("voice", "{p}").replace("{p}", name); it.voice = o.optString("d"); }
+                else it.say = name + ". " + txt;
+                it.kind = "g"; it.room = e.optString("room"); it.gid = e.optString("gid"); it.k = e.optString("k"); it.to = f;
+                enqueue(it);
+            }
+            return;
+        }
         if (e.optInt("mute") == 1 && !alert && !t.equals("dm")) return;
         post(name, txt, alert, e.optString("grp", "TalkItNow"));
+        if (owBoss && t.equals("voice") && spkAllowed(c)) { Item it = new Item(); it.say = pl("voice", "{p}").replace("{p}", name); it.voice = o.optString("d"); it.ask = false; enqueue(it); return; }
         if (t.equals("dm")) { JSONObject d = o.optJSONObject("d"); speakDm(c, name, d.optString("pk"), d.optString("iv"), d.optString("c")); }
         else speakMsg(c, name + ". " + txt, o.optString("lg"));
     }
 
     /** bacakan pesan masuk saat aplikasi tidak di layar (layar mati / aplikasi lain): mode "hs" = hanya bila headset tersambung, "all" = selalu */
+    boolean spkAllowed(JSONObject c) { String m = c.optString("spk", "off"); return m.equals("all") || (m.equals("hs") && Tools.headsetOn(this)); }
     void speakMsg(JSONObject c, String text, String lg) {
-        String m = c.optString("spk", "off");
-        if (!(m.equals("all") || (m.equals("hs") && Tools.headsetOn(this)))) return;
+        if (!spkAllowed(c)) return;
         final String say = text.length() > 1000 ? text.substring(0, 1000) : text;
         h.post(() -> {
             if (tts == null) {
-                tts = new android.speech.tts.TextToSpeech(getApplicationContext(), st -> { ttsOk = st == android.speech.tts.TextToSpeech.SUCCESS; if (ttsOk) speakNow(say, lg); });
+                tts = new android.speech.tts.TextToSpeech(getApplicationContext(), st -> { ttsOk = st == android.speech.tts.TextToSpeech.SUCCESS; if (ttsOk) { ttsListen(); speakNow(say, lg); } });
                 return;
             }
             if (ttsOk) speakNow(say, lg);
@@ -345,15 +360,11 @@ public class Siaga extends Service {
             AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
             if (Build.VERSION.SDK_INT >= 26) { if (afr == null) afr = new android.media.AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(aa).build(); am.requestAudioFocus(afr); }
             else am.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
-            if (tts != null) tts.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
-                @Override public void onStart(String id) { }
-                @Override public void onDone(String id) { focusOff(); }
-                @Override public void onError(String id) { focusOff(); }
-            });
+            ttsListen();
         } catch (Exception x) { }
     }
     void focusOff() {
-        try { if (tts != null && tts.isSpeaking()) return; AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE); if (Build.VERSION.SDK_INT >= 26 && afr != null) am.abandonAudioFocusRequest(afr); else am.abandonAudioFocus(null); } catch (Exception x) { }
+        try { if ((tts != null && tts.isSpeaking()) || busy) return; AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE); if (Build.VERSION.SDK_INT >= 26 && afr != null) am.abandonAudioFocusRequest(afr); else am.abandonAudioFocus(null); } catch (Exception x) { }
     }
     void speakNow(String text, String lg) {
         try {
@@ -483,7 +494,326 @@ public class Siaga extends Service {
         stopRinging();
         closeAll();
         try { if (tts != null) tts.shutdown(); } catch (Exception x) { }
+        pendStop();
         super.onDestroy();
+    }
+
+
+    // ---------------- Mode Pendamping: dengar & jawab tanpa menyentuh HP (usulan 18–19) ----------------
+    /** satu pesan yang diputar/dibacakan; balasan (bila ada) dikirim ke obrolan asalnya */
+    static class Item {
+        String say = "", voice, lg = "", kind = "", room = "", gid = "", k = "", to = "", pk = "";
+        boolean ask = true, test = false;
+    }
+    final java.util.ArrayDeque<Item> q = new java.util.ArrayDeque<>();
+    boolean busy = false;
+    final Map<String, Runnable> utt = new HashMap<>();
+    android.media.MediaPlayer mp;
+    android.media.MediaRecorder mr;
+    android.speech.SpeechRecognizer sr;
+    final java.util.ArrayDeque<Runnable> ttsWait = new java.util.ArrayDeque<>();
+
+    static boolean pendOn(JSONObject c) { JSONObject p = c.optJSONObject("pend"); return p != null && p.optBoolean("on"); }
+    static boolean pendTrust(JSONObject c, String pid) {
+        JSONObject p = c.optJSONObject("pend"); if (p == null || !p.optBoolean("on") || pid == null || pid.isEmpty()) return false;
+        org.json.JSONArray w = p.optJSONArray("who"); if (w == null) return false;
+        for (int i = 0; i < w.length(); i++) if (pid.equals(w.optString(i))) return true;
+        return false;
+    }
+    static boolean isBoss(JSONObject c, String gid, String pid) {
+        JSONObject p = c.optJSONObject("pend"); JSONObject b = p == null ? null : p.optJSONObject("boss");
+        org.json.JSONArray a = b == null ? null : b.optJSONArray(gid); if (a == null) return false;
+        for (int i = 0; i < a.length(); i++) if (pid.equals(a.optString(i))) return true;
+        return false;
+    }
+    String pl(String k, String def) { JSONObject p = cfg(this).optJSONObject("pend"); JSONObject l = p == null ? null : p.optJSONObject("lbl"); return l == null ? def : l.optString(k, def); }
+
+    /** pesan pribadi dari kontak tepercaya (lewat kotak masuk bila e == null, lewat grup bila e ada) */
+    void pendDm(JSONObject c, String from, String name, String pk, String iv, String ct, JSONObject e) {
+        JSONObject in;
+        try { in = new JSONObject(dmOpen(c.optJSONObject("dk"), pk, iv, ct)); } catch (Exception x) { speakMsg(c, lbl1(c, "spkDm", "{p}").replace("{p}", name), ""); return; }
+        String t = in.optString("t");
+        if (t.equals("rcp") || t.equals("edit") || t.equals("del") || t.equals("pa") || t.equals("gcall")) return;
+        Item it = new Item(); it.ask = in.optInt("ow") != 1; it.lg = in.optString("lg");
+        if (t.equals("voice")) { it.say = pl("voice", "{p}").replace("{p}", name); it.voice = in.optString("d"); }
+        else it.say = name + ". " + innerText(c, in);
+        it.to = from; it.pk = pk;
+        if (e != null) { it.kind = "dg"; it.room = e.optString("room"); it.gid = e.optString("gid"); it.k = e.optString("k"); }
+        else it.kind = "pm";
+        enqueue(it);
+    }
+
+    /** dipanggil halaman: uji alur di HP sungguhan (tidak mengirim apa pun) */
+    static boolean test(String text) {
+        Siaga s = inst; if (s == null) return false;
+        s.h.post(() -> { Item it = new Item(); it.say = text; it.test = true; it.ask = true; s.enqueue(it); });
+        return true;
+    }
+
+    void enqueue(Item it) {
+        h.post(() -> { if (q.size() > 40) q.poll(); q.add(it); if (!busy) next(); });
+    }
+
+    void next() {
+        Item it = q.poll();
+        if (it == null) { busy = false; focusOff(); return; }
+        busy = true;
+        if (inCall()) { q.clear(); busy = false; return; }   // sedang menelepon: cukup pemberitahuan
+        say(it.say, it.lg, () -> {
+            if (it.voice != null && !it.voice.isEmpty()) play(it.voice, () -> after(it));
+            else after(it);
+        });
+    }
+
+    void after(Item it) {
+        boolean ask = it.ask && q.isEmpty() && pl("ask", "1").equals("1") && ok(android.Manifest.permission.RECORD_AUDIO)
+                && android.speech.SpeechRecognizer.isRecognitionAvailable(this) && (it.test || !it.kind.isEmpty());
+        if (!ask) { h.postDelayed(this::next, 350); return; }
+        say(pl("askQ", "Apakah kamu ingin menjawab? Katakan ya atau tidak."), "", () -> yesNo(1, yes -> {
+            if (yes == null || !yes) { h.postDelayed(this::next, 300); return; }
+            say(pl("talk", "Silakan bicara setelah bunyi."), "", () -> { tone(); h.postDelayed(() -> record((path, sec) -> {
+                if (path == null) { say(pl("noVoice", "Tidak terdengar. Tidak dikirim."), "", this::next); return; }
+                say(pl("sendQ", "Kirim jawaban? Katakan ya atau tidak."), "", () -> yesNo(2, ok2 -> {
+                    if (ok2 == null || !ok2) { new java.io.File(path).delete(); say(pl("notSent", "Tidak dikirim."), "", this::next); return; }
+                    final WebSocket gw = socks.get(it.room);
+                    new Thread(() -> {
+                        boolean sent = it.test || sendVoice(it, path, sec, gw);
+                        new java.io.File(path).delete();
+                        h.post(() -> say(it.test ? pl("testDone", "Uji selesai. Tidak ada yang dikirim.") : sent ? pl("sent", "Terkirim.") : pl("fail", "Belum terkirim, sambungan internet terputus."), "", this::next));
+                    }).start();
+                }));
+            }), 250); });
+        }));
+    }
+
+    boolean inCall() {
+        try { int m = ((AudioManager) getSystemService(AUDIO_SERVICE)).getMode(); return m == AudioManager.MODE_IN_CALL || m == AudioManager.MODE_IN_COMMUNICATION; } catch (Exception x) { return false; }
+    }
+
+    // ---- suara: bacakan lalu lanjut ----
+    void ttsListen() {
+        if (tts == null) return;
+        tts.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
+            @Override public void onStart(String id) { }
+            @Override public void onDone(String id) { fin(id); }
+            @Override public void onError(String id) { fin(id); }
+            void fin(String id) { Runnable r; synchronized (utt) { r = utt.remove(id); } if (r != null) h.post(r); else h.post(Siaga.this::focusOff); }
+        });
+    }
+    String uLang() { JSONObject p = cfg(this).optJSONObject("pend"); return p == null ? "id-ID" : p.optString("ul", "id-ID"); }
+    void say(String text, String lg, Runnable then) {
+        if (text != null) text = text.replaceAll("[\\p{So}\\p{Sk}\\x{FE0F}\\x{200D}]", "").trim();
+        if (text == null || text.isEmpty()) { h.post(then); return; }
+        final String text0 = text;
+        if (tts == null) {
+            ttsWait.add(() -> say(text0, lg, then));
+            tts = new android.speech.tts.TextToSpeech(getApplicationContext(), st -> h.post(() -> {
+                ttsOk = st == android.speech.tts.TextToSpeech.SUCCESS; ttsListen();
+                while (!ttsWait.isEmpty()) { Runnable r = ttsWait.poll(); if (ttsOk) r.run(); }
+                if (!ttsOk) h.post(then);
+            }));
+            return;
+        }
+        if (!ttsOk) { h.post(then); return; }
+        try {
+            String l = lg == null || lg.isEmpty() ? uLang() : lg;
+            java.util.Locale loc = java.util.Locale.forLanguageTag(l);
+            if (tts.isLanguageAvailable(loc) >= android.speech.tts.TextToSpeech.LANG_AVAILABLE) tts.setLanguage(loc);
+            AudioAttributes aa = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
+            tts.setAudioAttributes(aa); focusOn(aa);
+            String id = "pd" + System.nanoTime();
+            synchronized (utt) { utt.put(id, then); }
+            tts.speak(text0.length() > 1000 ? text0.substring(0, 1000) : text0, android.speech.tts.TextToSpeech.QUEUE_ADD, null, id);
+        } catch (Exception x) { h.post(then); }
+    }
+
+    // ---- putar pesan suara (data:audio/...;base64,...) ----
+    void play(String dataUrl, Runnable then) {
+        try {
+            int ci = dataUrl.indexOf(','); String head = dataUrl.substring(0, Math.max(0, ci));
+            byte[] b = Base64.decode(dataUrl.substring(ci + 1), Base64.DEFAULT);
+            String ext = head.contains("mp4") || head.contains("aac") || head.contains("m4a") ? ".m4a" : head.contains("ogg") ? ".ogg" : ".webm";
+            java.io.File f = new java.io.File(getCacheDir(), "pd_in" + ext);
+            try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) { o.write(b); }
+            AudioAttributes aa = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
+            focusOn(aa);
+            releaseMp();
+            mp = new android.media.MediaPlayer();
+            mp.setAudioAttributes(aa);
+            mp.setDataSource(f.getAbsolutePath());
+            final boolean[] once = {false};
+            Runnable done = () -> { if (once[0]) return; once[0] = true; releaseMp(); f.delete(); h.postDelayed(then, 250); };
+            mp.setOnCompletionListener(x -> done.run());
+            mp.setOnErrorListener((x, a, c) -> { done.run(); return true; });
+            mp.prepare(); mp.start();
+            h.postDelayed(done, Math.max(4000, mp.getDuration() + 3000));
+        } catch (Exception x) { releaseMp(); h.post(then); }
+    }
+    void releaseMp() { if (mp != null) try { mp.release(); } catch (Exception x) { } mp = null; }
+
+    void tone() { try { new android.media.ToneGenerator(AudioManager.STREAM_MUSIC, 80).startTone(android.media.ToneGenerator.TONE_PROP_BEEP, 180); } catch (Exception x) { } }
+
+    // ---- dengar "ya / tidak" ----
+    interface Ans { void got(Boolean yes); }
+    static int classify(String said, String yesW, String noW) {
+        String s = " " + said.toLowerCase(java.util.Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]+", " ") + " ";
+        for (String w : noW.split(",")) if (hit(s, w.trim())) return 0;
+        for (String w : yesW.split(",")) if (hit(s, w.trim())) return 1;
+        return -1;
+    }
+    static boolean hit(String s, String w) {
+        if (w.isEmpty()) return false;
+        w = w.toLowerCase(java.util.Locale.ROOT);
+        return w.matches(".*\\p{IsHan}.*") ? s.contains(w) : s.contains(" " + w + " ");
+    }
+    void yesNo(int tries, Ans a) {
+        try {
+            if (sr != null) { try { sr.destroy(); } catch (Exception x) { } }
+            sr = android.speech.SpeechRecognizer.createSpeechRecognizer(this);
+            final boolean[] once = {false};
+            Runnable timeout = () -> { if (!once[0]) { once[0] = true; try { sr.cancel(); } catch (Exception x) { } a.got(null); } };
+            sr.setRecognitionListener(new android.speech.RecognitionListener() {
+                public void onReadyForSpeech(android.os.Bundle b) { }
+                public void onBeginningOfSpeech() { }
+                public void onRmsChanged(float v) { }
+                public void onBufferReceived(byte[] b) { }
+                public void onEndOfSpeech() { }
+                public void onPartialResults(android.os.Bundle b) { }
+                public void onEvent(int t, android.os.Bundle b) { }
+                public void onError(int err) {
+                    if (once[0]) return; once[0] = true; h.removeCallbacks(timeout);
+                    if (tries > 1) say(pl("again", "Maaf, ulangi: ya atau tidak?"), "", () -> yesNo(tries - 1, a)); else a.got(null);
+                }
+                public void onResults(android.os.Bundle b) {
+                    if (once[0]) return; once[0] = true; h.removeCallbacks(timeout);
+                    java.util.ArrayList<String> r = b.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
+                    int v = -1; if (r != null) for (String x : r) { v = classify(x, pl("yesW", "ya,iya,yes,ok,oke,boleh,mau,kirim"), pl("noW", "tidak,nggak,gak,enggak,ndak,no,jangan,batal")); if (v >= 0) break; }
+                    if (v < 0 && tries > 1) say(pl("again", "Maaf, ulangi: ya atau tidak?"), "", () -> yesNo(tries - 1, a));
+                    else a.got(v < 0 ? null : v == 1);
+                }
+            });
+            Intent i = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, uLang())
+                .putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+                .putExtra(android.speech.RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+                .putExtra(android.speech.RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1200L);
+            sr.startListening(i);
+            h.postDelayed(timeout, 8000);
+        } catch (Exception x) { a.got(null); }
+    }
+
+    // ---- rekam jawaban: berhenti sendiri saat diam ± 1,8 detik (paling lama 30 detik) ----
+    interface Rec { void done(String path, int sec); }
+    void record(Rec r) {
+        final java.io.File f = new java.io.File(getCacheDir(), "pd_out.m4a");
+        try {
+            if (Build.VERSION.SDK_INT >= 31) mr = new android.media.MediaRecorder(this); else mr = new android.media.MediaRecorder();
+            mr.setAudioSource(android.media.MediaRecorder.AudioSource.MIC);
+            mr.setOutputFormat(android.media.MediaRecorder.OutputFormat.MPEG_4);
+            mr.setAudioEncoder(android.media.MediaRecorder.AudioEncoder.AAC);
+            mr.setAudioChannels(1); mr.setAudioSamplingRate(16000); mr.setAudioEncodingBitRate(24000);
+            mr.setOutputFile(f.getAbsolutePath());
+            mr.prepare(); mr.start();
+        } catch (Exception x) { stopRec(); r.done(null, 0); return; }
+        final long t0 = System.currentTimeMillis();
+        final long[] lastLoud = {0};
+        h.post(new Runnable() { public void run() {
+            if (mr == null) return;
+            long now = System.currentTimeMillis();
+            int amp = 0; try { amp = mr.getMaxAmplitude(); } catch (Exception x) { }
+            if (amp > 1800) lastLoud[0] = now;
+            boolean spoke = lastLoud[0] > 0;
+            if ((!spoke && now - t0 > 6000) || (spoke && now - lastLoud[0] > 1800) || now - t0 > 30000) {
+                stopRec();
+                int sec = (int) Math.max(1, Math.round((now - t0) / 1000.0));
+                if (!spoke || f.length() < 800) { f.delete(); r.done(null, 0); } else r.done(f.getAbsolutePath(), sec);
+                return;
+            }
+            h.postDelayed(this, 150);
+        } });
+    }
+    void stopRec() { if (mr != null) { try { mr.stop(); } catch (Exception x) { } try { mr.release(); } catch (Exception x) { } } mr = null; }
+
+    void pendStop() {
+        q.clear(); busy = false; stopRec(); releaseMp();
+        if (sr != null) try { sr.destroy(); } catch (Exception x) { }
+        sr = null;
+    }
+
+    // ---- kirim jawaban (sama persis dengan halaman) ----
+    static String b64u(byte[] b) { return Base64.encodeToString(b, Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING); }
+    static String rid() { byte[] rb = new byte[8]; new SecureRandom().nextBytes(rb); return b64u(rb).replaceAll("[^A-Za-z0-9]", "x").substring(0, 10); }
+    static String[] dmSeal(JSONObject jwk, String theirPk, String json) throws Exception {
+        java.security.AlgorithmParameters ap = java.security.AlgorithmParameters.getInstance("EC");
+        ap.init(new java.security.spec.ECGenParameterSpec("secp256r1"));
+        java.security.spec.ECParameterSpec ps = ap.getParameterSpec(java.security.spec.ECParameterSpec.class);
+        java.security.KeyFactory kf = java.security.KeyFactory.getInstance("EC");
+        java.security.PrivateKey priv = kf.generatePrivate(new java.security.spec.ECPrivateKeySpec(new java.math.BigInteger(1, ub(jwk.getString("d"))), ps));
+        byte[] raw = ub(theirPk);
+        if (raw.length != 65 || raw[0] != 4) throw new Exception("kunci tidak sah");
+        java.security.PublicKey pub = kf.generatePublic(new java.security.spec.ECPublicKeySpec(new java.security.spec.ECPoint(new java.math.BigInteger(1, java.util.Arrays.copyOfRange(raw, 1, 33)), new java.math.BigInteger(1, java.util.Arrays.copyOfRange(raw, 33, 65))), ps));
+        javax.crypto.KeyAgreement ka = javax.crypto.KeyAgreement.getInstance("ECDH"); ka.init(priv); ka.doPhase(pub, true);
+        byte[] sec = ka.generateSecret(), iv = new byte[12]; new SecureRandom().nextBytes(iv);
+        Cipher ci = Cipher.getInstance("AES/GCM/NoPadding");
+        ci.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(sec, 0, 32, "AES"), new GCMParameterSpec(128, iv));
+        return new String[]{ b64u(iv), b64u(ci.doFinal(json.getBytes(StandardCharsets.UTF_8))) };
+    }
+
+    boolean sendVoice(Item it, String path, int sec, WebSocket gw) {
+        try {
+            JSONObject c = cfg(this);
+            byte[] b = java.nio.file.Files.readAllBytes(new java.io.File(path).toPath());
+            String data = "data:audio/mp4;base64," + Base64.encodeToString(b, Base64.NO_WRAP);
+            String me = c.optString("me"), name = c.optString("name"), mid = rid();
+            long ts = System.currentTimeMillis();
+            JSONObject mine = new JSONObject().put("t", "voice").put("d", data).put("sec", sec).put("ts", ts).put("id", mid);
+            if (it.kind.equals("g")) {
+                JSONObject o = new JSONObject().put("f", me).put("n", name).put("ts", ts).put("t", "voice").put("d", data).put("lg", "").put("sec", sec);
+                if (!sendGroup(gw, it.gid, mid, enc(o.toString(), it.k))) return false;
+                mine.put("g", it.gid);
+            } else {
+                JSONObject inner = new JSONObject().put("t", "voice").put("d", data).put("mid", mid).put("sec", sec);
+                String[] sl = dmSeal(c.optJSONObject("dk"), it.pk, inner.toString());
+                String myPk = c.optString("dkp");
+                if (it.kind.equals("dg")) {
+                    JSONObject o = new JSONObject().put("f", me).put("n", name).put("ts", ts).put("t", "dm").put("lg", "")
+                        .put("d", new JSONObject().put("to", it.to).put("pk", myPk).put("iv", sl[0]).put("c", sl[1]));
+                    if (!sendGroup(gw, it.gid, rid(), enc(o.toString(), it.k))) return false;
+                } else {
+                    JSONObject env = new JSONObject().put("to", it.to).put("f", me).put("n", name).put("pk", myPk).put("ts", ts).put("iv", sl[0]).put("c", sl[1]);
+                    if (!sendInbox(c.optString("site"), it.to, "pm|" + rid() + "|" + b64u(env.toString().getBytes(StandardCharsets.UTF_8)))) return false;
+                }
+                mine.put("dm", it.to);
+            }
+            synchronized (Siaga.class) {
+                org.json.JSONArray a; try { a = new org.json.JSONArray(sp(this).getString("mine", "[]")); } catch (Exception x) { a = new org.json.JSONArray(); }
+                a.put(mine); while (a.length() > 10) a.remove(0);
+                sp(this).edit().putString("mine", a.toString()).apply();
+            }
+            return true;
+        } catch (Exception x) { return false; }
+    }
+    static boolean sendGroup(WebSocket w, String gid, String id, String body) {
+        if (w == null) return false;
+        final int PART = 18000;
+        if (body.length() <= PART) return w.send(id + "|" + gid + "|" + body);
+        int n = (body.length() + PART - 1) / PART;
+        for (int k = 0; k < n; k++) if (!w.send(id + "~" + k + "~" + n + "|" + gid + "|" + body.substring(k * PART, Math.min(body.length(), (k + 1) * PART)))) return false;
+        return true;
+    }
+    boolean sendInbox(String site, String to, String line) {
+        try {
+            String room = b64u(java.security.MessageDigest.getInstance("SHA-256").digest(("user|" + to).getBytes(StandardCharsets.UTF_8))).substring(0, 32);
+            final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+            final boolean[] okk = {false};
+            WebSocket w = http.newWebSocket(new Request.Builder().url(site.replaceFirst("^http", "ws") + "/relay?r=" + room).build(), new WebSocketListener() {
+                @Override public void onOpen(WebSocket w, Response r) { okk[0] = w.send(line); done.countDown(); h.postDelayed(() -> { try { w.close(1000, null); } catch (Exception x) { } }, 8000); }
+                @Override public void onFailure(WebSocket w, Throwable t, Response r) { done.countDown(); }
+            });
+            done.await(10, TimeUnit.SECONDS);   // dipanggil dari utas kirim, bukan utas utama
+            return okk[0];
+        } catch (Exception x) { return false; }
     }
 
     @Override public IBinder onBind(Intent i) { return null; }

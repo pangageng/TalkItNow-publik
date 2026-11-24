@@ -54,7 +54,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
 
   const A = await phone("A"), B = await phone("B", 35.682);
   for (const [P, n] of [[A, "Andi Biro"], [B, "Budi"]]) await P.evaluate(async n => { RB.me.name = n; saveRB(); await dmKeys(); auxTick(); }, n);
-  await A.evaluate(() => { newGroup(); $("#gname").value = "Biro Wisata"; document.querySelector("[data-act=plansave]").click(); closeShow(); netStart(); });
+  await A.evaluate(() => { newGroup(); document.querySelector('#ov .gkb[data-k="trip"]').click(); $("#gname").value = "Biro Wisata"; document.querySelector("[data-act=plansave]").click(); closeShow(); netStart(); });
   await sl(800);
   /* 1. letak tombol impor di Struktur rombongan */
   await A.evaluate(() => { view = "group"; render(); });

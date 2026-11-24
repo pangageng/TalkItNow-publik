@@ -183,10 +183,10 @@ public class MainActivity extends Activity {
         } else super.onActivityResult(code, result, data);
     }
 
-    /** Tombol kembali ponsel: tutup jendela, lalu kembali ke menu, baru keluar. */
+    /** Tombol kembali ponsel = tombol ← di aplikasi: mundur satu langkah; di beranda tekan dua kali untuk keluar. */
     @Override
     public void onBackPressed() {
-        web.evaluateJavascript("(function(){var o=document.getElementById('ov');if(o&&!o.hidden){closeShow();return 1}" +
+        web.evaluateJavascript("(function(){try{if(window.tinBack)return tinBack()}catch(e){}var o=document.getElementById('ov');if(o&&!o.hidden){closeShow();return 1}" +
                 "var b=document.getElementById('backBtn');if(b&&!b.hidden){b.click();return 1}return 0})()", v -> {
             if ("0".equals(v)) moveTaskToBack(true);
         });
