@@ -1216,6 +1216,54 @@ html.dark .pmbox{border-top:1px solid #252f39}
 html.dark .pmok{color:#b6edc3!important}
 html.dark .pmno{color:#ffd5a3!important}
 html.dark .pmres{border:1px solid #252f39}
+/* v63: latihan harian & latih ucapan & zona aman */
+.prstrip{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#eef6f4;border:1px solid #b9d8d2;border-radius:14px;padding:10px 12px;margin:10px 0;font:inherit;color:inherit;min-height:56px}
+.prstrip.done{background:#fff;border-color:#dfe5e8}
+.prstrip .prsi{font-size:28px}
+.prstrip>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px}
+.prstrip small{color:#3c4a4a;font-size:14px}
+.prw{display:flex;flex-direction:column;gap:10px}
+.prtop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.prtop h2{margin:0}
+.prbar{height:8px;border-radius:99px;background:#e2e7ec;overflow:hidden}
+.prbar i{display:block;height:100%;background:#00695c}
+.prcard{border:1px solid #dfe5e8;border-radius:16px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.prlvl{background:#e6eeee;color:#14202b;border-radius:99px;padding:2px 10px;font-weight:700}
+.prmean{font-size:22px;font-weight:800;margin:2px 0;line-height:1.3}
+.prnat{font-size:30px;font-weight:800;margin:6px 0 0;line-height:1.35;color:#0d3c75}
+.prnat mark,.prmk mark{background:#ffe08a;color:#3d2a00;border-radius:4px;padding:0 1px}
+.prro{font-size:18px;color:#3c4a4a;margin:0}
+.practs{display:flex;flex-direction:column;gap:8px}
+.practs>.b{min-height:52px;margin:0}
+.prgrade{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prgrade .b{min-height:56px;margin:0;font-size:18px}
+.prgrade .b.no{background:#a52a2a;color:#fff}
+.prsc{border-radius:12px;padding:8px 12px;width:100%;box-sizing:border-box}
+.prsc.good{background:#e7f4ea;color:#1b5e2a}
+.prsc.near{background:#fff6dd;color:#5c3d00}
+.prsc.bad{background:#fbecec;color:#7a1f1f}
+.prsc small{display:block;margin-top:4px;color:inherit}
+.prmk{font-size:22px;margin:4px 0;color:#14202b}
+.prend{font-size:20px;font-weight:800}
+.prab{min-width:44px}
+.zsbox{margin:10px 0;align-items:flex-start}
+.zsbox small{display:block;font-weight:400;margin-top:2px}
+/* perbaikan v60: ikon baris di layar Lokasi tidak ikut melebar */
+.lcrow > span.lcic:not(.setgo):not(.hav2){flex:0 0 44px;flex-direction:row}
+
+html.dark .prstrip{background:#1a312b;border:1px solid #274741}
+html.dark .prstrip.done{background:#141c1f;border-color:#2a353a}
+html.dark .prstrip small{color:#c0cccc}
+html.dark .prbar{background:#252f39}
+html.dark .prcard{border:1px solid #2a353a;background:#141c1f}
+html.dark .prlvl{background:#243535;color:#c0d2e2}
+html.dark .prnat{color:#accef6}
+html.dark .prnat mark,html.dark .prmk mark{background:#53451f;color:#ffe2a3}
+html.dark .prro{color:#c0cccc}
+html.dark .prsc.good{background:#1a3921;color:#b8ebc3}
+html.dark .prsc.near{background:#3b3116;color:#ffe0a3}
+html.dark .prsc.bad{background:#341414;color:#ecb6b6}
+html.dark .prmk{color:#c0d2e2}
 </style>
 </head>
 <body>
@@ -3360,7 +3408,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "62";
+const APP_VER = "63";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -13555,6 +13603,212 @@ document.addEventListener("change", e => {
 });
 
 SUPKB.push({id:"pantau", tp:"grup", k:"pantau foto kamera depan belakang rekam suara sekitar lokasi langsung radar panah arah kompas tanpa internet perorangan anggota", q:"Bagaimana memantau lokasi, foto, dan suara anggota atau kontak?", a:"Obrolan ＋ → 📍 Lokasi → ketuk orangnya (atau daftar 🛡️ Pantau orang). Di kartu: 📍 Lokasi sekarang, 🤳 Foto depan, 📷 Foto belakang, 🎙️ Suara 30 dtk; ⚙️ Atur berkala untuk pantauan berulang (grup). Anggota grup: khusus ketua/wakil, pantauan darurat aktif & anggota setuju. Kontak perorangan: mereka yang memutuskan (izinkan sekali / selalu / tolak) dan selalu diberi tahu. 📡 Radar & panah arah tetap jalan tanpa internet.", go:["Buka Lokasi", "act:radar"]});
+
+/* ===================== v63 · LATIHAN HARIAN 5 MENIT · LATIH UCAPAN · ZONA AMAN DI HP SENDIRI (usulan 20–22, disetujui 25 Nov 2026, 05:16) =====================
+   • 🧠 Latihan harian (pengulangan berjarak): kalimat yang pernah dipakai (Tunjukkan / 🔊), ★ favorit, dan kalimat dasar
+     muncul lagi besok → 3 hari → seminggu → 2 minggu → sebulan. Cukup "Ingat / Lupa". Tanpa internet. Paling banyak 10 kartu ± 5 menit.
+   • 🎤 Latih ucapan: ucapkan kalimatnya → pengenal suara HP mencocokkan → "Terdengar jelas" / "Hampir" (bagian yang belum terdengar ditandai) / "Coba lagi".
+     Suara tidak disimpan (yang dibandingkan hanya teks hasil dengar).
+   • 🛡️ Zona aman di HP ini: anggota bisa menyalakan sendiri — HP memeriksa area grup walau tidak sedang berbagi lokasi,
+     mengingatkan dengan suara "Kamu menjauh dari …", dan memberi tahu ketua. Bawaan mati; saat menyala selalu ada tanda di layar. */
+Object.assign(UI.id, {
+ prT:"🧠 Latihan harian", prStrip:"🧠 Latihan 5 menit", prDue:"{n} kalimat hari ini", prDone0:"✓ Latihan hari ini selesai", prStreak:"🔥 {n} hari berturut-turut",
+ prQ:"Bagaimana mengatakan ini dalam {l}?", prShow:"👀 Lihat jawaban", prSay:"🎤 Ucapkan", prAgain:"🎤 Latih ucapan", prPlay:"🔊 Dengarkan",
+ prForgot:"❌ Lupa", prKnew:"✅ Ingat", prOf:"{i} / {n}", prNext:"Kartu berikutnya", prEnd:"Selesai! {k} diingat, {f} diulang besok.", prEndNext:"Berikutnya: {d}.", prClose:"Tutup",
+ prEmpty:"Belum ada kalimat untuk dilatih dalam bahasa ini.", prNew:"Baru", prBox:"Tingkat {b} dari 5", prWhy:"Kalimat yang Anda pakai, ★ favorit, dan kalimat dasar akan muncul lagi besok → 3 hari → seminggu → 2 minggu → sebulan.",
+ prListen:"🎤 Silakan ucapkan…", prGood:"✓ Terdengar jelas", prNear:"Hampir — perhatikan bagian yang ditandai:", prBad:"Coba lagi pelan-pelan, dengarkan 🔊 dulu.", prHeard:"Terdengar: «{t}»",
+ prNoSR:"Pengenal suara tidak tersedia di HP/peramban ini — latihan tetap bisa dengan Ingat / Lupa.", prSRerr:"Belum terdengar. Tekan 🎤 lalu ucapkan lebih dekat ke HP.", prPriv:"Suara tidak disimpan — hanya teks hasil dengar yang dicocokkan.",
+ prAdd:"➕ Latih kalimat ini", prAdded:"✓ Masuk latihan harian", prReset:"🗑️ Kosongkan latihan", prResetQ:"Hapus semua kemajuan latihan bahasa ini?",
+ prD1:"besok", prD3:"3 hari lagi", prD7:"seminggu lagi", prD14:"2 minggu lagi", prD30:"sebulan lagi", prDn:"{n} hari lagi",
+ zsT:"🛡️ Zona aman di HP ini", zsD:"HP ini memeriksa area grup walau tidak sedang berbagi lokasi, mengingatkan dengan suara bila menjauh, dan memberi tahu ketua. Matikan kapan saja.",
+ zsOn:"🛡️ Zona aman aktif: {a}", zsOff:"Matikan", zsSay:"Kamu menjauh dari {a}. Kembali ke titik kumpul.", zsSayIn:"Kamu sudah kembali di {a}.", zsNone:"Grup ini belum punya area.", zsStarted:"✓ Zona aman di HP ini menyala", zsStopped:"Zona aman di HP ini dimatikan"
+});
+Object.assign(UI.en, {
+ prT:"🧠 Daily practice", prStrip:"🧠 5-minute practice", prDue:"{n} phrases today", prDone0:"✓ Today's practice done", prStreak:"🔥 {n}-day streak",
+ prQ:"How do you say this in {l}?", prShow:"👀 Show answer", prSay:"🎤 Say it", prAgain:"🎤 Practise saying it", prPlay:"🔊 Listen",
+ prForgot:"❌ Forgot", prKnew:"✅ Knew it", prOf:"{i} / {n}", prNext:"Next card", prEnd:"Done! {k} remembered, {f} again tomorrow.", prEndNext:"Next: {d}.", prClose:"Close",
+ prEmpty:"No phrases to practise in this language yet.", prNew:"New", prBox:"Level {b} of 5", prWhy:"Phrases you used, ★ favourites and basic phrases come back tomorrow → in 3 days → a week → 2 weeks → a month.",
+ prListen:"🎤 Go ahead and say it…", prGood:"✓ Came through clearly", prNear:"Almost — watch the marked part:", prBad:"Try again slowly; listen to 🔊 first.", prHeard:"Heard: «{t}»",
+ prNoSR:"Speech recognition isn't available on this phone/browser — you can still practise with Knew it / Forgot.", prSRerr:"Nothing heard yet. Tap 🎤 and speak closer to the phone.", prPriv:"Your voice isn't stored — only the recognised text is compared.",
+ prAdd:"➕ Practise this phrase", prAdded:"✓ Added to daily practice", prReset:"🗑️ Clear practice", prResetQ:"Delete all practice progress for this language?",
+ prD1:"tomorrow", prD3:"in 3 days", prD7:"in a week", prD14:"in 2 weeks", prD30:"in a month", prDn:"in {n} days",
+ zsT:"🛡️ Safe zone on this phone", zsD:"This phone checks the group's areas even when not sharing location, reminds you by voice when you wander off, and tells the leader. Turn off any time.",
+ zsOn:"🛡️ Safe zone on: {a}", zsOff:"Turn off", zsSay:"You are moving away from {a}. Go back to the meeting point.", zsSayIn:"You are back at {a}.", zsNone:"This group has no areas yet.", zsStarted:"✓ Safe zone on this phone is on", zsStopped:"Safe zone on this phone is off"
+});
+
+/* ---------- 20. pengulangan berjarak ---------- */
+const PRI = [0, 1, 3, 7, 14, 30];            /* tingkat 1..5 → hari */
+const PRMAX = 10, PRDAY = 86400000;
+RB.srs = RB.srs || {};
+const prDeck = () => (RB.srs[tl] = RB.srs[tl] || {it:{}, st:{d:"", n:0, streak:0, last:""}});
+const prToday = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+const prMid = t => { const d = new Date(t); d.setHours(4, 0, 0, 0); return d.getTime(); };   /* "besok" = mulai pukul 04.00 */
+const prKey = (c, p, i) => c + ":" + (p && p.k ? p.k : "#" + i);
+function prFind(id){ const [c, k] = id.split(":"); const L = PH[c] || []; const i = k.charAt(0) === "#" ? +k.slice(1) : L.findIndex(p => p.k === k); return L[i] ? {c, i, p:L[i]} : null; }
+function prAdd(c, i){ const p = (PH[c] || [])[i]; if (!p || !p.ja) return false; const D = prDeck(), id = prKey(c, p, i); if (D.it[id]) return false; D.it[id] = {b:0, due:Date.now(), n:0, ts:Date.now()}; saveRB(); return true; }
+/* kalimat dasar bila daftar masih kosong / kurang */
+const PRSEED = [["sos", 0], ["basic", 0], ["basic", 1], ["basic", 2], ["toilet", 0], ["water", 0], ["dir", 0], ["food", 0], ["sick", 0], ["police", 0], ["sleep", 0], ["money", 0], ["emb", 0], ["basic", 3], ["basic", 4]];
+function prDueList(){
+  const D = prDeck(), now = Date.now();
+  let L = Object.keys(D.it).filter(id => D.it[id].due <= now && prFind(id)).sort((a, b) => D.it[a].due - D.it[b].due);
+  if (L.length < 5){ for (const [c, i] of PRSEED){ if (L.length >= 5) break; const p = (PH[c] || [])[i]; if (!p || !p.ja) continue; const id = prKey(c, p, i); if (!D.it[id]){ D.it[id] = {b:0, due:now, n:0, ts:now}; L.push(id); } } saveRB(); }
+  return L.slice(0, PRMAX);
+}
+const prDueN = () => { const D = prDeck(), now = Date.now(); const n = Object.keys(D.it).filter(id => D.it[id].due <= now && prFind(id)).length; return D.st.d === prToday() && !n ? 0 : Math.max(n, D.st.d === prToday() ? 0 : 5); };
+let PRS = null;   /* sesi: {q:[id], i, k, f, show, sc} */
+function prOpen(){
+  const q = prDueList();
+  PRS = {q, i:0, k:0, f:0, show:false, sc:null, again:new Set()};
+  prDraw();
+}
+function prDraw(){
+  if (!PRS) return;
+  if (!PRS.q.length){ ovPlain(`<h2>${T("prT")}</h2><p>${T("prEmpty")}</p><button class="b sec wide" data-act="close">${T("prClose")}</button>`); return; }
+  if (PRS.i >= PRS.q.length) return prEndDraw();
+  const id = PRS.q[PRS.i], f = prFind(id), it = prDeck().it[id], p = f.p, sr = prSR();
+  const sc = PRS.sc;
+  ovPlain(`<div class="prw"><div class="prtop"><h2>${T("prT")}</h2><span class="small" aria-live="polite">${T("prOf").replace("{i}", PRS.i + 1).replace("{n}", PRS.q.length)}</span></div>` +
+    `<div class="prbar" role="progressbar" aria-valuemin="0" aria-valuemax="${PRS.q.length}" aria-valuenow="${PRS.i}"><i style="width:${Math.round(PRS.i / PRS.q.length * 100)}%"></i></div>` +
+    `<div class="prcard" id="prcard"><small class="prlvl">${it.b ? T("prBox").replace("{b}", it.b) : T("prNew")}</small>` +
+    `<p class="small">${T("prQ").replace("{l}", esc(lgName(tl)))}</p><p class="prmean">${esc(M(p))}</p>` +
+    (PRS.show ? `<p class="prnat" lang="${tl}">${sc && sc.mk ? sc.mk : esc(p.ja)}</p>${p.ro ? `<p class="prro">${esc(p.ro)}</p>` : ""}<button class="b sec" data-act="prplay">${T("prPlay")}</button>` : "") +
+    `<div id="prlive" class="small" aria-live="polite"></div>` + (sc ? prScoreHTML(sc) : "") + `</div>` +
+    `<div class="practs">` + (PRS.show ?
+      (sr ? `<button class="b sec wide" data-act="prsay">${T("prAgain")}</button>` : "") + `<div class="prgrade"><button class="b no" data-act="prlupa">${T("prForgot")}</button><button class="b" data-act="pringat">${T("prKnew")}</button></div>` :
+      (sr ? `<button class="b sec" data-act="prsay">${T("prSay")}</button>` : "") + `<button class="b" data-act="prlihat">${T("prShow")}</button>`) + `</div>` +
+    `<p class="small">${sr ? T("prPriv") : T("prNoSR")}</p></div>`);
+}
+function prEndDraw(){
+  const D = prDeck(), td = prToday();
+  if (D.st.d !== td){ const y = new Date(Date.now() - PRDAY), yd = y.getFullYear() + "-" + (y.getMonth() + 1) + "-" + y.getDate(); D.st.streak = D.st.d === yd ? (D.st.streak || 0) + 1 : 1; D.st.d = td; }
+  D.st.n = (D.st.n || 0) + PRS.k + PRS.f; saveRB();
+  const nx = Object.values(D.it).map(x => x.due).filter(t => t > Date.now()).sort((a, b) => a - b)[0];
+  const days = nx ? Math.max(1, Math.round((prMid(nx) - prMid(Date.now())) / PRDAY)) : 1;
+  ovPlain(`<div class="prw"><h2>${T("prT")}</h2><p class="prend">🎉 ${T("prEnd").replace("{k}", PRS.k).replace("{f}", PRS.f)}</p><p>${T("prStreak").replace("{n}", D.st.streak || 1)}</p>` +
+    `<p class="small">${T("prEndNext").replace("{d}", [1, 3, 7, 14, 30].includes(days) ? T("prD" + days) : T("prDn").replace("{n}", days))}</p><p class="small">${T("prWhy")}</p><button class="b wide" data-act="close">${T("prClose")}</button></div>`);
+  PRS = null; homeStripSync();
+}
+function prGrade(ok){
+  const id = PRS.q[PRS.i], it = prDeck().it[id]; if (!it) return;
+  it.n = (it.n || 0) + 1;
+  if (ok){ it.b = Math.min(5, (it.b || 0) + 1); it.due = prMid(Date.now()) + PRI[it.b] * PRDAY; if (!PRS.again.has(id)) PRS.k++; }
+  else { it.b = 0; it.due = prMid(Date.now()) + PRDAY; if (!PRS.again.has(id)){ PRS.f++; PRS.again.add(id); PRS.q.push(id); } }
+  saveRB(); PRS.i++; PRS.show = false; PRS.sc = null; prDraw();
+}
+/* ---------- 21. latih ucapan ---------- */
+const prSR = () => window.TINListen ? (() => { try { return TINListen.available(); } catch(e){ return false; } })() : !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+const prNorm = s => String(s || "").normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[\s\p{P}\p{S}]/gu, "");
+/* nilai kemiripan (0..1) + tanda bagian kalimat sasaran yang belum terdengar */
+function prScore(target, heard){
+  const raw = [...String(target)], keep = raw.map(c => prNorm(c)), a = keep.join(""), b = prNorm(heard);
+  if (!a || !b) return {r:0, miss:raw.map((c, i) => !!keep[i])};
+  const A = [...a], B = [...b], n = A.length, m = B.length, L = Array.from({length:n + 1}, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const hit = new Array(n).fill(false); let i = 0, j = 0;
+  while (i < n && j < m){ if (A[i] === B[j]){ hit[i] = true; i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
+  /* petakan kembali ke huruf asli (huruf yang hilang saat dinormalkan tidak ditandai) */
+  const miss = []; let q = 0; raw.forEach((c, x) => { const k = [...keep[x]]; let ok = true; k.forEach(() => { if (!hit[q++]) ok = false; }); miss.push(k.length ? !ok : false); });
+  return {r:2 * L[0][0] / (n + m), miss};
+}
+function prMark(target, miss){ return [...String(target)].map((c, i) => miss[i] ? `<mark>${esc(c)}</mark>` : esc(c)).join("").replace(/<\/mark><mark>/g, ""); }
+async function prJudge(p, heard){
+  let s = prScore(p.ja, heard);
+  /* bahasa Jepang: bandingkan juga bunyinya (huruf latin) bila tulisan kanji/kana berbeda */
+  if (s.r < .85 && p.ro && tl === "ja"){ try { const ro = await latinOf(heard, "ja"); if (ro){ const s2 = prScore(p.ro, ro); if (s2.r > s.r) s = Object.assign({}, s, {r:s2.r, romiss:s2.miss}); } } catch(e){} }
+  const lv = s.r >= .85 ? "good" : s.r >= .5 ? "near" : "bad";
+  return {lv, r:s.r, heard, mk:lv === "good" ? "" : prMark(p.ja, s.miss)};
+}
+function prScoreHTML(sc){
+  if (sc.err) return `<p class="prsc bad" role="status">${esc(sc.err)}</p>`;
+  return `<div class="prsc ${sc.lv}" role="status"><b>${T(sc.lv === "good" ? "prGood" : sc.lv === "near" ? "prNear" : "prBad")}</b>${sc.lv !== "good" ? `<p class="prmk" lang="${tl}">${sc.mk}</p>` : ""}<small>${esc(T("prHeard").replace("{t}", sc.heard))} · ${Math.round(sc.r * 100)}%</small></div>`;
+}
+(function(){ const o = lsLive; lsLive = function(t){ const l = $("#prlive"); if (l){ l.textContent = "🎤 " + t + "…"; return; } return o.apply(this, arguments); }; })();
+async function prSayIt(){
+  if (!PRS) return; const id = PRS.q[PRS.i], f = prFind(id); if (!f) return;
+  const l = $("#prlive"); if (l) l.textContent = T("prListen");
+  const r = await listen(tl);
+  if (!PRS || PRS.q[PRS.i] !== id) return;
+  PRS.show = true;
+  PRS.sc = r && r.text ? await prJudge(f.p, r.text) : {err:T("prSRerr")};
+  prDraw();
+}
+/* kalimat yang dipakai (Tunjukkan / 🔊 / ★) otomatis masuk latihan */
+document.addEventListener("click", e => {
+  const el = e.target.closest('[data-act="show"],[data-act="say"],[data-act="fav"]'); if (!el || el.closest(".prw")) return;
+  const c = el.dataset.k, i = +el.dataset.i; if (c && PH[c] && !isNaN(i)) prAdd(c, i);
+}, true);
+/* tombol "Latih kalimat ini" di kartu kalimat */
+(function(){ const o = phraseCard; phraseCard = function(p, key, i){
+  const h = o.apply(this, arguments); if (!PH[key] || PH[key][i] !== p || !p.ja) return h;
+  const inD = !!prDeck().it[prKey(key, p, i)];
+  return inD ? h : h.replace(`aria-label="sound">🔊</button>`, `aria-label="sound">🔊</button><button class="b sec prab" data-act="pradd" data-k="${key}" data-i="${i}" aria-label="${T("prAdd")}">🧠</button>`);
+}; })();
+/* jalur di beranda (di bawah ★ favorit) */
+function prStripHTML(){
+  const n = prDueN(), D = prDeck();
+  return `<button class="prstrip${n ? "" : " done"}" data-act="propen"><span class="prsi" aria-hidden="true">🧠</span><span><b>${T("prStrip").replace(/^\S+\s/, "")}</b><small>${n ? T("prDue").replace("{n}", n) : T("prDone0")}${D.st.streak && D.st.d ? " · " + T("prStreak").replace("{n}", D.st.streak) : ""}</small></span><span class="setgo">›</span></button>`;
+}
+function homeStripSync(){
+  if (view !== "home" || (typeof RB.simple !== "undefined" && RB.simple)) return;
+  const old = document.querySelector("#app .prstrip"); if (old) old.outerHTML = prStripHTML();
+  else { const a = document.querySelector("#app .fvstrip") || document.querySelector("#app .needs"); if (a) a.insertAdjacentHTML("afterend", prStripHTML()); }
+}
+(function(){ const o = render; render = function(){ const r = o.apply(this, arguments); try { homeStripSync(); } catch(e){} return r; }; })();
+
+/* ---------- 22. zona aman di HP ini ---------- */
+RB.zsOn = RB.zsOn || {};
+const zsActive = () => !!(RB.grp && RB.zsOn[RB.grp.gid] && lcFences().length);
+const zsNames = () => lcFences().map(f => f.n).join(", ");
+function zsSpeak(t){ try { if (window.TINTools && TINTools.volMax && RB.volMax !== false) TINTools.volMax(); } catch(e){} try { say(t, null, lang === "en" ? "en" : "id"); } catch(e){} }
+(function(){ const o = gfSelf; gfSelf = function(p){
+  const before = Object.assign({}, RB.gfSt || {});
+  const r = o.apply(this, arguments);
+  if (zsActive() && p) lcFences().forEach(f => { const k = RB.grp.gid + ":" + f.id, prev = before[k], now = RB.gfSt[k]; if (prev === undefined || prev === now) return;
+    const bad = f.w === "in" ? now : !now; zsSpeak(T(bad ? "zsSay" : "zsSayIn").replace("{a}", f.n)); });
+  return r;
+}; })();
+/* pemeriksaan walau tidak berbagi lokasi (hanya bila dinyalakan sendiri di HP ini) */
+setInterval(async () => {
+  if (!zsActive() || (typeof lsActive === "function" && lsActive()) || RB.live) return;
+  try { const p = await ambilPos(); if (p) gfSelf(p); } catch(e){}
+}, 20000);
+function zsSet(on){
+  if (!RB.grp) return; if (on) RB.zsOn[RB.grp.gid] = 1; else delete RB.zsOn[RB.grp.gid];
+  saveRB(); floatShow(); toast(T(on ? "zsStarted" : "zsStopped"));
+  if (on) ambilPos().then(p => { if (p) gfSelf(p); }).catch(() => {});
+}
+(function(){ const o = hrPillsHTML; hrPillsHTML = function(){
+  let h = o.apply(this, arguments);
+  if (zsActive()) h += pill("jr", `<span class="ptx">${esc(T("zsOn").replace("{a}", zsNames()))}</span><button class="b sm sec" data-act="zsoff">${T("zsOff")}</button>`);
+  return h;
+}; })();
+(function(){ const o = lcSheet; lcSheet = function(){
+  const r = o.apply(this, arguments), S = $("#lcsheet");
+  if (!S || LCMODE !== "main" || !RB.grp || DMTO) return r;
+  const F = lcFences();
+  const box = `<label class="setchk zsbox"><input type="checkbox" id="zson" ${zsActive() ? "checked" : ""} ${F.length ? "" : "disabled"}> <span><b>${T("zsT")}</b><small class="small">${F.length ? T("zsD") : T("zsNone")}</small></span></label>`;
+  const gf = S.querySelector('[data-act="gfnew"]') || [...S.querySelectorAll("h4.shh")].find(h => h.textContent === T("lcPeople"));
+  if (gf) gf.insertAdjacentHTML(gf.matches("h4") ? "beforebegin" : "afterend", box); else S.insertAdjacentHTML("beforeend", box);
+  return r;
+}; })();
+document.addEventListener("change", e => { if (e.target && e.target.id === "zson") zsSet(e.target.checked); });
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act;
+  if (a === "propen") prOpen();
+  else if (a === "prlihat" && PRS){ PRS.show = true; prDraw(); }
+  else if (a === "prplay" && PRS){ const f = prFind(PRS.q[PRS.i]); if (f) say(f.p.ja, $("#prcard"), tl); }
+  else if (a === "prsay") prSayIt();
+  else if (a === "pringat" && PRS) prGrade(true);
+  else if (a === "prlupa" && PRS) prGrade(false);
+  else if (a === "pradd"){ if (prAdd(el.dataset.k, +el.dataset.i)) toast(T("prAdded")); el.remove(); }
+  else if (a === "zsoff") zsSet(false);
+});
+(function(){ const o = closeShow; closeShow = function(){ if (PRS){ PRS = null; try { lsStop(); } catch(e){} setTimeout(homeStripSync, 0); } return o.apply(this, arguments); }; })();
+
+SUPKB.push({id:"latih", tp:"bahasa", k:"latihan harian hafal ingat ulang belajar kalimat lupa pengulangan latih ucapan lafal pelafalan logat ucap", q:"Bagaimana berlatih supaya hafal & ucapan jelas?", a:"Beranda → 🧠 Latihan 5 menit. Kalimat yang pernah Anda pakai, ★ favorit, dan kalimat dasar muncul lagi besok → 3 hari → seminggu → 2 minggu → sebulan. Tekan 🎤 Ucapkan untuk latih ucapan: HP menilai apakah terdengar jelas dan menandai bagian yang belum jelas. Suara tidak disimpan.", go:["Latihan harian", "act:propen"]},
+ {id:"zona", tp:"grup", k:"zona aman area anak menjauh titik kumpul tersesat suara ingatkan", q:"Bagaimana HP anak/peserta mengingatkan saat menjauh dari titik kumpul?", a:"Ketua membuat area di 📍 Lokasi (⭕ lingkaran / kotak / bentuk bebas). Di HP anak/peserta: 📍 Lokasi → centang 🛡️ Zona aman di HP ini. HP akan mengingatkan dengan suara saat menjauh dan memberi tahu ketua. Saat menyala ada tanda di layar; matikan kapan saja.", go:["Buka Lokasi", "act:radar"]});
 
 
 applyLang();
