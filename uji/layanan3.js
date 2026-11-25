@@ -197,17 +197,21 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   ok("6_kembali_lepasPilihan", await A.evaluate(() => $("#svmcard").hidden && view === "svc"));
   /* geser peta (pointer) → Telusuri area ini */
   const box = await A.evaluate(() => { const r = $("#svmap").getBoundingClientRect(); return {x:r.left + r.width / 2, y:r.top + r.height / 2}; });
-  ok("6_telusuri_tersembunyiAwal", await A.evaluate(() => $("#svhere").hidden));
+  ok("6_telusuri_tersembunyiAwal", await A.evaluate(() => $("#svmhere").hidden));
   await A.mouse.move(box.x - 60, box.y + 40); await A.mouse.down(); for (let i = 1; i <= 8; i++) await A.mouse.move(box.x - 60 + i * 25, box.y + 40 - i * 4); await A.mouse.up(); await sl(300);
-  ok("6_geser_munculTelusuri", await A.evaluate(() => !$("#svhere").hidden));
+  ok("6_geser_munculTelusuri", await A.evaluate(() => !$("#svmhere").hidden));
   for (let i = 0; i < 2; i++) await A.evaluate(() => document.querySelector('[data-act="smz"][data-v="1"]').click());
   await A.evaluate(() => { SM.lat = 35.681; SM.lon = 139.767; SM.z = 12; svMapDraw(); });
   const ctr = await A.evaluate(() => [SM.lat, SM.lon, SM.z]);
-  await go(A, () => $("#svhere").click(), 1400);
-  ok("6_telusuriAreaIni", await A.evaluate(() => SV.ar.startsWith("peta:") && $("#svar").value === SV.ar && /Area peta/.test($("#svar").selectedOptions[0].textContent) && $("#svhere").hidden));
+  await go(A, () => $("#svmhere").click(), 1400);
+  ok("6_telusuriAreaIni", await A.evaluate(() => SV.ar.startsWith("peta:") && $("#svar").value === SV.ar && /Area peta/.test($("#svar").selectedOptions[0].textContent) && $("#svmhere").hidden));
   ok("6_telusuri_petaTidakLompat", await A.evaluate(c => Math.abs(SM.lat - c[0]) < 1e-6 && SM.z === c[2], ctr));
   const rr = +(await A.evaluate(() => SV.ar.split(",")[2]));
   L = await ids(A); ok("6_hasilDalamArea", rr >= 1 && rr <= 30 && L.includes("a-stluke") && !L.includes("a-rinku") && !L.includes("a-kjriosaka") && await A.evaluate(r => SV.list.every(x => x.km == null || x.km <= r), rr));
+  /* id unik: centang "pakai posisi saya" di formulir Tambah usaha tetap terbaca walau peta sudah digambar */
+  await go(A, () => document.querySelector('.svtop [data-act="svadd"]').click(), 400);
+  ok("6_formTambah_posisiSaya_terbaca", await A.evaluate(() => { const c = document.querySelector('#ov #svhere'); if (!c) return false; c.checked = true; $("#svn").value = "Uji posisi"; const r = svRead(); closeShow(); return r.la != null && Math.abs(r.la - lastPos.latitude) < 0.001 && document.querySelectorAll("#svhere").length === 1; }));
+  await A.evaluate(() => svDraftClear());
   /* tanpa internet: peta kisi */
   await go(A, () => { Object.defineProperty(navigator, "onLine", {get:() => false, configurable:true}); SV.ar = "negeri"; svLoad(); }, 1200);
   ok("6_tanpaInternet_kisi", await A.evaluate(() => $("#svtiles").classList.contains("grid") && !$("#svtiles img") && document.querySelectorAll("#svmk .svmk").length > 3));

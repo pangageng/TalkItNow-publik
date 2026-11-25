@@ -1200,6 +1200,22 @@ html.dark .svtab{color:#b1bbc3}
 html.dark .svtab.on{color:#a3fff4}
 html.dark .svtab small{background:#243535;color:#c0d2e2}
 html.dark .svdock{background:#141c1f;border-top:1px solid #2a353a}
+/* v62: pantau terpadu */
+.pmbox{border-top:1px solid #e2e7ec;margin-top:12px;padding-top:4px}
+.pmacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.pmacts .b{margin:0;min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center}
+.pmok{color:#1b6b2f!important;font-weight:700}
+.pmno{color:#8a4b00!important}
+.pmres{border:1px solid #e2e7ec;border-radius:12px;padding:8px;margin:6px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pmres img{max-width:100%;max-height:220px;border-radius:10px}
+.pmres audio{max-width:100%}
+.pmgrant{margin-top:12px;align-items:flex-start}
+.pmgrant small{display:block;font-weight:400;margin-top:2px}
+
+html.dark .pmbox{border-top:1px solid #252f39}
+html.dark .pmok{color:#b6edc3!important}
+html.dark .pmno{color:#ffd5a3!important}
+html.dark .pmres{border:1px solid #252f39}
 </style>
 </head>
 <body>
@@ -3344,7 +3360,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "61";
+const APP_VER = "62";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -13113,7 +13129,7 @@ const SM = {lat:0, lon:0, z:13, w:360, h:320, sel:"", keep:false, drag:null};
 function svMapHTML(){
   return `<div class="svmap" id="svmap" role="region" aria-label="${T("svMapL")}"><div class="lctiles" id="svtiles"></div><div class="lcmk" id="svmk"></div>` +
     `<div class="lczoom"><button class="lcbtn" data-act="smz" data-v="1" aria-label="${T("smZin")}">＋</button><button class="lcbtn" data-act="smz" data-v="-1" aria-label="${T("smZout")}">−</button><button class="lcbtn" data-act="smme" aria-label="${T("smMe")}">◎</button></div>` +
-    `<button class="svhere" id="svhere" data-act="svhere" hidden>${T("svHereB")}</button><div class="lcattr" id="svattr"></div><div class="svmcard" id="svmcard" hidden></div></div><p class="small" id="svmapn"></p>`;
+    `<button class="svhere" id="svmhere" data-act="svhere" hidden>${T("svHereB")}</button><div class="lcattr" id="svattr"></div><div class="svmcard" id="svmcard" hidden></div></div><p class="small" id="svmapn"></p>`;
 }
 const smScr = (la, lo) => { const c = lmPx(SM.lat, SM.lon, SM.z), q = lmPx(la, lo, SM.z); return {x:q.x - c.x + SM.w / 2, y:q.y - c.y + SM.h / 2}; };
 function smFit(P){
@@ -13127,7 +13143,7 @@ function svMapDraw(fit){
   const m = $("#svmap"); if (!m || m.offsetParent === null) return;
   SM.w = m.clientWidth || 360; SM.h = m.clientHeight || 320;
   const L = (SV.list || []).filter(x => x.la != null && x.lo != null);
-  if (fit){ SM.sel = ""; smFit(L.map(x => [x.la, x.lo])); const h = $("#svhere"); if (h) h.hidden = true; }
+  if (fit){ SM.sel = ""; smFit(L.map(x => [x.la, x.lo])); const h = $("#svmhere"); if (h) h.hidden = true; }
   const bg = navigator.onLine && !RB.dataSave, z = SM.z, n = Math.pow(2, z), c = lmPx(SM.lat, SM.lon, z);
   let t = "";
   if (bg){ const u = TILE.map, x0 = Math.floor((c.x - SM.w / 2) / 256), x1 = Math.floor((c.x + SM.w / 2) / 256), y0 = Math.floor((c.y - SM.h / 2) / 256), y1 = Math.floor((c.y + SM.h / 2) / 256);
@@ -13148,7 +13164,7 @@ function svMapDraw(fit){
 function smDragInit(){
   const m = $("#svmap"); if (!m || m.dataset.dr) return; m.dataset.dr = "1";
   const P = {};
-  const moved = () => { const h = $("#svhere"); if (h) h.hidden = false; };
+  const moved = () => { const h = $("#svmhere"); if (h) h.hidden = false; };
   m.addEventListener("pointerdown", e => { if (e.target.closest(".svmk,.lcbtn,.svhere,.svmcard")) return; P[e.pointerId] = {x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY}; try { m.setPointerCapture(e.pointerId); } catch(x){} });
   m.addEventListener("pointermove", e => {
     const p = P[e.pointerId]; if (!p) return; const ids = Object.keys(P);
@@ -13292,8 +13308,8 @@ document.addEventListener("click", async e => {
     svfClose(); svLoad();
   }
   else if (a === "svkqclear"){ Object.assign(SV, {mr:0, mn:0, buka:false, kq:[]}); if (SV.ur !== "jarak") SV.ur = "jarak"; svLoad(); }
-  else if (a === "smz"){ SM.z = Math.max(3, Math.min(19, SM.z + +el.dataset.v)); const h = $("#svhere"); if (h) h.hidden = false; svMapDraw(); }
-  else if (a === "smme"){ if (lastPos){ SM.lat = lastPos.latitude; SM.lon = lastPos.longitude; SM.z = Math.max(SM.z, 14); const h = $("#svhere"); if (h) h.hidden = false; } svMapDraw(); }
+  else if (a === "smz"){ SM.z = Math.max(3, Math.min(19, SM.z + +el.dataset.v)); const h = $("#svmhere"); if (h) h.hidden = false; svMapDraw(); }
+  else if (a === "smme"){ if (lastPos){ SM.lat = lastPos.latitude; SM.lon = lastPos.longitude; SM.z = Math.max(SM.z, 14); const h = $("#svmhere"); if (h) h.hidden = false; } svMapDraw(); }
   else if (a === "svmsel"){ SM.sel = SM.sel === el.dataset.id ? "" : el.dataset.id; svMapDraw(); }
   else if (a === "svhere"){
     const mpp = 156543.03392 * Math.cos(SM.lat * Math.PI / 180) / Math.pow(2, SM.z), r = Math.max(1, Math.min(300, Math.round(Math.hypot(SM.w, SM.h) / 2 * mpp / 1000)));
@@ -13336,6 +13352,209 @@ document.addEventListener("click", async e => {
 SUPKB.push({id:"svmap", tp:"layanan", k:"peta layanan saringan filter urutkan relevan rating ulasan buka sekarang jam buka telusuri area ini google maps", q:"Bagaimana memakai peta & saringan di Cari Layanan?", a:"Beranda → 🛍️ Cari Layanan. Tekan 🗺️ Peta untuk melihat usaha di peta; geser peta lalu tekan 🔎 Telusuri area ini. Bilah di atas bisa digeser: ⚙️ Saringan (halaman lengkap: urutkan, rating minimal, jumlah ulasan, buka sekarang, area, keunggulan), 📍 area, ↕️ urutan, ⭐ 4,0+, 💬 10+ ulasan, 🕐 Buka sekarang.", go:["Cari Layanan", "cat:svc"]},
  {id:"svjam", tp:"layanan", k:"jam buka jam tutup buka tutup operasional usaha isi jam", q:"Bagaimana mengisi jam buka usaha?", a:"Buka usaha → tab Tentang → ✏️ Isi jam buka. Centang hari yang buka, isi jam buka & tutup (waktu setempat usaha). Tutup lewat tengah malam: isi jam tutup lebih kecil. Usaha yang dikelola pemiliknya hanya bisa diubah pemilik; jam dari pengguna bisa dinilai 👍 Sesuai / 👎 Tidak sesuai.", go:["Cari Layanan", "cat:svc"]},
  {id:"lnk", tp:"obrolan", k:"tautan link url klik tekan buka sheets drive onedrive unduh pesan", q:"Apakah tautan di pesan bisa dibuka?", a:"Ya. Tautan http/https di pesan bisa langsung ditekan. Tautan Google Sheets / Docs / Drive / OneDrive diberi tombol ⬇️ Excel / PDF / Unduh di bawah pesan.", go:["Buka Obrolan", "hub:chats"]});
+
+/* ===================== v62 · PANTAU TERPADU DI LAYAR LOKASI (arahan pemilik 25 Nov 2026, 08:59) =====================
+   • Radar & panah arah (fitur awal, jalan tanpa internet) kembali bisa dibuka dari layar Lokasi; radar punya tombol kembali ke peta.
+   • Kartu orang di peta: 🛡️ Pantau — 📍 lokasi sekarang · 🤳 foto depan · 📷 foto belakang · 🎙️ suara sekitar · ⚙️ atur berkala (formulir lama),
+     plus hasil pantau terbaru orang itu. Orang yang lokasinya belum diketahui tetap bisa dipilih (daftar "Pantau orang").
+   • Anggota grup: aturan lama tetap — hanya ketua/wakil, pantauan darurat grup aktif, dan anggota menyetujui.
+   • Perorangan (kontak): pola izin yang sama — bawaan mati; yang dipantau memutuskan (izinkan sekali / selalu / tolak) dan selalu diberi tahu;
+     izin bisa dicabut di kartu orang itu atau Pengaturan → Privasi. Lokasi jalan tanpa internet (Bluetooth/Wi-Fi berantai);
+     foto & suara dikirim sebagai berkas tersandi saat ada internet, versi kecil lewat Bluetooth/Wi-Fi bila tanpa internet. */
+Object.assign(UI.id, {
+ lcRadar:"📡 Radar & panah arah", lcRadarD:"Arah & jarak setiap orang tanpa peta — tetap jalan tanpa internet.", rdMap:"🗺️ Peta lokasi",
+ pmT:"🛡️ Pantau", pmD:"Minta lokasi, foto kamera depan/belakang, atau suara sekitar. Orang yang dipantau selalu diberi tahu.",
+ pmLive:"📍 Lokasi sekarang", pmFront:"🤳 Foto depan", pmBack:"📷 Foto belakang", pmAud:"🎙️ Suara 30 dtk", pmMore:"⚙️ Atur berkala", pmRes:"Hasil pantau terbaru", pmResNone:"Belum ada hasil.",
+ pmSent:"✓ Permintaan dikirim ke {n}. Hasil muncul di kartu ini.", pmNoBoss:"Pantau anggota grup hanya untuk ketua & wakil.", pmOffG:"Pantauan darurat grup ini belum aktif.", pmTurnOn:"🛡️ Aktifkan pantauan darurat",
+ pmAskLead:"Minta ketua mengaktifkannya.", pmNoOkG:"{n} belum menyetujui pantauan darurat — permintaan akan ditolak otomatis.", pmOkG:"✓ {n} menyetujui pantauan darurat grup",
+ pmPmNo:"{n} belum mengizinkan Anda memantau. Permintaan akan ditanyakan dulu ke {n}.", pmPmOk:"✓ {n} mengizinkan Anda memantau saat darurat",
+ pmMine:"Izin saya untuk {n}", pmGrant:"🛡️ Izinkan {n} memantau saya saat darurat", pmGrantD:"Bila dicentang, {n} bisa meminta lokasi, foto kamera depan/belakang, dan suara sekitar dari HP ini tanpa menunggu persetujuan. Anda selalu diberi tahu. Cabut kapan saja.",
+ pmGrantOn:"✓ {n} sekarang boleh memantau Anda saat darurat", pmGrantOff:"Izin pantau untuk {n} dicabut",
+ pmAsk:"🛡️ {n} meminta {w} dari HP Anda", pmAllow1:"Izinkan sekali", pmAllowA:"Selalu izinkan", pmDeny:"Tolak", pmDenied:"⛔ {n} menolak permintaan pantau", pmNeedNet:"⚠️ {w} perlu internet (terlalu besar untuk Bluetooth/Wi-Fi)",
+ pmLocUnk:"Lokasi belum diketahui", pmPeople:"🛡️ Pantau orang", pmPeopleD:"Lokasinya belum diketahui — ketuk untuk meminta lokasi, foto, atau suara.", pmGot:"🛡️ Hasil pantau dari {n}",
+ pmPrivT:"🛡️ Izin pantau perorangan", pmPrivNone:"Belum ada orang yang Anda izinkan memantau.", pmRevoke:"Cabut", pmW_live:"lokasi", pmW_front:"foto kamera depan", pmW_back:"foto kamera belakang", pmW_aud:"suara sekitar"
+});
+Object.assign(UI.en, {
+ lcRadar:"📡 Radar & direction arrows", lcRadarD:"Direction & distance to everyone without a map — works without internet.", rdMap:"🗺️ Location map",
+ pmT:"🛡️ Check on", pmD:"Request location, a front/back camera photo, or ambient sound. The person is always notified.",
+ pmLive:"📍 Location now", pmFront:"🤳 Front photo", pmBack:"📷 Back photo", pmAud:"🎙️ Sound 30 s", pmMore:"⚙️ Repeat settings", pmRes:"Latest results", pmResNone:"No results yet.",
+ pmSent:"✓ Request sent to {n}. Results appear on this card.", pmNoBoss:"Only the leader & deputies can check on group members.", pmOffG:"Emergency monitoring is not on for this group.", pmTurnOn:"🛡️ Turn on emergency monitoring",
+ pmAskLead:"Ask the leader to turn it on.", pmNoOkG:"{n} has not agreed to emergency monitoring — requests will be declined automatically.", pmOkG:"✓ {n} agreed to the group's emergency monitoring",
+ pmPmNo:"{n} has not allowed you to check on them. {n} will be asked first.", pmPmOk:"✓ {n} allows you to check on them in emergencies",
+ pmMine:"My permission for {n}", pmGrant:"🛡️ Allow {n} to check on me in emergencies", pmGrantD:"When ticked, {n} can request location, front/back camera photos and ambient sound from this phone without asking each time. You are always notified. Revoke any time.",
+ pmGrantOn:"✓ {n} may now check on you in emergencies", pmGrantOff:"Permission for {n} revoked",
+ pmAsk:"🛡️ {n} asks for {w} from your phone", pmAllow1:"Allow once", pmAllowA:"Always allow", pmDeny:"Decline", pmDenied:"⛔ {n} declined the request", pmNeedNet:"⚠️ {w} needs internet (too large for Bluetooth/Wi-Fi)",
+ pmLocUnk:"Location unknown", pmPeople:"🛡️ Check on someone", pmPeopleD:"Location not known yet — tap to request location, photo or sound.", pmGot:"🛡️ Check-on result from {n}",
+ pmPrivT:"🛡️ Personal check-on permissions", pmPrivNone:"You have not allowed anyone to check on you.", pmRevoke:"Revoke", pmW_live:"location", pmW_front:"a front camera photo", pmW_back:"a back camera photo", pmW_aud:"ambient sound"
+});
+RB.pmAllow = RB.pmAllow || {}; RB.pmOkBy = RB.pmOkBy || {}; RB.pmReqIn = RB.pmReqIn || {};
+const PNK = ["live", "front", "back", "aud"];
+const pmW = L => L.map(k => T("pmW_" + k)).join(", ");
+const pmName = p => { const m = memOf(p); return (m && m.name) || nameOfP(p) || "?"; };
+
+/* ---------- 1. radar & panah arah kembali ---------- */
+(function(){ const o = lcSheet; lcSheet = function(){
+  const r = o.apply(this, arguments), S = $("#lcsheet");
+  if (!S || LCMODE !== "main") return r;
+  const q = S.querySelector('[data-act="lcreq"]');
+  if (q && !S.querySelector('[data-act="lcradar"]')) q.insertAdjacentHTML("afterend", `<button class="lcrow" data-act="lcradar"><span class="lcic">📡</span><span><b>${T("lcRadar").replace(/^\S+\s/, "")}</b><small>${T("lcRadarD")}</small></span></button>`);
+  /* orang yang lokasinya belum diketahui — tetap bisa dipantau / dimintai lokasi */
+  const L = pmCands().filter(p => !lcPeople().some(x => x.pid === p));
+  if (L.length) S.insertAdjacentHTML("beforeend", `<h4 class="shh">${T("pmPeople")}</h4><p class="small">${T("pmPeopleD")}</p>` +
+    L.map(p => `<button class="lcrow" data-act="lcsel" data-p="${esc(p)}">${avTile(pmName(p), avOfP(p))}<span><b>${esc(pmName(p))}</b><small>${T("pmLocUnk")}</small></span><span class="setgo">›</span></button>`).join(""));
+  return r;
+}; })();
+function pmCands(){
+  if (DMTO) return [DMTO];
+  if (RB.grp && isBoss(RB.me.id)) return (RB.m || []).filter(m => m.pid && m.pid !== RB.me.id).map(m => m.pid).slice(0, 60);
+  return [];
+}
+(function(){ const o = openRadar; openRadar = function(){
+  const r = o.apply(this, arguments);
+  const h = document.querySelector("#ov h2"); if (h && !$("#rdmap")) h.insertAdjacentHTML("beforebegin", `<button class="b sec wide" id="rdmap" data-act="rdlc">${T("rdMap")}</button>`);
+  return r;
+}; })();
+
+/* ---------- 2. kartu orang: tetap ada walau lokasi belum diketahui + 🛡️ Pantau ---------- */
+(function(){ const o = lcCard; lcCard = function(){
+  const S = $("#lcsheet"); if (!S) return;
+  if (!lcPeople().some(x => x.pid === LCSEL)){
+    if (!LCSEL || !pmCands().includes(LCSEL)){ LCMODE = "main"; return lcSheet(); }
+    const p = LCSEL;
+    S.innerHTML = `<button class="lnk" data-act="lcback">${T("lcBack")}</button><div class="lccard">${avTile(pmName(p), avOfP(p))}<div><b>${esc(pmName(p))}</b><small>${T("pmLocUnk")}</small></div></div>` +
+      `<div class="lcacts"><button class="b" data-act="lcmsg" data-p="${esc(p)}">${T("lcMsg")}</button><button class="b" data-act="lccall" data-p="${esc(p)}">${T("lcCall")}</button><button class="b sec" data-act="lcprof" data-p="${esc(p)}">${T("lcProf")}</button></div>`;
+  } else o.apply(this, arguments);
+  S.insertAdjacentHTML("beforeend", pmBox(LCSEL));
+}; })();
+/* jalur pantau: grup (ketua/wakil, anggota grup aktif) atau perorangan */
+const pmGrpRoute = p => !!(RB.grp && !DMTO && memOf(p) && isBoss(RB.me.id));
+function pmResRows(p){
+  const L = MONR.map((r, i) => [r, i]).filter(([r]) => r.f === p).slice(-3).reverse();
+  if (!L.length) return `<p class="small">${T("pmResNone")}</p>`;
+  return L.map(([r, i]) => `<div class="pmres"><small>${hm(r.ts)}</small> ` + (r.k === "img" ? `<img class="cimg" src="${r.d}" data-act="cimg" alt="${T(r.face === "front" ? "pmFront" : "pmBack")}"> ${r.face === "front" ? "🤳" : "📷"}` :
+    r.k === "aud" ? `<audio controls src="${r.d}"></audio>` :
+    r.k === "loc" ? `📍 ${(+r.d[0]).toFixed(5)}, ${(+r.d[1]).toFixed(5)} ±${r.d[2]} m <button class="chip" data-act="mgo" data-lat="${r.d[0]}" data-lon="${r.d[1]}" data-n="${esc(r.n || "")}">🧭</button>` :
+    r.k === "deny" ? `⛔ ${T("monNoOK")}` : r.k === "net" ? esc(T("pmNeedNet").replace("{w}", T("pmW_" + r.d))) : `⚠️ ${T("monNoCam")}`) +
+    (["img", "aud", "loc"].includes(r.k) ? ` <button class="chip" data-act="monfwd" data-i="${i}">${T("monFwd")}</button>` : "") + `</div>`).join("");
+}
+function pmBox(p){
+  if (!p || p === RB.me.id) return "";
+  const n = esc(pmName(p)), btn = k => `<button class="b sec" data-act="pmk" data-k="${k}" data-p="${esc(p)}">${T({live:"pmLive", front:"pmFront", back:"pmBack", aud:"pmAud"}[k])}</button>`;
+  let st = "", can = true, more = false;
+  if (pmGrpRoute(p)){
+    const m = memOf(p);
+    if (!RB.grp.mon){ can = false; st = `<p class="small">${T("pmOffG")}</p>` + (isLead() ? `<button class="b sec wide" data-act="monturnon">${T("pmTurnOn")}</button>` : `<p class="small">${T("pmAskLead")}</p>`); }
+    else { st = m && m.monok ? `<p class="small pmok">${T("pmOkG").replace("{n}", n)}</p>` : `<p class="small pmno">${T("pmNoOkG").replace("{n}", n)}</p>`; more = true; }
+  } else if (RB.grp && !DMTO && memOf(p) && !isBoss(RB.me.id) && !RB.pmOkBy[p]){ can = false; st = `<p class="small">${T("pmNoBoss")}</p>`; }
+  else st = RB.pmOkBy[p] ? `<p class="small pmok">${T("pmPmOk").replace("{n}", n)}</p>` : `<p class="small pmno">${T("pmPmNo").replace(/\{n\}/g, n)}</p>`;
+  const mine = pkOfP(p) ? `<label class="setchk pmgrant"><input type="checkbox" data-pmgrant="${esc(p)}" ${RB.pmAllow[p] ? "checked" : ""}> <span>${T("pmGrant").replace("{n}", n)}<small class="small">${T("pmGrantD").replace("{n}", n)}</small></span></label>` : "";
+  return `<section class="pmbox" aria-labelledby="pmh"><h4 class="shh" id="pmh">${T("pmT")}</h4><p class="small">${T("pmD")}</p>${st}` +
+    (can ? `<div class="pmacts">${PNK.map(btn).join("")}</div>` + (more ? `<button class="lnk" data-act="monopen" data-p="${esc(p)}">${T("pmMore")}</button>` : "") : "") +
+    `<h4 class="shh">${T("pmRes")}</h4><div class="pmrl" id="pmrl">${pmResRows(p)}</div>${mine}</section>`;
+}
+function pmRefresh(p){ if ($("#lc") && LCMODE === "card" && LCSEL === p){ const b = $("#pmrl"); if (b) b.innerHTML = pmResRows(p); } }
+(function(){ const o = monResIn; monResIn = function(x){ const r = o.apply(this, arguments); try { pmRefresh(x.f); } catch(e){} return r; }; })();
+
+/* ---------- 3. pantau perorangan (pesan pribadi tersandi) ---------- */
+const pmMid = () => Math.random().toString(36).slice(2, 12);
+async function pmAskSend(p, kinds){
+  const ok = await pmSend(p, {t:"pmon", d:{kinds, len:30}, mid:pmMid()}, false);
+  if (ok) toast(T("pmSent").replace("{n}", pmName(p)));
+}
+const blobURL = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.onerror = () => r(""); f.readAsDataURL(b); });
+async function dataBlob(u){ return (await fetch(u)).blob(); }
+/* jalankan permintaan di HP yang dipantau; hasil kembali ke peminta saja */
+async function pmRun(f, kinds, len){
+  const back = d => pmSend(f, {t:"pmonr", d, mid:pmMid()}, true);
+  for (const k of kinds.filter(k => PNK.includes(k))){
+    try {
+      if (k === "live"){ const p = await ambilPos(); if (p) await back({k:"loc", d:[+p.latitude.toFixed(6), +p.longitude.toFixed(6), Math.round(p.accuracy)]}); else await back({k:"err", d:k}); }
+      else {
+        const u = k === "aud" ? await recClip(Math.min(30, +len || 30) * (navigator.onLine ? 1000 : 200)) : await snapPhoto(k);
+        if (navigator.onLine){ const cl = await cloudPut(await dataBlob(u)); await back({k:k === "aud" ? "aud" : "img", face:k, cl}); }
+        else {
+          let s = u;
+          if (k !== "aud"){ const im = new Image(); im.src = u; await im.decode().catch(() => {}); const c = document.createElement("canvas"), z = Math.min(1, 320 / Math.max(im.width || 1, im.height || 1)); c.width = Math.round((im.width || 320) * z); c.height = Math.round((im.height || 240) * z); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); s = c.toDataURL("image/jpeg", .45); }
+          if (s.length > 18000) await back({k:"net", d:k}); else await back({k:k === "aud" ? "aud" : "img", face:k, d:s});
+        }
+      }
+      monNotice(T("pmW_" + k));
+    } catch(e){ await back({k:"err", d:k}); }
+  }
+}
+function pmReqIn(f, n, d){
+  const kinds = (d && Array.isArray(d.kinds) ? d.kinds : []).filter(k => PNK.includes(k)); if (!kinds.length) return;
+  if (RB.pmAllow[f]){ pmRun(f, kinds, d.len); return; }
+  RB.pmReqIn[f] = {n, kinds, len:+d.len || 30, ts:Date.now()}; saveRB(); floatShow();
+  notifyMsg("TalkItNow", T("pmAsk").replace("{n}", n).replace("{w}", pmW(kinds)));
+}
+async function pmResIn(f, n, d){
+  if (!d || !d.k) return;
+  if (d.k === "deny"){ toast(T("pmDenied").replace("{n}", n)); MONR.push({f, n, ts:Date.now(), k:"deny"}); saveMONR(); pmRefresh(f); return; }
+  let v = d.d;
+  if (d.cl){ try { const b = await cloudGet("pm-" + d.cl.fid, d.cl); v = b ? await blobURL(b) : ""; } catch(e){ v = ""; } if (!v) return; }
+  MONR.push({f, n, ts:Date.now(), k:d.k, d:v, face:d.face}); saveMONR();
+  if (d.k === "loc" && Array.isArray(v)){ RB.lvP[f] = Object.assign({}, RB.lvP[f] || {}, {la:+v[0], lo:+v[1], acc:+v[2] || 0, t:Date.now(), u:0}); saveRB(); if ($("#lc")){ lcDraw(); if (LCMODE !== "gf") lcSheet(); } }
+  if (["img", "aud", "loc"].includes(d.k)) notifyMsg("TalkItNow", T("pmGot").replace("{n}", n));
+  pmRefresh(f);
+  if (document.getElementById("monres")) document.getElementById("monres").innerHTML = monResHTML();
+}
+PMX.push((f, env, x) => {
+  if (x.t === "pmon"){ pmReqIn(f, env.n || nameOfP(f), x.d); return true; }
+  if (x.t === "pmonr"){ pmResIn(f, env.n || nameOfP(f), x.d); return true; }
+  if (x.t === "pmok"){ RB.pmOkBy[f] = x.d && x.d.on ? 1 : 0; if (!RB.pmOkBy[f]) delete RB.pmOkBy[f]; saveRB(); if ($("#lc") && LCSEL === f) lcSheet(); return true; }
+  return false;
+});
+function pmGrantSet(p, on){
+  if (on) RB.pmAllow[p] = 1; else delete RB.pmAllow[p];
+  saveRB(); pmSend(p, {t:"pmok", d:{on:on ? 1 : 0}, mid:pmMid()}, true);
+  toast(T(on ? "pmGrantOn" : "pmGrantOff").replace("{n}", pmName(p)));
+}
+(function(){ const o = hrPillsHTML; hrPillsHTML = function(){
+  let h = o.apply(this, arguments);
+  Object.keys(RB.pmReqIn || {}).forEach(p => { const r = RB.pmReqIn[p]; if (Date.now() - r.ts > 3600000){ delete RB.pmReqIn[p]; return; }
+    h += pill("jr", `<span class="ptx">${esc(T("pmAsk").replace("{n}", r.n).replace("{w}", pmW(r.kinds)))}</span><button class="b sm" data-act="pmyes" data-p="${esc(p)}">${T("pmAllow1")}</button><button class="b sm" data-act="pmall" data-p="${esc(p)}">${T("pmAllowA")}</button><button class="b sm sec" data-act="pmno" data-p="${esc(p)}">${T("pmDeny")}</button>`); });
+  return h;
+}; })();
+/* Pengaturan → Privasi: daftar orang yang diizinkan memantau */
+(function(){ const o = setPageHTML; setPageHTML = function(k){
+  let h = o.apply(this, arguments);
+  if (k === "priv"){ const L = Object.keys(RB.pmAllow || {});
+    h += `<h3>${T("pmPrivT")}</h3>` + (L.length ? L.map(p => `<div class="gfrow"><span><b>${esc(pmName(p))}</b></span><button class="chip" data-act="pmrevoke" data-p="${esc(p)}">${T("pmRevoke")}</button></div>`).join("") : `<p class="small">${T("pmPrivNone")}</p>`); }
+  return h;
+}; })();
+
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act, p = el.dataset.p;
+  if (a === "lcradar"){ lcClose(); openRadar(); }
+  else if (a === "rdlc"){ closeShow(); lcOpen(null); }
+  else if (a === "pmk"){
+    const k = el.dataset.k;
+    if (pmGrpRoute(p)){ meshSend("mon", {to:p, kinds:[k], every:0, len:30, dur:0}); toast(T("pmSent").replace("{n}", pmName(p))); }
+    else await pmAskSend(p, [k]);
+  }
+  else if (a === "pmyes" || a === "pmall" || a === "pmno"){
+    const r = (RB.pmReqIn || {})[p]; delete RB.pmReqIn[p]; saveRB(); floatShow(); if (!r) return;
+    if (a === "pmno"){ pmSend(p, {t:"pmonr", d:{k:"deny"}, mid:pmMid()}, true); return; }
+    if (a === "pmall") pmGrantSet(p, true);
+    pmRun(p, r.kinds, r.len);
+  }
+  else if (a === "pmrevoke"){ pmGrantSet(p, false); const r = el.closest(".gfrow"); if (r) r.remove(); }
+});
+/* dari layar Lokasi: formulir lama dibuka di atas layar Lokasi, bukan di belakangnya */
+document.addEventListener("click", e => {
+  const el = e.target.closest('[data-act="monturnon"],[data-act="monopen"]'); if (!el || !$("#lc")) return;
+  if (el.dataset.act === "monturnon"){ e.stopImmediatePropagation(); if (isLead()){ RB.grp.mon = 1; bumpG(); saveRB(); toast(T("monOnDone")); lcSheet(); } return; }
+  setTimeout(() => { const o = $("#ov"); if (o && !o.hidden) o.style.zIndex = 10010; }, 0);
+}, true);
+(function(){ const o = closeShow; closeShow = function(){ const v = $("#ov"); if (v) v.style.zIndex = ""; return o.apply(this, arguments); }; })();
+document.addEventListener("change", e => {
+  const t = e.target; if (!t || !t.dataset || !t.dataset.pmgrant) return;
+  pmGrantSet(t.dataset.pmgrant, t.checked);
+});
+
+SUPKB.push({id:"pantau", tp:"grup", k:"pantau foto kamera depan belakang rekam suara sekitar lokasi langsung radar panah arah kompas tanpa internet perorangan anggota", q:"Bagaimana memantau lokasi, foto, dan suara anggota atau kontak?", a:"Obrolan ＋ → 📍 Lokasi → ketuk orangnya (atau daftar 🛡️ Pantau orang). Di kartu: 📍 Lokasi sekarang, 🤳 Foto depan, 📷 Foto belakang, 🎙️ Suara 30 dtk; ⚙️ Atur berkala untuk pantauan berulang (grup). Anggota grup: khusus ketua/wakil, pantauan darurat aktif & anggota setuju. Kontak perorangan: mereka yang memutuskan (izinkan sekali / selalu / tolak) dan selalu diberi tahu. 📡 Radar & panah arah tetap jalan tanpa internet.", go:["Buka Lokasi", "act:radar"]});
 
 
 applyLang();
