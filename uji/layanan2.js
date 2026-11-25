@@ -126,7 +126,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   /* jenis poin */
   global.__db.prepare("UPDATE au SET ts = 1").run();
   await go(B, () => svOpen("a-stluke"));
-  ok("9_pilihJenisPoin", await B.evaluate(() => $("#svptg").options.length === 7));
+  ok("9_pilihJenisPoin", await B.evaluate(() => $("#svptg").options.length === SVTG.length + 1 && SVTG.length === 10));
   ok("9_jenisPoin_tampil", await B.evaluate(() => [...document.querySelectorAll(".svpt .svtg")].some(t => /Bahasa Inggris/.test(t.textContent))));
   await go(B, () => { $("#svptg").value = "kartu"; $("#svpi").value = "Bisa bayar kartu kredit"; document.querySelector('[data-act="svpadd"]').click(); });
   ok("9_poinBaru_jenisTersimpan", global.__db.prepare("SELECT tg FROM pt WHERE tx = 'Bisa bayar kartu kredit'").get().tg === "kartu");

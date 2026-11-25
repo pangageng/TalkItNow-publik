@@ -100,6 +100,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await B.evaluate(() => { SV.cat = "makan"; render(); }); await sl(700);
   ok("1_saringKategori", await B.evaluate(() => !/Hotel Sakura/.test($("#svlist").textContent)));
   await B.evaluate(id => svOpen(id), lid); await sl(700);
+  await B.click('.svtab[data-t="rv"]'); await sl(150);   /* v61: detail usaha bertab — pengguna membuka tab Ulasan */
   await B.click('[data-act="svrevsave"]'); await sl(200);
   ok("1_ulasan_wajibBintang", await B.evaluate(() => !document.querySelector(".svrv")));
   await B.click('.svstar[data-v="4"]'); await B.type("#svrt", "Bersih dan ramah"); await B.click('[data-act="svrevsave"]'); await sl(900);
@@ -107,8 +108,10 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await sl(100); global.__db.prepare("UPDATE au SET ts = ts - 90000000").run();
   await A.evaluate(id => svOpen(id), lid); await sl(700);
   ok("1_ulasanTampil_setelah24jam", await A.evaluate(() => document.querySelectorAll(".svrv").length === 1 && /Bersih dan ramah/.test($("#ov").textContent) && /4\.0/.test($("#ov").textContent)));
+  await A.click('.svtab[data-t="ab"]'); await sl(150);
   await A.click('[data-act="svclaim"]'); await sl(200); await A.click('[data-act="acyes"]'); await sl(900);
   ok("1_iniUsahaSaya", await A.evaluate(p => SVCUR.own === p && /Dikelola pemiliknya/.test($("#ov").textContent) && !!document.querySelector('[data-act="svedit"]'), await pid(A)));
+  await A.click('.svtab[data-t="rv"]'); await sl(150);
   await A.click('[data-act="svreply"]'); await sl(200); await A.type("#svry", "Terima kasih!"); await A.click('[data-act="svreplysave"]'); await sl(900);
   ok("1_balasanPemilik", await A.evaluate(() => /Balasan pemilik/.test($("#ov").textContent) && /Terima kasih!/.test($("#ov").textContent)));
   await B.evaluate(id => svOpen(id), lid); await sl(700);

@@ -1102,6 +1102,104 @@ html.dark .gfrow small{color:#b1bbc3}
 html.dark .lccard small{color:#b1bbc3}
 html.dark .lvb{background:#1e262e}
 html.dark .lvb.on{background:#142035;color:#accef6}
+/* v61: tautan di pesan */
+a.clink{color:#0b57d0;text-decoration:underline;word-break:break-all}
+.cm.me a.clink{color:#0b4ea2}
+.lnkdl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.lnkgrp{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lnkdl .chip{min-height:40px;flex-direction:row;text-decoration:none}
+/* v61: Cari Layanan — bilah mengambang, peta, tampilan */
+.svfb{position:sticky;top:0;z-index:6;display:flex;gap:6px;overflow-x:auto;padding:8px 2px;margin:0 -2px 6px;background:#f4f7f8;scrollbar-width:none;box-shadow:0 6px 8px -8px rgba(0,0,0,.35)}
+.svfb::-webkit-scrollbar{display:none}
+.svfb .chip{flex:0 0 auto;flex-direction:row;white-space:nowrap;min-height:44px;border:1px solid #c9d3d6;background:#fff;color:#14202b;gap:4px}
+.svfb .chip.on{background:#00695c;color:#fff;border-color:#00695c}
+.svfb .svsel{padding:0 4px 0 12px;position:relative}
+.svfb .svsel select{border:0;background:transparent;font:inherit;font-weight:700;color:inherit;min-height:42px;max-width:190px;padding:0 4px;appearance:auto}
+.svvw{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:2px 0 10px;border:1px solid #b9c6c9;border-radius:12px;overflow:hidden}
+.svvwb{min-height:48px;border:0;background:#fff;font:inherit;font-weight:700;color:#14202b}
+.svvwb.on{background:#00695c;color:#fff}
+.svvwb+.svvwb{border-left:1px solid #b9c6c9}
+.svmap{position:relative;height:min(56vh,460px);min-height:260px;overflow:hidden;touch-action:none;background:#e8ecef;border-radius:14px;cursor:grab}
+.svmk{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;padding:0;cursor:pointer;min-width:44px;min-height:44px}
+.svmk .svmki{position:relative;width:40px;height:40px;border-radius:50%;background:#00695c;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 2px 6px rgba(0,0,0,.3);border:2px solid #fff}
+.svmk .svmki::after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+.svmk small{font-size:12px;font-weight:800;color:#14202b;background:rgba(255,255,255,.95);padding:0 5px;border-radius:8px}
+.svmk.sel{z-index:2}
+.svmk.sel .svmki{background:#c75000;outline:3px solid #f9a825}
+.svmk.shut .svmki{background:#6b7780}
+.svhere{position:absolute;left:50%;top:10px;transform:translateX(-50%);min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#fff;color:#0b57d0;font:inherit;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.svmcard{position:absolute;left:8px;right:8px;bottom:22px}
+.svmcard .svrow{margin:0;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#svmapn{margin:4px 0 8px}
+/* jam buka */
+.jbst{display:block;font-weight:700}
+.jbst.open,.jbst.h24,.jbnow.open,.jbnow.h24{color:#1b6b2f!important}
+.jbst.soon,.jbnow.soon{color:#9a4b00!important}
+.jbst.closed,.jbnow.closed{color:#a52a2a!important}
+.jbnow{font-weight:800;margin:6px 0}
+.jbnow .lnk{color:inherit;font-weight:800;padding:0;min-height:44px}
+.jbtab{border-collapse:collapse;width:100%;margin:4px 0 6px;font-size:15px}
+.jbtab th{text-align:left;font-weight:600;padding:6px 8px 6px 0;width:40%}
+.jbtab td{padding:6px 0}
+.jbtab tr.today th,.jbtab tr.today td{font-weight:800}
+.jbtab tr+tr{border-top:1px solid #e2e7ec}
+.jboff{color:#6b5c5c}
+.jbbox{margin-bottom:8px}
+.jbrow{border:1px solid #dfe5e8;border-radius:12px;padding:6px 10px;margin:8px 0}
+.jbrs{display:flex;flex-direction:column;gap:6px;padding:4px 0}
+.jbr{display:flex;align-items:center;gap:8px}
+.jbr input{flex:1;min-width:0;min-height:48px}
+.jb2{align-self:flex-start;min-height:44px}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* saringan halaman penuh */
+#svf{position:fixed;inset:0;z-index:10003;display:flex;flex-direction:column;background:#f4f7f8}
+.svfbody{flex:1;overflow-y:auto;padding:8px 14px 16px}
+.svfs{border-bottom:1px solid #dfe5e8;padding:6px 0 12px}
+.svfs h3{margin:8px 0}
+.svfo{display:flex;flex-wrap:wrap;gap:8px}
+.svfo .chip{flex-direction:row;min-height:44px;border:1px solid #c9d3d6;background:#fff;color:#14202b}
+.svfo .chip.on{background:#00695c;color:#fff;border-color:#00695c}
+.svfg{font-weight:700;margin:10px 0 4px;color:#3c4a4a}
+.svffoot{display:flex;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -4px 12px rgba(0,0,0,.08)}
+.svffoot .b{flex:1;min-height:52px;margin:0}
+/* detail usaha bertab */
+.svtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:2px solid #dfe5e8;margin:10px 0 6px}
+.svtab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:56px;padding:4px 2px;border:0;background:none;font:inherit;font-size:15px;line-height:1.15;font-weight:700;color:#46525c;border-bottom:3px solid transparent;margin-bottom:-2px;overflow-wrap:anywhere}
+.svtab.on{color:#00695c;border-bottom-color:#00695c}
+.svtab small{background:#e6eeee;color:#14202b;border-radius:999px;padding:0 7px;font-size:12px}
+.svtp{margin:4px 0;padding-left:4px;list-style:none}
+.svtp li{margin:4px 0;font-weight:600}
+.svpg{margin:14px 0 2px;font-size:16px}
+.svdock{position:sticky;bottom:-12px;z-index:3;background:#fff;margin:14px -4px 0;padding:10px 4px calc(6px + env(safe-area-inset-bottom));border-top:1px solid #dfe5e8;box-shadow:0 -6px 12px -10px rgba(0,0,0,.4)}
+.svdock>.b{flex:1 1 calc(50% - 8px)}
+
+html.dark a.clink{color:#659df7}
+html.dark .cm.me a.clink{color:#97c2f8}
+html.dark .svfb{background:#1a2529}
+html.dark .svfb .chip{border:1px solid #2d383b;background:#141c1f;color:#c0d2e2}
+html.dark .svvw{border:1px solid #333f42}
+html.dark .svvwb{background:#141c1f;color:#c0d2e2}
+html.dark .svvwb+.svvwb{border-left:1px solid #333f42}
+html.dark .svmap{background:#232c33}
+html.dark .svmk .svmki{border:2px solid #141c1f}
+html.dark .svmk small{color:#c0d2e2;background:rgba(20,28,31,0.95)}
+html.dark .svhere{background:#141c1f;color:#659df7}
+html.dark .jbst.open,html.dark .jbst.h24,html.dark .jbnow.open,html.dark .jbnow.h24{color:#b6edc3!important}
+html.dark .jbst.soon,html.dark .jbnow.soon{color:#ffd0a3!important}
+html.dark .jbst.closed,html.dark .jbnow.closed{color:#e18989!important}
+html.dark .jbtab tr+tr{border-top:1px solid #252f39}
+html.dark .jboff{color:#b1a4a4}
+html.dark .jbrow{border:1px solid #2a353a}
+html.dark #svf{background:#1a2529}
+html.dark .svfs{border-bottom:1px solid #2a353a}
+html.dark .svfo .chip{border:1px solid #2d383b;background:#141c1f;color:#c0d2e2}
+html.dark .svfg{color:#c0cccc}
+html.dark .svffoot{background:#141c1f}
+html.dark .svtabs{border-bottom:2px solid #2a353a}
+html.dark .svtab{color:#b1bbc3}
+html.dark .svtab.on{color:#a3fff4}
+html.dark .svtab small{background:#243535;color:#c0d2e2}
+html.dark .svdock{background:#141c1f;border-top:1px solid #2a353a}
 </style>
 </head>
 <body>
@@ -3246,7 +3344,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "60";
+const APP_VER = "61";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -12767,6 +12865,477 @@ document.addEventListener("click", e => {
 /* tombol kembali: tutup layar lokasi / mode buat area dulu */
 (function(){ const o = tinBack; tinBack = function(){ if ($("#lc")){ if (LCMODE !== "main"){ GFD = null; LCMODE = "main"; LCSEL = null; lcDraw(); lcSheet(); } else lcClose(); return 1; } return o.apply(this, arguments); }; window.tinBack = tinBack; })();
 SUPKB.push({id:"loc", tp:"grup", k:"lokasi bagikan live langsung terkini kirim minta tarik geofence area batas peta posisi anggota", q:"Bagaimana berbagi / meminta lokasi dan membuat area (geofence)?", a:"Di obrolan tekan ＋ → 📍 Lokasi. Pilih 📡 Bagikan lokasi terkini (15 menit / 1 jam / 8 jam), ◉ Kirim lokasi saat ini, atau 🙋 Minta lokasi. Ketua bisa ⭕ Buat area (lingkaran, persegi, bentuk bebas) dan diberi tahu bila anggota keluar area. Ketuk avatar di peta untuk Pesan / Telepon / Arah.", go:["Buka Lokasi", "act:radar"]});
+
+/* ===================== v61 · TAUTAN DI PESAN · CARI LAYANAN GAYA PETA · DETAIL BERTAB · JAM BUKA (usulan 14–17) =====================
+   • Tautan http/https di pesan bisa ditekan; tautan Google Sheets/Docs/Slides/Drive & OneDrive/SharePoint diberi tombol unduh (sama dengan agenda grup).
+   • Cari Layanan: ☰ Daftar / 🗺️ Peta (geser, cubit, "Telusuri area ini"); bilah saringan mengambang satu baris;
+     ⚙️ Saringan satu halaman penuh: urutkan (termasuk Paling relevan), rating minimal, jumlah ulasan, buka sekarang, area, keunggulan.
+   • Detail usaha bertab: Ringkasan · Ulasan · Keunggulan (dikelompokkan) · Tentang; Rute / Telepon / Situs / Bagikan selalu di bawah.
+   • Jam buka: diisi pemilik usaha (atau pengguna bila belum diambil alih), bisa dibenarkan / dibantah; tanda Buka · Segera tutup · Tutup
+     menurut waktu setempat usaha. Tanpa iklan & tanpa urutan berbayar. */
+Object.assign(UI.id, {
+ svVwList:"☰ Daftar", svVwMap:"🗺️ Peta", svVwL:"Tampilan", svFilt:"⚙️ Saringan", svFiltN:"⚙️ Saringan · {n}", svMr4:"⭐ 4,0+", svMn10:"💬 10+ ulasan", svOpenNow:"🕐 Buka sekarang",
+ svUrRel:"✨ Paling relevan", svFbL:"Saringan cepat", svArSel:"Area", svUrSel:"Urutkan",
+ svFT:"Saringan", svFUr:"Urutkan", svFMr:"Rating minimal", svFMn:"Jumlah ulasan", svFAr:"Area", svFKq:"Keunggulan (bisa lebih dari satu)", svFJam:"Jam buka", svFAny:"Semua",
+ svFClr:"Hapus semua", svFOk:"Terapkan", svFNote:"Rating & jumlah ulasan hanya berlaku untuk usaha yang sudah dinilai pengguna. \"Buka sekarang\" hanya menampilkan usaha yang jam bukanya sudah diisi.",
+ svFClose:"Tutup saringan", svFClrList:"Hapus saringan", svMrV:"{r}+", svMnV:"{n}+",
+ svHereB:"🔎 Telusuri area ini", svArMap:"📌 Area peta", svMapNoPt:"{n} usaha tanpa titik lokasi — ada di daftar di bawah.", svMapEmpty:"Belum ada usaha bertitik lokasi di area ini. Geser peta lalu tekan Telusuri area ini.",
+ smZin:"Perbesar peta", smZout:"Perkecil peta", smMe:"Ke posisi saya", svMapL:"Peta usaha",
+ svTabSum:"Ringkasan", svTabRv:"Ulasan", svTabPt:"Keunggulan", svTabAb:"Tentang", svTabsL:"Bagian detail usaha",
+ svShare:"↗️ Bagikan", svShareTx:"{n}\n{c}\n{m}\n— dari Cari Layanan TalkItNow (tanpa iklan): {u}", svTopPts:"Keunggulan teratas", svAllPts:"Lihat semua keunggulan ›", svAllRv:"Lihat semua ulasan ›",
+ svAboutAddr:"Lokasi", svAboutCt:"Kontak", svAboutWeb:"Situs resmi", svAboutBy:"Asal data", svCoordL:"Titik",
+ svPtG_lang:"🗣️ Bahasa", svPtG_svc:"🛎️ Layanan", svPtG_pay:"💳 Pembayaran", svPtG_acc:"♿ Akses", svPtG_fac:"🏷️ Fasilitas", svPtG_oth:"✏️ Lainnya",
+ svTg_kursi:"♿ Akses kursi roda", svTg_wifi:"📶 Wi-Fi gratis", svTg_halal:"🕌 Halal", svTg_parkir:"🅿️ Parkir",
+ jbT:"🕐 Jam buka", jbNone:"Jam buka belum diisi.", jbSet:"✏️ Isi jam buka", jbEdit:"✏️ Ubah jam buka", jb24:"Buka 24 jam", jbClosed:"Tutup",
+ jbUntil:"Buka · tutup {t}", jbSoonT:"Segera tutup · {t}", jbOpensAt:"Tutup · buka {d} {t}", jbToday:"hari ini", jbTmr:"besok", jbLocal:"Waktu setempat: {z}",
+ jbByOwn:"Diisi pemilik usaha", jbByUsr:"Diisi pengguna", jbByAw:"Dari keunggulan bersumber \"Buka 24 jam\"", jbBad:"⚠️ Banyak pengguna menyatakan jam ini tidak sesuai",
+ jbQ:"Apakah jam ini sesuai?", jbY:"👍 Sesuai", jbN:"👎 Tidak sesuai", jbMineN:"👍 {y} · 👎 {t}",
+ jbEdT:"🕐 Jam buka", jbEdD:"Isi menurut waktu setempat usaha. Hari yang tidak dicentang = tutup. Tutup lewat tengah malam: isi jam tutup lebih kecil (mis. 22.00 – 02.00).",
+ jbAll:"Buka 24 jam setiap hari", jbSame:"Samakan semua hari dengan Senin", jbAdd2:"+ Rentang kedua", jbDel2:"✕ Hapus rentang kedua", jbSave:"Simpan jam buka", jbBack:"← Kembali ke usaha", jbOverlap:"Dua rentang di hari {d} saling bertumpuk. Ubah salah satunya (mis. 08.00 – 12.00 dan 13.00 – 21.00).",
+ jbSaved:"✓ Jam buka tersimpan", jbNeed:"Centang minimal satu hari, dengan jam buka dan tutup yang diisi.", jbNet:"Butuh internet untuk menyimpan jam buka.", jbFrom:"Buka", jbTo:"Tutup", jbVoted:"✓ Terima kasih, penilaian tersimpan",
+ jbD0:"Minggu", jbD1:"Senin", jbD2:"Selasa", jbD3:"Rabu", jbD4:"Kamis", jbD5:"Jumat", jbD6:"Sabtu", jbOff:"Tutup"
+});
+Object.assign(UI.en, {
+ svVwList:"☰ List", svVwMap:"🗺️ Map", svVwL:"View", svFilt:"⚙️ Filters", svFiltN:"⚙️ Filters · {n}", svMr4:"⭐ 4.0+", svMn10:"💬 10+ reviews", svOpenNow:"🕐 Open now",
+ svUrRel:"✨ Most relevant", svFbL:"Quick filters", svArSel:"Area", svUrSel:"Sort",
+ svFT:"Filters", svFUr:"Sort by", svFMr:"Minimum rating", svFMn:"Number of reviews", svFAr:"Area", svFKq:"Strong points (pick any)", svFJam:"Opening hours", svFAny:"Any",
+ svFClr:"Clear all", svFOk:"Apply", svFNote:"Rating and review filters only match businesses that users have rated. \"Open now\" only shows businesses whose hours are filled in.",
+ svFClose:"Close filters", svFClrList:"Clear filters", svMrV:"{r}+", svMnV:"{n}+",
+ svHereB:"🔎 Search this area", svArMap:"📌 Map area", svMapNoPt:"{n} businesses have no map point — see the list below.", svMapEmpty:"No mapped businesses in this area yet. Move the map and tap Search this area.",
+ smZin:"Zoom in", smZout:"Zoom out", smMe:"Go to my position", svMapL:"Business map",
+ svTabSum:"Overview", svTabRv:"Reviews", svTabPt:"Strong points", svTabAb:"About", svTabsL:"Business detail sections",
+ svShare:"↗️ Share", svShareTx:"{n}\n{c}\n{m}\n— from TalkItNow Find Services (ad-free): {u}", svTopPts:"Top strong points", svAllPts:"See all strong points ›", svAllRv:"See all reviews ›",
+ svAboutAddr:"Location", svAboutCt:"Contact", svAboutWeb:"Official website", svAboutBy:"Data origin", svCoordL:"Point",
+ svPtG_lang:"🗣️ Language", svPtG_svc:"🛎️ Service", svPtG_pay:"💳 Payment", svPtG_acc:"♿ Access", svPtG_fac:"🏷️ Amenities", svPtG_oth:"✏️ Other",
+ svTg_kursi:"♿ Wheelchair access", svTg_wifi:"📶 Free Wi-Fi", svTg_halal:"🕌 Halal", svTg_parkir:"🅿️ Parking",
+ jbT:"🕐 Opening hours", jbNone:"Opening hours not filled in yet.", jbSet:"✏️ Add opening hours", jbEdit:"✏️ Edit opening hours", jb24:"Open 24 hours", jbClosed:"Closed",
+ jbUntil:"Open · closes {t}", jbSoonT:"Closing soon · {t}", jbOpensAt:"Closed · opens {d} {t}", jbToday:"today", jbTmr:"tomorrow", jbLocal:"Local time: {z}",
+ jbByOwn:"Filled in by the owner", jbByUsr:"Filled in by a user", jbByAw:"From the sourced strong point \"Open 24 hours\"", jbBad:"⚠️ Many users say these hours are wrong",
+ jbQ:"Are these hours right?", jbY:"👍 Right", jbN:"👎 Wrong", jbMineN:"👍 {y} · 👎 {t}",
+ jbEdT:"🕐 Opening hours", jbEdD:"Use the business's local time. Unticked days = closed. Closing after midnight: enter a smaller closing time (e.g. 22:00 – 02:00).",
+ jbAll:"Open 24 hours every day", jbSame:"Copy Monday to all days", jbAdd2:"+ Second range", jbDel2:"✕ Remove second range", jbSave:"Save opening hours", jbBack:"← Back to business", jbOverlap:"The two ranges on {d} overlap. Change one of them (e.g. 08:00 – 12:00 and 13:00 – 21:00).",
+ jbSaved:"✓ Opening hours saved", jbNeed:"Tick at least one day with both opening and closing times.", jbNet:"Internet is needed to save opening hours.", jbFrom:"Opens", jbTo:"Closes", jbVoted:"✓ Thanks, your rating is saved",
+ jbD0:"Sunday", jbD1:"Monday", jbD2:"Tuesday", jbD3:"Wednesday", jbD4:"Thursday", jbD5:"Friday", jbD6:"Saturday", jbOff:"Closed"
+});
+
+/* ---------- 14. tautan di pesan bisa ditekan ---------- */
+const LNKRE = /\bhttps?:\/\/[^\s<>"']+/gi;
+/* h = HTML yang SUDAH aman (hasil esc); hanya potongan teks di luar tag & di luar <a> yang diubah */
+function lnkify(h){
+  if (!h || !/https?:\/\//i.test(h)) return h;
+  let inA = 0; const urls = [];
+  const out = String(h).split(/(<[^>]+>)/).map(seg => {
+    if (seg.charAt(0) === "<"){ if (/^<a[\s>]/i.test(seg)) inA++; else if (/^<\/a>/i.test(seg)) inA = Math.max(0, inA - 1); return seg; }
+    if (inA || !seg) return seg;
+    return seg.replace(LNKRE, m => {
+      let u = m.split(/&(?:gt|lt|quot|#39);/)[0];
+      const t = /[.,;:!?)\]]+$/.exec(u); if (t) u = u.slice(0, -t[0].length);
+      const tail = m.slice(u.length), href = u.replace(/&amp;/g, "&");
+      if (!/^https?:\/\/[^/.\s]+\.[^/\s]/i.test(href)) return m;
+      urls.push(href);
+      return `<a class="clink" href="${esc(href)}" target="_blank" rel="noopener nofollow">${u}</a>${tail}`;
+    });
+  }).join("");
+  const K = [...new Set(urls)].slice(0, 3).map(u => ({u, k:agKind(u)})).filter(o => o.k.dl.length);
+  return out + (K.length ? `<div class="lnkdl">` + K.map(o => `<span class="lnkgrp"><span aria-hidden="true">${o.k.ic}</span>` + o.k.dl.map(([l, hh]) => `<a class="chip sm" href="${esc(hh)}" target="_blank" rel="noopener">${T(l)}</a>`).join("") + `</span>`).join("") + `</div>` : "");
+}
+(function(){ const o = msgBody; msgBody = function(x){
+  const h = o.apply(this, arguments);
+  return x && !["file", "gcall", "loc", "img", "voice"].includes(x.t) && !x.del ? lnkify(h) : h;
+}; })();
+
+/* ---------- 17. jam buka ---------- */
+const jbDay = i => T("jbD" + i);
+const jbHM = m => { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + (uiId() ? "." : ":") + String(m % 60).padStart(2, "0"); };
+/* zona waktu usaha: Indonesia menurut bujur (WIB / WITA / WIT), negara lain dari daftar negara; cadangan = zona HP */
+function tzOf(cc, la, lo){
+  if (cc === "ID" && lo != null) return lo < 114.4 ? "Asia/Jakarta" : lo < 126 ? "Asia/Makassar" : "Asia/Jayapura";
+  const c = CTRY[cc];
+  if (c && c.tz){ const s = c.tz.source.replace(/\\\//g, "/").replace(/^\^/, "").replace(/\$$/, ""), m = /^(.*?)\(([^|)]+)/.exec(s), z = m ? m[1] + m[2] : s;
+    try { new Intl.DateTimeFormat("en", {timeZone:z}); return z; } catch(e){} }
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch(e){ return "UTC"; }
+}
+function jbNow(tz, t){
+  const p = {}; new Intl.DateTimeFormat("en-US", {timeZone:tz, weekday:"short", hour:"numeric", minute:"numeric", hourCycle:"h23"}).formatToParts(new Date(t || Date.now())).forEach(x => { p[x.type] = x.value; });
+  return {d:["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p.weekday), m:(+p.hour % 24) * 60 + (+p.minute)};
+}
+/* status saat ini menurut waktu setempat usaha; null bila jam belum ada atau diragukan */
+function jbStatus(x, t){
+  const j = x && x.jb; if (!j || !j.v || j.bad) return null;
+  if (j.v.h24) return {st:"h24", tx:T("jb24")};
+  const W = j.v.w || [], n = jbNow(tzOf(x.cc || locC, x.la, x.lo), t), iv = [];
+  for (let k = -1; k <= 7; k++){ const d = ((n.d + k) % 7 + 7) % 7; (W[d] || []).forEach(([o, c]) => iv.push([k * 1440 + o, k * 1440 + (c <= o ? c + 1440 : c), d, o])); }
+  const now = n.m, cur = iv.find(r => r[0] <= now && now < r[1]);
+  if (cur){
+    let e = cur[1], more = true;
+    while (more){ more = false; const nx = iv.find(r => r[0] <= e && r[1] > e); if (nx){ e = nx[1]; more = true; } }
+    if (e - now >= 7 * 1440) return {st:"h24", tx:T("jb24")};
+    return e - now <= 60 ? {st:"soon", tx:T("jbSoonT").replace("{t}", jbHM(e))} : {st:"open", tx:T("jbUntil").replace("{t}", jbHM(e))};
+  }
+  const nx = iv.filter(r => r[0] > now).sort((a, b) => a[0] - b[0])[0];
+  if (!nx) return {st:"closed", tx:T("jbClosed")};
+  const dd = Math.floor(nx[0] / 1440);
+  return {st:"closed", tx:T("jbOpensAt").replace("{d}", dd === 0 ? T("jbToday") : dd === 1 ? T("jbTmr") : jbDay(nx[2])).replace("{t}", jbHM(nx[3]))};
+}
+const svOpenNow = x => { const s = jbStatus(x); return !!s && s.st !== "closed"; };
+function jbTable(x){
+  const v = x.jb.v; if (v.h24) return `<p class="jbline"><b>${T("jb24")}</b></p>`;
+  const today = jbNow(tzOf(x.cc || locC, x.la, x.lo)).d;
+  return `<table class="jbtab"><tbody>` + [1, 2, 3, 4, 5, 6, 0].map(d => { const L = (v.w || [])[d] || [];
+    return `<tr${d === today ? ` class="today" aria-current="date"` : ""}><th scope="row">${jbDay(d)}</th><td>${L.length ? L.map(([o, c]) => (o === 0 && c === 1440) ? T("jb24") : jbHM(o) + " – " + jbHM(c)).join(", ") : `<span class="jboff">${T("jbOff")}</span>`}</td></tr>`; }).join("") + `</tbody></table>`;
+}
+const jbBadge = x => { const s = jbStatus(x); return s ? `<small class="jbst ${s.st}">${esc(s.tx)}</small>` : ""; };
+function jbBox(x, off){
+  const j = x.jb, own = x.own && x.own === RB.me.id, can = !off && (!x.own || own);
+  let h = `<h3>${T("jbT")}</h3>`;
+  if (!j || !j.v) h += `<p class="small">${T("jbNone")}</p>`;
+  else {
+    const s = jbStatus(x);
+    h += (j.bad ? `<div class="svptwarn">${T("jbBad")}</div>` : "") + (s ? `<p class="jbnow ${s.st}">${esc(s.tx)}</p>` : "") + jbTable(x) +
+      `<p class="small">${T({own:"jbByOwn", usr:"jbByUsr", aw:"jbByAw"}[j.w] || "jbByUsr")} · ${T("jbLocal").replace("{z}", esc(tzOf(x.cc || locC, x.la, x.lo)))}</p>`;
+    if (j.w === "usr" && !off){
+      if (j.mine) h += `<p class="small">${T("jbMineN").replace("{y}", j.y || 0).replace("{t}", j.t || 0)}</p>`;
+      else h += `<p class="small">${T("jbQ")}</p><div class="svptb"><button class="chip${j.mv > 0 ? " on" : ""}" data-act="jbv" data-v="1" aria-pressed="${j.mv > 0}">${T("jbY")} <b>${j.y || 0}</b></button>` +
+        `<button class="chip${j.mv < 0 ? " on no" : ""}" data-act="jbv" data-v="-1" aria-pressed="${j.mv < 0}">${T("jbN")} <b>${j.t || 0}</b></button></div>`;
+    }
+  }
+  if (can) h += `<button class="b sec wide jbeb" data-act="jbedit">${j && j.v && j.w !== "aw" ? T("jbEdit") : T("jbSet")}</button>`;
+  return `<div class="jbbox">${h}</div>`;
+}
+/* penyunting jam buka */
+const jbTm = m => String(Math.floor((m % 1440) / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+const jbMin = s => { const m = /^(\d{1,2}):(\d{2})/.exec(s || ""); return m ? Math.min(23, +m[1]) * 60 + Math.min(59, +m[2]) : null; };
+function jbEditor(){
+  if (!SVCUR) return;
+  const cur = SVCUR.jb && SVCUR.jb.w !== "aw" ? SVCUR.jb.v : null, all = !!(cur && cur.h24);
+  const W = cur && cur.w ? cur.w : [[], [[540, 1020]], [[540, 1020]], [[540, 1020]], [[540, 1020]], [[540, 1020]], []];
+  const rng = (r, k) => `<span class="jbr" data-k="${k}"><label class="vh" for="jbo${k}">${T("jbFrom")}</label><input type="time" class="tin1 jbo" value="${r ? jbTm(r[0]) : "09:00"}" aria-label="${T("jbFrom")}"><span aria-hidden="true">–</span><input type="time" class="tin1 jbc" value="${r ? jbTm(r[1]) : "17:00"}" aria-label="${T("jbTo")}"></span>`;
+  ovPlain(`<button class="lnk" data-act="jbback">${T("jbBack")}</button><h2>${T("jbEdT")}</h2><p class="small">${esc(SVCUR.n)} · ${T("jbLocal").replace("{z}", esc(tzOf(SVCUR.cc || locC, SVCUR.la, SVCUR.lo)))}</p><p class="small">${T("jbEdD")}</p>` +
+    `<label class="setchk"><input type="checkbox" id="jball" ${all ? "checked" : ""}> <span>${T("jbAll")}</span></label>` +
+    `<div id="jbdays"${all ? " hidden" : ""}><button class="b sec wide" data-act="jbsame">${T("jbSame")}</button>` +
+    [1, 2, 3, 4, 5, 6, 0].map(d => { const L = W[d] || [];
+      return `<fieldset class="jbrow" data-d="${d}"><legend class="vh">${jbDay(d)}</legend><label class="setchk jbday"><input type="checkbox" class="jbon" ${L.length ? "checked" : ""}> <b>${jbDay(d)}</b></label>` +
+        `<div class="jbrs"${L.length ? "" : " hidden"}>${rng(L[0], 0)}${L[1] ? rng(L[1], 1) : ""}<button class="lnk jb2" data-act="jb2">${L[1] ? T("jbDel2") : T("jbAdd2")}</button></div></fieldset>`; }).join("") +
+    `</div><div id="jbmsg" class="small" role="alert"></div><button class="b wide" data-act="jbsave">${T("jbSave")}</button>`);
+}
+function jbRead(){
+  if ($("#jball") && $("#jball").checked) return {h24:1};
+  const w = [[], [], [], [], [], [], []];
+  document.querySelectorAll("#jbdays .jbrow").forEach(f => {
+    if (!f.querySelector(".jbon").checked) return;
+    f.querySelectorAll(".jbr").forEach(r => { let o = jbMin(r.querySelector(".jbo").value), c = jbMin(r.querySelector(".jbc").value);
+      if (o == null || c == null) return; if (o === c){ o = 0; c = 1440; } w[+f.dataset.d].push([o, c]); });
+  });
+  for (let d = 0; d < 7; d++){ const L = w[d].map(([o, c]) => [o, c <= o ? c + 1440 : c]);
+    if (L.length === 2 && L[0][0] < L[1][1] && L[1][0] < L[0][1]) return {err:T("jbOverlap").replace("{d}", jbDay(d))}; }
+  return w.some(d => d.length) ? {w} : null;
+}
+document.addEventListener("change", e => {
+  const t = e.target; if (!t) return;
+  if (t.id === "jball"){ const d = $("#jbdays"); if (d) d.hidden = t.checked; }
+  else if (t.classList && t.classList.contains("jbon")){ const r = t.closest(".jbrow").querySelector(".jbrs"); if (r) r.hidden = !t.checked; }
+});
+
+/* ---------- 15. Cari Layanan gaya peta ---------- */
+SVTG.push("kursi", "wifi", "halal", "parkir");
+const SVPG = [["lang", ["id", "en"]], ["svc", ["24j", "gratis", "bandara"]], ["pay", ["kartu"]], ["acc", ["kursi", "parkir"]], ["fac", ["wifi", "halal"]]];
+Object.assign(SV, {mr:0, mn:0, buka:false, vw:"list"});
+const svFiltCount = () => (SV.mr ? 1 : 0) + (SV.mn ? 1 : 0) + (SV.buka ? 1 : 0) + SV.kq.length + (SV.ur !== "jarak" ? 1 : 0);
+const SVUR = [["relevan", "svUrRel"], ["jarak", "svUrDist"], ["rating", "svUrRate"], ["ulasan", "svUrRev"], ["poin", "svUrPt"]];
+(function(){ const o = svArOpts; svArOpts = function(){
+  const h = o.apply(this, arguments);
+  return SV.ar.startsWith("peta:") ? h + `<option value="${esc(SV.ar)}" selected>${T("svArMap")}</option>` : h;
+}; })();
+(function(){ const o = svArgs; svArgs = function(p){
+  let a;
+  if (SV.ar.startsWith("peta:")){ const [la, lo, r] = SV.ar.slice(5).split(",").map(Number); a = {cat:SV.cat, q:SV.q, cc:locC, ur:SV.ur, kq:SV.kq, ar:"kota", ka:la, ko:lo, r:Math.max(1, Math.min(300, r || 20))}; if (p){ a.la = p.latitude; a.lo = p.longitude; } }
+  else a = o.apply(this, arguments);
+  if (SV.mr) a.mr = SV.mr; if (SV.mn) a.mn = SV.mn;
+  return a;
+}; })();
+/* data awal tanpa internet: aturan yang sama (rating/ulasan minimal, jam 24 jam dari keunggulan bersumber) */
+(function(){ const o = awalRows; awalRows = function(D, p){
+  let L = o.apply(this, arguments).map(x => (x.tg || []).includes("24j") ? Object.assign(x, {jb:{v:{h24:1}, w:"aw", bad:0}}) : x);
+  if (SV.mr) L = L.filter(x => (x.av || 0) >= SV.mr); if (SV.mn) L = L.filter(x => (x.rn || 0) >= SV.mn);
+  return L;
+}; })();
+function svFbHTML(){
+  const n = svFiltCount(), tg = t => `<button class="chip sm${SV.kq.includes(t) ? " on" : ""}" data-act="svkq" data-t="${t}" aria-pressed="${SV.kq.includes(t)}">${T("svTg_" + t)}</button>`;
+  return `<div class="svfb" id="svfb" role="toolbar" aria-label="${T("svFbL")}">` +
+    `<button class="chip sm svfbtn${n ? " on" : ""}" data-act="svf" aria-haspopup="dialog">${n ? T("svFiltN").replace("{n}", n) : T("svFilt")}</button>` +
+    `<label class="chip sm svsel"><span aria-hidden="true">📍</span><select id="svar" aria-label="${T("svArSel")}">${svArOpts().replace(/(<option[^>]*>)(?:🗺️|🏙️|📌)\s/gu, "$1")}</select></label>` +
+    `<label class="chip sm svsel"><span aria-hidden="true">↕️</span><select id="svur" aria-label="${T("svUrSel")}">${SVUR.map(([v, k]) => `<option value="${v}"${SV.ur === v ? " selected" : ""}>${T(k).replace(/^\S+\s/, "")}</option>`).join("")}</select></label>` +
+    `<button class="chip sm${SV.mr === 4 ? " on" : ""}" data-act="svmr" aria-pressed="${SV.mr === 4}">${T("svMr4")}</button>` +
+    `<button class="chip sm${SV.mn === 10 ? " on" : ""}" data-act="svmn" aria-pressed="${SV.mn === 10}">${T("svMn10")}</button>` +
+    `<button class="chip sm${SV.buka ? " on" : ""}" data-act="svbuka" aria-pressed="${SV.buka}">${T("svOpenNow")}</button>` +
+    SVTG.map(tg).join("") + `</div>`;
+}
+function svFbSync(){ const b = $("#svfb"); if (!b) return; const sl = b.scrollLeft; b.outerHTML = svFbHTML(); const n = $("#svfb"); if (n) n.scrollLeft = sl; }
+svHTML = function(){
+  const ch = (k, lab) => `<button class="chip${SV.cat === k ? " on" : ""}" data-act="svcat" data-k="${k}" aria-pressed="${SV.cat === k}">${lab}</button>`;
+  return `<form class="svq" data-svform="1"><input id="svq" class="tin1" type="search" placeholder="🔎 ${T("svFind")}" value="${esc(SV.q)}" aria-label="${T("svFind")}"></form>` +
+    `<div class="svcats" id="svcats">${ch("", T("svAll"))}${SVC.map(k => ch(k, SVIC[k] + " " + T("svC_" + k))).join("")}</div>` +
+    svFbHTML() +
+    `<div class="svvw" role="tablist" aria-label="${T("svVwL")}">` + [["list", "svVwList"], ["map", "svVwMap"]].map(([v, k]) => `<button role="tab" class="svvwb${SV.vw === v ? " on" : ""}" data-act="svvw" data-v="${v}" aria-selected="${SV.vw === v}">${T(k)}</button>`).join("") + `</div>` +
+    `<div id="svmapw"${SV.vw === "map" ? "" : " hidden"}>${svMapHTML()}</div>` +
+    `<div class="svtop"><button class="b sec" data-act="svmine">${T("svMineB")}</button><button class="b" data-act="svadd">${T("svAdd")}</button></div>` +
+    `<div id="svlist" aria-live="polite"></div><p class="small svhint">${T("svTip")} ${T("svMineTip")}</p>`;
+};
+svLoad = async function(){
+  const L = $("#svlist"); if (!L) return;
+  L.innerHTML = `<p class="small">${T("dkLoad")}</p>`;
+  const p = lastPos || await (typeof ambilPos === "function" ? ambilPos().catch(() => null) : null);
+  if (SV.cc !== locC || !SV.ar){ SV.cc = locC; SV.ar = svArDefault(p); SV.abroad = !!p && !svInCountry(p); const s = $("#svar"); if (s) s.innerHTML = svArOpts(); }
+  if (SV.ar.startsWith("dekat") && !p) SV.ar = "negeri";
+  const D = await awalGet();
+  let list = null, off = !navigator.onLine;
+  if (!off){ try { const r = await dirPost("lay/cari", svArgs(p)); if (r.ok && r.j && Array.isArray(r.j.r)) list = r.j.r; else off = true; } catch(e){ off = true; } }
+  if (off) list = awalRows(D, p);
+  if (SV.buka) list = list.filter(svOpenNow);
+  SV.list = list;
+  const box = $("#svlist"); if (!box) return;
+  const ab = SV.abroad && SV.ar === "negeri" ? `<div class="tip small">${T("svAbroad")}</div>` : "";
+  box.innerHTML = (off ? `<div class="tip small">${T("svOffList")}</div>` : "") + ab +
+    (list.length ? `<p class="small svcount">${T("svN").replace("{n}", list.length)}</p>` + list.map(svRow).join("") :
+      `<p class="small">${T("svNone")}</p>${svFiltCount() ? `<button class="lnk" data-act="svkqclear">${T("svFClrList")}</button>` : ""}`);
+  svFbSync();
+  if (SV.vw === "map") svMapDraw(!SM.keep);
+  SM.keep = false;
+};
+/* baris daftar: tanda jam buka */
+(function(){ const o = svRow; svRow = function(x){
+  const h = o.apply(this, arguments), b = jbBadge(x);
+  return b ? h.replace(/(<small class="(?:svown|svaw|svusr)">)/, b + "$1") : h;
+}; })();
+
+/* peta usaha (memakai rumus & ubin yang sama dengan layar Lokasi) */
+const SM = {lat:0, lon:0, z:13, w:360, h:320, sel:"", keep:false, drag:null};
+function svMapHTML(){
+  return `<div class="svmap" id="svmap" role="region" aria-label="${T("svMapL")}"><div class="lctiles" id="svtiles"></div><div class="lcmk" id="svmk"></div>` +
+    `<div class="lczoom"><button class="lcbtn" data-act="smz" data-v="1" aria-label="${T("smZin")}">＋</button><button class="lcbtn" data-act="smz" data-v="-1" aria-label="${T("smZout")}">−</button><button class="lcbtn" data-act="smme" aria-label="${T("smMe")}">◎</button></div>` +
+    `<button class="svhere" id="svhere" data-act="svhere" hidden>${T("svHereB")}</button><div class="lcattr" id="svattr"></div><div class="svmcard" id="svmcard" hidden></div></div><p class="small" id="svmapn"></p>`;
+}
+const smScr = (la, lo) => { const c = lmPx(SM.lat, SM.lon, SM.z), q = lmPx(la, lo, SM.z); return {x:q.x - c.x + SM.w / 2, y:q.y - c.y + SM.h / 2}; };
+function smFit(P){
+  if (!P.length){ if (lastPos){ SM.lat = lastPos.latitude; SM.lon = lastPos.longitude; SM.z = 13; } return; }
+  const la = P.map(p => p[0]), lo = P.map(p => p[1]);
+  SM.lat = (Math.min(...la) + Math.max(...la)) / 2; SM.lon = (Math.min(...lo) + Math.max(...lo)) / 2;
+  let z = 17; while (z > 3){ const a = lmPx(Math.max(...la), Math.min(...lo), z), b = lmPx(Math.min(...la), Math.max(...lo), z); if (Math.abs(b.x - a.x) < SM.w - 80 && Math.abs(b.y - a.y) < SM.h - 90) break; z--; }
+  SM.z = Math.min(16, z);
+}
+function svMapDraw(fit){
+  const m = $("#svmap"); if (!m || m.offsetParent === null) return;
+  SM.w = m.clientWidth || 360; SM.h = m.clientHeight || 320;
+  const L = (SV.list || []).filter(x => x.la != null && x.lo != null);
+  if (fit){ SM.sel = ""; smFit(L.map(x => [x.la, x.lo])); const h = $("#svhere"); if (h) h.hidden = true; }
+  const bg = navigator.onLine && !RB.dataSave, z = SM.z, n = Math.pow(2, z), c = lmPx(SM.lat, SM.lon, z);
+  let t = "";
+  if (bg){ const u = TILE.map, x0 = Math.floor((c.x - SM.w / 2) / 256), x1 = Math.floor((c.x + SM.w / 2) / 256), y0 = Math.floor((c.y - SM.h / 2) / 256), y1 = Math.floor((c.y + SM.h / 2) / 256);
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++){ if (y < 0 || y >= n) continue; t += `<img src="${u(z, ((x % n) + n) % n, y)}" style="left:${(x * 256 - c.x + SM.w / 2).toFixed(0)}px;top:${(y * 256 - c.y + SM.h / 2).toFixed(0)}px" alt="" draggable="false">`; } }
+  const T1 = $("#svtiles"); T1.innerHTML = t; T1.classList.toggle("grid", !bg);
+  $("#svattr").textContent = bg ? "© OpenStreetMap" : T("lcOffMap");
+  let k = "";
+  if (lastPos){ const q = smScr(lastPos.latitude, lastPos.longitude); k += `<span class="lcmed" style="left:${q.x}px;top:${q.y}px" aria-label="${T("lcMe")}"></span>`; }
+  L.forEach(x => { const q = smScr(x.la, x.lo); if (q.x < -40 || q.y < -40 || q.x > SM.w + 40 || q.y > SM.h + 40) return; const s = jbStatus(x);
+    k += `<button class="svmk${SM.sel === x.id ? " sel" : ""}${s && s.st === "closed" ? " shut" : ""}" style="left:${q.x.toFixed(1)}px;top:${q.y.toFixed(1)}px" data-act="svmsel" data-id="${esc(x.id)}" aria-label="${esc(x.n)}">` +
+      `<span class="svmki" aria-hidden="true">${SVIC[x.cat] || "➕"}</span>${x.rn ? `<small>★ ${x.av.toFixed(1)}</small>` : ""}</button>`; });
+  $("#svmk").innerHTML = k;
+  const nn = (SV.list || []).length - L.length, ni = $("#svmapn");
+  if (ni) ni.textContent = !L.length ? T("svMapEmpty") : nn > 0 ? T("svMapNoPt").replace("{n}", nn) : "";
+  const cd = $("#svmcard"), sx = SM.sel && L.find(x => x.id === SM.sel);
+  if (cd){ cd.hidden = !sx; cd.innerHTML = sx ? svRow(sx) : ""; }
+}
+function smDragInit(){
+  const m = $("#svmap"); if (!m || m.dataset.dr) return; m.dataset.dr = "1";
+  const P = {};
+  const moved = () => { const h = $("#svhere"); if (h) h.hidden = false; };
+  m.addEventListener("pointerdown", e => { if (e.target.closest(".svmk,.lcbtn,.svhere,.svmcard")) return; P[e.pointerId] = {x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY}; try { m.setPointerCapture(e.pointerId); } catch(x){} });
+  m.addEventListener("pointermove", e => {
+    const p = P[e.pointerId]; if (!p) return; const ids = Object.keys(P);
+    if (ids.length === 2){ const [a, b] = ids.map(i => P[i]); const d0 = Math.hypot(a.x - b.x, a.y - b.y); p.x = e.clientX; p.y = e.clientY; const d1 = Math.hypot(a.x - b.x, a.y - b.y);
+      if (!SM.drag) SM.drag = {d:d0}; if (d1 / SM.drag.d > 1.5 && SM.z < 19){ SM.z++; SM.drag.d = d1; moved(); svMapDraw(); } else if (d1 / SM.drag.d < 0.66 && SM.z > 3){ SM.z--; SM.drag.d = d1; moved(); svMapDraw(); } return; }
+    const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+    if (Math.abs(e.clientX - p.x0) + Math.abs(e.clientY - p.y0) < 6) return;
+    const c = lmPx(SM.lat, SM.lon, SM.z), ll = lmLL(c.x - dx, c.y - dy, SM.z); SM.lat = ll.lat; SM.lon = ll.lon; p.moved = true; moved(); svMapDraw();
+  });
+  const up = e => { const p = P[e.pointerId]; delete P[e.pointerId]; if (!Object.keys(P).length) SM.drag = null;
+    if (p && !p.moved && Math.abs(e.clientX - p.x0) + Math.abs(e.clientY - p.y0) < 8 && SM.sel){ SM.sel = ""; svMapDraw(); } };
+  m.addEventListener("pointerup", up); m.addEventListener("pointercancel", up);
+  m.addEventListener("wheel", e => { e.preventDefault(); SM.z = Math.max(3, Math.min(19, SM.z + (e.deltaY < 0 ? 1 : -1))); moved(); svMapDraw(); }, {passive:false});
+}
+function svVw(v){
+  SV.vw = v === "map" ? "map" : "list";
+  document.querySelectorAll('[data-act="svvw"]').forEach(b => { const on = b.dataset.v === SV.vw; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+  const w = $("#svmapw"); if (w) w.hidden = SV.vw !== "map";
+  if (SV.vw === "map"){ smDragInit(); svMapDraw(true); }
+}
+window.addEventListener("resize", () => { if (SV.vw === "map" && $("#svmap")) svMapDraw(); });
+
+/* ⚙️ Saringan — satu halaman penuh */
+let SVFD = null;
+function svfHTML(){
+  const D = SVFD, rad = (k, v, lab) => `<button class="chip${D[k] === v ? " on" : ""}" role="radio" aria-checked="${D[k] === v}" data-act="svfo" data-k="${k}" data-v="${v}">${lab}</button>`;
+  const grp = (lab, id, body) => `<section class="svfs" aria-labelledby="${id}"><h3 id="${id}">${lab}</h3>${body}</section>`;
+  return `<div class="lchead"><button class="hic" data-act="svfx" aria-label="${T("svFClose")}">←</button><b id="svfh">${T("svFT")}</b></div><div class="svfbody">` +
+    grp(T("svFUr"), "svfh1", `<div class="svfo" role="radiogroup" aria-labelledby="svfh1">${SVUR.map(([v, k]) => rad("ur", v, T(k))).join("")}</div>`) +
+    grp(T("svFMr"), "svfh2", `<div class="svfo" role="radiogroup" aria-labelledby="svfh2">${[0, 3.5, 4, 4.5].map(v => rad("mr", v, v ? "⭐ " + T("svMrV").replace("{r}", v.toLocaleString(uiId() ? "id-ID" : "en-GB", {minimumFractionDigits:1})) : T("svFAny"))).join("")}</div>`) +
+    grp(T("svFMn"), "svfh3", `<div class="svfo" role="radiogroup" aria-labelledby="svfh3">${[0, 3, 10, 40].map(v => rad("mn", v, v ? "💬 " + T("svMnV").replace("{n}", v) : T("svFAny"))).join("")}</div>`) +
+    grp(T("svFJam"), "svfh4", `<div class="svfo"><button class="chip${D.buka ? " on" : ""}" data-act="svfo" data-k="buka" aria-pressed="${!!D.buka}">${T("svOpenNow")}</button></div>`) +
+    grp(T("svFAr"), "svfh5", `<select id="svfar" class="tin1" aria-labelledby="svfh5">${svArOpts().replace(/ selected/g, "").replace(`value="${esc(D.ar)}"`, `value="${esc(D.ar)}" selected`)}</select>`) +
+    grp(T("svFKq"), "svfh6", SVPG.map(([g, L]) => `<p class="svfg">${T("svPtG_" + g)}</p><div class="svfo">${L.map(t => `<button class="chip${D.kq.includes(t) ? " on" : ""}" data-act="svfo" data-k="kq" data-v="${t}" aria-pressed="${D.kq.includes(t)}">${T("svTg_" + t)}</button>`).join("")}</div>`).join("")) +
+    `<p class="small">${T("svFNote")}</p></div>` +
+    `<div class="svffoot"><button class="b sec" data-act="svfclr">${T("svFClr")}</button><button class="b" data-act="svfok">${T("svFOk")}</button></div>`;
+}
+function svfOpen(){
+  SVFD = {ur:SV.ur, mr:SV.mr, mn:SV.mn, buka:SV.buka, kq:SV.kq.slice(), ar:SV.ar};
+  let d = $("#svf"); if (!d){ d = document.createElement("div"); d.id = "svf"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "svfh"); document.body.appendChild(d); }
+  d.innerHTML = svfHTML(); const b = d.querySelector('[data-act="svfx"]'); if (b) b.focus();
+}
+function svfClose(){ const d = $("#svf"); if (d) d.remove(); SVFD = null; const b = $(".svfbtn"); if (b) b.focus(); }
+
+/* ---------- 16. detail usaha bertab ---------- */
+let SVTAB = "sum", SVFRESH = true;
+/* membuka usaha dari daftar/peta/pencarian selalu mulai di Ringkasan; penyegaran setelah aksi tetap di tab yang sama */
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest('[data-act="svopen"]')) SVFRESH = true; }, true);
+(function(){ const o = closeShow; closeShow = function(){ SVFRESH = true; return o.apply(this, arguments); }; })();
+function svPtRow(p, off){
+  const chk = p.w === "aw" && AWALD && AWALD.cek ? " · " + T("svPtChk").replace("{d}", new Date(AWALD.cek + "T00:00:00").toLocaleDateString(uiId() ? "id-ID" : "en-GB", {day:"numeric", month:"short", year:"numeric"})) : "";
+  return `<div class="svpt${p.bad ? " bad" : ""}">` + (p.bad ? `<div class="svptwarn">${T("svPtBad")}</div>` : "") +
+    `<div class="svptx">${esc(svTx(p))}</div>${svTagChip(p)}<div class="small">${svWho(p)}${p.src ? ` · <a href="${esc(p.src)}" target="_blank" rel="noopener">${T("svPtSrc")}: ${esc(svHost(p.src))}</a>${chk}` : ""}</div>` +
+    `<div class="svptb">` + (p.mine ? `<span class="small">👍 ${p.y} · 👎 ${p.t}</span><button class="lnk" data-act="svpdel" data-p="${esc(p.id)}">${T("svPtDel")}</button>` :
+      `<button class="chip${p.mv > 0 ? " on" : ""}" data-act="svpv" data-p="${esc(p.id)}" data-v="1" aria-pressed="${p.mv > 0}"${off ? " disabled" : ""}>${T("svPtY")} <b>${p.y || 0}</b></button>` +
+      `<button class="chip${p.mv < 0 ? " on no" : ""}" data-act="svpv" data-p="${esc(p.id)}" data-v="-1" aria-pressed="${p.mv < 0}"${off ? " disabled" : ""}>${T("svPtN")} <b>${p.t || 0}</b></button>`) + `</div></div>`;
+}
+function svPtTab(x, off){
+  const L = x.pts || [], used = new Set();
+  let h = `<p class="small">${T("svPtsD")}</p>`;
+  SVPG.concat([["oth", null]]).forEach(([g, tags]) => {
+    const G = L.filter(p => tags ? tags.includes(p.tg) : !used.has(p.id)); G.forEach(p => used.add(p.id));
+    if (G.length) h += `<h4 class="svpg">${T("svPtG_" + g)}</h4>` + G.map(p => svPtRow(p, off)).join("");
+  });
+  if (!L.length) h += `<p class="small">${T("svPtNone")}</p>`;
+  return h + (off ? `<div class="tip small">${T("svPtNet")}</div>` :
+    `<div class="svpadd"><label class="flab" for="svpi">${T("svPtAdd")}</label><select id="svptg" class="tin1" aria-label="${T("svTgL")}">${SVTG.concat([""]).map(t => `<option value="${t}"${t ? "" : " selected"}>${T("svTg_" + t)}</option>`).join("")}</select>` +
+      `<div class="svpin"><input id="svpi" class="tin1" maxlength="80" placeholder="${T("svPtPh")}"><button class="b" data-act="svpadd">${T("svPtAdd")}</button></div><p class="small">${T("svPtHelp")}</p></div>`);
+}
+svOpen = async function(id, tab){
+  const same = SVCUR && SVCUR.id === id;
+  ovPlain(`<p class="small">${T("dkLoad")}</p>`);
+  let x = null, off = false;
+  if (navigator.onLine) try { const r = await dirPost("lay/lihat", {id, pid:RB.me.id, ru:SV.ru, rs:SV.rs}); x = r.ok && r.j && r.j.x; } catch(e){}
+  if (!x && String(id).startsWith("a-")){
+    const D = await awalGet(), s = (D.r || []).find(r => r.id === id);
+    if (s){ off = true; x = Object.assign({}, s, {aw:1, own:"", rn:0, av:0, rv:[], pts:(s.pt || []).map((p, i) => ({id:s.id + "-" + i, tx:p.tx, en:p.en, src:p.src, tg:p.tg || "", w:"aw", y:0, t:0, mv:0}))});
+      if ((s.pt || []).some(p => p.tg === "24j")) x.jb = {v:{h24:1}, w:"aw", y:0, t:0, bad:0}; }
+  }
+  if (!x){ ovPlain(`<div class="tip warn">${T("svFail")}</div>`); return; }
+  SVCUR = x; SVSTAR = (x.mine || {}).st || 0; SVTAB = tab || (same && !SVFRESH ? SVTAB : "sum"); SVFRESH = false;
+  const own = x.own && x.own === RB.me.id, mp = x.mp || (x.la != null ? mapURL(x.la, x.lo, x.n) : ""), rt = svRouteOf(x);
+  const tel = ((x.kt || "").match(/\+?\d[\d\- ]{5,}\d/) || [])[0], js = jbStatus(x), P = (x.pts || []).filter(p => !p.bad);
+  const tabs = [["sum", "svTabSum", ""], ["rv", "svTabRv", x.rn ? String(x.rn) : ""], ["pt", "svTabPt", (x.pts || []).length ? String(x.pts.length) : ""], ["ab", "svTabAb", ""]];
+  const sum = (x.aw && !x.own ? `<p class="small svawd">${T("svAwD")}</p>` : "") + (svDs(x) ? `<p>${esc(svDs(x))}</p>` : "") +
+    (js ? `<p class="jbnow ${js.st}"><button class="lnk" data-act="svtab" data-t="ab">${esc(js.tx)} ›</button></p>` : "") +
+    (x.kt ? `<div class="crow"><span>${T("svCtL")}</span><b>${svTel(x.kt)}</b></div>` : "") +
+    (P.length ? `<h3>${T("svTopPts")}</h3><ul class="svtp">${P.slice(0, 3).map(p => `<li>✓ ${esc(svTx(p))}${p.y ? ` <small>· 👍 ${p.y}</small>` : ""}</li>`).join("")}</ul><button class="lnk" data-act="svtab" data-t="pt">${T("svAllPts")}</button>` : "") +
+    (x.rn ? `<h3>${T("svRev")} ${svStars(x.av || 0, x.rn || 0)}</h3><button class="lnk" data-act="svtab" data-t="rv">${T("svAllRv")}</button>` : "") +
+    `<div class="tip small">${T("svWarn")}</div>`;
+  const rv = `<h3>${T("svRev")} ${svStars(x.av || 0, x.rn || 0)}</h3><div id="svrvbox">${svRvHTML(x)}</div>` +
+    (own || off ? "" : `<h3>${T("svRate")}</h3><div class="svstars" role="radiogroup" aria-label="${T("svRate")}">${[1, 2, 3, 4, 5].map(i => `<button class="svstar${i <= SVSTAR ? " on" : ""}" data-act="svstar" data-v="${i}" role="radio" aria-checked="${i === SVSTAR}" aria-label="${i}">★</button>`).join("")}</div>` +
+      `<textarea id="svrt" class="tin" maxlength="600" placeholder="${T("svRevPh")}">${esc((x.mine || {}).tx || "")}</textarea><p class="small">${T("svRevHold")}</p><button class="b wide" data-act="svrevsave">${T("svRevSave")}</button>`);
+  const ab = jbBox(x, off) +
+    `<h3>${T("svAboutAddr")}</h3>` + (mp ? `<p><a href="${esc(mp)}" target="_blank" rel="noopener">${esc(svHost(mp) || T("svMap"))} ↗</a></p>` : "") + (x.la != null ? `<p class="small">${T("svCoordL")}: ${(+x.la).toFixed(5)}, ${(+x.lo).toFixed(5)}</p>` : "") +
+    (x.kt ? `<h3>${T("svAboutCt")}</h3><p>${svTel(x.kt)}</p>` : "") + (x.web ? `<h3>${T("svAboutWeb")}</h3><p><a href="${esc(x.web)}" target="_blank" rel="noopener">${esc(svHost(x.web))} ↗</a></p>` : "") +
+    `<h3>${T("svAboutBy")}</h3><p>${svTag(x)}</p>` +
+    `<div class="acts">${off ? "" : own ? `<button class="b sec" data-act="svedit">${T("svEdit")}</button>` : x.own ? "" : `<button class="b sec" data-act="svclaim">${T("svMine")}</button>`}</div>` +
+    (off ? "" : `<button class="lnk svrepb" data-act="svrep">${T("svRepBiz")}</button>`);
+  const panel = (k, body) => `<section class="svtp-p" id="svp-${k}" role="tabpanel" aria-labelledby="svt-${k}" tabindex="0"${SVTAB === k ? "" : " hidden"}>${body}</section>`;
+  ovPlain(`<div class="svdet"><div class="svhead"><span class="svic big">${SVIC[x.cat] || "➕"}</span><div><h2>${esc(x.n)}</h2><p class="small">${esc(svCatName(x))} · ${svStars(x.av || 0, x.rn || 0) || svTag(x)}</p></div></div>` +
+    `<div class="svtabs" role="tablist" aria-label="${T("svTabsL")}">${tabs.map(([k, l, n]) => `<button role="tab" id="svt-${k}" class="svtab${SVTAB === k ? " on" : ""}" aria-controls="svp-${k}" aria-selected="${SVTAB === k}" tabindex="${SVTAB === k ? 0 : -1}" data-act="svtab" data-t="${k}">${T(l)}${n ? ` <small>${n}</small>` : ""}</button>`).join("")}</div>` +
+    panel("sum", sum) + panel("rv", rv) + panel("pt", svPtTab(x, off)) + panel("ab", ab) +
+    `<div class="acts svacts svdock">${rt ? `<a class="b" href="${esc(rt)}" target="_blank" rel="noopener">${T("rte")}</a>` : ""}${tel ? `<a class="b" href="tel:${tel.replace(/[^\d+]/g, "")}">${T("svCall")}</a>` : ""}` +
+    `${x.web ? `<a class="b sec" href="${esc(x.web)}" target="_blank" rel="noopener">${T("svWeb")}</a>` : ""}${mp && !rt ? `<a class="b sec" href="${esc(mp)}" target="_blank" rel="noopener">${T("svMap")}</a>` : ""}<button class="b sec" data-act="svshare">${T("svShare")}</button></div></div>`);
+};
+function svTabSet(k){
+  SVTAB = k;
+  document.querySelectorAll(".svtab").forEach(b => { const on = b.dataset.t === k; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
+  document.querySelectorAll(".svtp-p").forEach(p => { p.hidden = p.id !== "svp-" + k; });
+  const t = $("#svt-" + k); if (t) t.scrollIntoView({block:"nearest", inline:"nearest"});
+}
+/* panah kiri/kanan di baris tab (pola tab ARIA) */
+document.addEventListener("keydown", e => {
+  const t = e.target; if (!t || !t.classList || !t.classList.contains("svtab") || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+  const L = [...document.querySelectorAll(".svtab")], i = L.indexOf(t), j = e.key === "Home" ? 0 : e.key === "End" ? L.length - 1 : (i + (e.key === "ArrowRight" ? 1 : -1) + L.length) % L.length;
+  e.preventDefault(); svTabSet(L[j].dataset.t); L[j].focus();
+});
+
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act;
+  if (a === "svvw") svVw(el.dataset.v);
+  else if (a === "svmr"){ SV.mr = SV.mr === 4 ? 0 : 4; svLoad(); }
+  else if (a === "svmn"){ SV.mn = SV.mn === 10 ? 0 : 10; svLoad(); }
+  else if (a === "svbuka"){ SV.buka = !SV.buka; svLoad(); }
+  else if (a === "svf") svfOpen();
+  else if (a === "svfx") svfClose();
+  else if (a === "svfo" && SVFD){
+    const k = el.dataset.k;
+    if (k === "buka") SVFD.buka = !SVFD.buka;
+    else if (k === "kq"){ const t = el.dataset.v; SVFD.kq = SVFD.kq.includes(t) ? SVFD.kq.filter(x => x !== t) : SVFD.kq.concat([t]); }
+    else SVFD[k] = k === "ur" ? el.dataset.v : +el.dataset.v;
+    const d = $("#svf"), sc = d && d.querySelector(".svfbody") ? d.querySelector(".svfbody").scrollTop : 0; if (d){ d.innerHTML = svfHTML(); const b = d.querySelector(".svfbody"); if (b) b.scrollTop = sc; const f = d.querySelector(`[data-act="svfo"][data-k="${k}"]${k === "buka" ? "" : `[data-v="${el.dataset.v}"]`}`); if (f) f.focus(); }
+  }
+  else if (a === "svfclr" && SVFD){ Object.assign(SVFD, {ur:"jarak", mr:0, mn:0, buka:false, kq:[], ar:svArDefault(lastPos)}); const d = $("#svf"); if (d) d.innerHTML = svfHTML(); }
+  else if (a === "svfok" && SVFD){
+    const s = $("#svfar"); if (s && s.value) SVFD.ar = s.value;
+    if (SVFD.ar !== SV.ar) SV.abroad = false;
+    Object.assign(SV, {ur:SVFD.ur, mr:SVFD.mr, mn:SVFD.mn, buka:SVFD.buka, kq:SVFD.kq.slice(), ar:SVFD.ar});
+    svfClose(); svLoad();
+  }
+  else if (a === "svkqclear"){ Object.assign(SV, {mr:0, mn:0, buka:false, kq:[]}); if (SV.ur !== "jarak") SV.ur = "jarak"; svLoad(); }
+  else if (a === "smz"){ SM.z = Math.max(3, Math.min(19, SM.z + +el.dataset.v)); const h = $("#svhere"); if (h) h.hidden = false; svMapDraw(); }
+  else if (a === "smme"){ if (lastPos){ SM.lat = lastPos.latitude; SM.lon = lastPos.longitude; SM.z = Math.max(SM.z, 14); const h = $("#svhere"); if (h) h.hidden = false; } svMapDraw(); }
+  else if (a === "svmsel"){ SM.sel = SM.sel === el.dataset.id ? "" : el.dataset.id; svMapDraw(); }
+  else if (a === "svhere"){
+    const mpp = 156543.03392 * Math.cos(SM.lat * Math.PI / 180) / Math.pow(2, SM.z), r = Math.max(1, Math.min(300, Math.round(Math.hypot(SM.w, SM.h) / 2 * mpp / 1000)));
+    SV.ar = `peta:${SM.lat.toFixed(4)},${SM.lon.toFixed(4)},${r}`; SV.abroad = false; SM.keep = true; el.hidden = true; svLoad();
+  }
+  else if (a === "svtab") svTabSet(el.dataset.t);
+  else if (a === "svshare" && SVCUR){
+    const x = SVCUR, m = x.mp || (x.la != null ? routeURL(x.la, x.lo) : "");
+    bagiTeks(T("svShareTx").replace("{n}", x.n).replace("{c}", svCatName(x) + (x.kt ? " · " + x.kt : "")).replace("{m}", m).replace("{u}", "https://talkitnow.pangageng.workers.dev").replace(/\n\n+/g, "\n"));
+  }
+  else if (a === "jbedit"){ if (!navigator.onLine){ toast(T("jbNet")); return; } jbEditor(); }
+  else if (a === "jbback"){ if (SVCUR) svOpen(SVCUR.id, "ab"); }
+  else if (a === "jbsame"){
+    const mon = document.querySelector('#jbdays .jbrow[data-d="1"]'); if (!mon) return; const on = mon.querySelector(".jbon").checked, rs = mon.querySelector(".jbrs").innerHTML;
+    document.querySelectorAll("#jbdays .jbrow").forEach(f => { if (f === mon) return; f.querySelector(".jbon").checked = on; const r = f.querySelector(".jbrs"); r.innerHTML = rs; r.hidden = !on;
+      const s = mon.querySelectorAll(".jbr input"), t = r.querySelectorAll(".jbr input"); s.forEach((x, i) => { if (t[i]) t[i].value = x.value; }); });
+  }
+  else if (a === "jb2"){
+    const r = el.closest(".jbrs"), two = r.querySelectorAll(".jbr");
+    if (two.length > 1){ two[1].remove(); el.textContent = T("jbAdd2"); }
+    else { const n = two[0].cloneNode(true); n.dataset.k = "1"; n.querySelector(".jbo").value = "18:00"; n.querySelector(".jbc").value = "22:00"; r.insertBefore(n, el); el.textContent = T("jbDel2"); }
+  }
+  else if (a === "jbsave"){
+    const v = jbRead(), m = $("#jbmsg");
+    if (!v || v.err){ if (m) m.textContent = v ? v.err : T("jbNeed"); return; }
+    if (!navigator.onLine){ if (m) m.textContent = T("jbNet"); return; }
+    if (await svDo("lay/jam", {v}, T("jbSaved"))) svOpen(SVCUR.id, "ab");
+  }
+  else if (a === "jbv" && SVCUR && SVCUR.jb){
+    const v = +el.dataset.v, nv = SVCUR.jb.mv === v ? 0 : v;
+    if (await svDo("lay/jamnilai", {v:nv}, nv ? T("jbVoted") : "")) svOpen(SVCUR.id, "ab");
+  }
+});
+(function(){ const o = tinBack; tinBack = function(){
+  if ($("#svf")){ svfClose(); return 1; }
+  if (SV.vw === "map" && SM.sel && view === "svc" && $("#ov") && $("#ov").hidden){ SM.sel = ""; svMapDraw(); return 1; }
+  return o.apply(this, arguments);
+}; window.tinBack = tinBack; })();
+
+SUPKB.push({id:"svmap", tp:"layanan", k:"peta layanan saringan filter urutkan relevan rating ulasan buka sekarang jam buka telusuri area ini google maps", q:"Bagaimana memakai peta & saringan di Cari Layanan?", a:"Beranda → 🛍️ Cari Layanan. Tekan 🗺️ Peta untuk melihat usaha di peta; geser peta lalu tekan 🔎 Telusuri area ini. Bilah di atas bisa digeser: ⚙️ Saringan (halaman lengkap: urutkan, rating minimal, jumlah ulasan, buka sekarang, area, keunggulan), 📍 area, ↕️ urutan, ⭐ 4,0+, 💬 10+ ulasan, 🕐 Buka sekarang.", go:["Cari Layanan", "cat:svc"]},
+ {id:"svjam", tp:"layanan", k:"jam buka jam tutup buka tutup operasional usaha isi jam", q:"Bagaimana mengisi jam buka usaha?", a:"Buka usaha → tab Tentang → ✏️ Isi jam buka. Centang hari yang buka, isi jam buka & tutup (waktu setempat usaha). Tutup lewat tengah malam: isi jam tutup lebih kecil. Usaha yang dikelola pemiliknya hanya bisa diubah pemilik; jam dari pengguna bisa dinilai 👍 Sesuai / 👎 Tidak sesuai.", go:["Cari Layanan", "cat:svc"]},
+ {id:"lnk", tp:"obrolan", k:"tautan link url klik tekan buka sheets drive onedrive unduh pesan", q:"Apakah tautan di pesan bisa dibuka?", a:"Ya. Tautan http/https di pesan bisa langsung ditekan. Tautan Google Sheets / Docs / Drive / OneDrive diberi tombol ⬇️ Excel / PDF / Unduh di bawah pesan.", go:["Buka Obrolan", "hub:chats"]});
 
 
 applyLang();
