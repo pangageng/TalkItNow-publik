@@ -271,6 +271,10 @@ public class Siaga extends Service {
         long ts = o.optLong("ts");
         JSONObject lbl = c.optJSONObject("lbl"); if (lbl == null) lbl = new JSONObject();
         final String name = n;
+        if (t.equals("mon")) {   // v65: pantauan darurat — dijawab di sini hanya bila halaman aplikasi tidak tampil
+            if (!MainActivity.visible) { final JSONObject fc = c, fe = e, fo = o; final long fts = ts; h.post(() -> monIn(fc, fe, fo, fts)); }
+            return;
+        }
         if (t.equals("call")) {
             JSONObject d = o.optJSONObject("d");
             if (d == null || !me.equals(d.optString("to"))) return;
@@ -511,6 +515,223 @@ public class Siaga extends Service {
 
     // ---------------- Mode Pendamping: dengar & jawab tanpa menyentuh HP (usulan 18–19) ----------------
     /** satu pesan yang diputar/dibacakan; balasan (bila ada) dikirim ke obrolan asalnya */
+    /* ===== v65: pantauan darurat saat aplikasi di latar / layar mati =====
+       Hanya untuk grup yang pantauannya disetujui anggota ini (cfg "mo") dan hanya dari ketua/wakil grup itu (cfg "mb").
+       Lokasi: dari layanan lokasi HP. Suara: rekaman ≤ 10 dtk. Foto: kamera depan/belakang tanpa layar (Camera2).
+       Anggota selalu diberi tahu lewat pemberitahuan senyap, kecuali memilih "tanpa pemberitahuan" (cfg "mq"). */
+    final Map<String, Runnable> monJobs = new java.util.concurrent.ConcurrentHashMap<>();
+    android.media.MediaRecorder monMr;
+    static boolean inArr(org.json.JSONArray a, String v) { if (a != null) for (int i = 0; i < a.length(); i++) if (v.equals(a.optString(i))) return true; return false; }
+    boolean monBoss(JSONObject c, String gid, String from) { JSONObject mb = c.optJSONObject("mb"); return mb != null && inArr(mb.optJSONArray(gid), from); }
+    void monIn(JSONObject c, JSONObject e, JSONObject o, long ts) {
+        try {
+            JSONObject d = o.optJSONObject("d"); if (d == null) return;
+            String me = c.optString("me"), from = o.optString("f"), gid = e.optString("gid"), to = d.optString("to");
+            if (!("all".equals(to) || me.equals(to))) return;
+            if (System.currentTimeMillis() - ts > 120000) return;
+            if (!monBoss(c, gid, from)) return;
+            final String key = gid + ":" + from;
+            Runnable prev = monJobs.remove(key); if (prev != null) h.removeCallbacks(prev);
+            if ("stop".equals(d.optString("k"))) return;
+            if (!inArr(c.optJSONArray("mo"), gid)) { monSend(e, new JSONObject().put("to", from).put("k", "deny")); return; }
+            final java.util.List<String> kinds = new java.util.ArrayList<>(); org.json.JSONArray ka = d.optJSONArray("kinds");
+            if (ka != null) for (int i = 0; i < ka.length(); i++) { String k = ka.optString(i); if (k.equals("live") || k.equals("front") || k.equals("back") || k.equals("aud")) kinds.add(k); }
+            if (kinds.isEmpty()) return;
+            final int len = Math.max(5, Math.min(10, d.optInt("len", 10)));
+            int every = d.optInt("every", 0);
+            double dur = d.isNull("dur") || !d.has("dur") ? 15 : d.optDouble("dur", 15);
+            final long until = dur > 0 ? System.currentTimeMillis() + (long) (dur * 60000) : 0;
+            if (every == 0) { monRun(e, from, kinds, len); return; }
+            boolean other = false; for (String k : kinds) if (!k.equals("live")) other = true;
+            final long period = every > 0 ? every * 1000L : (other ? 60000L : 30000L);
+            final Runnable[] self = new Runnable[1];
+            self[0] = () -> {
+                if (monJobs.get(key) != self[0]) return;
+                if (until > 0 && System.currentTimeMillis() > until) { monJobs.remove(key); return; }
+                if (!inArr(cfg(this).optJSONArray("mo"), gid)) { monJobs.remove(key); return; }
+                monRun(e, from, kinds, len);
+                h.postDelayed(self[0], period);
+            };
+            monJobs.put(key, self[0]); h.post(self[0]);
+        } catch (Exception x) { }
+    }
+    void monRun(JSONObject e, String from, java.util.List<String> kinds, int len) {
+        for (String k : kinds) {
+            try {
+                if (k.equals("live")) monLoc(l -> { try {
+                    if (l == null) { monSend(e, new JSONObject().put("to", from).put("k", "err").put("d", "live")); return; }
+                    org.json.JSONArray p = new org.json.JSONArray().put(Math.round(l.getLatitude() * 1e6) / 1e6).put(Math.round(l.getLongitude() * 1e6) / 1e6).put(Math.round(l.getAccuracy()));
+                    monSend(e, new JSONObject().put("to", from).put("k", "loc").put("d", p));
+                    monSendT(e, "pos", p); monNote("wLoc");
+                } catch (Exception x) { } });
+                else if (k.equals("aud")) monClip(len, b -> { try {
+                    if (b == null) { monSend(e, new JSONObject().put("to", from).put("k", "err").put("d", "aud")); return; }
+                    monSend(e, new JSONObject().put("to", from).put("k", "aud").put("sec", len).put("d", "data:audio/mp4;base64," + Base64.encodeToString(b, Base64.NO_WRAP))); monNote("wAud");
+                } catch (Exception x) { } });
+                else { final String face = k; monSnap(face, b -> { try {
+                    if (b == null) { monSend(e, new JSONObject().put("to", from).put("k", "err").put("d", face)); return; }
+                    monSend(e, new JSONObject().put("to", from).put("k", "img").put("face", face).put("d", "data:image/jpeg;base64," + Base64.encodeToString(b, Base64.NO_WRAP))); monNote("wPhoto");
+                } catch (Exception x) { } }); }
+            } catch (Exception x) { }
+        }
+    }
+    void monSend(JSONObject e, JSONObject d) { monSendT(e, "monr", d); }
+    void monSendT(JSONObject e, String t, Object d) {
+        try {
+            JSONObject c = cfg(this);
+            JSONObject o = new JSONObject().put("f", c.optString("me")).put("n", c.optString("name")).put("ts", System.currentTimeMillis()).put("t", t).put("d", d).put("lg", "");
+            WebSocket w = socks.get(e.optString("room"));
+            if (w != null) sendGroup(w, e.optString("gid"), rid(), enc(o.toString(), e.optString("k")));
+        } catch (Exception x) { }
+    }
+    void monNote(String what) {
+        try {
+            JSONObject c = cfg(this); if (c.optInt("mq") == 1) return;
+            JSONObject l = c.optJSONObject("lbl"); String w = l == null ? "" : l.optString(what, ""), t = l == null ? "🛡️" : l.optString("monDid", "🛡️ {w}");
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(new NotificationChannel("pantau", "Pantauan darurat", NotificationManager.IMPORTANCE_LOW));
+            Intent it = new Intent(this, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            PendingIntent pi = PendingIntent.getActivity(this, 8, it, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, "pantau") : new Notification.Builder(this);
+            b.setSmallIcon(R.drawable.ic_stat).setContentTitle("TalkItNow").setContentText(t.replace("{w}", w)).setAutoCancel(true).setContentIntent(pi);
+            nm.notify(8, b.build());
+        } catch (Exception x) { }
+    }
+    void monLoc(java.util.function.Consumer<android.location.Location> cb) {
+        final java.util.concurrent.atomic.AtomicBoolean done = new java.util.concurrent.atomic.AtomicBoolean(false);
+        final android.location.LocationManager lm = (android.location.LocationManager) getSystemService(LOCATION_SERVICE);
+        final java.util.function.Consumer<android.location.Location> fin = l -> { if (done.getAndSet(true)) return; h.post(() -> cb.accept(l)); };
+        if (lm == null || (!ok(android.Manifest.permission.ACCESS_FINE_LOCATION) && !ok(android.Manifest.permission.ACCESS_COARSE_LOCATION))) { fin.accept(null); return; }
+        final java.util.function.Supplier<android.location.Location> last = () -> {
+            android.location.Location best = null;
+            try { for (String pv : lm.getProviders(true)) { android.location.Location l = lm.getLastKnownLocation(pv); if (l != null && (best == null || l.getTime() > best.getTime())) best = l; } } catch (SecurityException x) { }
+            return best;
+        };
+        try {
+            String pv = lm.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER) && ok(android.Manifest.permission.ACCESS_FINE_LOCATION) ? android.location.LocationManager.GPS_PROVIDER : android.location.LocationManager.NETWORK_PROVIDER;
+            h.postDelayed(() -> fin.accept(last.get()), 25000);
+            if (Build.VERSION.SDK_INT >= 30) lm.getCurrentLocation(pv, null, getMainExecutor(), l -> fin.accept(l != null ? l : last.get()));
+            else lm.requestSingleUpdate(pv, new android.location.LocationListener() {
+                public void onLocationChanged(android.location.Location l) { fin.accept(l); }
+                public void onStatusChanged(String p, int s, android.os.Bundle b) { }
+                public void onProviderEnabled(String p) { }
+                public void onProviderDisabled(String p) { fin.accept(last.get()); }
+            }, android.os.Looper.getMainLooper());
+        } catch (Exception x) { fin.accept(last.get()); }
+    }
+    void monClip(int sec, java.util.function.Consumer<byte[]> cb) {
+        if (mr != null || monMr != null || !ok(android.Manifest.permission.RECORD_AUDIO)) { cb.accept(null); return; }
+        final java.io.File f = new java.io.File(getCacheDir(), "pantau.m4a");
+        try {
+            android.media.MediaRecorder r = Build.VERSION.SDK_INT >= 31 ? new android.media.MediaRecorder(this) : new android.media.MediaRecorder();
+            r.setAudioSource(android.media.MediaRecorder.AudioSource.MIC);
+            r.setOutputFormat(android.media.MediaRecorder.OutputFormat.MPEG_4);
+            r.setAudioEncoder(android.media.MediaRecorder.AudioEncoder.AAC);
+            r.setAudioChannels(1); r.setAudioSamplingRate(16000); r.setAudioEncodingBitRate(16000);
+            r.setOutputFile(f.getAbsolutePath()); r.prepare(); r.start(); monMr = r;
+            h.postDelayed(() -> {
+                byte[] b = null;
+                try { r.stop(); } catch (Exception x) { }
+                try { r.release(); } catch (Exception x) { }
+                monMr = null;
+                try (java.io.FileInputStream in = new java.io.FileInputStream(f)) { java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[8192]; int k; while ((k = in.read(buf)) > 0) bo.write(buf, 0, k); b = bo.toByteArray(); } catch (Exception x) { }
+                f.delete();
+                cb.accept(b != null && b.length > 200 ? b : null);
+            }, sec * 1000L);
+        } catch (Exception x) { monMr = null; cb.accept(null); }
+    }
+    void monSnap(String face, java.util.function.Consumer<byte[]> cb) {
+        final java.util.concurrent.atomic.AtomicBoolean done = new java.util.concurrent.atomic.AtomicBoolean(false);
+        if (!ok(android.Manifest.permission.CAMERA)) { cb.accept(null); return; }
+        final android.os.HandlerThread ht = new android.os.HandlerThread("pantauKamera"); ht.start();
+        final Handler ch = new Handler(ht.getLooper());
+        final android.hardware.camera2.CameraDevice[] dev = new android.hardware.camera2.CameraDevice[1];
+        final android.media.ImageReader[] ir = new android.media.ImageReader[1];
+        final java.util.function.Consumer<byte[]> fin = b -> {
+            if (done.getAndSet(true)) return;
+            try { if (dev[0] != null) dev[0].close(); } catch (Exception x) { }
+            try { if (ir[0] != null) ir[0].close(); } catch (Exception x) { }
+            ht.quitSafely(); h.post(() -> cb.accept(b));
+        };
+        try {
+            android.hardware.camera2.CameraManager cm = (android.hardware.camera2.CameraManager) getSystemService(CAMERA_SERVICE);
+            int want = "front".equals(face) ? android.hardware.camera2.CameraCharacteristics.LENS_FACING_FRONT : android.hardware.camera2.CameraCharacteristics.LENS_FACING_BACK;
+            String id = null; int rot = 0; android.util.Size sz = null;
+            for (String cid : cm.getCameraIdList()) {
+                android.hardware.camera2.CameraCharacteristics cc = cm.getCameraCharacteristics(cid);
+                Integer lf = cc.get(android.hardware.camera2.CameraCharacteristics.LENS_FACING);
+                if (lf == null || lf != want) continue;
+                id = cid; Integer so = cc.get(android.hardware.camera2.CameraCharacteristics.SENSOR_ORIENTATION); rot = so == null ? 0 : so;
+                android.hardware.camera2.params.StreamConfigurationMap map = cc.get(android.hardware.camera2.CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP);
+                if (map != null) for (android.util.Size s : map.getOutputSizes(android.graphics.ImageFormat.JPEG)) {
+                    int lg = Math.max(s.getWidth(), s.getHeight());
+                    if (lg >= 960 && (sz == null || lg < Math.max(sz.getWidth(), sz.getHeight()))) sz = s;
+                }
+                if (sz == null && map != null) sz = map.getOutputSizes(android.graphics.ImageFormat.JPEG)[0];
+                break;
+            }
+            if (id == null || sz == null) { fin.accept(null); return; }
+            final int frot = rot; final boolean mirror = "front".equals(face);
+            final java.util.concurrent.atomic.AtomicBoolean take = new java.util.concurrent.atomic.AtomicBoolean(false);
+            ir[0] = android.media.ImageReader.newInstance(sz.getWidth(), sz.getHeight(), android.graphics.ImageFormat.JPEG, 2);
+            ir[0].setOnImageAvailableListener(rd -> {
+                android.media.Image im = null;
+                try { im = rd.acquireLatestImage(); } catch (Exception x) { }
+                if (im == null) return;
+                if (!take.get()) { im.close(); return; }
+                java.nio.ByteBuffer bb = im.getPlanes()[0].getBuffer(); byte[] b = new byte[bb.remaining()]; bb.get(b); im.close();
+                fin.accept(monShrink(b, frot, mirror));
+            }, ch);
+            cm.openCamera(id, new android.hardware.camera2.CameraDevice.StateCallback() {
+                public void onOpened(android.hardware.camera2.CameraDevice d) {
+                    dev[0] = d;
+                    try {
+                        d.createCaptureSession(java.util.Collections.singletonList(ir[0].getSurface()), new android.hardware.camera2.CameraCaptureSession.StateCallback() {
+                            public void onConfigured(android.hardware.camera2.CameraCaptureSession s) {
+                                try {
+                                    android.hardware.camera2.CaptureRequest.Builder pb = d.createCaptureRequest(android.hardware.camera2.CameraDevice.TEMPLATE_PREVIEW);
+                                    pb.addTarget(ir[0].getSurface());
+                                    pb.set(android.hardware.camera2.CaptureRequest.CONTROL_MODE, android.hardware.camera2.CaptureRequest.CONTROL_MODE_AUTO);
+                                    s.setRepeatingRequest(pb.build(), null, ch);
+                                    ch.postDelayed(() -> {
+                                        try {
+                                            s.stopRepeating(); take.set(true);
+                                            android.hardware.camera2.CaptureRequest.Builder sb = d.createCaptureRequest(android.hardware.camera2.CameraDevice.TEMPLATE_STILL_CAPTURE);
+                                            sb.addTarget(ir[0].getSurface());
+                                            sb.set(android.hardware.camera2.CaptureRequest.JPEG_QUALITY, (byte) 80);
+                                            s.capture(sb.build(), null, ch);
+                                        } catch (Exception x) { fin.accept(null); }
+                                    }, 1200);
+                                } catch (Exception x) { fin.accept(null); }
+                            }
+                            public void onConfigureFailed(android.hardware.camera2.CameraCaptureSession s) { fin.accept(null); }
+                        }, ch);
+                    } catch (Exception x) { fin.accept(null); }
+                }
+                public void onDisconnected(android.hardware.camera2.CameraDevice d) { fin.accept(null); }
+                public void onError(android.hardware.camera2.CameraDevice d, int er) { fin.accept(null); }
+            }, ch);
+            ch.postDelayed(() -> fin.accept(null), 10000);
+        } catch (Exception x) { fin.accept(null); }
+    }
+    /** perkecil foto (sisi terpanjang 720 px, mutu 55 — sama dengan pantauan dari halaman) & putar tegak */
+    static byte[] monShrink(byte[] jpg, int rot, boolean mirror) {
+        try {
+            android.graphics.BitmapFactory.Options op = new android.graphics.BitmapFactory.Options(); op.inJustDecodeBounds = true;
+            android.graphics.BitmapFactory.decodeByteArray(jpg, 0, jpg.length, op);
+            int s = 1; while (Math.max(op.outWidth, op.outHeight) / (s * 2) >= 720) s *= 2;
+            op = new android.graphics.BitmapFactory.Options(); op.inSampleSize = s;
+            android.graphics.Bitmap bm = android.graphics.BitmapFactory.decodeByteArray(jpg, 0, jpg.length, op);
+            if (bm == null) return null;
+            float k = Math.min(1f, 720f / Math.max(bm.getWidth(), bm.getHeight()));
+            android.graphics.Matrix m = new android.graphics.Matrix(); m.postScale(mirror ? -k : k, k); m.postRotate(rot);
+            android.graphics.Bitmap out = android.graphics.Bitmap.createBitmap(bm, 0, 0, bm.getWidth(), bm.getHeight(), m, true);
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            out.compress(android.graphics.Bitmap.CompressFormat.JPEG, 55, bo);
+            return bo.toByteArray();
+        } catch (Throwable x) { return null; }
+    }
+
     static class Item {
         String say = "", voice, lg = "", kind = "", room = "", gid = "", k = "", to = "", pk = "";
         boolean ask = true, test = false;

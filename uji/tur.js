@@ -92,7 +92,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await A.evaluate(() => document.querySelector('[data-act="tuno"]').click()); await sl(200);
   await A.evaluate(() => { $("#tunote").value = "Papan ketik tidak muncul"; document.querySelector('[data-act="tusum"]').click(); }); await sl(200);
   ok("4_bermasalah_tercatat", await A.evaluate(() => /15 berjalan · 1 bermasalah/.test($("#ov").textContent) && /Papan ketik tidak muncul/.test($("#ov").textContent)));
-  ok("4_laporan_tanpaDataPribadi", await A.evaluate(() => { const t = tuReport(); return /Laporan uji fitur TalkItNow v64/.test(t) && /3\. Mode berhadapan: ❌ bermasalah — Papan ketik tidak muncul/.test(t) && !t.includes(RB.me.id) && !t.includes(RB.me.name || "@@"); }));
+  ok("4_laporan_tanpaDataPribadi", await A.evaluate(() => { const t = tuReport(); return new RegExp("Laporan uji fitur TalkItNow v" + APP_VER).test(t) && /3\. Mode berhadapan: ❌ bermasalah — Papan ketik tidak muncul/.test(t) && !t.includes(RB.me.id) && !t.includes(RB.me.name || "@@"); }));
   await A.evaluate(() => document.querySelector('[data-act="tusend"]').click()); await sl(500);
   ok("4_kirimKePengembang_lewatUsulan", await A.evaluate(() => view === "usul" && /Laporan uji fitur/.test(($("#ukeb") || {}).value || "") && /\n2\. /.test($("#ukeb").value) && usulDraft.jenis === "fix" && /Hasil tur/.test($("#ukata").value)));
   await A.evaluate(() => closeShow()); await sl(200);

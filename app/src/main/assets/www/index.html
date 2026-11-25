@@ -1299,6 +1299,21 @@ html.dark .tust.y{color:#b6edc3!important}
 html.dark .tust.n,html.dark .tust.x{color:#e18989!important}
 html.dark .tust.o{color:#ffd5a3!important}
 html.dark .tuentry{background:#1a312b;border:1px solid #274741}
+/* v65: pantau langsung anggota */
+.mlbox{border:1px solid #b9d8d2;background:#f3faf8;border-radius:14px;padding:4px 12px 10px;margin:0 0 12px}
+.mlbox .b{margin:6px 0}
+.mlrun{margin:6px 0;font-size:16px}
+.mlrow{display:flex;align-items:center;gap:6px}
+.mlrow .lcrow{flex:1;min-width:0}
+.mlrow .chip{flex:0 0 auto;min-height:44px}
+.mlst.ok{color:#1b6b2f!important;font-weight:700}
+.mlst.wait{color:#8a4b00!important}
+.mlst.no{color:#a52a2a!important}
+
+html.dark .mlbox{border:1px solid #274741;background:#142f27}
+html.dark .mlst.ok{color:#b6edc3!important}
+html.dark .mlst.wait{color:#ffd5a3!important}
+html.dark .mlst.no{color:#e18989!important}
 </style>
 </head>
 <body>
@@ -3443,7 +3458,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "64";
+const APP_VER = "65";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -4877,9 +4892,9 @@ function pushLine(line){
 async function meshSend(t, d, extra){
   if (extra && extra._g){ extra = Object.assign({}, extra); delete extra._g; }
   else if (DMTO && view === "chat" && ["msg", "img", "voice", "loc", "file"].includes(t) && !(extra && extra.auto)) return dmSend(DMTO, t, d, extra);
-  if (!hasGrpKey() || (!nearOn() && !wsOK)) { if (hasGrpKey() && QT.includes(t) && !(extra && extra.auto)) return outQ(t, d, extra); if (!["grp","pos","mon","monr","hi","stf","dm","edit","del","gce","pin","av","sts","sv","sub","subreq","subjoin","chart","subnew","claim","sch","rcp","lreq","gf"].includes(t)) toast(T("meshIdle")); return; }
+  if (!hasGrpKey() || (!nearOn() && !wsOK)) { if (hasGrpKey() && QT.includes(t) && !(extra && extra.auto)) return outQ(t, d, extra); if (!["grp","pos","mon","monr","hi","stf","dm","edit","del","gce","pin","av","sts","sv","sub","subreq","subjoin","chart","subnew","claim","sch","rcp","lreq","gf","monask"].includes(t)) toast(T("meshIdle")); return; }
   const o = Object.assign({f:RB.me.id, n:RB.me.name || "", ts:Date.now(), t, d, lg:typeof trSrc === "function" ? trSrc() : my}, extra || {}), id = Math.random().toString(36).slice(2, 12);
-  SEEN.add(id); if (!["grp","call","pos","mon","monr","hi","stf","dm","edit","del","gce","pin","av","sts","sv","sub","subreq","subjoin","chart","subnew","claim","sch","rcp","lreq","gf"].includes(t)){ CH.push(Object.assign({id, me:1}, o, t === "file" ? {d:fileMine(id, d)} : {})); saveCH(); }
+  SEEN.add(id); if (!["grp","call","pos","mon","monr","hi","stf","dm","edit","del","gce","pin","av","sts","sv","sub","subreq","subjoin","chart","subnew","claim","sch","rcp","lreq","gf","monask"].includes(t)){ CH.push(Object.assign({id, me:1}, o, t === "file" ? {d:fileMine(id, d)} : {})); saveCH(); }
   if (view === "chat") chatRefresh();
   let body; try { body = await enc(o); } catch(e){ return; }
   const gid = RB.grp.gid;
@@ -6601,7 +6616,8 @@ async function standbyCfg(){
   const N = window.TINTools; if (!N || !N.standby) return;
   const on = (!!(RB.grp && RB.grp.k) || allGroups().length > 0 || Object.keys(RB.ct || {}).length > 0) && RB.bgOn !== false;
   const c = on ? {on:true, room:RB.grp && RB.grp.k ? await roomId() : "", k:(RB.grp || {}).k || "", gid:(RB.grp || {}).gid || "", me:RB.me.id, name:RB.me.name || "", site:SITE, grp:(RB.grp || {}).name || "TalkItNow",
-    mute:!!(RB.grp || {}).mute, rooms:await bgRooms(), inbox:await roomOf("user|" + RB.me.id), dmT:T("dmLock"), spk:RB.readAloud || "off", dk:((RB.readAloud && RB.readAloud !== "off") || pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.priv : null, dkp:(pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.pub : null, car:RB.carOn === false ? 0 : 1, bo:allGroups().filter(g => isBossIn(g, RB.me.id)).map(g => g.gid), gfn:Object.fromEntries([].concat(...allGroups().map(g => (g.gf || []).map(f => [f.id, f.n])))), pend:pendCfg(), lbl:{file:T("nFile"), video:T("nVid"), img:T("nImg"), voice:T("nVoice"), loc:T("nLoc"), lost:T("nLost"), dm:T("nDm"), call:T("nCall"), missed:T("nMissed"), spkDm:T("spkDm"), reply:T("nReply"), read:T("nRead"), gfOut:T("gfAlertOut"), gfIn:T("gfAlertIn"), lreq:T("lcReqIn")}} : {on:false};
+    mute:!!(RB.grp || {}).mute, rooms:await bgRooms(), inbox:await roomOf("user|" + RB.me.id), dmT:T("dmLock"), spk:RB.readAloud || "off", dk:((RB.readAloud && RB.readAloud !== "off") || pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.priv : null, dkp:(pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.pub : null, car:RB.carOn === false ? 0 : 1, bo:allGroups().filter(g => isBossIn(g, RB.me.id)).map(g => g.gid), gfn:Object.fromEntries([].concat(...allGroups().map(g => (g.gf || []).map(f => [f.id, f.n])))), pend:pendCfg(), lbl:{file:T("nFile"), video:T("nVid"), img:T("nImg"), voice:T("nVoice"), loc:T("nLoc"), lost:T("nLost"), dm:T("nDm"), call:T("nCall"), missed:T("nMissed"), spkDm:T("spkDm"), reply:T("nReply"), read:T("nRead"), gfOut:T("gfAlertOut"), gfIn:T("gfAlertIn"), lreq:T("lcReqIn"), monDid:T("monDid"), wLoc:T("wLoc"), wPhoto:T("wPhoto"), wAud:T("wAud")}} : {on:false};
+  if (on){ const g = allGroups().find(x => x.gid === RB.monOK && x.mon); c.mo = g ? [g.gid] : []; c.mb = g ? {[g.gid]:[g.lid].concat(g.adm || []).filter(Boolean)} : {}; c.mq = RB.monQuiet ? 1 : 0; }
   const s = JSON.stringify(c); if (s === standbyLast) return; standbyLast = s;
   try { N.standby(s); } catch(e){}
 }
@@ -14017,6 +14033,136 @@ document.addEventListener("click", e => {
   return r;
 }; })();
 SUPKB.push({id:"tur", tp:"mulai", k:"tur tutorial panduan semua fitur cara pakai belajar aplikasi uji coba fitur cek berfungsi", q:"Apakah ada tur singkat semua fitur?", a:"Ya: Pengaturan → Panduan → 🎓 Tur semua fitur (± 5 menit, 16 bab). Tiap bab menjelaskan gunanya & cara pakai, lalu ▶️ Coba sekarang membuka fiturnya. Aplikasi memeriksa apakah layarnya terbuka dan Anda menilai Ya/Tidak; hasilnya bisa dikirim ke pengembang.", go:["Mulai tur", "act:tuopen"]});
+
+/* ===================== v65 · PANTAU LANGSUNG ANGGOTA OLEH KETUA (laporan pemilik 25 Nov 2026, 13:44) =====================
+   Masalah (data): (1) di HP anggota, permintaan pantau hanya dijawab halaman aplikasi — bila aplikasi tertutup / layar mati tidak dijawab;
+   (2) lokasi hasil pantau tidak menggerakkan penanda di peta; (3) pantau terus-menerus tersembunyi di formulir "Atur berkala".
+   Perbaikan: • ketua/wakil: panel "🛡️ Pantau langsung anggota" di layar Lokasi — sekali tekan, lokasi semua anggota yang sudah setuju
+     tampil & bergerak di peta (± 30 dtk) tanpa anggota perlu membagikan lokasi; status per anggota; minta persetujuan langsung dari panel.
+   • kartu anggota: 📍 Lokasi langsung (terus) selain sekali; foto depan/belakang & suara tetap.
+   • HP anggota (aplikasi Android): layanan latar menjawab permintaan lokasi, foto, dan suara walau aplikasi tertutup / layar mati.
+   Persetujuan anggota tetap diperlukan SEKALI (saat bergabung / saat diminta), sesudahnya tidak ada langkah apa pun; anggota selalu diberi tahu. */
+Object.assign(UI.id, {
+ mlT:"🛡️ Pantau langsung anggota", mlD:"Lokasi anggota yang sudah setuju tampil & bergerak di peta tanpa mereka perlu membagikan lokasi — juga saat aplikasi mereka tertutup atau layar mati (aplikasi Android).",
+ mlStart:"▶️ Mulai pantau langsung", mlStop:"⏹ Hentikan pantau langsung", mlRun:"Berjalan · diperbarui ± 30 dtk · berhenti sendiri {t}", mlSeen:"{n} dari {m} anggota terlihat",
+ mlOk:"✅ {t}", mlWait:"⏳ menunggu lokasi…", mlNo:"⛔ belum setuju", mlDeny:"⛔ menolak / mencabut", mlAsk:"Minta persetujuan", mlAskS:"Minta izin", mlAskAll:"Minta persetujuan ke {n} anggota", mlAsked:"✓ Permintaan persetujuan dikirim",
+ mlOffG:"Pantauan darurat grup ini belum aktif.", mlLiveOne:"📍 Lokasi langsung (terus)", mlLiveOneOn:"⏹ Hentikan lokasi langsung", mlStarted:"✓ Pantau langsung dimulai", mlStopped:"Pantau langsung dihentikan",
+ mlAskIn:"🛡️ {n} (ketua {g}) meminta persetujuan pantauan darurat: lokasi, foto, dan suara saat dibutuhkan. Anda selalu diberi tahu.", mlAgree:"Setujui", mlRefuse:"Tolak", mlNever:"belum ada",
+ monDid:"🛡️ {w} dikirim ke ketua (pantauan darurat)", wLoc:"Lokasi"
+});
+Object.assign(UI.en, {
+ mlT:"🛡️ Live check-on of members", mlD:"Members who agreed appear and move on the map without having to share their location — even when their app is closed or the screen is off (Android app).",
+ mlStart:"▶️ Start live check-on", mlStop:"⏹ Stop live check-on", mlRun:"Running · updates every ± 30 s · stops by itself {t}", mlSeen:"{n} of {m} members visible",
+ mlOk:"✅ {t}", mlWait:"⏳ waiting for location…", mlNo:"⛔ not agreed yet", mlDeny:"⛔ declined / revoked", mlAsk:"Ask for consent", mlAskS:"Ask", mlAskAll:"Ask {n} members for consent", mlAsked:"✓ Consent request sent",
+ mlOffG:"Emergency monitoring is not on for this group.", mlLiveOne:"📍 Live location (continuous)", mlLiveOneOn:"⏹ Stop live location", mlStarted:"✓ Live check-on started", mlStopped:"Live check-on stopped",
+ mlAskIn:"🛡️ {n} (leader of {g}) asks for emergency-monitoring consent: location, photo and sound when needed. You are always notified.", mlAgree:"Agree", mlRefuse:"Decline", mlNever:"none yet",
+ monDid:"🛡️ {w} sent to the leader (emergency monitoring)", wLoc:"Location"
+});
+const ML_MIN = 60, ML_EVERY = 30;
+RB.ml = RB.ml || null; RB.mlOne = RB.mlOne || {};
+const mlOn = () => !!(RB.ml && RB.grp && RB.ml.gid === RB.grp.gid && RB.ml.until > Date.now());
+const mlMembers = () => (RB.m || []).filter(m => m.pid && m.pid !== RB.me.id && m.pid !== RB.grp.lid && !(RB.grp.adm || []).includes(m.pid));
+function mlStatus(m){
+  const t0 = RB.ml ? RB.ml.t0 : 0, den = MONR.some(r => r.f === m.pid && r.k === "deny" && r.ts >= t0 - 60000);
+  if (m.loc && m.loc.t > t0 - 60000) return {k:"ok", tx:T("mlOk").replace("{t}", hm(m.loc.t))};
+  if (den) return {k:"no", tx:T("mlDeny")};
+  if (!m.monok) return {k:"no", tx:T("mlNo")};
+  return {k:"wait", tx:T("mlWait")};
+}
+function mlSend(){ meshSend("mon", {to:"all", kinds:["live"], every:ML_EVERY, len:10, dur:ML_MIN}); }
+function mlStart(){
+  if (!RB.grp || !isBoss(RB.me.id) || !RB.grp.mon) return;
+  RB.ml = {gid:RB.grp.gid, t0:Date.now(), until:Date.now() + ML_MIN * 60000}; saveRB(); mlSend(); toast(T("mlStarted"));
+  if ($("#lc")) lcSheet();
+}
+function mlStop(){ if (RB.grp) meshSend("mon", {to:"all", k:"stop"}); RB.ml = null; RB.mlOne = {}; saveRB(); toast(T("mlStopped")); if ($("#lc")) lcSheet(); }
+/* diperpanjang otomatis selama layar Lokasi terbuka; tanpa itu berhenti sendiri setelah 1 jam */
+setInterval(() => {
+  if (!mlOn()) return;
+  if ($("#lc") && RB.ml.until - Date.now() < 10 * 60000){ RB.ml.until = Date.now() + ML_MIN * 60000; saveRB(); mlSend(); }
+  if ($("#lc") && LCMODE === "main") mlRefresh();
+}, 30000);
+function mlBoxHTML(){
+  if (!RB.grp || DMTO || !isBoss(RB.me.id)) return "";
+  const M = mlMembers();
+  let h = `<section class="mlbox" aria-labelledby="mlh"><h4 class="shh" id="mlh">${T("mlT")}</h4><p class="small">${T("mlD")}</p>`;
+  if (!RB.grp.mon) return h + `<p class="small">${T("mlOffG")}</p>` + (isLead() ? `<button class="b sec wide" data-act="monturnon">${T("pmTurnOn")}</button>` : "") + `</section>`;
+  const on = mlOn(), S = M.map(m => [m, mlStatus(m)]), seen = S.filter(([, s]) => s.k === "ok").length, ask = M.filter(m => !m.monok);
+  h += on ? `<p class="mlrun" id="mlrun"><b>${T("mlSeen").replace("{n}", seen).replace("{m}", M.length)}</b><br><small>${T("mlRun").replace("{t}", hm(RB.ml.until))}</small></p><button class="b sec wide" data-act="mlstop">${T("mlStop")}</button>` :
+    `<button class="b wide" data-act="mlstart">${T("mlStart")}</button>`;
+  if (ask.length > 1) h += `<button class="lnk" data-act="mlaskall">${T("mlAskAll").replace("{n}", ask.length)}</button>`;
+  h += `<div class="mllist" id="mllist">` + S.map(([m, s]) => `<div class="mlrow"><button class="lcrow" data-act="lcsel" data-p="${esc(m.pid)}">${avTile(m.name || nameOfP(m.pid), m.av || m.photo || avOfP(m.pid))}<span><b>${esc(m.name || nameOfP(m.pid))}</b><small class="mlst ${s.k}">${on || s.k === "no" ? esc(s.tx) : m.loc ? T("mlOk").replace("{t}", hm(m.loc.t)) : T("mlNever")}</small></span><span class="setgo">›</span></button>` +
+    (!m.monok ? `<button class="chip" data-act="mlask" data-p="${esc(m.pid)}" aria-label="${T("mlAsk")} · ${esc(m.name || nameOfP(m.pid))}">${T("mlAskS")}</button>` : "") + `</div>`).join("") + `</div>`;
+  return h + `</section>`;
+}
+function mlRefresh(){ const b = document.querySelector("#lcsheet .mlbox"); if (b) b.outerHTML = mlBoxHTML(); }
+(function(){ const o = lcSheet; lcSheet = function(){
+  const r = o.apply(this, arguments), S = $("#lcsheet");
+  if (S && LCMODE === "main" && !S.querySelector(".mlbox")){ const x = mlBoxHTML(); if (x) S.insertAdjacentHTML("afterbegin", x); }
+  return r;
+}; })();
+/* tanda "setuju" bisa datang sebelum data anggota ada di HP ketua (saat baru bergabung) — simpan dulu, terapkan saat anggota muncul */
+const ML_PEND = {};
+window.AGH.push(o => { if (o && o.t === "st" && (o.d === "monok" || o.d === "monoff") && o.f !== RB.me.id && !memOf(o.f)) ML_PEND[o.f] = o.d === "monok"; return false; });
+setInterval(() => { Object.keys(ML_PEND).forEach(p => { const m = memOf(p); if (m){ m.monok = ML_PEND[p]; delete ML_PEND[p]; saveRB(); } }); }, 3000);
+/* anggota yang sudah setuju mengirim ulang tandanya sekali setiap aplikasi dibuka */
+setTimeout(function mlTell(n){ n = n || 0; if (!monOK()) return; if (typeof wsOK !== "undefined" && (wsOK || nearOn())) meshSend("st", "monok"); else if (n < 20) setTimeout(() => mlTell(n + 1), 15000); }, 12000);
+/* hasil lokasi pantau langsung menggerakkan penanda di peta; hasil yang sampai = anggota itu menyetujui */
+(function(){ const o = monResIn; monResIn = function(x){
+  const r = o.apply(this, arguments);
+  try { const d = x.d || {}, m = memOf(x.f); if (d.to === RB.me.id && m && ["loc", "img", "aud"].includes(d.k) && !m.monok){ m.monok = true; saveRB(); } } catch(e){}
+  try { const d = x.d || {}; if (d.to === RB.me.id && $("#lc")){ if (d.k === "loc"){ if (LM.fit || (RB.ml && Date.now() - RB.ml.t0 < 90000 && LCMODE === "main")) lcFit(); lcDraw(); } if (LCMODE === "main") mlRefresh(); } } catch(e){}
+  return r;
+}; })();
+/* kartu anggota: lokasi langsung terus-menerus */
+(function(){ const o = pmBox; pmBox = function(p){
+  let h = o.apply(this, arguments);
+  if (!pmGrpRoute(p) || !RB.grp.mon) return h;
+  const on = (RB.mlOne[p] || 0) > Date.now();
+  return h.replace(`<div class="pmacts">`, `<button class="b wide${on ? " sec" : ""}" data-act="mlone" data-p="${esc(p)}">${T(on ? "mlLiveOneOn" : "mlLiveOne")}</button><div class="pmacts">`);
+}; })();
+/* HP anggota: permintaan persetujuan dari ketua */
+RB.mlAskIn = RB.mlAskIn || null;
+window.AGH = window.AGH || []; AGH.push(o => {
+  if (!o || o.t !== "monask" || o.f === RB.me.id || !o.d || (o.d.to !== RB.me.id && o.d.to !== "all")) return false;
+  if (!RB.grp || !isBoss(o.f)) return true;
+  if (monOK()){ meshSend("st", "monok"); return true; }   /* sudah setuju: kirim ulang tandanya (ketua mungkin belum menerimanya) */
+  RB.mlAskIn = {f:o.f, n:o.n || nameOfP(o.f), gid:RB.grp.gid, g:RB.grp.name || "", ts:Date.now()}; saveRB(); floatShow();
+  notifyMsg("TalkItNow", T("mlAskIn").replace("{n}", RB.mlAskIn.n).replace("{g}", RB.mlAskIn.g));
+  return true;
+});
+(function(){ const o = hrPillsHTML; hrPillsHTML = function(){
+  let h = o.apply(this, arguments), a = RB.mlAskIn;
+  if (a && (Date.now() - a.ts > 86400000 || (RB.grp && RB.grp.gid === a.gid && monOK()))){ RB.mlAskIn = null; a = null; }
+  if (a) h += pill("jr", `<span class="ptx">${esc(T("mlAskIn").replace("{n}", a.n).replace("{g}", a.g))}</span><button class="b sm" data-act="mlagree">${T("mlAgree")}</button><button class="b sm sec" data-act="mlrefuse">${T("mlRefuse")}</button>`);
+  return h;
+}; })();
+/* HP anggota: bila layanan latar Android aktif dan halaman tidak tampil, permintaan pantau dijawab layanan latar (tidak dobel) */
+(function(){ const o = monIn; monIn = function(x){
+  try { if (window.TINTools && TINTools.standby && document.visibilityState === "hidden" && typeof siagaOn !== "undefined" && siagaOn) return; } catch(e){}
+  return o.apply(this, arguments);
+}; })();
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act, p = el.dataset.p;
+  if (a === "mlstart") mlStart();
+  else if (a === "mlstop") mlStop();
+  else if (a === "mlask"){ meshSend("monask", {to:p}); toast(T("mlAsked")); el.disabled = true; }
+  else if (a === "mlaskall"){ mlMembers().filter(m => !m.monok).forEach(m => meshSend("monask", {to:m.pid})); toast(T("mlAsked")); el.disabled = true; }
+  else if (a === "mlone"){
+    const on = (RB.mlOne[p] || 0) > Date.now();
+    if (on){ meshSend("mon", {to:p, k:"stop"}); delete RB.mlOne[p]; }
+    else { meshSend("mon", {to:p, kinds:["live"], every:ML_EVERY, len:10, dur:ML_MIN}); RB.mlOne[p] = Date.now() + ML_MIN * 60000; toast(T("pmSent").replace("{n}", pmName(p))); }
+    saveRB(); lcSheet();
+  }
+  else if (a === "mlagree" || a === "mlrefuse"){
+    const x = RB.mlAskIn; RB.mlAskIn = null; saveRB(); floatShow(); if (!x || !RB.grp || RB.grp.gid !== x.gid) return;
+    if (a === "mlagree"){ RB.monOK = RB.grp.gid; RB.monAsked = RB.grp.gid; saveRB(); monWarmPerms(); meshSend("st", "monok"); standbyCfg(); }
+    else { RB.monOK = ""; RB.monAsked = RB.grp.gid; saveRB(); meshSend("monr", {to:x.f, k:"deny"}); }
+    if (view === "chat" || view === "group") render();
+  }
+});
+SUPKB.push({id:"pantaulive", tp:"grup", k:"pantau langsung lokasi anggota live ketua monitor tanpa berbagi lokasi tertutup layar mati semua anggota", q:"Bagaimana ketua memantau lokasi semua anggota secara langsung?", a:"Obrolan grup ＋ → 📍 Lokasi → 🛡️ Pantau langsung anggota → ▶️ Mulai. Lokasi anggota yang sudah setuju tampil & bergerak di peta (± 30 dtk) tanpa mereka perlu membagikan lokasi, juga saat aplikasi mereka tertutup atau layar mati (aplikasi Android). Anggota yang belum setuju: tekan Minta persetujuan. Ketuk anggota untuk foto depan/belakang & suara sekitar.", go:["Buka Lokasi", "act:radar"]});
 
 
 applyLang();
