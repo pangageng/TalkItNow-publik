@@ -1264,6 +1264,41 @@ html.dark .prsc.good{background:#1a3921;color:#b8ebc3}
 html.dark .prsc.near{background:#3b3116;color:#ffe0a3}
 html.dark .prsc.bad{background:#341414;color:#ecb6b6}
 html.dark .prmk{color:#c0d2e2}
+/* v64: tur semua fitur */
+.tuw{display:flex;flex-direction:column;gap:10px}
+.tucard{border:1px solid #dfe5e8;border-radius:16px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:6px}
+.tucard h3{margin:0;font-size:21px}
+.tucard p{margin:2px 0;line-height:1.45}
+.tuic{font-size:36px;line-height:1}
+.tuprobe{font-weight:700;border-radius:10px;padding:6px 10px}
+.tuprobe.ok{background:#e7f4ea;color:#1b5e2a}
+.tuprobe.bad{background:#fff6dd;color:#5c3d00}
+.tuask{margin:6px 0 0}
+.prgrade .b.on{outline:3px solid #f9a825;outline-offset:2px}
+.tunav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tunav .b{margin:0;min-height:52px}
+.tunav2{display:flex;justify-content:space-between}
+.tunav2 .lnk{min-height:44px}
+.tusd{font-weight:800;font-size:18px}
+.tulist{list-style:none;padding:0;margin:0}
+.turow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid #dfe5e8;border-radius:12px;padding:10px;margin:6px 0;font:inherit;color:inherit;min-height:56px}
+.turow>span:first-child{font-size:24px}
+.turow .hrt{flex:1;display:flex;flex-direction:column;gap:2px}
+.tust.y{color:#1b6b2f!important;font-weight:700}
+.tust.n,.tust.x{color:#a52a2a!important;font-weight:700}
+.tust.o{color:#8a4b00!important}
+.tuentry{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#eef6f4;border:1px solid #b9d8d2;border-radius:14px;padding:12px;margin:0 0 12px;font:inherit;color:inherit;min-height:60px}
+.tuentry .hrt{flex:1;display:flex;flex-direction:column;gap:2px}
+#tupill{position:fixed;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:10030;min-height:52px;min-width:52px;padding:0 16px;border:0;border-radius:999px;background:#0d3c75;color:#fff;font:inherit;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.35);max-width:calc(100% - 24px);white-space:nowrap}
+
+html.dark .tucard{border:1px solid #2a353a;background:#141c1f}
+html.dark .tuprobe.ok{background:#1a3921;color:#b8ebc3}
+html.dark .tuprobe.bad{background:#3b3116;color:#ffe0a3}
+html.dark .turow{background:#141c1f;border:1px solid #2a353a}
+html.dark .tust.y{color:#b6edc3!important}
+html.dark .tust.n,html.dark .tust.x{color:#e18989!important}
+html.dark .tust.o{color:#ffd5a3!important}
+html.dark .tuentry{background:#1a312b;border:1px solid #274741}
 </style>
 </head>
 <body>
@@ -3408,7 +3443,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "63";
+const APP_VER = "64";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -13809,6 +13844,179 @@ document.addEventListener("click", e => {
 
 SUPKB.push({id:"latih", tp:"bahasa", k:"latihan harian hafal ingat ulang belajar kalimat lupa pengulangan latih ucapan lafal pelafalan logat ucap", q:"Bagaimana berlatih supaya hafal & ucapan jelas?", a:"Beranda → 🧠 Latihan 5 menit. Kalimat yang pernah Anda pakai, ★ favorit, dan kalimat dasar muncul lagi besok → 3 hari → seminggu → 2 minggu → sebulan. Tekan 🎤 Ucapkan untuk latih ucapan: HP menilai apakah terdengar jelas dan menandai bagian yang belum jelas. Suara tidak disimpan.", go:["Latihan harian", "act:propen"]},
  {id:"zona", tp:"grup", k:"zona aman area anak menjauh titik kumpul tersesat suara ingatkan", q:"Bagaimana HP anak/peserta mengingatkan saat menjauh dari titik kumpul?", a:"Ketua membuat area di 📍 Lokasi (⭕ lingkaran / kotak / bentuk bebas). Di HP anak/peserta: 📍 Lokasi → centang 🛡️ Zona aman di HP ini. HP akan mengingatkan dengan suara saat menjauh dan memberi tahu ketua. Saat menyala ada tanda di layar; matikan kapan saja.", go:["Buka Lokasi", "act:radar"]});
+
+/* ===================== v64 · 🎓 TUR SEMUA FITUR — PANDUAN SINGKAT SEKALIGUS ALAT UJI (arahan pemilik 25 Nov 2026, 03:40) =====================
+   • 16 bab singkat, tiap bab: apa gunanya · cara pakai · ▶️ Coba sekarang (membuka fitur aslinya, lewat jalur yang sama dengan Support).
+   • Saat dicoba, aplikasi memeriksa sendiri apakah layar fitur benar terbuka ("Terbuka ✓"), lalu pengguna menilai "Berjalan sesuai? Ya / Tidak".
+   • Tombol kecil "🎓 Kembali ke tur" tetap tampil selama mencoba. Hasil tersimpan di HP; ringkasan bisa disalin atau dikirim ke pengembang (lewat Usulan).
+   • Dibuka dari: Pengaturan → Panduan, layar terakhir panduan pertama, dan Support. */
+Object.assign(UI.id, {
+ tuT:"🎓 Tur semua fitur", tuD:"± 5 menit · sekaligus memeriksa apakah tiap fitur berjalan di HP ini", tuStart:"▶️ Mulai tur", tuCont:"▶️ Lanjutkan tur ({i}/{n})",
+ tuOf:"Bab {i} dari {n}", tuWhat:"Gunanya", tuHow:"Cara pakai", tuTry:"▶️ Coba sekarang", tuBack:"🎓 Kembali ke tur ({i}/{n})", tuOpened:"✓ Layar fitur terbuka", tuNotOpened:"⚠️ Layar fitur tidak terbuka otomatis",
+ tuAsk:"Berjalan sesuai?", tuYes:"✅ Ya", tuNo:"❌ Tidak", tuSkip:"Lewati", tuPrev:"‹ Sebelumnya", tuNext:"Berikutnya ›", tuStop:"⏹ Selesai tur", tuList:"📋 Daftar bab",
+ tuSum:"🎓 Hasil tur & uji fitur", tuSumD:"{y} berjalan · {n} bermasalah · {s} belum dicoba", tuCopy:"📋 Salin laporan", tuSend:"✉️ Kirim ke pengembang", tuCopied:"✓ Laporan disalin", tuReset:"🔄 Ulangi dari awal",
+ tuRep:"Laporan uji fitur TalkItNow v{v} · {d}\nHP: {ua}\n", tuSt_y:"✅ berjalan", tuSt_n:"❌ bermasalah", tuSt_o:"⏳ terbuka, belum dinilai", tuSt_x:"⚠️ tidak terbuka", tuSt_:"— belum dicoba",
+ tuNoteNo:"Tulis singkat apa yang tidak berjalan (opsional)", tuPriv:"Laporan hanya berisi nama fitur & hasil (✅/❌) — tanpa isi obrolan, lokasi, atau data pribadi.",
+ tc_ph:"Kalimat siap pakai", td_ph:"Kalimat darurat & kebutuhan dasar dalam bahasa setempat, lengkap dengan cara baca dan suara — tanpa internet.", th_ph:"Pilih kalimat → 🔊 putar suara, atau 👁️ Tunjukkan (huruf besar untuk lawan bicara). ★ simpan sebagai favorit.",
+ tc_cv:"Percakapan per kebutuhan", td_cv:"Alur percakapan yang mengalir sampai kebutuhan terpenuhi (mis. mencari tempat bermalam).", th_cv:"Pilih kalimat pembuka → dengarkan / pilih jawaban lawan bicara → langkah berikutnya muncul sendiri.",
+ tc_ff:"Mode berhadapan", td_ff:"Layar terbelah: separuh atas menghadap lawan bicara (bisa ketik/bicara dalam bahasanya), separuh bawah untuk Anda.", th_ff:"Letakkan HP di meja di antara Anda berdua. Masing-masing tekan 🎤 atau ⌨️ di sisinya.",
+ tc_sg:"Baca rambu & papan", td_sg:"Arti rambu, papan informasi, dan petunjuk arah; di aplikasi Android bisa langsung dari kamera.", th_sg:"Cari rambunya, atau tekan 📹 kamera lalu arahkan ke papan.",
+ tc_so:"Darurat 🆘", td_so:"Satu tombol: kirim lokasi ke grup & penolong sekitar, teriakkan minta tolong dalam bahasa setempat.", th_so:"Tekan 🆘 di pojok atas. Tahan 3 detik untuk berhenti. (Di tur ini hanya membuka halaman Darurat — tidak mengirim apa pun.)",
+ tc_ch:"Obrolan & grup", td_ch:"Obrolan gaya WhatsApp: grup, pribadi, telepon, pembaruan; tetap jalan tanpa internet lewat Bluetooth/Wi-Fi.", th_ch:"Obrolan → ＋ untuk grup/kontak baru. Di dalam obrolan, ＋ berisi foto, berkas, lokasi, panggilan, Satu arah.",
+ tc_lc:"Lokasi, radar & pantau", td_lc:"Bagikan lokasi terkini, minta lokasi, area aman, 📡 radar & panah arah tanpa internet, 🛡️ pantau foto/suara/lokasi (dengan izin).", th_lc:"Obrolan ＋ → 📍 Lokasi. Ketuk avatar di peta untuk Pesan / Telepon / Arah / Pantau.",
+ tc_sv:"Cari Layanan", td_sv:"Hotel, makan, klinik, KBRI, pemandu… tanpa iklan; ulasan, keunggulan yang bisa dibenarkan, jam buka.", th_sv:"Pilih kategori → ☰ Daftar / 🗺️ Peta → ⚙️ Saringan. Ketuk usaha untuk Rute, Telepon, Ulasan.",
+ tc_sf:"Siaga bencana & jalan tol", td_sf:"Gempa terkini, risiko musim & langkah siaga, nomor darurat dan layanan jalan tol.", th_sf:"Beranda → ⛑️ Siaga. Saat di jalan tol, nomor layanan tol muncul sendiri.",
+ tc_pr:"Latihan harian 5 menit", td_pr:"Kalimat yang Anda pakai muncul lagi besok → 3 hari → seminggu, ditambah latih ucapan.", th_pr:"Beranda → 🧠 Latihan. Ingat / Lupa, atau 🎤 Ucapkan untuk dinilai.",
+ tc_id:"Kartu & dokumen", td_id:"Kartu identitas dua bahasa, dokumen (paspor/visa), kartu peserta & darurat (PDF).", th_id:"Isi sekali, tunjukkan ke petugas atau bagikan/cetak.",
+ tc_pd:"Mode Pendamping & Satu arah", td_pd:"HP anak/peserta memutar pesan orang tepercaya dan bisa menjawab dengan suara tanpa disentuh.", th_pd:"Pengaturan → Mode Pendamping → centang orang tepercaya → ▶️ Coba sekarang.",
+ tc_sp:"TalkItNow Support", td_sp:"Tanya apa saja tentang aplikasi; jawaban langsung dengan tombol menuju fiturnya, tanpa internet.", th_sp:"Obrolan → TalkItNow Support ✔ → ketik atau tekan 🎤.",
+ tc_pk:"Modul bahasa & suara", td_pk:"Unduh penerjemah tanpa internet, suara pembaca, dan pengenal suara.", th_pk:"Pengaturan → 📦 Modul bahasa & suara → Unduh per bahasa.",
+ tc_lk:"Tampilan & hemat", td_lk:"Tema terang/gelap, ukuran huruf, hemat baterai & kuota, Mode Sederhana.", th_lk:"Pengaturan → 🎨 Tampilan.",
+ tc_pv:"Privasi", td_pv:"Siapa yang bisa menemukan & memantau Anda; semua bawaan mati.", th_pv:"Pengaturan → Privasi. Izin pantau perorangan bisa dicabut di sini.",
+ tc_us:"Usulan & laporan", td_us:"Kirim usulan atau laporan masalah langsung ke pengembang.", th_us:"Pengaturan → Usulan, atau tombol ✉️ di Support."
+});
+Object.assign(UI.en, {
+ tuT:"🎓 Tour of all features", tuD:"± 5 minutes · also checks that each feature works on this phone", tuStart:"▶️ Start tour", tuCont:"▶️ Continue tour ({i}/{n})",
+ tuOf:"Chapter {i} of {n}", tuWhat:"What it's for", tuHow:"How to use it", tuTry:"▶️ Try it now", tuBack:"🎓 Back to tour ({i}/{n})", tuOpened:"✓ Feature screen opened", tuNotOpened:"⚠️ Feature screen did not open automatically",
+ tuAsk:"Did it work?", tuYes:"✅ Yes", tuNo:"❌ No", tuSkip:"Skip", tuPrev:"‹ Previous", tuNext:"Next ›", tuStop:"⏹ End tour", tuList:"📋 Chapters",
+ tuSum:"🎓 Tour & feature test results", tuSumD:"{y} working · {n} with problems · {s} not tried", tuCopy:"📋 Copy report", tuSend:"✉️ Send to developer", tuCopied:"✓ Report copied", tuReset:"🔄 Start over",
+ tuRep:"TalkItNow v{v} feature test report · {d}\nPhone: {ua}\n", tuSt_y:"✅ works", tuSt_n:"❌ problem", tuSt_o:"⏳ opened, not rated", tuSt_x:"⚠️ did not open", tuSt_:"— not tried",
+ tuNoteNo:"Briefly describe what didn't work (optional)", tuPriv:"The report contains only feature names & results (✅/❌) — no messages, locations or personal data.",
+ tc_ph:"Ready phrases", td_ph:"Emergency & basic-needs phrases in the local language, with reading and audio — offline.", th_ph:"Pick a phrase → 🔊 play, or 👁️ Show (large text for the other person). ★ to favourite.",
+ tc_cv:"Conversations by need", td_cv:"Conversation flows that keep going until the need is met (e.g. finding a place to stay).", th_cv:"Pick an opener → listen to / pick the reply → the next step appears.",
+ tc_ff:"Face-to-face mode", td_ff:"Split screen: the top half faces the other person (they can type/speak in their language), the bottom half is yours.", th_ff:"Put the phone between you. Each taps 🎤 or ⌨️ on their side.",
+ tc_sg:"Read signs & boards", td_sg:"Meaning of signs, information boards and directions; from the camera in the Android app.", th_sg:"Search the sign, or tap 📹 camera and point at the board.",
+ tc_so:"Emergency 🆘", td_so:"One button: sends your location to the group & nearby helpers, shouts for help in the local language.", th_so:"Tap 🆘 at the top. Hold 3 seconds to stop. (The tour only opens the Emergency page — nothing is sent.)",
+ tc_ch:"Chats & groups", td_ch:"WhatsApp-style chats: groups, private, calls, updates; works offline over Bluetooth/Wi-Fi.", th_ch:"Chats → ＋ for a new group/contact. Inside a chat, ＋ has photo, file, location, call, One-way.",
+ tc_lc:"Location, radar & check-on", td_lc:"Live location, location requests, safe areas, 📡 radar & direction arrows offline, 🛡️ check-on photo/sound/location (with permission).", th_lc:"Chat ＋ → 📍 Location. Tap an avatar for Message / Call / Directions / Check on.",
+ tc_sv:"Find Services", td_sv:"Hotels, food, clinics, embassy, guides… ad-free; reviews, verifiable strong points, opening hours.", th_sv:"Pick a category → ☰ List / 🗺️ Map → ⚙️ Filters. Tap a business for Route, Call, Reviews.",
+ tc_sf:"Disaster & toll-road safety", td_sf:"Recent quakes, seasonal risks & steps, emergency and toll-road numbers.", th_sf:"Home → ⛑️ Safety. On a toll road, the toll service number appears by itself.",
+ tc_pr:"5-minute daily practice", td_pr:"Phrases you used come back tomorrow → in 3 days → a week, plus pronunciation practice.", th_pr:"Home → 🧠 Practice. Knew it / Forgot, or 🎤 Say it to be scored.",
+ tc_id:"Cards & documents", td_id:"Two-language ID card, documents (passport/visa), participant & emergency cards (PDF).", th_id:"Fill in once, show officials or share/print.",
+ tc_pd:"Companion mode & One-way", td_pd:"A child's/participant's phone plays trusted people's messages and can reply by voice hands-free.", th_pd:"Settings → Companion mode → tick trusted people → ▶️ Try now.",
+ tc_sp:"TalkItNow Support", td_sp:"Ask anything about the app; instant answers with buttons to the feature, offline.", th_sp:"Chats → TalkItNow Support ✔ → type or tap 🎤.",
+ tc_pk:"Language & voice modules", td_pk:"Download the offline translator, reading voice and speech recognition.", th_pk:"Settings → 📦 Language & voice modules → Download per language.",
+ tc_lk:"Appearance & saving", td_lk:"Light/dark theme, text size, battery & data saving, Simple mode.", th_lk:"Settings → 🎨 Appearance.",
+ tc_pv:"Privacy", td_pv:"Who can find & check on you; everything is off by default.", th_pv:"Settings → Privacy. Personal check-on permissions can be revoked here.",
+ tc_us:"Suggestions & reports", td_us:"Send suggestions or problem reports straight to the developer.", th_us:"Settings → Suggestions, or ✉️ in Support."
+});
+/* bab: [kode, ikon, jalur buka (sama dengan Support), pemeriksa "layar terbuka"] */
+const TOUR = [
+ ["ph", "💬", "cat:basic", () => !!document.querySelector('#app [data-act="show"],#app [data-act="say"]')],
+ ["cv", "🗣️", "fn:cv", () => !!document.querySelector("#cvlog,.cvlog,#cv")],
+ ["ff", "🔄", "act:ffopen", () => !!$("#ff")],
+ ["sg", "🪧", "cat:signs", () => view === "signs" && !!document.querySelector("#app h2")],
+ ["so", "🆘", "cat:sos", () => view === "sos" && !!document.querySelector('#app [data-act="show"],#app [data-act="say"]')],
+ ["ch", "👥", "hub:chats", () => view === "hub" && !!document.querySelector('#app [data-act="hubplus"],#app .hubtabs,#app [role="tablist"]')],
+ ["lc", "📍", "act:radar", () => !!$("#lc") && !!$("#lcmap")],
+ ["sv", "🛍️", "cat:svc", () => !!$("#svfb") && !!$("#svlist")],
+ ["sf", "⛑️", "cat:safe", () => view === "safe" && !!$("#dvbox")],
+ ["pr", "🧠", "act:propen", () => !!document.querySelector("#ov .prw")],
+ ["id", "🪪", "cat:ids", () => view === "ids"],
+ ["pd", "👪", "set:pend", () => view === "lang" && setPg === "pend"],
+ ["sp", "✔️", "fn:sup", () => !!$("#sup")],
+ ["pk", "📦", "set:pack", () => view === "lang" && setPg === "pack"],
+ ["lk", "🎨", "set:look", () => view === "lang" && setPg === "look"],
+ ["pv", "🔒", "set:priv", () => view === "lang" && setPg === "priv"]
+];
+const TOURFN = {cv:() => cvOpen(FLOWS.sleep ? "sleep" : Object.keys(FLOWS)[0]), sup:() => supOpen()};
+RB.tour = RB.tour || {i:0, r:{}};
+let TUON = false;
+const tuN = () => TOUR.length;
+/* tutup semua lapisan sebelum membuka fitur berikutnya */
+function tuCloseAll(){
+  try { if ($("#svf")) svfClose(); } catch(e){}
+  try { if ($("#lc")) lcClose(); } catch(e){}
+  try { if ($("#sup")) supClose(); } catch(e){}
+  try { if ($("#ff")) ffClose(); } catch(e){}
+  try { if (typeof cvClose === "function" && document.querySelector("#cv")) cvClose(); } catch(e){}
+  try { if ($("#ov") && !$("#ov").hidden) closeShow(); } catch(e){}
+}
+function tuGo(v){
+  const [kind, x] = String(v).split(":");
+  if (kind === "fn"){ (TOURFN[x] || (() => {}))(); return; }
+  const b = document.createElement("button"); b.dataset.act = "supgo"; b.dataset.v = v; b.hidden = true; document.body.appendChild(b); b.click(); b.remove();
+}
+function tuCard(){
+  TUON = true; tuPill(false);
+  const i = Math.min(RB.tour.i || 0, tuN() - 1), c = TOUR[i], r = RB.tour.r[c[0]] || {};
+  ovPlain(`<div class="tuw"><div class="prtop"><h2>${T("tuT")}</h2><span class="small" aria-live="polite">${T("tuOf").replace("{i}", i + 1).replace("{n}", tuN())}</span></div>` +
+    `<div class="prbar" role="progressbar" aria-valuemin="0" aria-valuemax="${tuN()}" aria-valuenow="${i + 1}"><i style="width:${Math.round((i + 1) / tuN() * 100)}%"></i></div>` +
+    `<div class="tucard"><div class="tuic" aria-hidden="true">${c[1]}</div><h3>${T("tc_" + c[0])}</h3><p><b>${T("tuWhat")}:</b> ${T("td_" + c[0])}</p><p><b>${T("tuHow")}:</b> ${T("th_" + c[0])}</p>` +
+    `<button class="b wide" data-act="tutry">${T("tuTry")}</button>` +
+    (r.o != null ? `<p class="tuprobe ${r.o ? "ok" : "bad"}" role="status">${T(r.o ? "tuOpened" : "tuNotOpened")}</p><p class="tuask"><b>${T("tuAsk")}</b></p>` +
+      `<div class="prgrade"><button class="b no${r.ok === false ? " on" : ""}" data-act="tuno" aria-pressed="${r.ok === false}">${T("tuNo")}</button><button class="b${r.ok === true ? " on" : ""}" data-act="tuyes" aria-pressed="${r.ok === true}">${T("tuYes")}</button></div>` +
+      (r.ok === false ? `<label class="flab" for="tunote">${T("tuNoteNo")}</label><input id="tunote" class="tin1" maxlength="120" value="${esc(r.nt || "")}">` : "") : "") + `</div>` +
+    `<div class="tunav"><button class="b sec" data-act="tuprev"${i ? "" : " disabled"}>${T("tuPrev")}</button><button class="b sec" data-act="tunext">${i === tuN() - 1 ? T("tuSum").replace(/^\S+\s/, "") : r.o == null ? T("tuSkip") + " ›" : T("tuNext")}</button></div>` +
+    `<div class="tunav2"><button class="lnk" data-act="tusum">${T("tuList")}</button><button class="lnk" data-act="tustop">${T("tuStop")}</button></div></div>`);
+}
+function tuTry(){
+  const i = RB.tour.i || 0, c = TOUR[i]; tuCloseAll();
+  try { tuGo(c[2]); } catch(e){}
+  setTimeout(() => {
+    let o = false; try { o = !!c[3](); } catch(e){}
+    RB.tour.r[c[0]] = Object.assign({}, RB.tour.r[c[0]] || {}, {o, ts:Date.now()}); if (!o) RB.tour.r[c[0]].ok = RB.tour.r[c[0]].ok ?? null; saveRB();
+    tuPill(true);
+  }, 700);
+}
+function tuPill(on){
+  let p = $("#tupill");
+  if (!on){ if (p) p.remove(); return; }
+  if (!p){ p = document.createElement("button"); p.id = "tupill"; p.dataset.act = "tuback"; document.body.appendChild(p); }
+  const full = T("tuBack").replace("{i}", (RB.tour.i || 0) + 1).replace("{n}", tuN());
+  p.textContent = "🎓 " + ((RB.tour.i || 0) + 1) + "/" + tuN() + " ↩"; p.setAttribute("aria-label", full.replace(/^\S+\s/, "")); p.title = full;
+}
+function tuRows(){
+  return TOUR.map((c, i) => { const r = RB.tour.r[c[0]] || {}, k = r.ok === true ? "y" : r.ok === false ? "n" : r.o === true ? "o" : r.o === false ? "x" : "";
+    return {c, i, k, nt:r.nt || ""}; });
+}
+function tuReport(){
+  const R = tuRows();
+  return T("tuRep").replace("{v}", APP_VER).replace("{d}", new Date().toLocaleString(uiId() ? "id-ID" : "en-GB")).replace("{ua}", (navigator.userAgent.match(/Android [\d.]+[^)]*|iPhone[^)]*|Windows[^)]*|Mac OS[^)]*/) || ["?"])[0].slice(0, 60)) +
+    R.map(x => `${x.i + 1}. ${T("tc_" + x.c[0])}: ${T("tuSt_" + x.k)}${x.nt ? " — " + x.nt : ""}`).join("\n");
+}
+function tuSummary(){
+  TUON = true; tuPill(false);
+  const R = tuRows(), y = R.filter(x => x.k === "y").length, n = R.filter(x => x.k === "n" || x.k === "x").length, s = R.filter(x => !x.k || x.k === "o").length;
+  ovPlain(`<div class="tuw"><h2>${T("tuSum")}</h2><p class="tusd">${T("tuSumD").replace("{y}", y).replace("{n}", n).replace("{s}", s)}</p>` +
+    `<ol class="tulist">${R.map(x => `<li><button class="turow" data-act="tujump" data-i="${x.i}"><span aria-hidden="true">${x.c[1]}</span><span class="hrt"><b>${T("tc_" + x.c[0])}</b><small class="tust ${x.k || "none"}">${T("tuSt_" + x.k)}${x.nt ? " — " + esc(x.nt) : ""}</small></span><span class="setgo">›</span></button></li>`).join("")}</ol>` +
+    `<p class="small">${T("tuPriv")}</p><div class="tunav"><button class="b sec" data-act="tucopy">${T("tuCopy")}</button><button class="b" data-act="tusend">${T("tuSend")}</button></div>` +
+    `<button class="lnk" data-act="tureset">${T("tuReset")}</button></div>`);
+}
+function tuOpen(){ if (Object.keys(RB.tour.r).length >= tuN() && Object.values(RB.tour.r).every(r => r.ok != null)) tuSummary(); else tuCard(); }
+const tuSaveNote = () => { const n = $("#tunote"); if (n){ const c = TOUR[RB.tour.i || 0]; RB.tour.r[c[0]] = Object.assign({}, RB.tour.r[c[0]] || {}, {nt:n.value.trim().slice(0, 120)}); saveRB(); } };
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act;
+  if (a === "tuopen") tuOpen();
+  else if (a === "tutry") tuTry();
+  else if (a === "tuback"){ tuCloseAll(); tuCard(); }
+  else if (a === "tuyes" || a === "tuno"){ const c = TOUR[RB.tour.i || 0]; RB.tour.r[c[0]] = Object.assign({o:true}, RB.tour.r[c[0]] || {}, {ok:a === "tuyes"}); saveRB(); if (a === "tuyes"){ RB.tour.i = Math.min(tuN() - 1, (RB.tour.i || 0) + 1); saveRB(); if (Object.keys(RB.tour.r).length >= tuN() && c === TOUR[tuN() - 1]) return tuSummary(); } tuCard(); }
+  else if (a === "tunext"){ tuSaveNote(); if ((RB.tour.i || 0) >= tuN() - 1) return tuSummary(); RB.tour.i = (RB.tour.i || 0) + 1; saveRB(); tuCard(); }
+  else if (a === "tuprev"){ tuSaveNote(); RB.tour.i = Math.max(0, (RB.tour.i || 0) - 1); saveRB(); tuCard(); }
+  else if (a === "tusum"){ tuSaveNote(); tuSummary(); }
+  else if (a === "tujump"){ RB.tour.i = +el.dataset.i; saveRB(); tuCard(); }
+  else if (a === "tustop"){ tuSaveNote(); TUON = false; tuPill(false); closeShow(); }
+  else if (a === "tucopy"){ try { salin(tuReport()); } catch(x){} toast(T("tuCopied")); }
+  else if (a === "tusend"){ const t = tuReport(); TUON = false; closeShow(); openUsul(T("tuSum").replace(/^\S+\s/, "") + " v" + APP_VER); usulDraft.jenis = "fix"; render(); setTimeout(() => { const k = $("#ukeb"); if (k){ k.value = t; k.focus(); } }, 120); }
+  else if (a === "tureset"){ RB.tour = {i:0, r:{}}; saveRB(); tuCard(); }
+});
+/* "Kembali ke tur" tetap ada selama tur; tombol kembali HP juga kembali ke kartu tur bila tidak ada lapisan lain */
+(function(){ const o = closeShow; closeShow = function(){ const r = o.apply(this, arguments); if (!TUON) tuPill(false); return r; }; })();
+/* pintu masuk: Pengaturan → Panduan & layar terakhir panduan pertama */
+(function(){ const o = setPageHTML; setPageHTML = function(k){
+  const h = o.apply(this, arguments);
+  if (k !== "guide") return h;
+  const done = Object.keys(RB.tour.r).length;
+  return `<button class="tuentry" data-act="tuopen"><span class="tuic" aria-hidden="true">🎓</span><span class="hrt"><b>${T("tuT").replace(/^\S+\s/, "")}</b><small>${T("tuD")}</small></span><span class="setgo">›</span></button>` +
+    (done ? `<p class="small">${T("tuSumD").replace("{y}", tuRows().filter(x => x.k === "y").length).replace("{n}", tuRows().filter(x => x.k === "n" || x.k === "x").length).replace("{s}", tuRows().filter(x => !x.k || x.k === "o").length)}</p>` : "") + h;
+}; })();
+(function(){ const o = onbOpen; onbOpen = function(i){
+  const r = o.apply(this, arguments);
+  const g = document.querySelector("#ov .onbset"); if (g && !g.querySelector('[data-act="tuopen"]')) g.insertAdjacentHTML("afterbegin", `<button class="b wide" data-act="tuopen">${T("tuT")}</button>`);
+  return r;
+}; })();
+SUPKB.push({id:"tur", tp:"mulai", k:"tur tutorial panduan semua fitur cara pakai belajar aplikasi uji coba fitur cek berfungsi", q:"Apakah ada tur singkat semua fitur?", a:"Ya: Pengaturan → Panduan → 🎓 Tur semua fitur (± 5 menit, 16 bab). Tiap bab menjelaskan gunanya & cara pakai, lalu ▶️ Coba sekarang membuka fiturnya. Aplikasi memeriksa apakah layarnya terbuka dan Anda menilai Ya/Tidak; hasilnya bisa dikirim ke pengembang.", go:["Mulai tur", "act:tuopen"]});
 
 
 applyLang();
