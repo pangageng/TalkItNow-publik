@@ -1020,6 +1020,88 @@ html.dark .pmdper small{color:#b1bbc3}
 html.dark .nwbox{border-top:1px dashed #28333d}
 html.dark .brdg{background:#392d16;color:#ffd1a3}
 html.dark .pmdbg{fill:#392d16}
+/* v60: lokasi terpadu */
+#lc{position:fixed;inset:0;z-index:10002;display:flex;flex-direction:column;background:#f4f7f8}
+.lchead{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#00695c;color:#fff;min-height:52px}
+.lchead .hic{min-width:44px;min-height:44px;background:none;border:0;color:#fff;font-size:22px}
+.lchead b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lcmap{position:relative;flex:1 1 55%;min-height:260px;overflow:hidden;touch-action:none;background:#e8ecef;cursor:grab}
+.lctiles{position:absolute;inset:0}
+.lctiles img{position:absolute;width:256px;height:256px;user-select:none;pointer-events:none}
+.lctiles.grid{background-image:linear-gradient(#d5dde2 1px,transparent 1px),linear-gradient(90deg,#d5dde2 1px,transparent 1px);background-size:40px 40px}
+.lcsvg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.gf{fill:rgba(21,101,192,.14);stroke:#1565c0;stroke-width:3}
+.gf.draft{fill:rgba(249,168,37,.18);stroke:#b45309;stroke-dasharray:8 6}
+.gfpt{fill:#b45309;stroke:#fff;stroke-width:2}
+.gfnm{font-size:13px;font-weight:700;fill:#0d3c75;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:4}
+.lcmk{position:absolute;inset:0;pointer-events:none}
+.lcacc{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:rgba(26,115,232,.15);border:1px solid rgba(26,115,232,.4)}
+.lcmed{position:absolute;width:18px;height:18px;transform:translate(-50%,-50%);border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(26,115,232,.35)}
+.lcav{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:auto;background:none;border:0;padding:0;cursor:pointer}
+.lcav img,.lcav i{width:46px;height:46px;border-radius:50%;border:3px solid #00695c;background:#b2dfdb;object-fit:cover;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;color:#004d40;font-size:18px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.lcav small{font-size:12px;font-weight:700;color:#14202b;background:rgba(255,255,255,.9);padding:0 6px;border-radius:8px}
+.lcav.warn img,.lcav.warn i{border-color:#c62828;animation:lcpulse 1.2s infinite}
+.lcav.old{opacity:.6}
+.lcav.sel img,.lcav.sel i{outline:3px solid #f9a825}
+.lcav.live img,.lcav.live i{border-color:#1a73e8}
+@keyframes lcpulse{0%,100%{box-shadow:0 0 0 0 rgba(198,40,40,.6)}50%{box-shadow:0 0 0 10px rgba(198,40,40,0)}}
+.lczoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px}
+.lcbtn{width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:#14202b;font-size:22px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.lcattr{position:absolute;left:8px;bottom:4px;font-size:11px;color:#46525c;background:rgba(255,255,255,.75);padding:0 4px;border-radius:4px;max-width:70%}
+.lcsheet{flex:1 1 45%;overflow-y:auto;background:#fff;border-radius:16px 16px 0 0;margin-top:-12px;position:relative;z-index:1;padding:12px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(0,0,0,.1)}
+.lcblk{display:flex;flex-direction:column;gap:6px;padding-bottom:10px;border-bottom:1px solid #e2e7ec}
+.lcblk small{color:#46525c}
+.lcdur{display:flex;gap:6px}
+.lcdur .chip{flex:1;justify-content:center;min-height:44px}
+.lcsend{display:flex;gap:8px}
+.lcsend .tin1{flex:1}
+.lcsend .b{min-width:52px;min-height:48px;font-size:20px}
+.lcon{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;background:#e8f0fe;color:#0d3c75;font-weight:600}
+.lcon span{flex:1}
+.lcrow{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 2px;border:0;border-bottom:1px solid #eef1f4;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.lcrow > span:not(.setgo):not(.hav2){flex:1;display:flex;flex-direction:column}
+.lcrow small{color:#46525c}
+.lcrow.warn b{color:#c62828}
+.lcic{width:44px;height:44px;border-radius:50%;background:#e0f2f1;color:#00695c;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.gfrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eef1f4}
+.gfrow > span{flex:1;display:flex;flex-direction:column}
+.gfrow small{color:#46525c}
+.lccard{display:flex;gap:12px;align-items:flex-start;margin:8px 0}
+.lccard > div{display:flex;flex-direction:column;gap:4px;flex:1}
+.lccard b{font-size:18px}
+.lccard small{color:#46525c}
+.lcacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lcacts .b{min-height:52px}
+.lvb{display:flex;flex-direction:column;padding:6px 8px;margin-bottom:6px;border-radius:10px;background:#eef1f4}
+.lvb.on{background:#e8f0fe;color:#0d3c75}
+.gfban{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:10020;display:flex;align-items:center;gap:6px;padding:10px 12px;border-radius:14px;background:#1a7f37;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.gfban.bad{background:#b3261e}
+.gfban span{flex:1;font-weight:600}
+.gfban .chip{min-height:40px;min-width:40px;justify-content:center}
+.lralw{display:flex;align-items:center;gap:6px;margin-top:4px}
+
+html.dark #lc{background:#1a2529}
+html.dark .lcmap{background:#232c33}
+html.dark .gfpt{stroke:#141c1f}
+html.dark .gfnm{stroke:#141c1f}
+html.dark .lcmed{border:3px solid #141c1f}
+html.dark .lcav img,html.dark .lcav i{background:#204e4a;color:#a3fff0}
+html.dark .lcav small{color:#c0d2e2;background:rgba(20,28,31,0.9)}
+html.dark .lcbtn{background:#141c1f;color:#c0d2e2}
+html.dark .lcattr{color:#b1bbc3;background:rgba(20,28,31,0.75)}
+html.dark .lcsheet{background:#141c1f}
+html.dark .lcblk{border-bottom:1px solid #252f39}
+html.dark .lcblk small{color:#b1bbc3}
+html.dark .lcon{background:#142035;color:#accef6}
+html.dark .lcrow{border-bottom:1px solid #1e262e}
+html.dark .lcrow small{color:#b1bbc3}
+html.dark .lcrow.warn b{color:#e06767}
+html.dark .lcic{background:#1b403e;color:#a3fff4}
+html.dark .gfrow{border-bottom:1px solid #1e262e}
+html.dark .gfrow small{color:#b1bbc3}
+html.dark .lccard small{color:#b1bbc3}
+html.dark .lvb{background:#1e262e}
+html.dark .lvb.on{background:#142035;color:#accef6}
 </style>
 </head>
 <body>
@@ -3164,7 +3246,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "59";
+const APP_VER = "60";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -4354,7 +4436,7 @@ const isLead = () => !!RB.grp && RB.grp.lid === RB.me.id;
 const isAdm = () => !!RB.grp && (RB.grp.adm || []).includes(RB.me.id);
 const bumpG = () => { if (RB.grp) RB.grp.ver = (RB.grp.ver || 0) + 1; };
 const roleOf = pid => !RB.grp || !pid ? "" : pid === RB.grp.lid ? T("roleLead") : (RB.grp.adm || []).includes(pid) ? T("roleAdm") : "";
-const groupRec = () => ({v:1, t:"g", g:RB.grp.gid, l:RB.grp.lid, ad:RB.grp.adm || [], ver:RB.grp.ver || 0, k:RB.grp.k || "", ls:RB.grp.ls ? 1 : 0, mon:RB.grp.mon ? 1 : 0, par:RB.grp.par || "", lv:RB.grp.lv || 1, cv:RB.grp.cv ? 1 : 0, n:RB.grp.name, an:RB.grp.ann || "", pl:RB.grp.plan.map(x => [x.p, x.a, x.t]), kd:RB.grp.kind || "", ag:RB.grp.ag || [], nw:RB.grp.nw || null, mg:RB.grp.mg || null, m:RB.grp.meet ? [RB.grp.meet.lat, RB.grp.meet.lon, RB.grp.meet.name || ""] : 0,
+const groupRec = () => ({v:1, t:"g", g:RB.grp.gid, l:RB.grp.lid, ad:RB.grp.adm || [], ver:RB.grp.ver || 0, k:RB.grp.k || "", ls:RB.grp.ls ? 1 : 0, mon:RB.grp.mon ? 1 : 0, par:RB.grp.par || "", lv:RB.grp.lv || 1, cv:RB.grp.cv ? 1 : 0, n:RB.grp.name, an:RB.grp.ann || "", pl:RB.grp.plan.map(x => [x.p, x.a, x.t]), kd:RB.grp.kind || "", ag:RB.grp.ag || [], gf:RB.grp.gf || [], nw:RB.grp.nw || null, mg:RB.grp.mg || null, m:RB.grp.meet ? [RB.grp.meet.lat, RB.grp.meet.lon, RB.grp.meet.name || ""] : 0,
   pp:[meRec()].concat(RB.m.filter(x => x.pid).map(x => [x.pid, x.name || "", x.phone || "", x.age || "", x.note || "", x.pk || ""]))});
 /* ---------- gambar kode QR (berganti otomatis bila beberapa bagian) ---------- */
 let qrTimer = null;
@@ -4433,7 +4515,7 @@ function applyQR(o){
   if (o.t === "g"){
     if (RB.grp && RB.grp.gid === o.g && (o.ver || 0) < (RB.grp.ver || 0)){ toast(T("oldCode")); stopScan(); closeShow(); return; }
     const OLD = RB.grp;
-    RB.grp = {gid:o.g, k:o.k || (RB.grp && RB.grp.gid === o.g ? RB.grp.k : "") || "", ls:o.ls ? 1 : 0, mon:o.mon ? 1 : 0, lid:o.l, adm:o.ad || [], ver:o.ver || 0, name:o.n || "", ann:o.an || "", plan:(o.pl || []).map(a => ({p:a[0], a:a[1], t:a[2]})), kind:o.kd || "", ag:Array.isArray(o.ag) ? o.ag.slice(0, 12) : [], nw:o.nw && o.nw.id ? {id:String(o.nw.id).slice(0, 20), n:String(o.nw.n || "").slice(0, 50)} : null, mg:o.mg && o.mg.g ? {g:o.mg.g, n:String(o.mg.n || "")} : null, meet:o.m ? {lat:o.m[0], lon:o.m[1], name:o.m[2]} : null, by:((o.pp || []).find(r => r[0] === o.l) || [])[1] || ""};
+    RB.grp = {gid:o.g, k:o.k || (RB.grp && RB.grp.gid === o.g ? RB.grp.k : "") || "", ls:o.ls ? 1 : 0, mon:o.mon ? 1 : 0, lid:o.l, adm:o.ad || [], ver:o.ver || 0, name:o.n || "", ann:o.an || "", plan:(o.pl || []).map(a => ({p:a[0], a:a[1], t:a[2]})), kind:o.kd || "", ag:Array.isArray(o.ag) ? o.ag.slice(0, 12) : [], gf:Array.isArray(o.gf) ? o.gf.slice(0, 10) : [], nw:o.nw && o.nw.id ? {id:String(o.nw.id).slice(0, 20), n:String(o.nw.n || "").slice(0, 50)} : null, mg:o.mg && o.mg.g ? {g:o.mg.g, n:String(o.mg.n || "")} : null, meet:o.m ? {lat:o.m[0], lon:o.m[1], name:o.m[2]} : null, by:((o.pp || []).find(r => r[0] === o.l) || [])[1] || ""};
     grpKeep(OLD, o);
     (o.pp || []).forEach(upsertPerson);
     if (RB.grp.meet) RB.pt = {lat:RB.grp.meet.lat, lon:RB.grp.meet.lon, name:RB.grp.meet.name || T("meetT").replace("📍 ",""), t:Date.now()};
@@ -4598,9 +4680,9 @@ function pushLine(line){
 async function meshSend(t, d, extra){
   if (extra && extra._g){ extra = Object.assign({}, extra); delete extra._g; }
   else if (DMTO && view === "chat" && ["msg", "img", "voice", "loc", "file"].includes(t) && !(extra && extra.auto)) return dmSend(DMTO, t, d, extra);
-  if (!hasGrpKey() || (!nearOn() && !wsOK)) { if (hasGrpKey() && QT.includes(t) && !(extra && extra.auto)) return outQ(t, d, extra); if (!["grp","pos","mon","monr","hi","stf","dm","edit","del","gce","pin","av","sts","sv","sub","subreq","subjoin","chart","subnew","claim","sch","rcp"].includes(t)) toast(T("meshIdle")); return; }
+  if (!hasGrpKey() || (!nearOn() && !wsOK)) { if (hasGrpKey() && QT.includes(t) && !(extra && extra.auto)) return outQ(t, d, extra); if (!["grp","pos","mon","monr","hi","stf","dm","edit","del","gce","pin","av","sts","sv","sub","subreq","subjoin","chart","subnew","claim","sch","rcp","lreq","gf"].includes(t)) toast(T("meshIdle")); return; }
   const o = Object.assign({f:RB.me.id, n:RB.me.name || "", ts:Date.now(), t, d, lg:typeof trSrc === "function" ? trSrc() : my}, extra || {}), id = Math.random().toString(36).slice(2, 12);
-  SEEN.add(id); if (!["grp","call","pos","mon","monr","hi","stf","dm","edit","del","gce","pin","av","sts","sv","sub","subreq","subjoin","chart","subnew","claim","sch","rcp"].includes(t)){ CH.push(Object.assign({id, me:1}, o, t === "file" ? {d:fileMine(id, d)} : {})); saveCH(); }
+  SEEN.add(id); if (!["grp","call","pos","mon","monr","hi","stf","dm","edit","del","gce","pin","av","sts","sv","sub","subreq","subjoin","chart","subnew","claim","sch","rcp","lreq","gf"].includes(t)){ CH.push(Object.assign({id, me:1}, o, t === "file" ? {d:fileMine(id, d)} : {})); saveCH(); }
   if (view === "chat") chatRefresh();
   let body; try { body = await enc(o); } catch(e){ return; }
   const gid = RB.grp.gid;
@@ -4670,7 +4752,7 @@ function grpKeep(old, o){
 }
 function mergeGroup(o){
   const gid = RB.grp && RB.grp.gid, key = RB.grp && RB.grp.k, OLD = RB.grp;
-  RB.grp = {gid:o.g, k:o.k || (gid === o.g ? key : ""), ls:o.ls ? 1 : 0, mon:o.mon ? 1 : 0, lid:o.l, adm:o.ad || [], ver:o.ver || 0, name:o.n || "", ann:o.an || "", plan:(o.pl || []).map(a => ({p:a[0], a:a[1], t:a[2]})), kind:o.kd || "", ag:Array.isArray(o.ag) ? o.ag.slice(0, 12) : [], nw:o.nw && o.nw.id ? {id:String(o.nw.id).slice(0, 20), n:String(o.nw.n || "").slice(0, 50)} : null, mg:o.mg && o.mg.g ? {g:o.mg.g, n:String(o.mg.n || "")} : null, meet:o.m ? {lat:o.m[0], lon:o.m[1], name:o.m[2]} : null, by:((o.pp || []).find(r => r[0] === o.l) || [])[1] || ""};
+  RB.grp = {gid:o.g, k:o.k || (gid === o.g ? key : ""), ls:o.ls ? 1 : 0, mon:o.mon ? 1 : 0, lid:o.l, adm:o.ad || [], ver:o.ver || 0, name:o.n || "", ann:o.an || "", plan:(o.pl || []).map(a => ({p:a[0], a:a[1], t:a[2]})), kind:o.kd || "", ag:Array.isArray(o.ag) ? o.ag.slice(0, 12) : [], gf:Array.isArray(o.gf) ? o.gf.slice(0, 10) : [], nw:o.nw && o.nw.id ? {id:String(o.nw.id).slice(0, 20), n:String(o.nw.n || "").slice(0, 50)} : null, mg:o.mg && o.mg.g ? {g:o.mg.g, n:String(o.mg.n || "")} : null, meet:o.m ? {lat:o.m[0], lon:o.m[1], name:o.m[2]} : null, by:((o.pp || []).find(r => r[0] === o.l) || [])[1] || ""};
   grpKeep(OLD, o);
   (o.pp || []).forEach(upsertPerson);
   if (RB.grp.meet) RB.pt = {lat:RB.grp.meet.lat, lon:RB.grp.meet.lon, name:RB.grp.meet.name || T("meetT").replace("📍 ",""), t:Date.now()};
@@ -6214,7 +6296,7 @@ async function dmSend(to, t, d, extra){
   const key = await dmKey(to); if (!key){ toast(T("dmOld").replace("{p}", (memOf(to) || {}).name || T("unnamed"))); return; }
   const inner = Object.assign({t, d, mid:Math.random().toString(36).slice(2, 12)}, extra || {});
   if (!["edit", "del", "rcp"].includes(t)){
-    const c = {id:inner.mid, me:1, f:RB.me.id, n:RB.me.name || "", ts:Date.now(), dm:to, t, d:t === "file" ? fileMine(inner.mid, d) : d, lg:typeof trSrc === "function" ? trSrc() : my}; if (inner.sec) c.sec = inner.sec;
+    const c = {id:inner.mid, me:1, f:RB.me.id, n:RB.me.name || "", ts:Date.now(), dm:to, t, d:t === "file" ? fileMine(inner.mid, d) : d, lg:typeof trSrc === "function" ? trSrc() : my}; if (inner.sec) c.sec = inner.sec; if (inner.lv){ c.lv = inner.lv; c.cap = inner.cap || ""; }
     CH.push(c); saveCH(); if (view === "chat") chatRefresh();
   }
   const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -6228,7 +6310,7 @@ async function dmIn(o){
   if (x.t === "rcp"){ rcpIn(o.f, x.d); return; }
   if (x.t === "edit" || x.t === "del"){ chMod(o.f, x.t, x.d || {}); return; }
   if (!["msg", "img", "voice", "loc", "file"].includes(x.t) || DMS.some(c => c.id === x.mid) || (RB.blockP || {})[o.f]) return;
-  const c = {id:x.mid, f:o.f, n:o.n, ts:o.ts, lg:o.lg, dm:o.f, t:x.t, d:x.t === "file" ? fileTheirs(x.mid, x.d) : x.d}; if (x.sec) c.sec = x.sec;
+  const c = {id:x.mid, f:o.f, n:o.n, ts:o.ts, lg:o.lg, dm:o.f, t:x.t, d:x.t === "file" ? fileTheirs(x.mid, x.d) : x.d}; if (x.sec) c.sec = x.sec; if (x.lv){ c.lv = +x.lv; c.cap = String(x.cap || "").slice(0, 80); }
   DMS.push(c); saveDMS();
   const here = view === "chat" && DMTO === o.f && !document.hidden;
   if (x.t === "voice" && RB.autoPlay !== false && here) playVoice(x.d);
@@ -6322,7 +6404,7 @@ async function standbyCfg(){
   const N = window.TINTools; if (!N || !N.standby) return;
   const on = (!!(RB.grp && RB.grp.k) || allGroups().length > 0 || Object.keys(RB.ct || {}).length > 0) && RB.bgOn !== false;
   const c = on ? {on:true, room:RB.grp && RB.grp.k ? await roomId() : "", k:(RB.grp || {}).k || "", gid:(RB.grp || {}).gid || "", me:RB.me.id, name:RB.me.name || "", site:SITE, grp:(RB.grp || {}).name || "TalkItNow",
-    mute:!!(RB.grp || {}).mute, rooms:await bgRooms(), inbox:await roomOf("user|" + RB.me.id), dmT:T("dmLock"), spk:RB.readAloud || "off", dk:((RB.readAloud && RB.readAloud !== "off") || pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.priv : null, dkp:(pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.pub : null, car:RB.carOn === false ? 0 : 1, pend:pendCfg(), lbl:{file:T("nFile"), video:T("nVid"), img:T("nImg"), voice:T("nVoice"), loc:T("nLoc"), lost:T("nLost"), dm:T("nDm"), call:T("nCall"), missed:T("nMissed"), spkDm:T("spkDm"), reply:T("nReply"), read:T("nRead")}} : {on:false};
+    mute:!!(RB.grp || {}).mute, rooms:await bgRooms(), inbox:await roomOf("user|" + RB.me.id), dmT:T("dmLock"), spk:RB.readAloud || "off", dk:((RB.readAloud && RB.readAloud !== "off") || pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.priv : null, dkp:(pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.pub : null, car:RB.carOn === false ? 0 : 1, bo:allGroups().filter(g => isBossIn(g, RB.me.id)).map(g => g.gid), gfn:Object.fromEntries([].concat(...allGroups().map(g => (g.gf || []).map(f => [f.id, f.n])))), pend:pendCfg(), lbl:{file:T("nFile"), video:T("nVid"), img:T("nImg"), voice:T("nVoice"), loc:T("nLoc"), lost:T("nLost"), dm:T("nDm"), call:T("nCall"), missed:T("nMissed"), spkDm:T("spkDm"), reply:T("nReply"), read:T("nRead"), gfOut:T("gfAlertOut"), gfIn:T("gfAlertIn"), lreq:T("lcReqIn")}} : {on:false};
   const s = JSON.stringify(c); if (s === standbyLast) return; standbyLast = s;
   try { N.standby(s); } catch(e){}
 }
@@ -7108,7 +7190,7 @@ async function bgLine(gid, line, src){
 function bgMem(G, pid, n){ G.mem = G.mem || []; let m = G.mem.find(x => x.pid === pid); if (!m && pid && pid !== RB.me.id){ m = {pid, name:n || "", st:"with"}; G.mem.push(m); } return m; }
 function bgMerge(G, o){
   const g = G.grp;
-  Object.assign(g, {lid:o.l, adm:o.ad || [], ver:o.ver || 0, name:o.n || g.name, ann:o.an || "", plan:(o.pl || []).map(a => ({p:a[0], a:a[1], t:a[2]})), kind:o.kd || "", ag:Array.isArray(o.ag) ? o.ag.slice(0, 12) : [], nw:o.nw && o.nw.id ? {id:String(o.nw.id).slice(0, 20), n:String(o.nw.n || "").slice(0, 50)} : null, mg:o.mg && o.mg.g ? {g:o.mg.g, n:String(o.mg.n || "")} : null, meet:o.m ? {lat:o.m[0], lon:o.m[1], name:o.m[2]} : null, ls:o.ls ? 1 : 0, mon:o.mon ? 1 : 0});
+  Object.assign(g, {lid:o.l, adm:o.ad || [], ver:o.ver || 0, name:o.n || g.name, ann:o.an || "", plan:(o.pl || []).map(a => ({p:a[0], a:a[1], t:a[2]})), kind:o.kd || "", ag:Array.isArray(o.ag) ? o.ag.slice(0, 12) : [], gf:Array.isArray(o.gf) ? o.gf.slice(0, 10) : [], nw:o.nw && o.nw.id ? {id:String(o.nw.id).slice(0, 20), n:String(o.nw.n || "").slice(0, 50)} : null, mg:o.mg && o.mg.g ? {g:o.mg.g, n:String(o.mg.n || "")} : null, meet:o.m ? {lat:o.m[0], lon:o.m[1], name:o.m[2]} : null, ls:o.ls ? 1 : 0, mon:o.mon ? 1 : 0});
   if (o.par !== undefined) g.par = o.par || ""; if (o.lv) g.lv = o.lv; if (o.cv !== undefined) g.cv = o.cv; if (o.pn) g.pins = o.pn;
   (o.pp || []).forEach(r => { const m = bgMem(G, r[0], r[1]); if (m){ if (r[1]) m.name = r[1]; if (r[5]) m.pk = r[5]; } });
 }
@@ -7316,7 +7398,7 @@ async function dmSend(to, t, d, extra){
   const key = await dmKey(to); if (!key){ toast(memOf(to) ? T("dmOld").replace("{p}", nameOfP(to)) : T("ctNoPk")); return; }
   const inner = Object.assign({t, d, mid:Math.random().toString(36).slice(2, 12)}, extra || {});
   if (!["edit", "del", "gcall", "rcp"].includes(t)){
-    const c = {id:inner.mid, me:1, f:RB.me.id, n:RB.me.name || "", ts:Date.now(), dm:to, t, d:t === "file" ? fileMine(inner.mid, d) : d, lg:typeof trSrc === "function" ? trSrc() : my}; if (inner.sec) c.sec = inner.sec;
+    const c = {id:inner.mid, me:1, f:RB.me.id, n:RB.me.name || "", ts:Date.now(), dm:to, t, d:t === "file" ? fileMine(inner.mid, d) : d, lg:typeof trSrc === "function" ? trSrc() : my}; if (inner.sec) c.sec = inner.sec; if (inner.lv){ c.lv = inner.lv; c.cap = inner.cap || ""; }
     DMS.push(c); saveDMS(); if (view === "chat") chatRefresh();
   }
   if (viaGrp){
@@ -7340,7 +7422,7 @@ async function pmIn(env){
   if (typeof pmExtra === "function" && pmExtra(f, env, x)) return;
   if (!["msg", "img", "voice", "loc", "file"].includes(x.t) || DMS.some(c => c.id === x.mid)) return;
   if (!known && !RB.req[f]){ RB.req[f] = {n:env.n || "", pk:env.pk, ts:env.ts}; saveRB(); }
-  const c = {id:x.mid, f, n:env.n, ts:env.ts, lg:x.lg, dm:f, t:x.t, d:x.t === "file" ? fileTheirs(x.mid, x.d) : x.d}; if (x.sec) c.sec = x.sec;
+  const c = {id:x.mid, f, n:env.n, ts:env.ts, lg:x.lg, dm:f, t:x.t, d:x.t === "file" ? fileTheirs(x.mid, x.d) : x.d}; if (x.sec) c.sec = x.sec; if (x.lv){ c.lv = +x.lv; c.cap = String(x.cap || "").slice(0, 80); }
   DMS.push(c); saveDMS();
   const here = view === "chat" && DMTO === f && !document.hidden;
   if (!here && !(RB.muteP || {})[f]){ const tt = RB.req[f] ? T("reqT") : T("dmFrom").replace("{p}", env.n || ""); toast(tt + ": " + msgText(c).slice(0, 60)); notifyMsg(tt, msgText(c)); }
@@ -12312,6 +12394,379 @@ document.addEventListener("click", e => { if (e.target.closest("[data-act]")) se
 }; })();
 SUPKB.push({id:"car", tp:"obrolan", k:"android auto mobil mobil nyetir mengemudi balas notifikasi suara dikte", q:"Bisakah dipakai di Android Auto / membalas dari notifikasi?", a:"Ya. Pengaturan → Obrolan → 🚗 Android Auto & balas dari notifikasi (bawaan nyala). Di mobil pesan dibacakan dan dibalas dengan suara; di HP tekan \"Balas\" pada notifikasi. Telepon lewat Android Auto belum bisa.", go:["Pengaturan obrolan", "set:chat"]},
   {id:"hs", tp:"bahasa", k:"headset bluetooth earphone mikrofon speaker jalur suara tws", q:"Bagaimana memakai headset Bluetooth?", a:"Pengaturan → Paket bahasa & suara → 🎧 Jalur suara headset: mikrofon headset dipakai saat aplikasi mendengar (bawaan nyala). Nyalakan \"Kalimat untuk lawan bicara lewat speaker HP\" agar orang di depan Anda mendengar terjemahan dari HP.", go:["Paket bahasa & suara", "set:pack"]});
+
+
+/* ======================================================================
+   v60 — 📍 Lokasi terpadu (arahan pemilik 25 Nov 2026, 08:08; contoh: "Kirim lokasi" WhatsApp + aplikasi pelacak dengan geofence)
+   Satu layar penuh dari ＋ → Lokasi (dan 🗺️ posisi anggota):
+   - peta bisa digeser & diperbesar; avatar anggota bisa diketuk → Pesan / Telepon / Arah / Profil
+   - 📡 Bagikan lokasi terkini (15 menit / 1 jam / 8 jam) + keterangan → gelembung "berbagi hingga …" + Berhenti berbagi
+   - 📍 Kirim lokasi saat ini (sekali)
+   - 🙋 Minta lokasi (ditarik orang lain, dengan izin pemilik lokasi; bisa "selalu izinkan orang ini")
+   - ⭕ Area (geofence): lingkaran / persegi / bentuk bebas, letak & ukuran diatur di peta; peringatan bila keluar/masuk area
+   ====================================================================== */
+Object.assign(UI.id, {
+  lcT:"📍 Lokasi", lcLive:"📡 Bagikan lokasi terkini", lcLiveD:"Posisi Anda ikut bergerak di peta penerima sampai waktu habis.", lc15:"15 menit", lc1h:"1 jam", lc8h:"8 jam", lcNote:"Tambah keterangan (opsional)",
+  lcSend:"Bagikan", lcOnce:"📍 Kirim lokasi Anda saat ini", lcAcc:"Akurat sampai {n} meter", lcNoPos:"Mencari lokasi Anda…", lcReq:"🙋 Minta lokasi", lcReqD:"Minta orang lain mengirim lokasinya. Mereka yang memutuskan.",
+  lcGf:"⭕ Area (geofence)", lcGfD:"Tandai area aman (hotel, sekolah, titik kumpul). Ketua diberi tahu bila anggota keluar area.", lcGfNew:"＋ Buat area", lcGfNone:"Belum ada area.", lcGfLead:"Hanya ketua/admin yang bisa membuat area.",
+  lcLiveOn:"📡 Anda membagikan lokasi · tersisa {t}", lcStop:"Berhenti berbagi", lcLiveMsg:"Lokasi langsung", lcUntil:"Berbagi hingga {t}", lcEnded:"Berbagi lokasi selesai", lcSee:"👁️ Lihat langsung",
+  lcPeople:"Orang di peta", lcNoneP:"Belum ada posisi orang lain. Minta lokasi, atau tunggu anggota membagikan.", lcMe:"Anda", lcAgo:"{t} lalu", lcFar:"{d} dari Anda",
+  lcMsg:"💬 Pesan", lcCall:"📞 Telepon", lcGo:"🧭 Arah", lcProf:"👤 Profil", lcBack:"← Kembali ke daftar",
+  lcReqSent:"✓ Permintaan lokasi dikirim ke {p}.", lcReqIn:"📍 {p} meminta lokasi Anda", lcReqOnce:"Kirim sekali", lcReq1h:"Bagikan 1 jam", lcReqNo:"Tolak", lcReqAlways:"Selalu izinkan {p}",
+  lcAuto:"📍 Lokasi Anda dikirim ke {p} (Anda mengizinkan selalu).", lcPick:"Minta lokasi siapa?", lcAll:"Semua anggota grup",
+  gfName:"Nama area (mis. Hotel Sakura)", gfShape:"Bentuk", gfCircle:"⭕ Lingkaran", gfRect:"▭ Persegi", gfPoly:"⬠ Bentuk bebas", gfRadius:"Jarak (radius)", gfTapC:"Ketuk peta untuk menaruh titik tengah.", gfTapR:"Ketuk dua sudut berseberangan.", gfTapP:"Ketuk titik-titik batas (minimal 3).",
+  gfWhen:"Beri tahu bila", gfOut:"anggota keluar area", gfIn:"anggota masuk area", gfSave:"Simpan area", gfUndo:"↶ Hapus titik", gfDel:"Hapus area", gfDelQ:"Hapus area \"{n}\"?", gfNeed:"Lengkapi bentuk area di peta dulu.",
+  gfAlertOut:"⚠️ {p} keluar dari area \"{a}\" ({d} dari batas)", gfAlertIn:"✅ {p} masuk ke area \"{a}\"", gfMeOut:"⚠️ Anda keluar dari area \"{a}\". Ketua sudah diberi tahu.", gfMeIn:"✅ Anda kembali di dalam area \"{a}\".",
+  gfInside:"di dalam {a}", gfOutside:"di luar {a}", gfArea:"Luas ± {v}", gfPer:"Keliling ± {v}", lcOffMap:"Peta perlu internet & Hemat kuota mati; posisi tetap tampil di kisi.", lcCenter:"Pusatkan ke saya"
+});
+Object.assign(UI.en, {
+  lcT:"📍 Location", lcLive:"📡 Share live location", lcLiveD:"Your position keeps moving on the receivers' map until time runs out.", lc15:"15 min", lc1h:"1 hour", lc8h:"8 hours", lcNote:"Add a caption (optional)",
+  lcSend:"Share", lcOnce:"📍 Send your current location", lcAcc:"Accurate to {n} metres", lcNoPos:"Finding your location…", lcReq:"🙋 Request location", lcReqD:"Ask others to send their location. They decide.",
+  lcGf:"⭕ Areas (geofence)", lcGfD:"Mark safe areas (hotel, school, meeting point). Leaders are told when a member leaves an area.", lcGfNew:"＋ Create area", lcGfNone:"No areas yet.", lcGfLead:"Only leaders/admins can create areas.",
+  lcLiveOn:"📡 You're sharing your location · {t} left", lcStop:"Stop sharing", lcLiveMsg:"Live location", lcUntil:"Sharing until {t}", lcEnded:"Location sharing ended", lcSee:"👁️ View live",
+  lcPeople:"People on the map", lcNoneP:"No one else's position yet. Request a location, or wait for members to share.", lcMe:"You", lcAgo:"{t} ago", lcFar:"{d} from you",
+  lcMsg:"💬 Message", lcCall:"📞 Call", lcGo:"🧭 Directions", lcProf:"👤 Profile", lcBack:"← Back to list",
+  lcReqSent:"✓ Location request sent to {p}.", lcReqIn:"📍 {p} asks for your location", lcReqOnce:"Send once", lcReq1h:"Share 1 hour", lcReqNo:"Decline", lcReqAlways:"Always allow {p}",
+  lcAuto:"📍 Your location was sent to {p} (you always allow them).", lcPick:"Whose location?", lcAll:"All group members",
+  gfName:"Area name (e.g. Sakura Hotel)", gfShape:"Shape", gfCircle:"⭕ Circle", gfRect:"▭ Rectangle", gfPoly:"⬠ Free shape", gfRadius:"Radius", gfTapC:"Tap the map to place the centre.", gfTapR:"Tap two opposite corners.", gfTapP:"Tap the boundary points (at least 3).",
+  gfWhen:"Notify when", gfOut:"a member leaves the area", gfIn:"a member enters the area", gfSave:"Save area", gfUndo:"↶ Remove point", gfDel:"Delete area", gfDelQ:"Delete area \"{n}\"?", gfNeed:"Finish the area shape on the map first.",
+  gfAlertOut:"⚠️ {p} left area \"{a}\" ({d} beyond the edge)", gfAlertIn:"✅ {p} entered area \"{a}\"", gfMeOut:"⚠️ You left area \"{a}\". Your leader has been told.", gfMeIn:"✅ You're back inside area \"{a}\".",
+  gfInside:"inside {a}", gfOutside:"outside {a}", gfArea:"Area ± {v}", gfPer:"Perimeter ± {v}", lcOffMap:"The map needs internet & Data saver off; positions still show on the grid.", lcCenter:"Centre on me"
+});
+
+/* ---------- geometri ---------- */
+const gfPts = f => f.t === "c" ? null : (f.p || []);
+function gfIn(f, la, lo){
+  if (f.t === "c") return distBear({lat:f.c[0], lon:f.c[1]}, {lat:la, lon:lo})[0] <= f.r;
+  const P = gfPts(f); let ins = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++){ const [yi, xi] = P[i], [yj, xj] = P[j]; if (((yi > la) !== (yj > la)) && (lo < (xj - xi) * (la - yi) / ((yj - yi) || 1e-12) + xi)) ins = !ins; }
+  return ins;
+}
+function gfEdgeDist(f, la, lo){
+  if (f.t === "c") return Math.abs(distBear({lat:f.c[0], lon:f.c[1]}, {lat:la, lon:lo})[0] - f.r);
+  const P = gfPts(f); let best = 1e12; const k = 111320, cl = Math.cos(la * Math.PI / 180);
+  for (let i = 0; i < P.length; i++){ const a = P[i], b = P[(i + 1) % P.length];
+    const ax = (a[1] - lo) * k * cl, ay = (a[0] - la) * k, bx = (b[1] - lo) * k * cl, by = (b[0] - la) * k, dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy || 1;
+    const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L)), px = ax + t * dx, py = ay + t * dy; best = Math.min(best, Math.hypot(px, py)); }
+  return best;
+}
+function gfMeasure(f){
+  if (f.t === "c") return {a:Math.PI * f.r * f.r, p:2 * Math.PI * f.r};
+  const P = gfPts(f); if (P.length < 3) return {a:0, p:0};
+  const la0 = P[0][0], k = 111320, cl = Math.cos(la0 * Math.PI / 180), Q = P.map(p => [(p[1] - P[0][1]) * k * cl, (p[0] - la0) * k]);
+  let a = 0, per = 0; for (let i = 0; i < Q.length; i++){ const u = Q[i], v = Q[(i + 1) % Q.length]; a += u[0] * v[1] - v[0] * u[1]; per += Math.hypot(v[0] - u[0], v[1] - u[1]); }
+  return {a:Math.abs(a) / 2, p:per};
+}
+const fmtArea = m2 => m2 >= 1e6 ? (m2 / 1e6).toFixed(2) + " km²" : Math.round(m2) + " m²";
+
+/* ---------- peta geser (ubin OpenStreetMap; tanpa internet → kisi polos) ---------- */
+const LM = {lat:0, lon:0, z:16, w:360, h:420, fit:true};
+const lmW = z => 256 * Math.pow(2, z);
+function lmPx(la, lo, z){ const s = Math.sin(la * Math.PI / 180), W = lmW(z); return {x:(lo + 180) / 360 * W, y:(0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * W}; }
+function lmLL(x, y, z){ const W = lmW(z), lo = x / W * 360 - 180, n = Math.PI - 2 * Math.PI * y / W; return {lat:180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n))), lon:lo}; }
+function lmScr(la, lo){ const c = lmPx(LM.lat, LM.lon, LM.z), p = lmPx(la, lo, LM.z); return {x:p.x - c.x + LM.w / 2, y:p.y - c.y + LM.h / 2}; }
+function lmMeters(px){ return px * 156543.03392 * Math.cos(LM.lat * Math.PI / 180) / Math.pow(2, LM.z); }
+
+/* ---------- siapa saja di peta ---------- */
+RB.lvP = RB.lvP || {}; RB.lAllow = RB.lAllow || {}; RB.live = RB.live || null;
+function lcPeople(){
+  const out = {};
+  (RB.m || []).forEach(m => { if (m.pid && m.loc && Date.now() - m.loc.t < 12 * 3600000) out[m.pid] = {pid:m.pid, n:m.name || nameOfP(m.pid), av:m.av || m.photo || "", la:m.loc.lat, lo:m.loc.lon, acc:m.loc.acc, t:m.loc.t, st:m.st}; });
+  Object.entries(RB.lvP).forEach(([pid, v]) => { if (v && (!v.u || v.u > Date.now() - 600000) && (!out[pid] || out[pid].t < v.t)) out[pid] = {pid, n:nameOfP(pid), av:avOfP(pid), la:v.la, lo:v.lo, acc:v.acc, t:v.t, live:v.u}; });
+  return Object.values(out);
+}
+const lcFences = () => ((RB.grp || {}).gf || []);
+let LCSEL = null, LCMODE = "main", GFD = null, LCDRAG = null;
+
+function lcOpen(focusPid){
+  if ($("#lc")) lcClose();
+  LCSEL = focusPid || null; LCMODE = focusPid ? "card" : "main"; GFD = null;
+  document.body.insertAdjacentHTML("beforeend", `<div id="lc" role="dialog" aria-label="${T("lcT")}"><div class="lchead"><button class="hic" data-act="lcx" aria-label="${T("back")}">←</button><b>${T("lcT")}${RB.grp && !DMTO ? " · " + esc(RB.grp.name || "") : DMTO ? " · " + esc(nameOfP(DMTO)) : ""}</b></div>` +
+    `<div class="lcmap" id="lcmap"><div class="lctiles" id="lctiles"></div><svg class="lcsvg" id="lcsvg"></svg><div class="lcmk" id="lcmk"></div>` +
+    `<div class="lczoom"><button class="lcbtn" data-act="lcz" data-v="1" aria-label="+">＋</button><button class="lcbtn" data-act="lcz" data-v="-1" aria-label="−">－</button><button class="lcbtn" data-act="lcme" aria-label="${T("lcCenter")}">◎</button></div><small class="lcattr" id="lcattr"></small></div>` +
+    `<div class="lcsheet" id="lcsheet"></div></div>`);
+  const m = $("#lcmap"); LM.w = m.clientWidth || 360; LM.h = m.clientHeight || 420;
+  if (lastPos){ LM.lat = lastPos.latitude; LM.lon = lastPos.longitude; } else { const p = lcPeople()[0]; if (p){ LM.lat = p.la; LM.lon = p.lo; } }
+  if (focusPid){ const p = lcPeople().find(x => x.pid === focusPid); if (p){ LM.lat = p.la; LM.lon = p.lo; } }
+  LM.fit = !focusPid; lcFit(); lcDraw(); lcSheet();
+  if (navigator.geolocation) watchGeo(() => { if ($("#lc")){ if (LM.fit) { lcFit(); } lcDraw(); if (LCMODE === "main") lcSheet(); } });
+  lcDragInit();
+}
+function lcClose(){ const x = $("#lc"); if (x) x.remove(); try { stopGeo(); } catch(e){} }
+function lcFit(){
+  const pts = lcPeople().map(p => [p.la, p.lo]).concat(lastPos ? [[lastPos.latitude, lastPos.longitude]] : []).concat(...lcFences().map(f => f.t === "c" ? [[f.c[0], f.c[1]]] : (f.p || [])));
+  if (!pts.length) return;
+  let z = 18; const la = pts.map(p => p[0]), lo = pts.map(p => p[1]);
+  LM.lat = (Math.min(...la) + Math.max(...la)) / 2; LM.lon = (Math.min(...lo) + Math.max(...lo)) / 2;
+  const fr = lcFences().filter(f => f.t === "c").reduce((s, f) => Math.max(s, f.r), 0);
+  while (z > 3){ const a = lmPx(Math.max(...la), Math.min(...lo), z), b = lmPx(Math.min(...la), Math.max(...lo), z), pad = fr / (156543.03392 * Math.cos(LM.lat * Math.PI / 180) / Math.pow(2, z)) * 2;
+    if (Math.abs(b.x - a.x) + pad < LM.w - 90 && Math.abs(b.y - a.y) + pad < LM.h - 110) break; z--; }
+  LM.z = Math.min(18, z);
+}
+function lcDraw(){
+  const T1 = $("#lctiles"), S = $("#lcsvg"), K = $("#lcmk"); if (!T1 || !S || !K) return;
+  const bg = navigator.onLine && !RB.dataSave && (RB.rdBg || "map") !== "none", z = LM.z, n = Math.pow(2, z), c = lmPx(LM.lat, LM.lon, z);
+  let h = "";
+  if (bg){ const u = (TILE[RB.rdBg === "sat" ? "sat" : "map"]), x0 = Math.floor((c.x - LM.w / 2) / 256), x1 = Math.floor((c.x + LM.w / 2) / 256), y0 = Math.floor((c.y - LM.h / 2) / 256), y1 = Math.floor((c.y + LM.h / 2) / 256);
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++){ if (y < 0 || y >= n) continue; h += `<img src="${u(z, ((x % n) + n) % n, y)}" style="left:${(x * 256 - c.x + LM.w / 2).toFixed(0)}px;top:${(y * 256 - c.y + LM.h / 2).toFixed(0)}px" alt="" draggable="false">`; } }
+  T1.innerHTML = h; T1.classList.toggle("grid", !bg);
+  $("#lcattr").textContent = bg ? (RB.rdBg === "sat" ? "© Esri" : "© OpenStreetMap") : T("lcOffMap");
+  /* area */
+  let s = "";
+  const poly = P => P.map(p => { const q = lmScr(p[0], p[1]); return q.x.toFixed(1) + "," + q.y.toFixed(1); }).join(" ");
+  const fs = lcFences().concat(GFD ? [Object.assign({}, GFD, {draft:1})] : []);
+  fs.forEach(f => {
+    if (f.t === "c" && f.c){ const q = lmScr(f.c[0], f.c[1]), r = f.r / lmMeters(1); s += `<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${r.toFixed(1)}" class="gf${f.draft ? " draft" : ""}"/>`; if (f.draft) s += `<circle cx="${q.x}" cy="${q.y}" r="5" class="gfpt"/>`; }
+    else if ((f.p || []).length){ s += f.p.length >= 3 ? `<polygon points="${poly(f.p)}" class="gf${f.draft ? " draft" : ""}"/>` : `<polyline points="${poly(f.p)}" class="gf draft"/>`; if (f.draft) f.p.forEach(p => { const q = lmScr(p[0], p[1]); s += `<circle cx="${q.x}" cy="${q.y}" r="5" class="gfpt"/>`; }); }
+    if (!f.draft && f.n){ const ctr = f.t === "c" ? f.c : [f.p.reduce((a, p) => a + p[0], 0) / f.p.length, f.p.reduce((a, p) => a + p[1], 0) / f.p.length]; const q = lmScr(ctr[0], ctr[1]); s += `<text x="${q.x}" y="${q.y}" class="gfnm">${esc(f.n)}</text>`; }
+  });
+  S.setAttribute("width", LM.w); S.setAttribute("height", LM.h); S.innerHTML = s;
+  /* orang */
+  let k = "";
+  if (lastPos){ const q = lmScr(lastPos.latitude, lastPos.longitude), r = Math.min(200, (lastPos.accuracy || 0) / lmMeters(1)); k += `<span class="lcacc" style="left:${q.x}px;top:${q.y}px;width:${2 * r}px;height:${2 * r}px"></span><span class="lcmed" style="left:${q.x}px;top:${q.y}px" aria-label="${T("lcMe")}"></span>`; }
+  lcPeople().forEach(p => { const q = lmScr(p.la, p.lo), out = lcFences().some(f => !gfIn(f, p.la, p.lo)), old = Date.now() - p.t > 1800000;
+    k += `<button class="lcav${p.st === "lost" || out ? " warn" : ""}${old ? " old" : ""}${LCSEL === p.pid ? " sel" : ""}${p.live ? " live" : ""}" style="left:${q.x}px;top:${q.y}px" data-act="lcsel" data-p="${esc(p.pid)}" aria-label="${esc(p.n)}">` +
+      (p.av ? `<img src="${p.av}" alt="">` : `<i>${esc((p.n || "?").charAt(0).toUpperCase())}</i>`) + `<small>${esc(String(p.n || "").split(/\s+/)[0].slice(0, 10))}</small></button>`; });
+  K.innerHTML = k;
+}
+function lcDragInit(){
+  const m = $("#lcmap"); if (!m) return;
+  const P = {};
+  m.addEventListener("pointerdown", e => { if (e.target.closest(".lcav,.lcbtn")) return; P[e.pointerId] = {x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY}; try { m.setPointerCapture(e.pointerId); } catch(x){} });
+  m.addEventListener("pointermove", e => {
+    const p = P[e.pointerId]; if (!p) return; const ids = Object.keys(P);
+    if (ids.length === 2){ const [a, b] = ids.map(i => P[i]); const d0 = Math.hypot(a.x - b.x, a.y - b.y); p.x = e.clientX; p.y = e.clientY; const d1 = Math.hypot(a.x - b.x, a.y - b.y);
+      if (!LCDRAG) LCDRAG = {d:d0}; if (d1 / LCDRAG.d > 1.5 && LM.z < 19){ LM.z++; LCDRAG.d = d1; LM.fit = false; lcDraw(); } else if (d1 / LCDRAG.d < 0.66 && LM.z > 3){ LM.z--; LCDRAG.d = d1; LM.fit = false; lcDraw(); } return; }
+    const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+    if (Math.abs(e.clientX - p.x0) + Math.abs(e.clientY - p.y0) < 6) return;
+    const c = lmPx(LM.lat, LM.lon, LM.z), ll = lmLL(c.x - dx, c.y - dy, LM.z); LM.lat = ll.lat; LM.lon = ll.lon; LM.fit = false; p.moved = true; lcDraw();
+  });
+  const up = e => { const p = P[e.pointerId]; delete P[e.pointerId]; if (!Object.keys(P).length) LCDRAG = null;
+    if (p && !p.moved && GFD && Math.abs(e.clientX - p.x0) + Math.abs(e.clientY - p.y0) < 8){ const r = m.getBoundingClientRect(), c = lmPx(LM.lat, LM.lon, LM.z), ll = lmLL(c.x + (e.clientX - r.left - LM.w / 2), c.y + (e.clientY - r.top - LM.h / 2), LM.z); gfTap(ll.lat, ll.lon); } };
+  m.addEventListener("pointerup", up); m.addEventListener("pointercancel", up);
+  m.addEventListener("wheel", e => { e.preventDefault(); LM.z = Math.max(3, Math.min(19, LM.z + (e.deltaY < 0 ? 1 : -1))); LM.fit = false; lcDraw(); }, {passive:false});
+}
+window.addEventListener("resize", () => { const m = $("#lcmap"); if (m){ LM.w = m.clientWidth; LM.h = m.clientHeight; lcDraw(); } });
+
+/* ---------- panel bawah ---------- */
+let LCDUR = 3600000;
+const lcLeft = () => RB.live && RB.live.u > Date.now() ? RB.live.u - Date.now() : 0;
+const fmtLeft = ms => { const m = Math.ceil(ms / 60000); return m >= 60 ? Math.floor(m / 60) + " j " + (m % 60) + " mnt" : m + " mnt"; };
+function lcSheet(){
+  const S = $("#lcsheet"); if (!S) return;
+  if (LCMODE === "card") return lcCard();
+  if (LCMODE === "gf") return gfSheet();
+  const boss = RB.grp && !DMTO && isBoss(RB.me.id), L = lcPeople(), F = lcFences();
+  const durs = [[900000, "lc15"], [3600000, "lc1h"], [28800000, "lc8h"]];
+  const me = lastPos ? T("lcAcc").replace("{n}", Math.round(lastPos.accuracy)) : T("lcNoPos");
+  S.innerHTML = (lcLeft() ? `<div class="lcon"><span>${T("lcLiveOn").replace("{t}", fmtLeft(lcLeft()))}</span><button class="chip warnb" data-act="lcstop">${T("lcStop")}</button></div>` :
+      `<div class="lcblk"><b>${T("lcLive")}</b><small>${T("lcLiveD")}</small><div class="lcdur">${durs.map(([v, k]) => `<button class="chip${LCDUR === v ? " on" : ""}" data-act="lcdur" data-v="${v}">${T(k)}</button>`).join("")}</div>` +
+      `<div class="lcsend"><input id="lcnote" class="tin1" maxlength="80" placeholder="${T("lcNote")}"><button class="b" data-act="lclive" aria-label="${T("lcSend")}">➤</button></div></div>`) +
+    `<button class="lcrow" data-act="lconce"><span class="lcic">◉</span><span><b>${T("lcOnce")}</b><small>${me}</small></span></button>` +
+    `<button class="lcrow" data-act="lcreq"><span class="lcic">🙋</span><span><b>${T("lcReq")}</b><small>${T("lcReqD")}</small></span></button>` +
+    (RB.grp && !DMTO ? `<h4 class="shh">${T("lcGf")}</h4><p class="small">${T("lcGfD")}</p>` + (F.length ? F.map(f => { const m = gfMeasure(f), mine = lastPos ? gfIn(f, lastPos.latitude, lastPos.longitude) : null;
+        return `<div class="gfrow"><span>${f.t === "c" ? "⭕" : f.t === "r" ? "▭" : "⬠"} <b>${esc(f.n)}</b><small>${T("gfArea").replace("{v}", fmtArea(m.a))} · ${T("gfPer").replace("{v}", fmtDist(m.p))}${mine === null ? "" : " · " + T(mine ? "gfInside" : "gfOutside").replace("{a}", T("lcMe"))}</small></span>${boss ? `<button class="chip" data-act="gfdel" data-id="${esc(f.id)}" aria-label="${T("gfDel")}">🗑️</button>` : ""}</div>`; }).join("") : `<p class="small">${T("lcGfNone")}</p>`) +
+      (boss ? `<button class="b sec wide" data-act="gfnew">${T("lcGfNew")}</button>` : "") : "") +
+    `<h4 class="shh">${T("lcPeople")}</h4>` + (L.length ? L.map(p => { const d = lastPos ? distBear({lat:lastPos.latitude, lon:lastPos.longitude}, {lat:p.la, lon:p.lo})[0] : null, outF = F.filter(f => !gfIn(f, p.la, p.lo));
+        return `<button class="lcrow${outF.length || p.st === "lost" ? " warn" : ""}" data-act="lcsel" data-p="${esc(p.pid)}">${avTile(p.n, p.av)}<span><b>${esc(p.n)}${p.live ? " 📡" : ""}${p.st === "lost" ? " 🔴" : ""}</b><small>${d != null ? T("lcFar").replace("{d}", fmtDist(d)) + " · " : ""}${T("lcAgo").replace("{t}", agoShort(p.t))}${outF.length ? " · ⚠️ " + T("gfOutside").replace("{a}", esc(outF.map(f => f.n).join(", "))) : ""}</small></span><span class="setgo">›</span></button>`; }).join("") : `<p class="small">${T("lcNoneP")}</p>`);
+}
+function lcCard(){
+  const S = $("#lcsheet"), p = lcPeople().find(x => x.pid === LCSEL); if (!S) return;
+  if (!p){ LCMODE = "main"; return lcSheet(); }
+  const d = lastPos ? distBear({lat:lastPos.latitude, lon:lastPos.longitude}, {lat:p.la, lon:p.lo}) : null, outF = lcFences().filter(f => !gfIn(f, p.la, p.lo));
+  S.innerHTML = `<button class="lnk" data-act="lcback">${T("lcBack")}</button><div class="lccard">${avTile(p.n, p.av)}<div><b>${esc(p.n)}${p.live ? " 📡" : ""}</b><small>${d ? T("lcFar").replace("{d}", fmtDist(d[0])) + " · " + cardinal(d[1]) + " · " : ""}${T("lcAgo").replace("{t}", agoShort(p.t))} · ±${p.acc || "?"} m</small>` +
+    (outF.length ? `<div class="tip warn">⚠️ ${T("gfOutside").replace("{a}", esc(outF.map(f => f.n).join(", ")))}</div>` : "") + `</div></div>` +
+    `<div class="lcacts"><button class="b" data-act="lcmsg" data-p="${esc(p.pid)}">${T("lcMsg")}</button><button class="b" data-act="lccall" data-p="${esc(p.pid)}">${T("lcCall")}</button>` +
+    `<button class="b sec" data-act="lcgo" data-p="${esc(p.pid)}">${T("lcGo")}</button><button class="b sec" data-act="lcprof" data-p="${esc(p.pid)}">${T("lcProf")}</button></div>`;
+}
+
+/* ---------- membuat area ---------- */
+function gfSheet(){
+  const S = $("#lcsheet"); if (!S || !GFD) return;
+  const tip = GFD.t === "c" ? T("gfTapC") : GFD.t === "r" ? T("gfTapR") : T("gfTapP"), sh = (t, l) => `<button class="chip${GFD.t === t ? " on" : ""}" data-act="gfshape" data-v="${t}">${l}</button>`;
+  S.innerHTML = `<button class="lnk" data-act="gfcancel">${T("lcBack")}</button><h4 class="shh">${T("lcGfNew")}</h4><label class="flab" for="gfn">${T("gfName")}</label><input id="gfn" class="tin1" maxlength="40" value="${esc(GFD.n || "")}">` +
+    `<label class="flab">${T("gfShape")}</label><div class="chips">${sh("c", T("gfCircle"))}${sh("r", T("gfRect"))}${sh("p", T("gfPoly"))}</div><p class="small gftip">👆 ${tip}</p>` +
+    (GFD.t === "c" ? `<label class="flab" for="gfr">${T("gfRadius")}: <b id="gfrv">${fmtDist(GFD.r)}</b></label><input id="gfr" type="range" min="30" max="5000" step="10" value="${GFD.r}">` : `<button class="chip" data-act="gfundo">${T("gfUndo")}</button>`) +
+    `<label class="flab">${T("gfWhen")}</label><div class="chips"><button class="chip${GFD.w !== "in" ? " on" : ""}" data-act="gfwhen" data-v="out">${T("gfOut")}</button><button class="chip${GFD.w === "in" ? " on" : ""}" data-act="gfwhen" data-v="in">${T("gfIn")}</button></div>` +
+    `<button class="b wide" data-act="gfsave">${T("gfSave")}</button>`;
+}
+function gfTap(la, lo){
+  if (!GFD) return;
+  if (GFD.t === "c") GFD.c = [+la.toFixed(6), +lo.toFixed(6)];
+  else if (GFD.t === "r"){ GFD.k = (GFD.k || []).concat([[la, lo]]).slice(-2); if (GFD.k.length === 2){ const [a, b] = GFD.k; GFD.p = [[a[0], a[1]], [a[0], b[1]], [b[0], b[1]], [b[0], a[1]]].map(p => [+p[0].toFixed(6), +p[1].toFixed(6)]); } else GFD.p = [[+la.toFixed(6), +lo.toFixed(6)]]; }
+  else GFD.p = (GFD.p || []).concat([[+la.toFixed(6), +lo.toFixed(6)]]).slice(0, 24);
+  lcDraw();
+}
+function gfValid(f){ return f.t === "c" ? !!f.c && f.r >= 30 : (f.p || []).length >= (f.t === "r" ? 4 : 3); }
+
+/* ---------- berbagi langsung, kirim sekali, minta lokasi ---------- */
+const lcPos = () => new Promise(ok => { if (lastPos && Date.now() - (lastPosT || 0) < 60000) return ok(lastPos); ambilPos().then(ok); });
+async function lcSendOnce(toPid){
+  const p = await lcPos(); if (!p){ toast(T("locErr")); return false; }
+  const d = [+p.latitude.toFixed(6), +p.longitude.toFixed(6), Math.round(p.accuracy)];
+  if (toPid) await dmSend(toPid, "loc", d); else meshSend("loc", d);
+  return true;
+}
+async function lcLiveStart(dur, note){
+  const p = await lcPos(); if (!p){ toast(T("locErr")); return; }
+  const u = Date.now() + dur, to = DMTO || null, d = [+p.latitude.toFixed(6), +p.longitude.toFixed(6), Math.round(p.accuracy)];
+  RB.live = {u, to, g:to ? null : (RB.grp || {}).gid, note:note || ""}; saveRB();
+  if (to) await dmSend(to, "loc", d, {lv:u, cap:note || ""}); else meshSend("loc", d, {lv:u, cap:note || ""});
+  lcLiveTick(true);
+}
+let lcLastSent = 0;
+async function lcLiveTick(force){
+  if (!RB.live) return;
+  if (RB.live.u <= Date.now()){ lcLiveStop(true); return; }
+  if (!force && Date.now() - lcLastSent < 30000) return;
+  const p = await ambilPos(); if (!p) return; lcLastSent = Date.now();
+  const d = [+p.latitude.toFixed(6), +p.longitude.toFixed(6), Math.round(p.accuracy)];
+  if (RB.live.to) pmSend(RB.live.to, {t:"lv", d:{la:d[0], lo:d[1], acc:d[2], u:RB.live.u}, mid:Math.random().toString(36).slice(2, 12)}, true);
+  else if (RB.live.g && RB.grp && RB.grp.gid === RB.live.g) meshSend("pos", d);
+  else if (RB.live.g) grpSend(RB.live.g, "pos", d);
+  gfSelf(p);
+}
+function lcLiveStop(auto){
+  if (!RB.live) return;
+  const L = RB.live; RB.live = null; saveRB();
+  if (L.to) pmSend(L.to, {t:"lv", d:{end:1}, mid:Math.random().toString(36).slice(2, 12)}, true); else if (RB.grp && L.g === RB.grp.gid) meshSend("st", "lvoff");
+  if (!auto) toast(T("lcEnded"));
+  if ($("#lc")) lcSheet(); if (view === "chat") render();
+}
+setInterval(() => lcLiveTick(false), 10000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) lcLiveTick(false); });
+/* gelembung lokasi langsung */
+(function(){ const o = locBody; locBody = function(x){
+  const h = o.apply(this, arguments); if (!x || !x.lv) return h;
+  const on = x.lv > Date.now(), mine = x.me || x.f === RB.me.id, who = mine ? "" : (x.f || (x.dm && !x.me ? x.dm : ""));
+  return `<div class="lvb${on ? " on" : ""}"><b>📡 ${T("lcLiveMsg")}</b><small>${on ? T("lcUntil").replace("{t}", hm(x.lv)) : T("lcEnded")}</small>${x.cap ? `<div>${esc(x.cap)}</div>` : ""}</div>` + h +
+    (on ? (mine && RB.live ? `<button class="chip warnb" data-act="lcstop">${T("lcStop")}</button>` : `<button class="chip" data-act="lcopen" data-p="${esc(who)}">${T("lcSee")}</button>`) : "");
+}; })();
+/* pesan pribadi: lokasi langsung, permintaan lokasi */
+PMX.push((f, env, x) => {
+  if (x.t === "lv" && x.d){ if (x.d.end){ if (RB.lvP[f]) RB.lvP[f].u = Date.now(); } else RB.lvP[f] = {la:+x.d.la, lo:+x.d.lo, acc:+x.d.acc || 0, t:Date.now(), u:+x.d.u || 0}; saveRB(); if ($("#lc")){ lcDraw(); if (LCMODE !== "gf") lcSheet(); } return true; }
+  if (x.t === "lreq"){ lcReqIn(f, env.n || nameOfP(f)); return true; }
+  return false;
+});
+function lcReqIn(f, n){
+  if (RB.lAllow[f]){ lcSendOnce(f).then(ok => { if (ok) toast(T("lcAuto").replace("{p}", n)); }); return; }
+  RB.lReqIn = RB.lReqIn || {}; RB.lReqIn[f] = {n, ts:Date.now()}; saveRB(); floatShow();
+  notifyMsg("TalkItNow", T("lcReqIn").replace("{p}", n));
+}
+(function(){ const o = hrPillsHTML; hrPillsHTML = function(){
+  let h = o.apply(this, arguments);
+  Object.keys(RB.lReqIn || {}).forEach(p => { const r = RB.lReqIn[p]; if (Date.now() - r.ts > 3600000){ delete RB.lReqIn[p]; return; }
+    h += pill("jr", `<span class="ptx">${T("lcReqIn").replace("{p}", esc(r.n))}<label class="small lralw"><input type="checkbox" data-lralw="${esc(p)}"> ${T("lcReqAlways").replace("{p}", esc(r.n))}</label></span><button class="b sm" data-act="lrok" data-p="${esc(p)}">${T("lcReqOnce")}</button><button class="b sm" data-act="lrlive" data-p="${esc(p)}">${T("lcReq1h")}</button><button class="b sm sec" data-act="lrno" data-p="${esc(p)}">${T("lcReqNo")}</button>`); });
+  return h;
+}; })();
+/* permintaan lokasi lewat saluran grup */
+window.AGH = window.AGH || []; AGH.push(o => { if (o && o.t === "lreq" && o.f !== RB.me.id && o.d && (o.d.to === "*" || o.d.to === RB.me.id)){ lcReqIn(o.f, o.n || nameOfP(o.f)); return true; } if (o && o.t === "gf" && o.f !== RB.me.id){ gfRemote(o); return true; } if (o && o.t === "st" && o.d === "lvoff"){ const m = memOf(o.f); if (m && m.loc) m.loc.lv = 0; } return false; });
+
+/* ---------- peringatan area ---------- */
+RB.gfSt = RB.gfSt || {};
+function gfSelf(p){
+  if (!p || !RB.grp) return;
+  lcFences().forEach(f => {
+    const ins = gfIn(f, p.latitude, p.longitude), k = RB.grp.gid + ":" + f.id, prev = RB.gfSt[k];
+    RB.gfSt[k] = ins;
+    if (prev === undefined || prev === ins) return;
+    const bad = f.w === "in" ? ins : !ins;
+    meshSend("gf", {id:f.id, o:ins ? 0 : 1, d:Math.round(gfEdgeDist(f, p.latitude, p.longitude)), la:+p.latitude.toFixed(5), lo:+p.longitude.toFixed(5)});
+    if (bad){ toast(T("gfMeOut").replace("{a}", f.n)); try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch(e){} }
+    else if (f.w !== "in") toast(T("gfMeIn").replace("{a}", f.n));
+  });
+  saveRB();
+}
+function gfRemote(o){
+  if (!RB.grp || !isBoss(RB.me.id) || !o.d) return;
+  const f = lcFences().find(x => x.id === o.d.id); if (!f) return;
+  const m = memOf(o.f); if (m && o.d.la != null){ m.loc = {lat:o.d.la, lon:o.d.lo, acc:m.loc ? m.loc.acc : 0, t:o.ts || Date.now()}; }
+  gfAlert(o.f, f, !o.d.o, o.d.d);
+}
+const GFSEEN = {};
+function gfAlert(pid, f, ins, dist){
+  const bad = f.w === "in" ? ins : !ins, k = pid + f.id;
+  if (GFSEEN[k] === ins) return; GFSEEN[k] = ins;
+  const msg = bad ? T(f.w === "in" ? "gfAlertIn" : "gfAlertOut").replace("{p}", nameOfP(pid)).replace("{a}", f.n).replace("{d}", fmtDist(dist || 0)) : T(f.w === "in" ? "gfAlertOut" : "gfAlertIn").replace("{p}", nameOfP(pid)).replace("{a}", f.n).replace("{d}", fmtDist(dist || 0));
+  if (!bad && GFSEEN[k + "b"] === undefined) return;
+  GFSEEN[k + "b"] = 1;
+  RB.gfLog = (RB.gfLog || []).concat({pid, f:f.id, n:f.n, bad, ts:Date.now()}).slice(-30); saveRB();
+  if (bad){ notifyMsg("TalkItNow", msg); try { navigator.vibrate && navigator.vibrate([400, 150, 400]); } catch(e){} }
+  gfBanner(pid, msg, bad);
+  if ($("#lc")){ lcDraw(); if (LCMODE === "main") lcSheet(); }
+}
+function gfBanner(pid, msg, bad){
+  const old = $("#gfban"); if (old) old.remove();
+  document.body.insertAdjacentHTML("beforeend", `<div id="gfban" class="gfban${bad ? " bad" : ""}" role="alert"><span>${esc(msg)}</span><button class="chip" data-act="lcopen" data-p="${esc(pid)}">📍</button><button class="chip" data-act="lccall" data-p="${esc(pid)}">📞</button><button class="chip" data-act="gfbanx" aria-label="✕">✕</button></div>`);
+  if (!bad) setTimeout(() => { const b = $("#gfban"); if (b) b.remove(); }, 8000);
+}
+/* ketua: periksa juga posisi anggota yang masuk (bila HP anggota versi lama) */
+setInterval(() => {
+  if (!RB.grp || !isBoss(RB.me.id) || !lcFences().length) return;
+  (RB.m || []).forEach(m => { if (!m.pid || !m.loc || Date.now() - m.loc.t > 900000) return; lcFences().forEach(f => gfAlert(m.pid, f, gfIn(f, m.loc.lat, m.loc.lon), gfEdgeDist(f, m.loc.lat, m.loc.lon))); });
+}, 15000);
+/* diri sendiri: tiap posisi baru */
+setInterval(() => { if (lastPos && RB.grp && lcFences().length && (lsActive() || RB.live)) gfSelf(lastPos); }, 20000);
+
+/* ---------- tombol ---------- */
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act, p = el.dataset.p;
+  if (a === "lcopen"){ const b = $("#gfban"); if (b && el.closest("#gfban")) b.remove(); if (!$("#ov").hidden) closeShow(); lcOpen(p || null); }
+  else if (a === "lcx") lcClose();
+  else if (a === "lcz"){ LM.z = Math.max(3, Math.min(19, LM.z + +el.dataset.v)); LM.fit = false; lcDraw(); }
+  else if (a === "lcme"){ if (lastPos){ LM.lat = lastPos.latitude; LM.lon = lastPos.longitude; LM.z = Math.max(LM.z, 16); } LM.fit = false; lcDraw(); }
+  else if (a === "lcsel"){ LCSEL = p; LCMODE = "card"; const q = lcPeople().find(x => x.pid === p); if (q){ LM.lat = q.la; LM.lon = q.lo; LM.fit = false; } lcDraw(); lcSheet(); }
+  else if (a === "lcback"){ LCSEL = null; LCMODE = "main"; lcDraw(); lcSheet(); }
+  else if (a === "lcmsg"){ lcClose(); openDM(p); }
+  else if (a === "lccall"){ const b = $("#gfban"); if (b && el.closest("#gfban")) b.remove(); lcClose(); const x = document.createElement("button"); x.dataset.act = "ctcall"; x.dataset.p = p; x.hidden = true; document.body.appendChild(x); x.click(); x.remove(); }
+  else if (a === "lcgo"){ const q = lcPeople().find(x => x.pid === p); if (!q) return; lcClose(); RB.pt = {lat:q.la, lon:q.lo, name:q.n, t:Date.now(), pid:p}; saveRB(); openPoint(); }
+  else if (a === "lcprof"){ lcClose(); openProfile(p); }
+  else if (a === "lcdur"){ LCDUR = +el.dataset.v; lcSheet(); }
+  else if (a === "lclive"){ await lcLiveStart(LCDUR, (($("#lcnote") || {}).value || "").trim()); lcSheet(); }
+  else if (a === "lcstop") lcLiveStop(false);
+  else if (a === "lconce"){ if (await lcSendOnce(DMTO || null)){ lcClose(); } }
+  else if (a === "lcreq"){
+    if (DMTO){ await pmSend(DMTO, {t:"lreq", mid:Math.random().toString(36).slice(2, 12)}, true); toast(T("lcReqSent").replace("{p}", nameOfP(DMTO))); return; }
+    const M = (RB.m || []).filter(m => m.pid);
+    ovPlain(`<h2>${T("lcReq")}</h2><p class="small">${T("lcPick")}</p><button class="hrow" data-act="lcreqto" data-p="*"><span class="hav2">👥</span><span class="hrt"><b>${T("lcAll")}</b></span></button>` + M.map(m => `<button class="hrow" data-act="lcreqto" data-p="${esc(m.pid)}">${avTile(m.name, m.av)}<span class="hrt"><b>${esc(m.name || T("unnamed"))}</b></span></button>`).join(""));
+    const o = $("#ov"); if (o) o.style.zIndex = 10010;
+  }
+  else if (a === "lcreqto"){ closeShow(); const o = $("#ov"); if (o) o.style.zIndex = ""; meshSend("lreq", {to:p}); toast(T("lcReqSent").replace("{p}", p === "*" ? T("lcAll") : nameOfP(p))); }
+  else if (a === "lrok" || a === "lrlive" || a === "lrno"){
+    const cb = document.querySelector(`[data-lralw="${CSS.escape(p)}"]`); if (cb && cb.checked && a !== "lrno"){ RB.lAllow[p] = 1; }
+    delete (RB.lReqIn || {})[p]; saveRB(); floatShow();
+    if (a === "lrok") lcSendOnce(p);
+    else if (a === "lrlive"){ const keep = DMTO; DMTO = p; await lcLiveStart(3600000, ""); DMTO = keep; }
+  }
+  else if (a === "gfnew"){ if (!isBoss(RB.me.id)) return toast(T("lcGfLead")); GFD = {id:Math.random().toString(36).slice(2, 9), t:"c", r:300, w:"out", n:"", c:lastPos ? [+lastPos.latitude.toFixed(6), +lastPos.longitude.toFixed(6)] : null}; LCMODE = "gf"; lcDraw(); gfSheet(); }
+  else if (a === "gfshape"){ GFD.n = ($("#gfn") || {}).value || GFD.n; GFD.t = el.dataset.v; GFD.p = []; GFD.k = []; if (GFD.t === "c" && !GFD.c && lastPos) GFD.c = [lastPos.latitude, lastPos.longitude]; lcDraw(); gfSheet(); }
+  else if (a === "gfundo"){ if (GFD.t === "r"){ GFD.k = []; GFD.p = []; } else (GFD.p || []).pop(); lcDraw(); }
+  else if (a === "gfwhen"){ GFD.n = ($("#gfn") || {}).value || GFD.n; GFD.w = el.dataset.v; gfSheet(); }
+  else if (a === "gfcancel"){ GFD = null; LCMODE = "main"; lcDraw(); lcSheet(); }
+  else if (a === "gfsave"){
+    GFD.n = (($("#gfn") || {}).value || "").trim() || T("gfCircle").replace(/^\S+\s/, "");
+    if (!gfValid(GFD)) return toast(T("gfNeed"));
+    const f = {id:GFD.id, n:GFD.n.slice(0, 40), t:GFD.t, w:GFD.w === "in" ? "in" : "out"};
+    if (f.t === "c"){ f.c = [+GFD.c[0].toFixed(6), +GFD.c[1].toFixed(6)]; f.r = Math.round(GFD.r); } else f.p = GFD.p;
+    RB.grp.gf = (RB.grp.gf || []).filter(x => x.id !== f.id).concat(f).slice(-10); bumpG(); saveRB();
+    GFD = null; LCMODE = "main"; lcDraw(); lcSheet(); toast("✓ " + f.n);
+  }
+  else if (a === "gfdel"){ const f = lcFences().find(x => x.id === el.dataset.id); if (!f || !confirm(T("gfDelQ").replace("{n}", f.n))) return; RB.grp.gf = lcFences().filter(x => x.id !== f.id); bumpG(); saveRB(); lcDraw(); lcSheet(); }
+  else if (a === "gfbanx"){ const b = $("#gfban"); if (b) b.remove(); }
+});
+document.addEventListener("input", e => { if (e.target.id === "gfr" && GFD){ GFD.r = +e.target.value; const v = $("#gfrv"); if (v) v.textContent = fmtDist(GFD.r); lcDraw(); } });
+/* ＋ → Lokasi dan 🗺️ posisi anggota membuka layar terpadu */
+document.addEventListener("click", e => {
+  const el = e.target.closest('[data-act="mloc"],[data-act="radar"]'); if (!el) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  if (typeof sheetOpen !== "undefined" && sheetOpen){ sheetOpen = false; const s = $("#csheet"); if (s) s.hidden = true; }
+  if (!$("#ov").hidden) closeShow();
+  lcOpen(null);
+}, true);
+/* tombol kembali: tutup layar lokasi / mode buat area dulu */
+(function(){ const o = tinBack; tinBack = function(){ if ($("#lc")){ if (LCMODE !== "main"){ GFD = null; LCMODE = "main"; LCSEL = null; lcDraw(); lcSheet(); } else lcClose(); return 1; } return o.apply(this, arguments); }; window.tinBack = tinBack; })();
+SUPKB.push({id:"loc", tp:"grup", k:"lokasi bagikan live langsung terkini kirim minta tarik geofence area batas peta posisi anggota", q:"Bagaimana berbagi / meminta lokasi dan membuat area (geofence)?", a:"Di obrolan tekan ＋ → 📍 Lokasi. Pilih 📡 Bagikan lokasi terkini (15 menit / 1 jam / 8 jam), ◉ Kirim lokasi saat ini, atau 🙋 Minta lokasi. Ketua bisa ⭕ Buat area (lingkaran, persegi, bentuk bebas) dan diberi tahu bila anggota keluar area. Ketuk avatar di peta untuk Pesan / Telepon / Arah.", go:["Buka Lokasi", "act:radar"]});
 
 
 applyLang();
