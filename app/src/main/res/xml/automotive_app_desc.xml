@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TalkItNow tampil di Android Auto sebagai aplikasi pesan: pesan dibacakan, dibalas dengan suara -->
+<automotiveApp>
+    <uses name="notification" />
+</automotiveApp>

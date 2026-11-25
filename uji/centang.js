@@ -118,7 +118,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await C.evaluate(() => { view = "lang"; render(); }); await sl(200);
   ok("7_pengaturan", await C.evaluate(() => { const o = (window.setPageHTML || (() => ""))("chat"); return /rdmode/.test(o) && /rcpt/.test(o); }));
   ok("7_siagaMembawaMode", await C.evaluate(async () => { let got = ""; window.TINTools = Object.assign(window.TINTools || {}, {standby:s => got = s}); standbyLast = ""; await standbyCfg(); return /"spk":"all"/.test(got) && /spkDm/.test(got) && /"dk":\{[^}]*"d":"/.test(got); }));
-  ok("7_modeMati_tanpaKunci", await C.evaluate(async () => { let got = ""; RB.readAloud = "off"; window.TINTools.standby = s => got = s; standbyLast = ""; await standbyCfg(); RB.readAloud = "all"; return /"dk":null/.test(got); }));
+  ok("7_modeMati_tanpaKunci", await C.evaluate(async () => { let got = ""; RB.readAloud = "off"; RB.carOn = false; window.TINTools.standby = s => got = s; standbyLast = ""; await standbyCfg(); RB.readAloud = "all"; RB.carOn = true; return /"dk":null/.test(got); }));
   console.log(JSON.stringify(R, null, 1));
   const bad = Object.keys(R).filter(k => R[k] !== true);
   console.log(bad.length ? "GAGAL: " + bad.join(", ") : "LULUS semua " + Object.keys(R).length);

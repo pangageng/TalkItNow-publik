@@ -134,7 +134,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   ok("4_jawabanPribadiTampil", await B.evaluate(p => DMS.some(c => c.id === "j2abc" && c.dm === p && c.me === 1), pa));
   ok("4_tidakDobel", await B.evaluate((g) => { window.__mine = JSON.stringify([{t:"voice", d:"x", sec:1, ts:1, id:"j1abc", g}]); takeMine(); return CH.filter(c => c.id === "j1abc").length === 1; }, gid));
   /* 5. mati: kunci tidak dikirim ke layanan bila tidak dibutuhkan */
-  await B.evaluate(() => { view = "lang"; setPg = "pend"; render(); const c = $("#pdon"); c.checked = false; c.dispatchEvent(new Event("change", {bubbles:true})); }); await sl(800);
+  await B.evaluate(() => { RB.carOn = false; view = "lang"; setPg = "pend"; render(); const c = $("#pdon"); c.checked = false; c.dispatchEvent(new Event("change", {bubbles:true})); }); await sl(800);
   const cfg2 = JSON.parse(await B.evaluate(() => window.__sb) || "{}");
   ok("5_mati_tanpaKunci", cfg2.pend === null && cfg2.dk === null && cfg2.dkp === null);
   ok("5_browserBiasa_ada_peringatan", await C.evaluate(() => /aplikasi Android/.test(pendHTML()) && !!pendHTML().match(/id="pdon"[^>]*disabled/)));

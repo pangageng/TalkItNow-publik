@@ -36,6 +36,9 @@
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/foto" />
         </provider>
         <service android:name=".Siaga" android:exported="false" android:foregroundServiceType="connectedDevice|dataSync|location|camera|microphone|remoteMessaging" />
+        <!-- Balas & tandai dibaca dari notifikasi obrolan (juga Android Auto) -->
+        <receiver android:name=".Auto" android:exported="false" />
+        <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc" />
         <receiver android:name=".Boot" android:exported="false">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
         </receiver>

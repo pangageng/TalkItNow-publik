@@ -92,6 +92,7 @@ public class Siaga extends Service {
         if (s != null) s.h.post(s::stopRinging);
         NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
         synchronized (posted) { for (int id : posted) nm.cancel("tin", id); posted.clear(); }
+        convs.clear();
     }
 
     @Override public void onCreate() {
@@ -196,7 +197,7 @@ public class Siaga extends Service {
         long ts = env.optLong("ts"), last = sp(this).getLong("lastpm", 0);
         if (ts <= last || System.currentTimeMillis() - ts > 3 * 86400000L) return;
         sp(this).edit().putLong("lastpm", ts).apply();
-        post(env.optString("n", "TalkItNow"), c.optString("dmT", "🔒"), false, "TalkItNow");
+        notifyPm(c, env);
         if (pendTrust(c, env.optString("f"))) { pendDm(c, env.optString("f"), env.optString("n", "TalkItNow"), env.optString("pk"), env.optString("iv"), env.optString("c"), null); return; }
         speakDm(c, env.optString("n", "TalkItNow"), env.optString("pk"), env.optString("iv"), env.optString("c"));
     }
@@ -311,6 +312,15 @@ public class Siaga extends Service {
             case "loc": txt = lbl.optString("loc", "📍"); break;
             case "file": { JSONObject d = o.optJSONObject("d"); txt = (d != null && "video".equals(d.optString("kind")) ? lbl.optString("video", "🎬") : lbl.optString("file", "📎")) + (d != null ? " " + d.optString("name") : ""); break; }
             case "alert": txt = "📢 " + o.optString("d"); alert = true; break;
+            case "gf": {   // v60: anggota keluar/masuk area (geofence) — hanya untuk ketua/admin grup ini
+                JSONObject d = o.optJSONObject("d"); org.json.JSONArray bo = c.optJSONArray("bo"); boolean boss = false;
+                if (bo != null) for (int i = 0; i < bo.length(); i++) if (e.optString("gid").equals(bo.optString(i))) boss = true;
+                if (d == null || !boss) return;
+                String an = ""; org.json.JSONObject gfn = c.optJSONObject("gfn"); if (gfn != null) an = gfn.optString(d.optString("id"), "");
+                txt = lbl.optString(d.optInt("o") == 1 ? "gfOut" : "gfIn", "⚠️ {p} · {a}").replace("{p}", name).replace("{a}", an).replace("{d}", d.optInt("d") + " m");
+                alert = d.optInt("o") == 1; break;
+            }
+            case "lreq": { JSONObject d = o.optJSONObject("d"); if (d == null || !("*".equals(d.optString("to")) || me.equals(d.optString("to")))) return; txt = lbl.optString("lreq", "📍 {p}").replace("{p}", name); break; }
             case "st":
                 if (!"lost".equals(o.optString("d"))) return;
                 txt = lbl.optString("lost", "🔴 {p}").replace("{p}", name); alert = true; break;
@@ -323,7 +333,7 @@ public class Siaga extends Service {
         }
         boolean owBoss = o.optInt("ow") == 1 && isBoss(c, e.optString("gid"), f);
         if (pendOn(c) && (pendTrust(c, f) || owBoss) && !t.equals("st")) {
-            post(name, txt, alert, e.optString("grp", "TalkItNow"));
+            notifyChat(c, e, o, f, name, txt, alert);
             if (t.equals("dm")) { JSONObject d = o.optJSONObject("d"); if (pendTrust(c, f)) pendDm(c, f, name, d.optString("pk"), d.optString("iv"), d.optString("c"), e); else speakDm(c, name, d.optString("pk"), d.optString("iv"), d.optString("c")); }
             else {
                 Item it = new Item(); it.lg = o.optString("lg"); it.ask = o.optInt("ow") != 1 && !t.equals("alert");
@@ -335,7 +345,7 @@ public class Siaga extends Service {
             return;
         }
         if (e.optInt("mute") == 1 && !alert && !t.equals("dm")) return;
-        post(name, txt, alert, e.optString("grp", "TalkItNow"));
+        notifyChat(c, e, o, f, name, txt, alert);
         if (owBoss && t.equals("voice") && spkAllowed(c)) { Item it = new Item(); it.say = pl("voice", "{p}").replace("{p}", name); it.voice = o.optString("d"); it.ask = false; enqueue(it); return; }
         if (t.equals("dm")) { JSONObject d = o.optJSONObject("d"); speakDm(c, name, d.optString("pk"), d.optString("iv"), d.optString("c")); }
         else speakMsg(c, name + ". " + txt, o.optString("lg"));
@@ -762,21 +772,28 @@ public class Siaga extends Service {
 
     boolean sendVoice(Item it, String path, int sec, WebSocket gw) {
         try {
-            JSONObject c = cfg(this);
             byte[] b = java.nio.file.Files.readAllBytes(new java.io.File(path).toPath());
-            String data = "data:audio/mp4;base64," + Base64.encodeToString(b, Base64.NO_WRAP);
+            return sendOut(it, "voice", "data:audio/mp4;base64," + Base64.encodeToString(b, Base64.NO_WRAP), sec, gw);
+        } catch (Exception x) { return false; }
+    }
+    /** kirim pesan (suara / teks) ke obrolan asal — dipakai Mode Pendamping & balasan dari notifikasi / Android Auto */
+    boolean sendOut(Item it, String t, String data, int sec, WebSocket gw) {
+        try {
+            JSONObject c = cfg(this);
             String me = c.optString("me"), name = c.optString("name"), mid = rid();
             long ts = System.currentTimeMillis();
-            JSONObject mine = new JSONObject().put("t", "voice").put("d", data).put("sec", sec).put("ts", ts).put("id", mid);
+            JSONObject mine = new JSONObject().put("t", t).put("d", data).put("sec", sec).put("ts", ts).put("id", mid);
             if (it.kind.equals("g")) {
-                JSONObject o = new JSONObject().put("f", me).put("n", name).put("ts", ts).put("t", "voice").put("d", data).put("lg", "").put("sec", sec);
+                JSONObject o = new JSONObject().put("f", me).put("n", name).put("ts", ts).put("t", t).put("d", data).put("lg", "");
+                if (sec > 0) o.put("sec", sec);
                 if (!sendGroup(gw, it.gid, mid, enc(o.toString(), it.k))) return false;
                 mine.put("g", it.gid);
             } else {
-                JSONObject inner = new JSONObject().put("t", "voice").put("d", data).put("mid", mid).put("sec", sec);
+                JSONObject inner = new JSONObject().put("t", t).put("d", data).put("mid", mid);
+                if (sec > 0) inner.put("sec", sec);
                 String[] sl = dmSeal(c.optJSONObject("dk"), it.pk, inner.toString());
                 String myPk = c.optString("dkp");
-                if (it.kind.equals("dg")) {
+                if (it.kind.equals("dg") && c.optString("site").isEmpty()) {
                     JSONObject o = new JSONObject().put("f", me).put("n", name).put("ts", ts).put("t", "dm").put("lg", "")
                         .put("d", new JSONObject().put("to", it.to).put("pk", myPk).put("iv", sl[0]).put("c", sl[1]));
                     if (!sendGroup(gw, it.gid, rid(), enc(o.toString(), it.k))) return false;
@@ -814,6 +831,92 @@ public class Siaga extends Service {
             done.await(10, TimeUnit.SECONDS);   // dipanggil dari utas kirim, bukan utas utama
             return okk[0];
         } catch (Exception x) { return false; }
+    }
+
+
+    // ---------------- percakapan di notifikasi: balas langsung & Android Auto (v59) ----------------
+    static class Conv { String key, title; boolean grp; final java.util.List<String[]> msgs = new java.util.concurrent.CopyOnWriteArrayList<>(); final Item to = new Item(); }
+    static final Map<String, Conv> convs = new java.util.concurrent.ConcurrentHashMap<>();
+    static final String ME = "\u0000me";
+    Conv conv(String key, String title, boolean grp) {
+        Conv cv = convs.get(key);
+        if (cv == null) { cv = new Conv(); cv.key = key; convs.put(key, cv); }
+        cv.title = title; cv.grp = grp;
+        return cv;
+    }
+    static boolean silentT(String t) { return t.equals("rcp") || t.equals("edit") || t.equals("del") || t.equals("pa") || t.equals("gcall") || t.equals("ho") || t.equals("hz"); }
+    void notifyChat(JSONObject c, JSONObject e, JSONObject o, String f, String name, String txt, boolean alert) {
+        if (alert || c.optInt("car", 1) != 1) { post(name, txt, alert, e.optString("grp", "TalkItNow")); return; }
+        Conv cv;
+        if (o.optString("t").equals("dm")) {
+            JSONObject d = o.optJSONObject("d"); String body = txt;
+            try { JSONObject in = new JSONObject(dmOpen(c.optJSONObject("dk"), d.optString("pk"), d.optString("iv"), d.optString("c"))); if (silentT(in.optString("t"))) return; body = innerText(c, in); } catch (Exception x) { }
+            cv = conv("p:" + f, name, false);
+            cv.to.kind = "dg"; cv.to.pk = d.optString("pk"); cv.msgs.add(new String[]{name, body, "" + System.currentTimeMillis()});
+        } else {
+            cv = conv("g:" + e.optString("gid"), e.optString("grp", "TalkItNow"), true);
+            cv.to.kind = "g"; cv.msgs.add(new String[]{name, txt, "" + System.currentTimeMillis()});
+        }
+        cv.to.room = e.optString("room"); cv.to.gid = e.optString("gid"); cv.to.k = e.optString("k"); cv.to.to = f;
+        showConv(c, cv);
+    }
+    void notifyPm(JSONObject c, JSONObject env) {
+        String name = env.optString("n", "TalkItNow"), body = c.optString("dmT", "🔒");
+        try { JSONObject in = new JSONObject(dmOpen(c.optJSONObject("dk"), env.optString("pk"), env.optString("iv"), env.optString("c"))); if (silentT(in.optString("t"))) return; body = innerText(c, in); } catch (Exception x) { }
+        if (c.optInt("car", 1) != 1) { post(name, body, false, "TalkItNow"); return; }
+        Conv cv = conv("p:" + env.optString("f"), name, false);
+        cv.to.kind = "pm"; cv.to.to = env.optString("f"); cv.to.pk = env.optString("pk");
+        cv.msgs.add(new String[]{name, body, "" + System.currentTimeMillis()});
+        showConv(c, cv);
+    }
+    void showConv(JSONObject c, Conv cv) {
+        while (cv.msgs.size() > 8) cv.msgs.remove(0);
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(new NotificationChannel("chat", "Obrolan rombongan", NotificationManager.IMPORTANCE_DEFAULT));
+        JSONObject lbl = c.optJSONObject("lbl"); if (lbl == null) lbl = new JSONObject();
+        androidx.core.app.Person me = new androidx.core.app.Person.Builder().setName(c.optString("name", "Saya").isEmpty() ? "Saya" : c.optString("name")).setKey("me").build();
+        androidx.core.app.NotificationCompat.MessagingStyle st = new androidx.core.app.NotificationCompat.MessagingStyle(me);
+        if (cv.grp) { st.setConversationTitle(cv.title); st.setGroupConversation(true); }
+        boolean mineLast = false;
+        for (String[] m : cv.msgs) {
+            boolean mine = ME.equals(m[0]); mineLast = mine;
+            st.addMessage(m[1], Long.parseLong(m[2]), mine ? null : new androidx.core.app.Person.Builder().setName(m[0]).setKey(m[0]).build());
+        }
+        int id = 700000 + (cv.key.hashCode() & 0xFFFF);
+        int mut = Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0;
+        PendingIntent rpi = PendingIntent.getBroadcast(this, id, new Intent(this, Auto.class).setAction(Auto.BALAS).putExtra("k", cv.key), PendingIntent.FLAG_UPDATE_CURRENT | mut);
+        PendingIntent mpi = PendingIntent.getBroadcast(this, id + 1, new Intent(this, Auto.class).setAction(Auto.BACA).putExtra("k", cv.key), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        androidx.core.app.RemoteInput rin = new androidx.core.app.RemoteInput.Builder(Auto.KEY).setLabel(lbl.optString("reply", "Balas")).build();
+        androidx.core.app.NotificationCompat.Action reply = new androidx.core.app.NotificationCompat.Action.Builder(R.drawable.ic_stat, lbl.optString("reply", "Balas"), rpi)
+            .addRemoteInput(rin).setSemanticAction(androidx.core.app.NotificationCompat.Action.SEMANTIC_ACTION_REPLY).setShowsUserInterface(false).setAllowGeneratedReplies(true).build();
+        androidx.core.app.NotificationCompat.Action read = new androidx.core.app.NotificationCompat.Action.Builder(R.drawable.ic_stat, lbl.optString("read", "Tandai dibaca"), mpi)
+            .setSemanticAction(androidx.core.app.NotificationCompat.Action.SEMANTIC_ACTION_MARK_AS_READ).setShowsUserInterface(false).build();
+        Intent open = new Intent(this, MainActivity.class).setData(Uri.parse("talkitnow://buka/chat")).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+        PendingIntent pi = PendingIntent.getActivity(this, 3, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        androidx.core.app.NotificationCompat.Builder b = new androidx.core.app.NotificationCompat.Builder(this, "chat")
+            .setSmallIcon(R.drawable.ic_stat).setStyle(st).setContentIntent(pi).setAutoCancel(true).addAction(reply).addAction(read)
+            .setCategory(androidx.core.app.NotificationCompat.CATEGORY_MESSAGE).setOnlyAlertOnce(mineLast).setSilent(mineLast).setDeleteIntent(mpi);
+        try { nm.notify("tin", id, b.build()); synchronized (posted) { if (!posted.contains(id)) posted.add(id); } } catch (SecurityException x) { }
+    }
+    /** balasan dari notifikasi / Android Auto (suara didiktekan jadi teks oleh Android Auto) */
+    static void reply(String key, String text) {
+        Siaga s = inst; if (s == null || text == null || text.trim().isEmpty()) return;
+        s.h.post(() -> {
+            Conv cv = convs.get(key); if (cv == null) return;
+            final WebSocket gw = s.socks.get(cv.to.room);
+            final String msg = text.trim();
+            new Thread(() -> {
+                boolean ok = s.sendOut(cv.to, "msg", msg, 0, gw);
+                s.h.post(() -> { cv.msgs.add(new String[]{ME, ok ? msg : "⚠️ " + msg, "" + System.currentTimeMillis()}); s.showConv(cfg(s), cv); });
+            }).start();
+        });
+    }
+    static void read(String key) {
+        Siaga s = inst; if (s == null) return;
+        s.h.post(() -> {
+            convs.remove(key);
+            ((NotificationManager) s.getSystemService(NOTIFICATION_SERVICE)).cancel("tin", 700000 + (key.hashCode() & 0xFFFF));
+        });
     }
 
     @Override public IBinder onBind(Intent i) { return null; }

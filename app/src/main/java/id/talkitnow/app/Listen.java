@@ -37,7 +37,7 @@ public class Listen {
             act.runOnUiThread(() -> act.requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 8));
             out(id, "err", "perm"); return;
         }
-        act.runOnUiThread(() -> {
+        act.runOnUiThread(() -> Rute.micOn(act, () -> {
             try {
                 stopNow();
                 cur = id;
@@ -48,8 +48,8 @@ public class Listen {
                     public void onRmsChanged(float v) { }
                     public void onBufferReceived(byte[] b) { }
                     public void onEndOfSpeech() { }
-                    public void onError(int e) { out(id, "err", String.valueOf(e)); }
-                    public void onResults(Bundle b) { out(id, "final", best(b)); }
+                    public void onError(int e) { Rute.micOff(act); out(id, "err", String.valueOf(e)); }
+                    public void onResults(Bundle b) { Rute.micOff(act); out(id, "final", best(b)); }
                     public void onPartialResults(Bundle b) { String t = best(b); if (!t.isEmpty()) out(id, "part", t); }
                     public void onEvent(int t, Bundle b) { }
                 });
@@ -61,13 +61,14 @@ public class Listen {
                     .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L)
                     .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
                 sr.startListening(it);
-            } catch (Exception e) { out(id, "err", "start"); }
-        });
+            } catch (Exception e) { Rute.micOff(act); out(id, "err", "start"); }
+        }));
     }
 
     @JavascriptInterface public void stop() { act.runOnUiThread(this::stopNow); }
 
     void stopNow() {
+        Rute.micOff(act);
         if (sr != null) { try { sr.stopListening(); sr.cancel(); sr.destroy(); } catch (Exception e) { } sr = null; }
     }
 

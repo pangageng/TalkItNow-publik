@@ -141,6 +141,11 @@ public class Tools {
         keepAlive(on);
     }
 
+    /** Jalur suara (v59): mikrofon headset untuk dengar, kalimat untuk lawan bicara lewat speaker HP, bahasa saya. */
+    @JavascriptInterface public void audioPref(boolean hsMic, boolean spkOut, String myLang) {
+        Siaga.sp(act).edit().putBoolean("hsMic", hsMic).putBoolean("spkOut", spkOut).putString("myLang", myLang == null ? "id" : myLang).apply();
+    }
+
     /** Jawaban suara yang dikirim layanan saat aplikasi tertutup (Mode Pendamping): diserahkan sekali ke halaman agar tampil di obrolan. */
     @JavascriptInterface public String takeMine() {
         synchronized (Siaga.class) {

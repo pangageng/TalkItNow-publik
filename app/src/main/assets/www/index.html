@@ -3164,7 +3164,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "58";
+const APP_VER = "59";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -6322,7 +6322,7 @@ async function standbyCfg(){
   const N = window.TINTools; if (!N || !N.standby) return;
   const on = (!!(RB.grp && RB.grp.k) || allGroups().length > 0 || Object.keys(RB.ct || {}).length > 0) && RB.bgOn !== false;
   const c = on ? {on:true, room:RB.grp && RB.grp.k ? await roomId() : "", k:(RB.grp || {}).k || "", gid:(RB.grp || {}).gid || "", me:RB.me.id, name:RB.me.name || "", site:SITE, grp:(RB.grp || {}).name || "TalkItNow",
-    mute:!!(RB.grp || {}).mute, rooms:await bgRooms(), inbox:await roomOf("user|" + RB.me.id), dmT:T("dmLock"), spk:RB.readAloud || "off", dk:((RB.readAloud && RB.readAloud !== "off") || pendOn()) && RB.me.dk ? RB.me.dk.priv : null, dkp:pendOn() && RB.me.dk ? RB.me.dk.pub : null, pend:pendCfg(), lbl:{file:T("nFile"), video:T("nVid"), img:T("nImg"), voice:T("nVoice"), loc:T("nLoc"), lost:T("nLost"), dm:T("nDm"), call:T("nCall"), missed:T("nMissed"), spkDm:T("spkDm")}} : {on:false};
+    mute:!!(RB.grp || {}).mute, rooms:await bgRooms(), inbox:await roomOf("user|" + RB.me.id), dmT:T("dmLock"), spk:RB.readAloud || "off", dk:((RB.readAloud && RB.readAloud !== "off") || pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.priv : null, dkp:(pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.pub : null, car:RB.carOn === false ? 0 : 1, pend:pendCfg(), lbl:{file:T("nFile"), video:T("nVid"), img:T("nImg"), voice:T("nVoice"), loc:T("nLoc"), lost:T("nLost"), dm:T("nDm"), call:T("nCall"), missed:T("nMissed"), spkDm:T("spkDm"), reply:T("nReply"), read:T("nRead")}} : {on:false};
   const s = JSON.stringify(c); if (s === standbyLast) return; standbyLast = s;
   try { N.standby(s); } catch(e){}
 }
@@ -12251,6 +12251,67 @@ document.addEventListener("click", e => {
 /* Support ikut tahu */
 SUPKB.push({id:"pyr", tp:"grup", k:"bagan piramida jaringan struktur sejajar cabang grup puncak biro sekolah", q:"Bagaimana melihat bagan piramida / membuat jaringan grup?", a:"Info grup → 🏛️ Struktur grup → 📊 Lihat bagan piramida. Ketua grup puncak bisa ＋ Buat jaringan lalu 🤝 Ajak grup puncak lain, agar beberapa grup sejajar tampil dalam satu bagan. Garis putus-putus 🌉 = ada anggota yang sama.", go:["Info grup", "cat:group"]},
   {id:"mvgrp", tp:"grup", k:"pindah lepas gabung grup atas sejajar merge pindahkan", q:"Bagaimana memindah, melepas, atau menggabung grup?", a:"Ketua: Info grup → 🏛️ Struktur grup → ↪️ Pindah / lepas / gabung. Pindah & gabung perlu persetujuan ketua grup tujuan; grup lama tetap ada sebagai arsip.", go:["Info grup", "cat:group"]});
+
+
+/* ======================================================================
+   v59 — 🚗 Android Auto & balas dari notifikasi, 🎧 jalur suara headset (usulan 8)
+   - pesan masuk tampil sebagai percakapan (MessagingStyle): Android Auto membacakannya & bisa dibalas dengan suara;
+     di HP: tombol "Balas" langsung di notifikasi + "Tandai dibaca"
+   - mikrofon headset Bluetooth dipakai saat aplikasi mendengar (bawaan nyala) — suara lebih jelas
+   - pilihan: kalimat untuk lawan bicara keluar dari speaker HP walau headset terpasang
+   ====================================================================== */
+Object.assign(UI.id, {
+  carT:"🚗 Android Auto & balas dari notifikasi", carD:"Pesan masuk tampil sebagai percakapan: di mobil (Android Auto) dibacakan dan bisa dibalas dengan suara; di HP bisa dibalas langsung dari notifikasi tanpa membuka aplikasi.",
+  carNote:"Telepon lewat Android Auto belum bisa: Android Auto hanya mengizinkan aplikasi pesan membalas & menandai dibaca. Telepon tetap lewat aplikasi di HP.",
+  nReply:"Balas", nRead:"Tandai dibaca",
+  auT:"🎧 Jalur suara headset", hsMicL:"Pakai mikrofon headset Bluetooth saat aplikasi mendengar", hsMicD:"Suara Anda lebih jelas terdengar (cocok saat belajar & bercakap). Headset kabel otomatis dipakai.",
+  spkOutL:"Kalimat untuk lawan bicara lewat speaker HP", spkOutD:"Walau headset terpasang: Anda mendengar lewat headset, terjemahan untuk orang di depan Anda keluar dari speaker HP.",
+  auNative:"Pengaturan ini berlaku di aplikasi Android TalkItNow."
+});
+Object.assign(UI.en, {
+  carT:"🚗 Android Auto & reply from notifications", carD:"Incoming messages show as conversations: in the car (Android Auto) they're read aloud and can be answered by voice; on the phone you can reply right from the notification.",
+  carNote:"Calling through Android Auto isn't possible yet: Android Auto lets messaging apps only reply & mark as read. Calls still go through the app on the phone.",
+  nReply:"Reply", nRead:"Mark as read",
+  auT:"🎧 Headset audio route", hsMicL:"Use the Bluetooth headset microphone when the app listens", hsMicD:"Your voice is heard more clearly (good for learning & talking). Wired headsets are used automatically.",
+  spkOutL:"Sentences for the other person through the phone speaker", spkOutD:"Even with a headset on: you hear through the headset, the translation for the person in front of you plays from the phone speaker.",
+  auNative:"These settings apply in the TalkItNow Android app."
+});
+if (RB.hsMic === undefined) RB.hsMic = true;
+function audioPrefPush(){ try { if (window.TINTools && TINTools.audioPref) TINTools.audioPref(RB.hsMic !== false, !!RB.spkOut, (typeof trSrc === "function" ? trSrc() : my) || "id"); } catch(e){} }
+setTimeout(audioPrefPush, 1200);
+(function(){ const o = setPageHTML; setPageHTML = function(k){
+  let h = o.apply(this, arguments);
+  const chk = (id, on, lab, d) => `<label class="setchk"><input type="checkbox" id="${id}" ${on ? "checked" : ""}> <span>${lab}<small class="sd">${d}</small></span></label>`;
+  if (k === "chat") h += `<h3>${T("carT")}</h3>` + chk("caron", RB.carOn !== false, T("carT").replace("🚗 ", ""), T("carD")) + `<p class="small">${T("carNote")}</p>`;
+  if (k === "pack") h += `<h3>${T("auT")}</h3>` + (window.TINTools ? "" : `<p class="small">${T("auNative")}</p>`) + chk("hsmic", RB.hsMic !== false, T("hsMicL"), T("hsMicD")) + chk("spkout", !!RB.spkOut, T("spkOutL"), T("spkOutD"));
+  return h;
+}; })();
+document.addEventListener("change", e => {
+  const id = e.target.id;
+  if (id === "caron"){ RB.carOn = e.target.checked; saveRB(); standbyLast = ""; standbyCfg(); }
+  else if (id === "hsmic"){ RB.hsMic = e.target.checked; saveRB(); audioPrefPush(); }
+  else if (id === "spkout"){ RB.spkOut = e.target.checked; saveRB(); audioPrefPush(); }
+});
+/* bahasa saya berubah → beri tahu jalur suara */
+document.addEventListener("click", e => { if (e.target.closest("[data-act]")) setTimeout(audioPrefPush, 300); });
+/* balasan teks dari notifikasi / Android Auto ikut tampil di obrolan */
+(function(){ const o = takeMine; takeMine = function(){
+  let raw = "[]"; try { raw = (window.TINTools && TINTools.takeMine && TINTools.takeMine()) || "[]"; } catch(e){}
+  let a = []; try { a = JSON.parse(raw); } catch(e){}
+  if (!Array.isArray(a) || !a.length) return 0;
+  a.forEach(m => {
+    const c = {id:m.id, me:1, f:RB.me.id, n:RB.me.name || "", ts:m.ts || Date.now(), t:m.t || "voice", d:m.d, lg:my}; if (m.sec) c.sec = m.sec;
+    if (m.dm){ if (!DMS.some(x => x.id === m.id)) DMS.push(Object.assign(c, {dm:m.dm})); }
+    else if (m.g){
+      if (RB.grp && m.g === RB.grp.gid){ if (!CH.some(x => x.id === m.id)){ CH.push(c); SEEN.add(m.id); } }
+      else { const k = "bt_chat_" + m.g; try { const L = JSON.parse(localStorage.getItem(k) || "[]"); if (!L.some(x => x.id === m.id)){ L.push(c); localStorage.setItem(k, JSON.stringify(L.slice(-300))); } } catch(e){} }
+    }
+  });
+  saveDMS(); saveCH(); if (view === "chat" || view === "hub") render();
+  void o; return a.length;
+}; })();
+SUPKB.push({id:"car", tp:"obrolan", k:"android auto mobil mobil nyetir mengemudi balas notifikasi suara dikte", q:"Bisakah dipakai di Android Auto / membalas dari notifikasi?", a:"Ya. Pengaturan → Obrolan → 🚗 Android Auto & balas dari notifikasi (bawaan nyala). Di mobil pesan dibacakan dan dibalas dengan suara; di HP tekan \"Balas\" pada notifikasi. Telepon lewat Android Auto belum bisa.", go:["Pengaturan obrolan", "set:chat"]},
+  {id:"hs", tp:"bahasa", k:"headset bluetooth earphone mikrofon speaker jalur suara tws", q:"Bagaimana memakai headset Bluetooth?", a:"Pengaturan → Paket bahasa & suara → 🎧 Jalur suara headset: mikrofon headset dipakai saat aplikasi mendengar (bawaan nyala). Nyalakan \"Kalimat untuk lawan bicara lewat speaker HP\" agar orang di depan Anda mendengar terjemahan dari HP.", go:["Paket bahasa & suara", "set:pack"]});
 
 
 applyLang();

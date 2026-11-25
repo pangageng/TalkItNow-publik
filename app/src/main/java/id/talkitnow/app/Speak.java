@@ -15,9 +15,11 @@ import java.util.Locale;
 public class Speak implements TextToSpeech.OnInitListener {
     final WebView web;
     final TextToSpeech tts;
+    final Activity act;
+    volatile String spkId = null;
     volatile boolean ready = false;
 
-    Speak(Activity a, WebView w) { web = w; tts = new TextToSpeech(a, this); }
+    Speak(Activity a, WebView w) { act = a; web = w; tts = new TextToSpeech(a, this); }
 
     @Override public void onInit(int status) {
         ready = status == TextToSpeech.SUCCESS;
@@ -42,7 +44,16 @@ public class Speak implements TextToSpeech.OnInitListener {
         int r = tts.setLanguage(Locale.forLanguageTag(lang == null || lang.isEmpty() ? "ja-JP" : lang));
         if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) return false;
         tts.setSpeechRate(rate > 0 ? rate : 1f);
-        return tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.SUCCESS;
+        /* kalimat dalam bahasa lawan bicara → pengeras HP bila pilihan "lewat speaker HP" menyala (v59) */
+        String mine = Siaga.sp(act).getString("myLang", "id"), lp = (lang == null ? "" : lang).split("-")[0];
+        boolean spk = !lp.isEmpty() && !lp.equalsIgnoreCase(mine.split("-")[0]) && Rute.spkOn(act);
+        spkId = spk ? id : null;
+        if (android.os.Build.VERSION.SDK_INT >= 21) tts.setAudioAttributes(new android.media.AudioAttributes.Builder()
+            .setUsage(spk ? android.media.AudioAttributes.USAGE_VOICE_COMMUNICATION : android.media.AudioAttributes.USAGE_MEDIA)
+            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build());
+        boolean ok = tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.SUCCESS;
+        if (!ok && spk){ Rute.spkOff(act); spkId = null; }
+        return ok;
     }
 
     @JavascriptInterface public void stop() { if (ready) tts.stop(); }
@@ -50,6 +61,7 @@ public class Speak implements TextToSpeech.OnInitListener {
     void shutdown() { try { tts.shutdown(); } catch (Exception e) { } }
 
     void ev(String id, String e) {
+        if (!"start".equals(e) && id != null && id.equals(spkId)) { spkId = null; Rute.spkOff(act); }
         web.post(() -> web.evaluateJavascript("window.__tts&&window.__tts(" + JSONObject.quote(id) + "," + JSONObject.quote(e) + ")", null));
     }
 }
