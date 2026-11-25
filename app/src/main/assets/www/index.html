@@ -986,6 +986,40 @@ html.dark .suprel{border-top:1px solid #252f39}
 html.dark .suprq{border:1px solid #2c4b45;background:#142f27;color:#a3fff4}
 html.dark .supbtn{border-top:1px solid #252f39;color:#a3fff6}
 html.dark .supbar{background:#141c1f;border-top:1px solid #2c373c}
+/* v58: jaringan & bagan piramida */
+#ov.pmdov .ovin,#ov.pmdov > div{max-width:min(1100px,96vw)}
+.pmdtabs{flex-wrap:wrap}
+.pmdzm{display:flex;gap:6px;justify-content:flex-end;margin:6px 0}
+.pmdzm .chip{min-width:48px;min-height:44px;justify-content:center}
+.pmdwrap{overflow:auto;border:1px solid #d5dde2;border-radius:12px;background:#f6f9fa;max-width:100%;-webkit-overflow-scrolling:touch}
+.pmdsz{position:relative}
+.pmdcan{position:absolute;left:0;top:0;transform-origin:0 0}
+.pmdsvg{position:absolute;left:0;top:0;overflow:visible}
+.pmdln{fill:none;stroke:#7a8a92;stroke-width:2}
+.pmdbr{fill:none;stroke:#b45309;stroke-width:2;stroke-dasharray:6 5}
+.pmdbt{font-size:12px;fill:#8a4500;text-anchor:middle;font-weight:700}
+.pmdbox{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;border:2px solid #9fb3bb;border-radius:12px;background:#fff;color:#14202b;font:inherit;text-align:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.pmdbox b{font-size:14px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pmdbox small{font-size:12px;color:#46525c}
+.pmdbox.mine{border-color:#00695c;background:#e0f2f1}
+.pmdbox.merged{opacity:.55;border-style:dashed}
+.pmdper{padding:6px 0;border-bottom:1px solid #e2e7ec;display:flex;flex-direction:column}
+.pmdper small{color:#46525c}
+.nwbox{margin-top:12px;padding-top:8px;border-top:1px dashed #c9d3dc}
+.mvbox{margin-top:8px}
+.mvbox summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.brdg{display:inline-block;font-size:13px;padding:2px 8px;border-radius:999px;background:#fff4e0;color:#8a4500;font-weight:600;vertical-align:middle}
+.pmdbg{fill:#fff4e0;stroke:#b45309;stroke-width:1}
+
+html.dark .pmdwrap{border:1px solid #2f3c44;background:#172429}
+html.dark .pmdbox{border:2px solid #38484f;background:#141c1f;color:#c0d2e2}
+html.dark .pmdbox small{color:#b1bbc3}
+html.dark .pmdbox.mine{background:#1b403e}
+html.dark .pmdper{border-bottom:1px solid #252f39}
+html.dark .pmdper small{color:#b1bbc3}
+html.dark .nwbox{border-top:1px dashed #28333d}
+html.dark .brdg{background:#392d16;color:#ffd1a3}
+html.dark .pmdbg{fill:#392d16}
 </style>
 </head>
 <body>
@@ -3130,7 +3164,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "57";
+const APP_VER = "58";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -4320,7 +4354,7 @@ const isLead = () => !!RB.grp && RB.grp.lid === RB.me.id;
 const isAdm = () => !!RB.grp && (RB.grp.adm || []).includes(RB.me.id);
 const bumpG = () => { if (RB.grp) RB.grp.ver = (RB.grp.ver || 0) + 1; };
 const roleOf = pid => !RB.grp || !pid ? "" : pid === RB.grp.lid ? T("roleLead") : (RB.grp.adm || []).includes(pid) ? T("roleAdm") : "";
-const groupRec = () => ({v:1, t:"g", g:RB.grp.gid, l:RB.grp.lid, ad:RB.grp.adm || [], ver:RB.grp.ver || 0, k:RB.grp.k || "", ls:RB.grp.ls ? 1 : 0, mon:RB.grp.mon ? 1 : 0, par:RB.grp.par || "", lv:RB.grp.lv || 1, cv:RB.grp.cv ? 1 : 0, n:RB.grp.name, an:RB.grp.ann || "", pl:RB.grp.plan.map(x => [x.p, x.a, x.t]), kd:RB.grp.kind || "", ag:RB.grp.ag || [], m:RB.grp.meet ? [RB.grp.meet.lat, RB.grp.meet.lon, RB.grp.meet.name || ""] : 0,
+const groupRec = () => ({v:1, t:"g", g:RB.grp.gid, l:RB.grp.lid, ad:RB.grp.adm || [], ver:RB.grp.ver || 0, k:RB.grp.k || "", ls:RB.grp.ls ? 1 : 0, mon:RB.grp.mon ? 1 : 0, par:RB.grp.par || "", lv:RB.grp.lv || 1, cv:RB.grp.cv ? 1 : 0, n:RB.grp.name, an:RB.grp.ann || "", pl:RB.grp.plan.map(x => [x.p, x.a, x.t]), kd:RB.grp.kind || "", ag:RB.grp.ag || [], nw:RB.grp.nw || null, mg:RB.grp.mg || null, m:RB.grp.meet ? [RB.grp.meet.lat, RB.grp.meet.lon, RB.grp.meet.name || ""] : 0,
   pp:[meRec()].concat(RB.m.filter(x => x.pid).map(x => [x.pid, x.name || "", x.phone || "", x.age || "", x.note || "", x.pk || ""]))});
 /* ---------- gambar kode QR (berganti otomatis bila beberapa bagian) ---------- */
 let qrTimer = null;
@@ -4399,7 +4433,7 @@ function applyQR(o){
   if (o.t === "g"){
     if (RB.grp && RB.grp.gid === o.g && (o.ver || 0) < (RB.grp.ver || 0)){ toast(T("oldCode")); stopScan(); closeShow(); return; }
     const OLD = RB.grp;
-    RB.grp = {gid:o.g, k:o.k || (RB.grp && RB.grp.gid === o.g ? RB.grp.k : "") || "", ls:o.ls ? 1 : 0, mon:o.mon ? 1 : 0, lid:o.l, adm:o.ad || [], ver:o.ver || 0, name:o.n || "", ann:o.an || "", plan:(o.pl || []).map(a => ({p:a[0], a:a[1], t:a[2]})), kind:o.kd || "", ag:Array.isArray(o.ag) ? o.ag.slice(0, 12) : [], meet:o.m ? {lat:o.m[0], lon:o.m[1], name:o.m[2]} : null, by:((o.pp || []).find(r => r[0] === o.l) || [])[1] || ""};
+    RB.grp = {gid:o.g, k:o.k || (RB.grp && RB.grp.gid === o.g ? RB.grp.k : "") || "", ls:o.ls ? 1 : 0, mon:o.mon ? 1 : 0, lid:o.l, adm:o.ad || [], ver:o.ver || 0, name:o.n || "", ann:o.an || "", plan:(o.pl || []).map(a => ({p:a[0], a:a[1], t:a[2]})), kind:o.kd || "", ag:Array.isArray(o.ag) ? o.ag.slice(0, 12) : [], nw:o.nw && o.nw.id ? {id:String(o.nw.id).slice(0, 20), n:String(o.nw.n || "").slice(0, 50)} : null, mg:o.mg && o.mg.g ? {g:o.mg.g, n:String(o.mg.n || "")} : null, meet:o.m ? {lat:o.m[0], lon:o.m[1], name:o.m[2]} : null, by:((o.pp || []).find(r => r[0] === o.l) || [])[1] || ""};
     grpKeep(OLD, o);
     (o.pp || []).forEach(upsertPerson);
     if (RB.grp.meet) RB.pt = {lat:RB.grp.meet.lat, lon:RB.grp.meet.lon, name:RB.grp.meet.name || T("meetT").replace("📍 ",""), t:Date.now()};
@@ -4636,7 +4670,7 @@ function grpKeep(old, o){
 }
 function mergeGroup(o){
   const gid = RB.grp && RB.grp.gid, key = RB.grp && RB.grp.k, OLD = RB.grp;
-  RB.grp = {gid:o.g, k:o.k || (gid === o.g ? key : ""), ls:o.ls ? 1 : 0, mon:o.mon ? 1 : 0, lid:o.l, adm:o.ad || [], ver:o.ver || 0, name:o.n || "", ann:o.an || "", plan:(o.pl || []).map(a => ({p:a[0], a:a[1], t:a[2]})), kind:o.kd || "", ag:Array.isArray(o.ag) ? o.ag.slice(0, 12) : [], meet:o.m ? {lat:o.m[0], lon:o.m[1], name:o.m[2]} : null, by:((o.pp || []).find(r => r[0] === o.l) || [])[1] || ""};
+  RB.grp = {gid:o.g, k:o.k || (gid === o.g ? key : ""), ls:o.ls ? 1 : 0, mon:o.mon ? 1 : 0, lid:o.l, adm:o.ad || [], ver:o.ver || 0, name:o.n || "", ann:o.an || "", plan:(o.pl || []).map(a => ({p:a[0], a:a[1], t:a[2]})), kind:o.kd || "", ag:Array.isArray(o.ag) ? o.ag.slice(0, 12) : [], nw:o.nw && o.nw.id ? {id:String(o.nw.id).slice(0, 20), n:String(o.nw.n || "").slice(0, 50)} : null, mg:o.mg && o.mg.g ? {g:o.mg.g, n:String(o.mg.n || "")} : null, meet:o.m ? {lat:o.m[0], lon:o.m[1], name:o.m[2]} : null, by:((o.pp || []).find(r => r[0] === o.l) || [])[1] || ""};
   grpKeep(OLD, o);
   (o.pp || []).forEach(upsertPerson);
   if (RB.grp.meet) RB.pt = {lat:RB.grp.meet.lat, lon:RB.grp.meet.lon, name:RB.grp.meet.name || T("meetT").replace("📍 ",""), t:Date.now()};
@@ -7074,7 +7108,7 @@ async function bgLine(gid, line, src){
 function bgMem(G, pid, n){ G.mem = G.mem || []; let m = G.mem.find(x => x.pid === pid); if (!m && pid && pid !== RB.me.id){ m = {pid, name:n || "", st:"with"}; G.mem.push(m); } return m; }
 function bgMerge(G, o){
   const g = G.grp;
-  Object.assign(g, {lid:o.l, adm:o.ad || [], ver:o.ver || 0, name:o.n || g.name, ann:o.an || "", plan:(o.pl || []).map(a => ({p:a[0], a:a[1], t:a[2]})), kind:o.kd || "", ag:Array.isArray(o.ag) ? o.ag.slice(0, 12) : [], meet:o.m ? {lat:o.m[0], lon:o.m[1], name:o.m[2]} : null, ls:o.ls ? 1 : 0, mon:o.mon ? 1 : 0});
+  Object.assign(g, {lid:o.l, adm:o.ad || [], ver:o.ver || 0, name:o.n || g.name, ann:o.an || "", plan:(o.pl || []).map(a => ({p:a[0], a:a[1], t:a[2]})), kind:o.kd || "", ag:Array.isArray(o.ag) ? o.ag.slice(0, 12) : [], nw:o.nw && o.nw.id ? {id:String(o.nw.id).slice(0, 20), n:String(o.nw.n || "").slice(0, 50)} : null, mg:o.mg && o.mg.g ? {g:o.mg.g, n:String(o.mg.n || "")} : null, meet:o.m ? {lat:o.m[0], lon:o.m[1], name:o.m[2]} : null, ls:o.ls ? 1 : 0, mon:o.mon ? 1 : 0});
   if (o.par !== undefined) g.par = o.par || ""; if (o.lv) g.lv = o.lv; if (o.cv !== undefined) g.cv = o.cv; if (o.pn) g.pins = o.pn;
   (o.pp || []).forEach(r => { const m = bgMem(G, r[0], r[1]); if (m){ if (r[1]) m.name = r[1]; if (r[5]) m.pk = r[5]; } });
 }
@@ -12014,6 +12048,209 @@ document.addEventListener("click", async e => {
     else if (kind === "act"){ const b = document.createElement("button"); b.dataset.act = v; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); }
   }
 });
+
+
+/* ======================================================================
+   v58 — usulan 24–26: Jaringan grup & bagan piramida
+   24. "Jaringan": beberapa grup puncak sejajar (mis. Biro / Sekolah / Keluarga besar); tiap grup bercabang ke bawah.
+       Bagan piramida (atas sempit, makin bawah makin lebar), bisa diperbesar, ketuk kotak → buka grup.
+   25. Orang yang menjadi anggota di beberapa grup = "jembatan" (garis putus-putus); akses tetap mengikuti keanggotaan.
+   26. Pindah grup atas, lepas dari grup atas, gabung ke grup sejajar — dengan persetujuan ketua.
+   ====================================================================== */
+Object.assign(UI.id, {
+  nwT:"🕸️ Jaringan", nwNone:"Grup ini belum masuk jaringan. Jaringan menyatukan beberapa grup puncak yang sejajar (mis. satu biro dengan beberapa rombongan, satu sekolah dengan beberapa kelas).",
+  nwNew:"＋ Buat jaringan", nwName:"Nama jaringan (mis. Biro Umrah Al-Hikmah)", nwMade:"✅ Jaringan \"{n}\" dibuat.", nwIn:"Bagian dari jaringan: <b>{n}</b> · {c} grup puncak",
+  nwInv:"🤝 Ajak grup puncak lain", nwInvPick:"Pilih grup puncak yang diajak (Anda harus mengenal ketuanya):", nwInvNone:"Belum ada grup puncak lain yang bisa diajak.", nwInvSent:"✓ Ajakan dikirim ke ketua grup itu.",
+  nwInvIn:"🕸️ {p} mengajak grup \"{g}\" masuk jaringan \"{n}\"", nwJoined:"✅ Grup \"{g}\" masuk jaringan \"{n}\".", nwLeave:"Keluarkan grup ini dari jaringan", nwLeft:"Grup ini keluar dari jaringan.",
+  pyT:"📊 Bagan piramida", pmdOpen:"📊 Lihat bagan piramida", pyAll:"Semua grup saya", pyOther:"Grup lain", pyMine:"grup Anda", pyBridge:"🌉 Jembatan antar grup", pyBridgeD:"Orang yang menjadi anggota di beberapa grup. Hubungan antar grup mengikuti keanggotaan mereka — tidak ada akses otomatis ke grup lain.",
+  pyNoBridge:"Belum ada anggota yang ikut lebih dari satu grup.", pyIn:"di {n} grup", pyZoom:"Perbesar", pyZoomOut:"Perkecil", pyFit:"Pas layar", pyTip:"Ketuk kotak untuk membuka grup. Garis putus-putus = ada anggota yang sama.",
+  mvT:"↪️ Pindah / lepas / gabung", mvMove:"⬆️ Pindahkan ke grup atas lain", mvDetach:"↩ Lepas dari grup atas (jadi grup puncak)", mvDetachQ:"Lepaskan grup ini dari \"{u}\"? Ketua & admin grup atas tidak lagi ikut memantau grup ini.", mvDetached:"✅ Grup ini kini grup puncak.",
+  mgBtn:"🔗 Gabungkan ke grup sejajar", mgPick:"Pilih grup sejajar tujuan. Semua anggota grup ini akan dimasukkan ke grup itu setelah ketuanya setuju. Grup ini tetap ada sebagai arsip.", mgNone:"Belum ada grup sejajar yang ketuanya Anda kenal.",
+  mgSent:"✓ Permintaan gabung dikirim ke ketua \"{u}\".", mgIn:"🔗 {p} ingin menggabungkan grup \"{g}\" ({c} orang) ke \"{u}\"", mgOk:"Gabungkan", mgNo:"Tolak", mgDone:"✅ {c} anggota \"{g}\" masuk ke \"{u}\".", mgMerged:"🔗 Grup ini sudah digabung ke \"{u}\". Lanjutkan obrolan di sana.", mgAnn:"🔗 Grup ini digabung ke \"{u}\". Anda sudah dimasukkan ke grup itu."
+});
+Object.assign(UI.en, {
+  nwT:"🕸️ Network", nwNone:"This group isn't in a network yet. A network joins several parallel top groups (e.g. one agency with several tour groups, one school with several classes).",
+  nwNew:"＋ Create network", nwName:"Network name (e.g. Al-Hikmah Travel)", nwMade:"✅ Network \"{n}\" created.", nwIn:"Part of network: <b>{n}</b> · {c} top groups",
+  nwInv:"🤝 Invite another top group", nwInvPick:"Choose a top group to invite (you must know its leader):", nwInvNone:"No other top group to invite yet.", nwInvSent:"✓ Invitation sent to that group's leader.",
+  nwInvIn:"🕸️ {p} invites group \"{g}\" into network \"{n}\"", nwJoined:"✅ Group \"{g}\" joined network \"{n}\".", nwLeave:"Remove this group from the network", nwLeft:"This group left the network.",
+  pyT:"📊 Pyramid chart", pmdOpen:"📊 View pyramid chart", pyAll:"All my groups", pyOther:"Other groups", pyMine:"your group", pyBridge:"🌉 Bridges between groups", pyBridgeD:"People who are members of several groups. Links between groups follow their memberships — no automatic access to other groups.",
+  pyNoBridge:"No member is in more than one group yet.", pyIn:"in {n} groups", pyZoom:"Zoom in", pyZoomOut:"Zoom out", pyFit:"Fit", pyTip:"Tap a box to open the group. Dashed lines = shared members.",
+  mvT:"↪️ Move / detach / merge", mvMove:"⬆️ Move under another upper group", mvDetach:"↩ Detach from the upper group (become a top group)", mvDetachQ:"Detach this group from \"{u}\"? The upper leader & admins will no longer oversee it.", mvDetached:"✅ This group is now a top group.",
+  mgBtn:"🔗 Merge into a parallel group", mgPick:"Choose the parallel group. All members of this group are added to it once its leader agrees. This group stays as an archive.", mgNone:"No parallel group whose leader you know yet.",
+  mgSent:"✓ Merge request sent to the leader of \"{u}\".", mgIn:"🔗 {p} wants to merge group \"{g}\" ({c} people) into \"{u}\"", mgOk:"Merge", mgNo:"Decline", mgDone:"✅ {c} members of \"{g}\" added to \"{u}\".", mgMerged:"🔗 This group was merged into \"{u}\". Continue the chat there.", mgAnn:"🔗 This group was merged into \"{u}\". You've been added to that group."
+});
+const rid10 = () => Math.random().toString(36).slice(2, 12);
+const meRow = () => ({pid:RB.me.id, name:RB.me.name || "", phone:RB.me.phone || "", pk:(RB.me.dk || {}).pub || ""});
+function rootOf(g){ const a = ancOf(g); return a.length ? a[a.length - 1] : g; }
+const nwOf = g => g ? (rootOf(g).nw || null) : null;
+const isRoot = g => !g.par || !grpOf(g.par);
+/* terbitkan perubahan rekam grup (grup aktif lewat versi; grup lain langsung ke salurannya) */
+function pubG(g){
+  if (RB.grp && RB.grp.gid === g.gid){ bumpG(); if (typeof sentVer !== "undefined") sentVer = 0; saveRB(); return; }
+  g.ver = (g.ver || 0) + 1; saveRB();
+  grpSend(g.gid, "grp", Object.assign(recOf(g, memsOf(g).concat([meRow()])), {k:undefined, kd:g.kind || "", ag:g.ag || [], nw:g.nw || null, mg:g.mg || null}));
+}
+
+/* ---------- 24. bagan piramida ---------- */
+function pmdGroups(nwId){
+  const all = allGroups();
+  if (nwId === "*") return all;
+  return all.filter(g => { const n = nwOf(g); return nwId ? n && n.id === nwId : !n; });
+}
+function pmdLayout(L){
+  const ids = new Set(L.map(g => g.gid)), kids = {}, W = {}, pos = {};
+  L.forEach(g => { const p = g.par && ids.has(g.par) ? g.par : ""; (kids[p] = kids[p] || []).push(g); });
+  Object.values(kids).forEach(a => a.sort((x, y) => String(x.name).localeCompare(String(y.name))));
+  const width = g => W[g.gid] || (W[g.gid] = Math.max(1, (kids[g.gid] || []).reduce((s, k) => s + width(k), 0)));
+  const place = (g, x, d) => { pos[g.gid] = {x:x + width(g) / 2, d}; let cx = x; (kids[g.gid] || []).forEach(k => { place(k, cx, d + 1); cx += width(k); }); };
+  let x = 0; (kids[""] || []).forEach(r => { place(r, x, 0); x += width(r); });
+  return {pos, cols:Math.max(1, x), depth:1 + Math.max(0, ...Object.values(pos).map(p => p.d)), kids};
+}
+function pmdBridges(L){
+  const by = {}, ids = new Set(L.map(g => g.gid));
+  L.forEach(g => { new Set(memsOf(g).map(m => m.pid)).forEach(p => { if (p && p !== RB.me.id) (by[p] = by[p] || []).push(g.gid); }); });
+  const people = Object.keys(by).filter(p => by[p].length > 1).map(p => ({p, gs:by[p]}));
+  const links = {};
+  people.forEach(x => { for (let i = 0; i < x.gs.length; i++) for (let j = i + 1; j < x.gs.length; j++){ const a = x.gs[i], b = x.gs[j], A = grpOf(a), B = grpOf(b);
+    if (!ids.has(a) || !ids.has(b) || (A && ancOf(A).some(x => x.gid === b)) || (B && ancOf(B).some(x => x.gid === a))) continue; const k = [a, b].sort().join("|"); links[k] = (links[k] || 0) + 1; } });
+  return {people, links};
+}
+let PMDZ = 1, PMDNW = null;
+function pmdHTML(){
+  const nets = {}; allGroups().forEach(g => { const n = nwOf(g); if (n) nets[n.id] = n.n; });
+  if (PMDNW === null) PMDNW = (nwOf(RB.grp) || {}).id || (Object.keys(nets).length ? Object.keys(nets)[0] : "*");
+  const L = pmdGroups(PMDNW), lay = pmdLayout(L), BW = 150, BH = 74, GX = 18, GY = 56;
+  const px = p => p.x * (BW + GX) - BW / 2 - GX / 2 + 8, py = p => p.d * (BH + GY) + 8;
+  const Wd = lay.cols * (BW + GX) + 16, Hd = lay.depth * (BH + GY) + 16;
+  const br = pmdBridges(L);
+  let lines = "";
+  L.forEach(g => { if (!g.par || !lay.pos[g.par]) return; const a = lay.pos[g.par], b = lay.pos[g.gid];
+    const x1 = px(a) + BW / 2, y1 = py(a) + BH, x2 = px(b) + BW / 2, y2 = py(b), my = (y1 + y2) / 2;
+    lines += `<path d="M${x1} ${y1} V${my} H${x2} V${y2}" class="pmdln"/>`; });
+  Object.entries(br.links).forEach(([k, n]) => { const [a, b] = k.split("|"), A = lay.pos[a], B = lay.pos[b]; if (!A || !B) return;
+    const x1 = px(A) + BW / 2, y1 = py(A) + BH / 2, x2 = px(B) + BW / 2, y2 = py(B) + BH / 2, cx = (x1 + x2) / 2, cy = Math.min(y1, y2) - 30;
+    const lx = (x1 + 2 * cx + x2) / 4, ly = (y1 + 2 * cy + y2) / 4;
+    lines += `<path d="M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}" class="pmdbr"/><rect x="${lx - 18}" y="${ly - 10}" width="36" height="18" rx="9" class="pmdbg"/><text x="${lx}" y="${ly + 4}" class="pmdbt">🌉${n}</text>`; });
+  const mineG = g => (RB.grp && RB.grp.gid === g.gid) || (RB.gs[g.gid] && !RB.gs[g.gid].up);
+  const boxes = L.map(g => { const p = lay.pos[g.gid]; if (!p) return ""; const mm = memsOf(g), lost = mm.filter(m => m.st === "lost").length;
+    return `<button class="pmdbox${mineG(g) ? " mine" : ""}${g.mg ? " merged" : ""}" style="left:${px(p)}px;top:${py(p)}px;width:${BW}px;height:${BH}px" data-act="pygo" data-g="${g.gid}">` +
+      `<b>${g.kind ? gkIc(g.kind) + " " : ""}${esc(g.name || "—")}</b><small>👥 ${mm.length + (mineG(g) ? 1 : 0)}${lost ? ` · 🔴 ${lost}` : ""}${mineG(g) ? " · ★" : ""}</small></button>`; }).join("");
+  const tabs = Object.entries(nets).map(([id, n]) => `<button class="chip${PMDNW === id ? " on" : ""}" data-act="pynw" data-v="${esc(id)}">🕸️ ${esc(n)}</button>`).join("") +
+    (Object.keys(nets).length ? `<button class="chip${PMDNW === "" ? " on" : ""}" data-act="pynw" data-v="">${T("pyOther")}</button>` : "") + `<button class="chip${PMDNW === "*" ? " on" : ""}" data-act="pynw" data-v="*">${T("pyAll")}</button>`;
+  const ppl = br.people.slice(0, 40).map(x => `<div class="pmdper"><b>${esc(x.p === RB.me.id ? (RB.me.name || T("gpYou")) + " (" + T("gpYou") + ")" : nameOfP(x.p))}</b><small>${T("pyIn").replace("{n}", x.gs.length)}: ${x.gs.map(id => esc((grpOf(id) || {}).name || "—")).join(" · ")}</small></div>`).join("");
+  return `<h2>${T("pyT")}</h2><div class="chips pmdtabs">${tabs}</div><div class="pmdzm"><button class="chip" data-act="pyz" data-v="-1" aria-label="${T("pyZoomOut")}">－</button><button class="chip" data-act="pyz" data-v="0">${T("pyFit")}</button><button class="chip" data-act="pyz" data-v="1" aria-label="${T("pyZoom")}">＋</button></div>` +
+    `<div class="pmdwrap" id="pmdwrap"><div class="pmdsz" id="pmdsz"><div class="pmdcan" id="pmdcan" style="width:${Wd}px;height:${Hd}px;transform:scale(${PMDZ})"><svg width="${Wd}" height="${Hd}" class="pmdsvg" aria-hidden="true">${lines}</svg>${boxes}</div></div></div>` +
+    `<p class="small">${T("pyTip")}</p><h3>${T("pyBridge")}</h3><p class="small">${T("pyBridgeD")}</p>${ppl || `<p class="small">${T("pyNoBridge")}</p>`}` +
+    `<button class="b sec wide" data-act="close">${T("okGot")}</button>`;
+}
+function pmdOpen(){ ovPlain(pmdHTML()); const o = $("#ov"); if (o) o.classList.add("pmdov"); pmdFitNow(); }
+function pmdFitNow(){ const w = $("#pmdwrap"), c = $("#pmdcan"); if (!w || !c) return; const s = Math.min(1, (w.clientWidth - 4) / parseFloat(c.style.width)); PMDZ = Math.max(0.35, Math.round(s * 100) / 100); c.style.transform = `scale(${PMDZ})`; pmdSize(); }
+function pmdSize(){ const w = $("#pmdwrap"), c = $("#pmdcan"), z = $("#pmdsz"); if (!w || !c || !z) return; const W = parseFloat(c.style.width) * PMDZ, H = parseFloat(c.style.height) * PMDZ; z.style.width = W + "px"; z.style.height = H + "px"; w.style.height = Math.min(window.innerHeight * 0.62, H + 8) + "px"; }
+/* cubit dua jari untuk memperbesar */
+(function(){ let d0 = 0, z0 = 1;
+  document.addEventListener("touchstart", e => { if (e.touches.length === 2 && e.target.closest("#pmdwrap")){ d0 = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); z0 = PMDZ; } }, {passive:true});
+  document.addEventListener("touchmove", e => { if (d0 && e.touches.length === 2){ const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); PMDZ = Math.min(2, Math.max(0.35, z0 * d / d0)); const c = $("#pmdcan"); if (c) c.style.transform = `scale(${PMDZ})`; pmdSize(); } }, {passive:true});
+  document.addEventListener("touchend", () => { d0 = 0; }, {passive:true});
+})();
+
+/* ---------- jaringan: buat, ajak, terima ---------- */
+function nwHTML(){
+  const g = RB.grp; if (!g) return "";
+  const n = nwOf(g), root = rootOf(g), lead = isLead() && root.gid === g.gid;
+  let h = `<div class="nwbox"><h4 class="shh">${T("nwT")}</h4>`;
+  if (n){ const c = allGroups().filter(x => isRoot(x) && (x.nw || {}).id === n.id).length; h += `<p class="small">${T("nwIn").replace("{n}", esc(n.n)).replace("{c}", c)}</p>`;
+    if (lead) h += `<button class="b sec wide" data-act="nwinv">${T("nwInv")}</button><button class="lnk" data-act="nwleave">${T("nwLeave")}</button>`; }
+  else { h += `<p class="small">${T("nwNone")}</p>`; if (lead) h += `<button class="b sec wide" data-act="nwnew">${T("nwNew")}</button>`; }
+  h += `<button class="b wide" data-act="pyopen">${T("pmdOpen")}</button>`;
+  if (isLead()){
+    const P = grpOf(g.par);
+    h += `<details class="mvbox"><summary>${T("mvT")}</summary><button class="b sec wide" data-act="hrjoin">${T("mvMove")}</button>` +
+      (g.par ? `<button class="b sec wide" data-act="mvdetach">${T("mvDetach")}</button>` : "") + `<button class="b sec wide" data-act="mgpick">${T("mgBtn")}</button></details>`;
+    void P;
+  }
+  return h + `</div>`;
+}
+(function(){ const o = hierHTML; hierHTML = function(){
+  let h = o.apply(this, arguments); if (!h) return h;
+  if (RB.grp && RB.grp.mg) h = h.replace(/(<summary>[^<]*<\/summary>)/, `$1<div class="tip warn">${T("mgMerged").replace("{u}", esc(RB.grp.mg.n || ""))}</div>`);
+  /* tombol lama "gabungkan ke grup atas" kini ada di menu Pindah / lepas / gabung */
+  h = h.replace(`<button class="b sec wide" data-act="hrjoin">${T("hrJoin")}</button>`, "");
+  return h.replace(/<\/details>\s*$/, nwHTML() + "</details>");
+}; })();
+/* lencana jembatan di profil orang */
+(function(){ const o = openProfile; openProfile = function(pid){ const r = o.apply(this, arguments);
+  try { const n = allGroups().filter(g => memsOf(g).some(m => m.pid === pid)).length, h = document.querySelector("#ov .prof h2"); if (n > 1 && h && !h.querySelector(".brdg")) h.insertAdjacentHTML("beforeend", ` <span class="brdg" title="${esc(T("pyBridge"))}">🌉 ${T("pyIn").replace("{n}", n)}</span>`); } catch(e){}
+  return r; }; })();
+
+/* ---------- pesan pribadi: ajakan jaringan & gabung grup ---------- */
+PMX.push((f, env, x) => {
+  if (x.t === "nwinv" && x.d && x.d.nw && x.d.g){ const U = grpOf(x.d.g); if (!U || U.lid !== RB.me.id) return true;
+    RB.nwInvIn = RB.nwInvIn || {}; RB.nwInvIn[x.d.g + x.d.nw.id] = {from:f, n:env.n || "", g:x.d.g, nw:x.d.nw, ts:Date.now()}; saveRB(); floatShow();
+    notifyMsg("TalkItNow", T("nwInvIn").replace("{p}", env.n || "").replace("{g}", U.name || "").replace("{n}", x.d.nw.n)); return true; }
+  if (x.t === "mrg" && x.d && x.d.rec && x.d.u){ const U = grpOf(x.d.u); if (!U || U.lid !== RB.me.id) return true;
+    RB.mgIn = RB.mgIn || {}; RB.mgIn[x.d.rec.g] = {from:f, n:env.n || "", rec:x.d.rec, u:x.d.u, ts:Date.now()}; saveRB(); floatShow();
+    notifyMsg("TalkItNow", T("mgIn").replace("{p}", env.n || "").replace("{g}", x.d.rec.n || "").replace("{c}", (x.d.rec.pp || []).length).replace("{u}", U.name || "")); return true; }
+  if (x.t === "mrgok" && x.d){ const g = grpOf(x.d.g); if (!g || g.lid !== RB.me.id) return true;
+    g.mg = {g:x.d.u, n:x.d.n || ""}; pubG(g);
+    if (RB.grp && RB.grp.gid === g.gid) meshSend("msg", T("mgAnn").replace("{u}", x.d.n || "")); else grpSend(g.gid, "msg", T("mgAnn").replace("{u}", x.d.n || ""));
+    toast(T("mgDone").replace("{c}", x.d.c || 0).replace("{g}", g.name).replace("{u}", x.d.n || "")); render(); return true; }
+  return false;
+});
+function nwJoin(U, nw){ U.nw = {id:nw.id, n:nw.n}; pubG(U); toast(T("nwJoined").replace("{g}", U.name || "").replace("{n}", nw.n)); if (view === "group") render(); }
+function mgApply(r){
+  const U = grpOf(r.u); if (!U || U.lid !== RB.me.id) return;
+  const add = (r.rec.pp || []).map(a => ({pid:a[0], name:a[1] || "", phone:a[2] || "", age:a[3] || "", note:a[4] || "", pk:a[5] || "", st:"with"})).filter(m => m.pid && m.pid !== RB.me.id && !memsOf(U).some(x => x.pid === m.pid));
+  if (RB.grp && RB.grp.gid === U.gid){ RB.m = RB.m.concat(add); }
+  else { const G = RB.gs[U.gid]; if (G) G.mem = (G.mem || []).concat(add); }
+  pubG(U);
+  const rec = recOf(U, memsOf(U).concat([meRow()]));
+  Object.assign(rec, {kd:U.kind || "", ag:U.ag || [], nw:U.nw || null});
+  add.forEach(m => { if (m.pk || pkOfP(m.pid)) pmSend(m.pid, {t:"sub", d:{rec, up:0}, mid:rid10()}, true); });
+  pmSend(r.from, {t:"mrgok", d:{g:r.rec.g, u:U.gid, n:U.name || "", c:add.length}, mid:rid10()}, true);
+  toast(T("mgDone").replace("{c}", add.length).replace("{g}", r.rec.n || "").replace("{u}", U.name || ""));
+  saveRB(); render();
+}
+(function(){ const o = hrPillsHTML; hrPillsHTML = function(){
+  let h = o.apply(this, arguments);
+  Object.keys(RB.nwInvIn || {}).forEach(k => { const r = RB.nwInvIn[k], U = grpOf(r.g); if (!U || U.lid !== RB.me.id){ delete RB.nwInvIn[k]; return; }
+    h += pill("jr", `<span class="ptx">${T("nwInvIn").replace("{p}", esc(r.n)).replace("{g}", esc(U.name || "")).replace("{n}", esc(r.nw.n))}</span><button class="b sm" data-act="nwok" data-k="${esc(k)}">${T("hrReqOk")}</button><button class="b sm sec" data-act="nwno" data-k="${esc(k)}">${T("hrReqNo")}</button>`); });
+  Object.keys(RB.mgIn || {}).forEach(k => { const r = RB.mgIn[k], U = grpOf(r.u); if (!U || U.lid !== RB.me.id){ delete RB.mgIn[k]; return; }
+    h += pill("jr", `<span class="ptx">${T("mgIn").replace("{p}", esc(r.n)).replace("{g}", esc(r.rec.n || "")).replace("{c}", (r.rec.pp || []).length).replace("{u}", esc(U.name || ""))}</span><button class="b sm" data-act="mgok" data-k="${esc(k)}">${T("mgOk")}</button><button class="b sm sec" data-act="mgno" data-k="${esc(k)}">${T("mgNo")}</button>`); });
+  return h;
+}; })();
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act, g = RB.grp;
+  if (a === "pyopen"){ PMDNW = null; pmdOpen(); }
+  else if (a === "pynw"){ PMDNW = el.dataset.v; pmdOpen(); }
+  else if (a === "pyz"){ const v = +el.dataset.v; if (!v) return pmdFitNow(); PMDZ = Math.min(2, Math.max(0.35, PMDZ * (v > 0 ? 1.25 : 0.8))); const c = $("#pmdcan"); if (c) c.style.transform = `scale(${PMDZ})`; pmdSize(); }
+  else if (a === "pygo"){ const gid = el.dataset.g; closeShow(); const b = document.createElement("button"); b.dataset.act = "hubg"; b.dataset.g = gid; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); }
+  else if (a === "nwnew"){ if (!g || !isLead()) return toast(T("hrOnlyLead")); ovPlain(`<h2>${T("nwNew")}</h2><label class="flab" for="nwn">${T("nwName")}</label><input id="nwn" class="tin1" maxlength="50"><button class="b wide" data-act="nwmake">✅ ${T("nwNew").replace("＋ ", "")}</button>`); }
+  else if (a === "nwmake"){ const n = (($("#nwn") || {}).value || "").trim(); if (!n) return $("#nwn").focus(); const r = rootOf(g); r.nw = {id:rid10(), n:n.slice(0, 50)}; pubG(r); closeShow(); toast(T("nwMade").replace("{n}", n)); render(); }
+  else if (a === "nwleave"){ if (!g || !isLead()) return; const r = rootOf(g); if (r.gid !== g.gid) return; delete r.nw; pubG(r); toast(T("nwLeft")); render(); }
+  else if (a === "nwinv"){ const n = nwOf(g); if (!n) return;
+    const C = allGroups().filter(u => isRoot(u) && u.gid !== rootOf(g).gid && (u.nw || {}).id !== n.id && u.lid && (u.lid === RB.me.id || pkOfP(u.lid)));
+    ovPlain(`<h2>${T("nwInv")}</h2>` + (C.length ? `<p class="small">${T("nwInvPick")}</p>` + C.map(u => `<button class="hrow" data-act="nwinvsend" data-u="${u.gid}">${avTile(u.name, u.av, "g")}<span class="hrt"><b>${esc(u.name)}</b><small>👑 ${esc(u.lid === RB.me.id ? T("gpYou") : nameOfP(u.lid))}</small></span></button>`).join("") : `<p class="small">${T("nwInvNone")}</p>`) + `<button class="b sec wide" data-act="close">${T("okGot")}</button>`); }
+  else if (a === "nwinvsend"){ const U = grpOf(el.dataset.u), n = nwOf(g); if (!U || !n) return; closeShow();
+    if (U.lid === RB.me.id) return nwJoin(U, n);
+    pmSend(U.lid, {t:"nwinv", d:{nw:n, g:U.gid}, mid:rid10()}, true).then(ok => { if (ok !== false) toast(T("nwInvSent")); }); }
+  else if (a === "nwok"){ const r = (RB.nwInvIn || {})[el.dataset.k]; if (!r) return; delete RB.nwInvIn[el.dataset.k]; saveRB(); floatShow(); const U = grpOf(r.g); if (U) nwJoin(U, r.nw); }
+  else if (a === "nwno"){ delete (RB.nwInvIn || {})[el.dataset.k]; saveRB(); floatShow(); }
+  else if (a === "mvdetach"){ if (!g || !isLead() || !g.par) return; const U = grpOf(g.par); if (!confirm(T("mvDetachQ").replace("{u}", (U || {}).name || "—"))) return; g.par = ""; g.lv = 1; pubG(g); toast(T("mvDetached")); render(); }
+  else if (a === "mgpick"){ if (!g || !isLead()) return toast(T("hrOnlyLead"));
+    const n = nwOf(g), C = allGroups().filter(u => u.gid !== g.gid && !u.mg && u.lid && (u.lid === RB.me.id || pkOfP(u.lid)) && (g.par ? u.par === g.par : (isRoot(u) && (!n || (u.nw || {}).id === n.id))));
+    ovPlain(`<h2>${T("mgBtn")}</h2><p class="small">${T("mgPick")}</p>` + (C.length ? C.map(u => `<button class="hrow" data-act="mgsend" data-u="${u.gid}">${avTile(u.name, u.av, "g")}<span class="hrt"><b>${esc(u.name)}</b><small>👑 ${esc(u.lid === RB.me.id ? T("gpYou") : nameOfP(u.lid))} · 👥 ${memsOf(u).length}</small></span></button>`).join("") : `<p class="small">${T("mgNone")}</p>`) + `<button class="b sec wide" data-act="close">${T("okGot")}</button>`); }
+  else if (a === "mgsend"){ const U = grpOf(el.dataset.u); if (!g || !U) return; closeShow();
+    const rec = recOf(g, RB.m.filter(m => m.pid).concat([meRow()]));
+    const r = {from:RB.me.id, n:RB.me.name || "", rec, u:U.gid, ts:Date.now()};
+    if (U.lid === RB.me.id){ mgApply(r); g.mg = {g:U.gid, n:U.name || ""}; pubG(g); meshSend("msg", T("mgAnn").replace("{u}", U.name || "")); render(); return; }
+    pmSend(U.lid, {t:"mrg", d:{rec, u:U.gid}, mid:rid10()}, true).then(ok => { if (ok !== false) toast(T("mgSent").replace("{u}", U.name || "")); }); }
+  else if (a === "mgok"){ const r = (RB.mgIn || {})[el.dataset.k]; if (!r) return; delete RB.mgIn[el.dataset.k]; saveRB(); floatShow(); mgApply(r); }
+  else if (a === "mgno"){ delete (RB.mgIn || {})[el.dataset.k]; saveRB(); floatShow(); }
+});
+/* Support ikut tahu */
+SUPKB.push({id:"pyr", tp:"grup", k:"bagan piramida jaringan struktur sejajar cabang grup puncak biro sekolah", q:"Bagaimana melihat bagan piramida / membuat jaringan grup?", a:"Info grup → 🏛️ Struktur grup → 📊 Lihat bagan piramida. Ketua grup puncak bisa ＋ Buat jaringan lalu 🤝 Ajak grup puncak lain, agar beberapa grup sejajar tampil dalam satu bagan. Garis putus-putus 🌉 = ada anggota yang sama.", go:["Info grup", "cat:group"]},
+  {id:"mvgrp", tp:"grup", k:"pindah lepas gabung grup atas sejajar merge pindahkan", q:"Bagaimana memindah, melepas, atau menggabung grup?", a:"Ketua: Info grup → 🏛️ Struktur grup → ↪️ Pindah / lepas / gabung. Pindah & gabung perlu persetujuan ketua grup tujuan; grup lama tetap ada sebagai arsip.", go:["Info grup", "cat:group"]});
 
 
 applyLang();
