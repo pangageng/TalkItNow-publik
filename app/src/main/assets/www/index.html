@@ -1388,6 +1388,14 @@ html.dark .jmst.them{background:#403218;color:#ffdea3}
 html.dark .jmst.pause{background:#222a2e;color:#bcc9d0}
 html.dark .jmlang{color:#aabcc4}
 html.dark .jmit{background:#141c1f;border:1px solid #2b3a36}
+/* v69 — tautkan tanpa kamera */
+.lkbox{background:#eef6f5;border:1px solid #cfe3e0;border-radius:14px;padding:12px 14px;margin:10px 0;text-align:center}
+.lkcode{font:700 1.9rem/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;margin:8px 0;color:#13524e;user-select:all}
+.lkin{font:700 1.4rem ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-align:center;text-transform:uppercase}
+.lnc.lnkey{width:100%;margin-top:8px}
+
+html.dark .lkbox{background:#1a312e;border:1px solid #2c4b47}
+html.dark .lkcode{color:#b4eeea}
 </style>
 </head>
 <body>
@@ -3532,7 +3540,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "68";
+const APP_VER = "69";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -14806,6 +14814,97 @@ Object.assign(UI.en, {
  jmS3:"No sound in the car: make sure the phone is connected via Bluetooth/Android Auto and navigation volume isn't zero.",
  jmS4:"Often misheard: hold the phone closer to the speaker, lower the music, take turns with a pause.",
  drLocSent:"My location was sent", drLocFail:"Couldn't get location — try again"
+});
+
+/* ============================================================
+   v69 — Tautkan perangkat tanpa kamera (layar mobil, TV, komputer)
+   HP utama: selain QR, tampil KODE KETIK 10 huruf (sekali pakai, 15 menit, butuh internet).
+   Perangkat baru: "⌨️ Ketik kode" → profil, kontak & grup tersalin. Isi tersandi dengan kode itu di HP;
+   server hanya menyimpan titipan tersandi dengan sidik kode, lalu menghapusnya saat diambil.
+   ============================================================ */
+const LK_AB = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+const lkNorm = s => String(s || "").toUpperCase().replace(/[^0-9A-Z]/g, "");
+const lkFmt = c => c.replace(/^(.{4})(.{4})(.{0,2}).*$/, (m, a, b, d) => a + "-" + b + (d ? "-" + d : ""));
+async function lkKey(code){ return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("tin-taut|" + code)))].map(b => b.toString(16).padStart(2, "0")).join(""); }
+function lkNew(){ const r = crypto.getRandomValues(new Uint8Array(10)); return [...r].map(x => LK_AB[x % LK_AB.length]).join(""); }
+async function lkMake(){
+  const code = lkNew();
+  let box = await sealObj(bundleMake(3000), code, 200000), c = JSON.stringify(box);
+  if (c.length > 190000){ box = await sealObj(bundleMake(600), code, 200000); c = JSON.stringify(box); }
+  if (c.length > 190000) throw new Error("besar");
+  const r = await dirPost("tautan/simpan", {k:await lkKey(code), c});
+  if (!r.ok) throw new Error("net");
+  return code;
+}
+/* HP utama: tambahkan kode ketik di bawah QR */
+(function(){ const o = devShow; devShow = async function(){
+  const r = await o.apply(this, arguments);
+  const box = document.querySelector("#ov .devcode"); if (!box) return r;
+  box.insertAdjacentHTML("afterend", `<div class="lkbox" id="lkbox" role="status"><b>⌨️ ${T("lkNoCam")}</b><p class="small">${T("lkPrep")}</p></div>`);
+  const put = h => { const b = document.getElementById("lkbox"); if (b) b.innerHTML = h; };
+  if (!navigator.onLine){ put(`<b>⌨️ ${T("lkNoCam")}</b><p class="small">${T("lkNoNet")}</p>`); return r; }
+  try { const code = await lkMake(); const until = new Date(Date.now() + 15 * 60e3);
+    put(`<b>⌨️ ${T("lkNoCam")}</b><p class="small">${T("lkHow")}</p><p class="lkcode" aria-label="${esc(T("lkCodeL"))}">${esc(lkFmt(code))}</p><p class="small">${T("lkUntil").replace("{t}", hm(+until))}</p><button class="chip" data-act="lkagain">🔄 ${T("lkAgain")}</button>`);
+  } catch(e){ put(`<b>⌨️ ${T("lkNoCam")}</b><p class="small">${T("lkFail")}</p><button class="chip" data-act="lkagain">🔄 ${T("lkAgain")}</button>`); }
+  return r;
+}; })();
+/* perangkat baru: ketik kode */
+function lkIn(msg){
+  ovPlain(`<div class="lnw"><h2>⌨️ ${T("lkInT")}</h2><p>${T("lkInD")}</p><label class="flab" for="lkcode">${T("lkCodeL")}</label>` +
+    `<input id="lkcode" class="tin1 lkin" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="14" placeholder="XXXX-XXXX-XX" inputmode="text">` +
+    `<div id="lkmsg" class="small" role="alert">${msg ? esc(msg) : ""}</div><button class="b wide" data-act="lkgo">${T("lkGo")}</button>` +
+    `<details class="prstuck"><summary>${T("lnStuck")}</summary><ol><li>${T("lkS1")}</li><li>${T("lkS2")}</li><li>${T("lkS3")}</li><li>${T("lkS4")}</li></ol></details></div>`);
+  setTimeout(() => { const x = $("#lkcode"); if (x) x.focus(); }, 80);
+}
+async function lkGo(){
+  const code = lkNorm(($("#lkcode") || {}).value), m = $("#lkmsg"), say = t => { if (m) m.textContent = t; };
+  if (code.length !== 10){ say(T("lkBadLen")); return; }
+  if (!navigator.onLine){ say(T("acNet")); return; }
+  say(T("lkWait"));
+  let o = null;
+  try { const r = await dirPost("tautan/ambil", {k:await lkKey(code)}); if (!r.ok){ say(T("acNet")); return; }
+    if (!r.j || !r.j.c){ say(T("lkNone")); return; }
+    o = await openObj(JSON.parse(r.j.c), code);
+  } catch(e){ o = null; }
+  if (!o){ say(T("lkNone")); return; }
+  acConfirm(T("acDevSure").replace("{n}", esc(((o.rb || {}).me || {}).name || "")), () => { if (bundleApply(o)){ RB.lnLast = Date.now(); toast(T("acRsOk")); setTimeout(() => location.reload(), 900); } else toast(T("kpFail")); });
+}
+document.addEventListener("input", e => { if (e.target && e.target.id === "lkcode"){ const c = lkNorm(e.target.value).slice(0, 10); const f = c.length <= 4 ? c : c.length <= 8 ? c.slice(0, 4) + "-" + c.slice(4) : c.slice(0, 4) + "-" + c.slice(4, 8) + "-" + c.slice(8); if (e.target.value !== f) e.target.value = f; const m = $("#lkmsg"); if (m) m.textContent = ""; } });
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "lkcode"){ e.preventDefault(); lkGo(); } });
+document.addEventListener("click", e => {
+  const el = e.target.closest && e.target.closest('[data-act="lkin"],[data-act="lkgo"],[data-act="lkagain"]'); if (!el) return;
+  e.stopPropagation(); const a = el.dataset.act;
+  if (a === "lkin"){ try { dropClose(); } catch(x){} lkIn(); }
+  else if (a === "lkgo") lkGo();
+  else if (a === "lkagain") devShow();
+}, true);
+/* pintu: halaman Perangkat tertaut & Pengaturan → Akun */
+(function(){ const o = lnOpen; lnOpen = function(){ const r = o.apply(this, arguments);
+  const p = document.querySelector("#ov .lnpick"); if (p && !document.querySelector('#ov [data-act="lkin"]')) p.insertAdjacentHTML("afterend", `<button class="lnc lnkey" data-act="lkin"><span class="lni" aria-hidden="true">⌨️</span><b>${T("lkInT")}</b><small>${T("lkInShort")}</small></button>`);
+  return r; }; })();
+(function(){ const o = acctHTML; acctHTML = function(){ return o.apply(this, arguments).replace(`<button class="b sec wide" data-act="qrscan">${T("acDevScan")}</button>`, `<button class="b sec wide" data-act="qrscan">${T("acDevScan")}</button><button class="b sec wide" data-act="lkin">⌨️ ${T("lkInT")}</button>`); }; })();
+(function(){ const k = SUPKB.find(x => x.id === "tautan"); if (k){ k.k += " layar mobil geely tv komputer tanpa kamera ketik kode tidak bisa scan pindai"; k.a += " Perangkat tanpa kamera (layar mobil, TV, komputer): pilih \"⌨️ Ketik kode\" lalu ketik kode 10 huruf yang tampil di HP utama."; } })();
+Object.assign(UI.id, {
+ lkNoCam:"Perangkat baru tidak punya kamera?", lkPrep:"Menyiapkan kode ketik…", lkNoNet:"Kode ketik butuh internet. Sambungkan internet lalu buka lagi halaman ini.",
+ lkHow:"Di perangkat baru (layar mobil, TV, komputer) pilih Perangkat tertaut → ⌨️ Ketik kode, lalu ketik kode ini (bukan 6 angka di atas):", lkCodeL:"Kode tautan",
+ lkUntil:"Berlaku sampai {t} · sekali pakai", lkAgain:"Buat kode baru", lkFail:"Kode belum bisa dibuat. Periksa internet lalu tekan Buat kode baru.",
+ lkInT:"Ketik kode", lkInShort:"Untuk layar mobil, TV, atau komputer tanpa kamera",
+ lkInD:"Di HP utama buka menu ⋮ → 📱 Perangkat tertaut → \"Ini HP utama saya\". Ketik kode 10 huruf yang tampil di bawah QR.",
+ lkGo:"Tautkan", lkWait:"Mengambil profil…", lkBadLen:"Kode terdiri dari 10 huruf/angka (contoh: K7QF-M2XA-9C).",
+ lkNone:"Kode tidak cocok, sudah dipakai, atau sudah lewat 15 menit. Buat kode baru di HP utama lalu ketik lagi.",
+ lkS1:"Kode tidak memakai huruf O, I, L maupun angka 0 dan 1 — jadi tidak perlu ragu membedakannya. Huruf besar/kecil boleh.", lkS2:"Kode hanya bisa dipakai sekali dan berlaku 15 menit. Bila gagal, di HP tekan 🔄 Buat kode baru.",
+ lkS3:"Kedua perangkat perlu internet saat menautkan.", lkS4:"Masih gagal? Pakai cara lain: Pengaturan → Akun & perangkat → Pulihkan dari cadangan (@ID + sandi)."
+});
+Object.assign(UI.en, {
+ lkNoCam:"New device has no camera?", lkPrep:"Preparing a typing code…", lkNoNet:"The typing code needs internet. Connect, then reopen this page.",
+ lkHow:"On the new device (car screen, TV, computer) choose Linked devices → ⌨️ Type a code, then type this code (not the 6 digits above):", lkCodeL:"Link code",
+ lkUntil:"Valid until {t} · one-time use", lkAgain:"New code", lkFail:"Couldn't create the code. Check the internet, then tap New code.",
+ lkInT:"Type a code", lkInShort:"For car screens, TVs or computers without a camera",
+ lkInD:"On your main phone open menu ⋮ → 📱 Linked devices → \"This is my main phone\". Type the 10-character code shown under the QR.",
+ lkGo:"Link", lkWait:"Fetching profile…", lkBadLen:"The code has 10 letters/digits (e.g. K7QF-M2XA-9C).",
+ lkNone:"Code doesn't match, was already used, or is older than 15 minutes. Make a new code on the main phone and type it again.",
+ lkS1:"Codes never use the letters O, I, L or the digits 0 and 1. Upper or lower case both work.", lkS2:"A code works once and for 15 minutes. If it fails, tap 🔄 New code on the phone.",
+ lkS3:"Both devices need internet while linking.", lkS4:"Still failing? Use another way: Settings → Account & devices → Restore from backup (@ID + password)."
 });
 
 

@@ -71,6 +71,20 @@ export class Direktori extends DurableObject {
       sql.exec("INSERT OR REPLACE INTO d (h, pid, n, pk, ts) VALUES (?, ?, ?, ?, ?)", b.h, b.pid, String(b.n || "").slice(0, 60), b.pk, Date.now());
       return Response.json({ ok: 1 });
     }
+    /* 🔗 Tautkan perangkat tanpa kamera (v69): titipan sekali ambil, 15 menit. Kunci = sidik kode (server tidak tahu
+       kodenya); isi tersandi dengan kode itu di HP, jadi server tidak bisa membukanya. */
+    if (u.pathname === "/tautan/simpan" || u.pathname === "/tautan/ambil") {
+      sql.exec("CREATE TABLE IF NOT EXISTS tt (k TEXT PRIMARY KEY, c TEXT, ts INTEGER)");
+      sql.exec("DELETE FROM tt WHERE ts < ?", Date.now() - 15 * 60 * 1000);
+      if (!/^[0-9a-f]{64}$/.test(String(b.k || ""))) return new Response("tidak sah", { status: 400 });
+      if (u.pathname === "/tautan/simpan") {
+        if (!okS(b.c, 195000)) return new Response("terlalu besar", { status: 413 });
+        sql.exec("INSERT OR REPLACE INTO tt (k, c, ts) VALUES (?, ?, ?)", b.k, b.c, Date.now());
+        return Response.json({ ok: 1 });
+      }
+      for (const x of sql.exec("SELECT c FROM tt WHERE k = ?", b.k)) { sql.exec("DELETE FROM tt WHERE k = ?", b.k); return Response.json({ c: x.c }); }
+      return Response.json({});
+    }
     /* ID khusus @nama: pemilik dibuktikan dengan rahasia (hanya hash-nya yang disimpan) */
     if (u.pathname.startsWith("/nama/") || u.pathname.startsWith("/cadangan/")) {
       sql.exec("CREATE TABLE IF NOT EXISTS nm (h TEXT PRIMARY KEY, pid TEXT, n TEXT, pk TEXT, sh TEXT, ts INTEGER)");

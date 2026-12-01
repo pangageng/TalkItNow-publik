@@ -134,7 +134,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await A.evaluate(() => closeShow());
   /* ---- 7. perangkat tertaut ---- */
   await A.evaluate(() => lnOpen()); await sl(200);
-  ok("7_halamanPerangkatTertaut", await A.evaluate(() => document.querySelectorAll("#ov .lnc").length === 2 && /Kalau macet/.test($("#ov").textContent)));
+  ok("7_halamanPerangkatTertaut", await A.evaluate(() => document.querySelectorAll("#ov .lnpick .lnc").length === 2 && /Kalau macet/.test($("#ov").textContent)));
   await A.evaluate(() => document.querySelector('#ov .lnc[data-act="acdev"]').click()); await sl(800);
   ok("7_hpUtama_tampilQR", await A.evaluate(() => !!$("#qrcv") && RB.lnLast > Date.now() - 10000));
   await A.evaluate(() => { closeShow(); onbOpen(0); }); await sl(200);
