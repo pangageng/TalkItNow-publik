@@ -1350,6 +1350,15 @@ html.dark .mongrp{border-top:1px solid #252f39}
 html.dark .lnc{background:#141c1f;border:1px solid #274741}
 html.dark .lnc small{color:#c0cccc}
 html.dark .shw canvas{background:#141c1f}
+/* v67 — Arab & haji */
+.cvl[lang="ar"],.cva b[lang="ar"],.cvn small[lang="ar"],.cvq span[lang="ar"],.trfull[lang="ar"],.prnat[lang="ar"],#ov .cvn small[lang="ar"]{direction:rtl;unicode-bidi:isolate;font-size:1.08em;line-height:1.6}
+.cvtitle .archk{display:block;font-size:.72rem;font-weight:500;color:#fff6d6;opacity:.95;margin-top:2px}
+.hjtop{background:#f4f8f1;border:1px solid #d5e3cf;border-radius:14px;padding:12px 14px;margin:6px 0 14px}
+.hjtop .gacts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.hjtop .hjchk{color:#8a5a00;margin:6px 0 0}
+
+html.dark .hjtop{background:#212f17;border:1px solid #354b2c}
+html.dark .hjtop .hjchk{color:#ffdfa3}
 </style>
 </head>
 <body>
@@ -3494,7 +3503,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "66";
+const APP_VER = "67";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -9144,10 +9153,11 @@ const FLOWS = {
 const NEED_FLOW = {sleep:"sleep", food:"food", toilet:"toilet", water:"water", dir:"dir", sick:"sick", police:"lost", money:"pay", emb:"off", esc:"lost"};
 const POLITE = ["excuse", "noLang", "hurry", "speak", "point", "choose", "write", "slow", "sorry", "thanksS", "thanks", "other", "appUse"];
 /* teks setempat: Jepang lengkap; bahasa lain memakai Inggris sampai paketnya lengkap */
-const cvL = () => tl === "ja" ? "ja" : "en";
-const lx = o => cvL() === "ja" ? o.ja : o.en;
-const lro = o => cvL() === "ja" ? (o.ro || "") : "";
+const cvL = () => tl === "ja" ? "ja" : ((window.CVX || {})[tl] ? tl : "en");
+const lx = o => { const l = cvL(); return l === "ja" ? o.ja : l === "en" ? o.en : (o[l] || o.en); };
+const lro = o => { const l = cvL(); return l === "ja" ? (o.ro || "") : l === "en" ? "" : (o[l + "ro"] || ""); };
 const numTxt = (kind, n) => { const c = curC(), cur = (c && c.cur && CUR[c.cur] && CUR[c.cur].s) || "";
+  if (cvL() === "ar"){ const t = kind === "min" ? `حوالي ${n} دقيقة.` : `${n} ${cur}`; return kind === "min" ? {ja:t, ar:t, en:`About ${n} minutes.`, arro:`Ḥawālī ${n} daqīqa.`, id:`Sekitar ${n} menit`, ro:""} : {ja:t, ar:t, en:`${cur}${n}`, id:`${cur}${n}`, ro:"", arro:""}; }
   if (kind === "min") return cvL() === "ja" ? {ja:`${n}分ぐらいです。`, ro:`${n}-fun gurai desu.`, id:`Sekitar ${n} menit`, en:`About ${n} minutes`} : {ja:`About ${n} minutes.`, en:`About ${n} minutes.`, id:`Sekitar ${n} menit`, ro:""};
   return cvL() === "ja" ? {ja:`${Number(n).toLocaleString("ja-JP")}円です。`, ro:`${n} en desu.`, id:`${Number(n).toLocaleString("id-ID")} yen`, en:`${Number(n).toLocaleString("en-US")} yen`} : {ja:`${cur}${n}`, en:`${cur}${n}`, id:`${cur}${n}`, ro:""}; };
 /* ---------- layar percakapan ---------- */
@@ -9173,7 +9183,7 @@ function cvTheir(a, extra){
   CV.next = (a.n || []).slice(); CV.wait = "mine"; cvRender();
 }
 function cvSay(t){ try { if (window.TINTools && TINTools.volMax && RB.volMax !== false) TINTools.volMax(); } catch(e){} try { say(t, null, cvL() === "ja" ? "ja" : (tl === "ja" ? "en" : (CVLANG_OK() ? tl : "en"))); } catch(e){} }
-const CVLANG_OK = () => cvL() === "ja" || tl === "en";
+const CVLANG_OK = () => cvL() !== "en" || tl === "en";
 function cvBubble(m, i){
   const o = m.o;
   if (m.w === "me") return `<div class="cvb me" data-act="cvbig" data-i="${i}"><div class="cvl" lang="${cvL()}">${esc(lx(o))}</div>${lro(o) ? `<div class="cvr">${esc(lro(o))}</div>` : ""}<div class="cvm">${esc(M(o))}</div><button class="cvs" data-act="cvsay" data-i="${i}" aria-label="🔊">🔊</button></div>`;
@@ -9205,7 +9215,7 @@ function cvRender(){
   } else {
     foot = `<button class="b wide" data-act="cvclose">${T("cvEnd")}</button>`;
   }
-  foot += `<div class="cvbar"><button class="chip" data-act="cvpolite">${T("cvPolite")}</button><button class="chip" data-act="hotel">${T("cvHotel")}</button><button class="chip" data-act="cvlang">${LANGS[tl] ? LANGS[tl].flag : "🌐"} ${esc(cvL() === "ja" || tl === "en" ? TLN() : "English")} ▾</button></div>` +
+  foot += `<div class="cvbar"><button class="chip" data-act="cvpolite">${T("cvPolite")}</button><button class="chip" data-act="hotel">${T("cvHotel")}</button><button class="chip" data-act="cvlang">${LANGS[tl] ? LANGS[tl].flag : "🌐"} ${esc(CVLANG_OK() ? TLN() : "English")} ▾</button></div>` +
     `<form class="cvin" data-cvform="1"><input id="cvtx" type="text" placeholder="${esc(T("cvType"))}" enterkeyhint="send" autocomplete="off"><button class="cbi go" aria-label="➤">➤</button></form>`;
   o.innerHTML = `<div class="cvhead"><button class="hbtn" data-act="cvclose" aria-label="${esc(T("close"))}">←</button><div class="cvtitle"><span>${F.ic}</span> ${esc(M(F))}${!CVLANG_OK() ? `<small>${T("cvEn")}</small>` : ""}</div></div>` +
     `<div class="cvlog" id="cvlog">${CV.msgs.map(cvBubble).join("")}<div id="cvlive"></div></div><div class="cvfoot">${foot}</div>`;
@@ -9215,7 +9225,7 @@ function cvRender(){
 function cvClose(){ CV = null; lsStop(); const o = $("#cv"); if (o){ o.hidden = true; o.innerHTML = ""; } document.body.classList.remove("cvon"); }
 function cvNum(k){
   const a = CA[k]; const opts = k === "min" ? [1, 3, 5, 10, 15, 20, 30, 45, 60] : [500, 1000, 2000, 3000, 5000, 8000, 10000, 15000, 20000];
-  ovPlain(`<h2>${a.ic} ${esc(M(a))}</h2><p class="small" lang="${cvL()}">${cvL() === "ja" ? (k === "min" ? "何分ですか？指で押してください。" : "いくらですか？指で押してください。") : (k === "min" ? "How many minutes? Please tap." : "How much? Please tap.")}</p><div class="numg">${opts.map(n => `<button class="numb" data-act="cvnumgo" data-k="${k}" data-n="${n}">${n.toLocaleString()}</button>`).join("")}</div>` +
+  ovPlain(`<h2>${a.ic} ${esc(M(a))}</h2><p class="small" lang="${cvL()}">${cvL() === "ja" ? (k === "min" ? "何分ですか？指で押してください。" : "いくらですか？指で押してください。") : (CVT(k === "min" ? "nMin" : "nPrice") || (k === "min" ? "How many minutes? Please tap." : "How much? Please tap."))}</p><div class="numg">${opts.map(n => `<button class="numb" data-act="cvnumgo" data-k="${k}" data-n="${n}">${n.toLocaleString()}</button>`).join("")}</div>` +
     `<div class="gsrow"><input id="cvnumin" class="tin1" inputmode="numeric" placeholder="…"><button class="b" data-act="cvnumgo" data-k="${k}">OK</button></div>`);
 }
 /* ---------- mendengarkan jawaban ---------- */
@@ -9257,7 +9267,7 @@ function heardMatch(t, keys){
 }
 async function cvListen(){
   if (!CV) return;
-  const live = $("#cvlive"); if (live) live.innerHTML = `<div class="lsbox"><b>${T("lsnOn")}</b><div class="small">${T("lsNoRec")}</div><div class="small" lang="${cvL()}">${cvL() === "ja" ? "この会話は録音されません。" : "This conversation is not recorded."}</div><button class="chip" data-act="lsstop">⏹️</button></div>`;
+  const live = $("#cvlive"); if (live) live.innerHTML = `<div class="lsbox"><b>${T("lsnOn")}</b><div class="small">${T("lsNoRec")}</div><div class="small" lang="${cvL()}">${cvL() === "ja" ? "この会話は録音されません。" : (CVT("noRec") || "This conversation is not recorded.")}</div><button class="chip" data-act="lsstop">⏹️</button></div>`;
   const g = $("#cvlog"); if (g) g.scrollTop = g.scrollHeight;
   const lang = cvL() === "ja" ? "ja" : (tl === "en" || !CVLANG_OK() ? "en" : tl);
   const r = await listen(CV.listenAs || lang);
@@ -9278,13 +9288,13 @@ async function cvListen(){
 }
 function cvConfirm(){
   const k = CV && CV.confirm; if (!k) return;
-  const a = CA[k], t = cvL() === "ja" ? a.ja.replace(/[。．]$/, "") + "ということですね？" : `You mean: ${a.en}, right?`;
+  const a = CA[k], t = cvL() === "ja" ? a.ja.replace(/[。．]$/, "") + "ということですね？" : cvL() === "ar" ? `تقصد: ${(a.ar || a.en).replace(/[.。]$/, "")}؟` : `You mean: ${a.en}, right?`;
   CV.msgs.push({w:"me", o:{ja:t, en:t, ro:"", id:(uiId() ? "Maksud Anda: " : "You mean: ") + M(a) + "?", a:["yes", "no"]}}); CV.ans = ["yes", "no"]; CV.wait = "their"; cvRender(); if (!RB.cvMute) cvSay(t); cvRoFill(CV.msgs[CV.msgs.length - 1].o, t);
 }
 /* ---------- alamat penginapan: satu ketukan ---------- */
 function hotelOpen(){
   const st = RB.me.stay || "";
-  const go = cvL() === "ja" ? "この住所へ行きたいです。" : "I want to go to this address.";
+  const go = cvL() === "ja" ? "この住所へ行きたいです。" : (CVT("goAddr") || "I want to go to this address.");
   ovPlain(`<h2>${T("htT")}</h2>` + (st ? `<div class="trfull sm" lang="${tl}">${esc(go)}</div><div class="htaddr">${esc(st).replace(/\n/g, "<br>")}</div><div class="gacts"><button class="b" data-act="htsay">🔊</button><a class="b sec" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(st)}" target="_blank" rel="noopener">${T("htMap")}</a></div>` : `<p class="small">${T("htEmpty")}</p>`) +
     `<label class="flab">${T("htT")}</label><textarea id="htin" class="tin1" rows="3">${esc(st)}</textarea><button class="b sec wide" data-act="htsave">${T("htSave")}</button>`);
   window.__htGo = go;
@@ -14418,6 +14428,201 @@ document.addEventListener("click", e => {
 });
 SUPKB.push({id:"tautan", tp:"akun", k:"perangkat tertaut tautkan tablet hp lain akun sama whatsapp link device qr", q:"Bagaimana memakai akun yang sama di tablet / HP lain?", a:"Menu ⋮ (pojok kanan atas) → 📱 Perangkat tertaut. Di HP utama pilih \"Ini HP utama saya\" (tampil QR + kode). Di tablet pilih \"Ini perangkat baru\" → pindai QR → ketik kode 6 angka. Pesan baru masuk ke semua perangkat.", go:["Perangkat tertaut", "act:lnopen"]},
  {id:"bagiapp", tp:"mulai", k:"bagikan aplikasi ajak teman unduh pasang install apk play store kirim aplikasi", q:"Bagaimana membagikan aplikasi ke orang lain?", a:"Menu ⋮ → 📤 Bagikan aplikasi: QR untuk dipindai, kirim lewat WhatsApp, salin tautan, atau kirim berkas aplikasinya langsung lewat Quick Share/Bluetooth (tanpa internet). Penerima membuka tautan → Unduh → izinkan \"pasang dari sumber ini\" → Pasang.", go:["Bagikan aplikasi", "act:shopen"]});
+
+/* ============================================================
+   v67 — Bahasa Arab lengkap untuk simulasi percakapan + paket Haji & Umrah
+   • Percakapan (FLOWS) kini memakai kalimat Arab asli saat bahasa lawan bicara Arab
+     (sebelumnya jatuh ke bahasa Inggris karena kalimat Arab belum ada).
+   • Jawaban suara dalam bahasa Arab dikenali (tanpa harakat, kata utuh, kata terpanjang menang).
+   • Alur baru "Terpisah dari rombongan" (semua bahasa) + jawaban "diantar ke pusat jamaah tersesat".
+   • Kategori 🕋 Haji & Umrah (bahasa Arab / Inggris): bandara, miqat, ihram, tawaf, sa'i, zamzam,
+     Mina, Arafah, Muzdalifah, Jamarat, tahalul, dam, kesehatan, barang hilang, Nusuk — bisa langsung dilatih.
+   • Terjemahan dibuat Claude: perlu dicek penutur asli (ditandai di layar, ada tombol lapor).
+   ============================================================ */
+Object.assign(UI.id, {
+ hjD:"Kalimat penting untuk jamaah haji & umrah: bandara, miqat, tawaf, sa'i, Armuzna, kesehatan, barang hilang. Tunjukkan layar atau tekan 🔊.",
+ hjPr:"🎯 Latih kalimat haji", hjSep:"Terpisah dari rombongan", hjAdded:"{n} kalimat haji masuk latihan",
+ arChk:"⚠️ Terjemahan Arab dibuat otomatis oleh Claude dan belum dicek penutur asli.", arLapor:"Laporkan yang keliru"
+});
+Object.assign(UI.en, {
+ hjD:"Key phrases for Hajj & Umrah pilgrims: airport, miqat, tawaf, sa'i, Mina–Arafah–Muzdalifah, health, lost items. Show the screen or tap 🔊.",
+ hjPr:"🎯 Practise Hajj phrases", hjSep:"Separated from my group", hjAdded:"{n} Hajj phrases added to practice",
+ arChk:"⚠️ Arabic translations were written by Claude and have not been checked by a native speaker yet.", arLapor:"Report a mistake"
+});
+window.CVX = {ar:{
+ /* kalimat saya */
+ excuse:["عفوًا، هل عندك دقيقة؟", "ʿAfwan, hal ʿindak daqīqa?"],
+ noLang:["لا أتكلم العربية جيدًا. هل يمكنني استخدام هذا التطبيق؟", "Lā atakallam al-ʿarabiyya jayyidan. Hal yumkinunī istikhdām hādhā at-taṭbīq?"],
+ hurry:["إذا كنت مستعجلًا، فلا بأس.", "Idhā kunta mustaʿjilan, fa-lā baʾs."],
+ speak:["هل يمكنك أن تتكلم ببطء في هذا الهاتف؟", "Hal yumkinuk an tatakallam bi-buṭʾ fī hādhā al-hātif?"],
+ point:["هل يمكنك أن تشير إلى الطريق بيدك؟", "Hal yumkinuk an tushīr ilā aṭ-ṭarīq bi-yadik?"],
+ choose:["هل يمكنك اختيار إجابة واحدة على هذه الشاشة؟", "Hal yumkinuk ikhtiyār ijāba wāḥida ʿalā hādhihi ash-shāsha?"],
+ write:["إذا سمحت، هل يمكنك كتابة الإجابة هنا؟", "Idhā samaḥt, hal yumkinuk kitābat al-ijāba hunā?"],
+ slow:["عفوًا، هل يمكنك أن تعيد ببطء؟", "ʿAfwan, hal yumkinuk an tuʿīd bi-buṭʾ?"],
+ sorry:["آسف على الإزعاج.", "Āsif ʿalā al-izʿāj."],
+ thanks:["ساعدتني كثيرًا. شكرًا جزيلًا.", "Sāʿadtanī kathīran. Shukran jazīlan."],
+ thanksS:["شكرًا.", "Shukran."],
+ other:["شكرًا، سأسأل شخصًا آخر.", "Shukran, sa-asʾal shakhṣan ākhar."],
+ appUse:["هل يمكنني استخدام هذا التطبيق للتواصل؟ إذا كانت أي كلمة خاطئة فأخبرني من فضلك، فقد لا أقصدها.", "Hal yumkinunī istikhdām hādhā at-taṭbīq lit-tawāṣul? Idhā kānat ayy kalima khāṭiʾa fa-akhbirnī min faḍlak, fa-qad lā aqṣiduhā."],
+ interp:["هل يمكنني الحصول على مترجم للغة الإندونيسية؟", "Hal yumkinunī al-ḥuṣūl ʿalā mutarjim lil-lugha al-Indūnīsiyya?"],
+ embassy:["أريد التواصل مع السفارة الإندونيسية.", "Urīd at-tawāṣul maʿa as-sifāra al-Indūnīsiyya."],
+ map:["هل يمكنك أن تريني على الخريطة؟", "Hal yumkinuk an turīnī ʿalā al-kharīṭa?"],
+ walk:["كم دقيقة مشيًا تقريبًا؟", "Kam daqīqa mashyan taqrīban?"],
+ howgo:["كيف أذهب إلى هناك؟", "Kayfa adhhab ilā hunāk?"],
+ price:["بكم هذا؟", "Bikam hādhā?"],
+ cheaper:["هل يوجد مكان أرخص؟", "Hal yūjad makān arkhaṣ?"],
+ writeName:["هل يمكنك كتابة الاسم والعنوان؟", "Hal yumkinuk kitābat al-ism wal-ʿunwān?"],
+ taxiQ:["أين أجد سيارة أجرة؟", "Ayna ajid sayyārat ujra?"],
+ callPls:["هل يمكنك أن تتصل لي من فضلك؟", "Hal yumkinuk an tattaṣil lī min faḍlak?"],
+ nearest:["أين الأقرب؟", "Ayna al-aqrab?"],
+ halal:["هل يوجد طعام بدون لحم خنزير وبدون كحول؟", "Hal yūjad ṭaʿām bidūn laḥm khinzīr wa bidūn kuḥūl?"],
+ yesPls:["نعم، من فضلك.", "Naʿam, min faḍlak."],
+ noOk:["لا، أنا بخير.", "Lā, anā bi-khayr."],
+ hotelBack:["أريد الرجوع إلى هذا الفندق.", "Urīd ar-rujūʿ ilā hādhā al-funduq."],
+ atm:["أين يوجد صراف آلي؟", "Ayna yūjad ṣarrāf ālī?"],
+ /* pembuka tiap alur */
+ "f:sleep":["أنا متعب. هل يوجد فندق أو مكان للراحة قريب من هنا؟", "Anā mutʿab. Hal yūjad funduq aw makān lir-rāḥa qarīb min hunā?"],
+ "f:food":["أنا جائع. هل يوجد مكان للأكل قريب؟", "Anā jāʾiʿ. Hal yūjad makān lil-akl qarīb?"],
+ "f:toilet":["أين دورة المياه؟", "Ayna dawrat al-miyāh?"],
+ "f:water":["أريد ماءً. من أين أشتريه؟", "Urīd māʾan. Min ayna ashtarīh?"],
+ "f:dir":["أريد الذهاب إلى هنا. هل يمكنك أن تخبرني كيف أصل؟", "Urīd adh-dhahāb ilā hunā. Hal yumkinuk an tukhbirnī kayfa aṣil?"],
+ "f:sick":["أشعر بتعب. أين المستشفى أو الصيدلية؟", "Ashʿur bi-taʿab. Ayna al-mustashfā aw aṣ-ṣaydaliyya?"],
+ "f:lost":["لقد ضِعت. هل يمكنك مساعدتي؟", "Laqad ḍiʿt. Hal yumkinuk musāʿadatī?"],
+ "f:pay":["كيف أدفع؟", "Kayfa adfaʿ?"],
+ "f:sep":["انفصلت عن مجموعتي. هذه معلومات مجموعتي. هل يمكنك مساعدتي؟", "Infaṣaltu ʿan majmūʿatī. Hādhihi maʿlūmāt majmūʿatī. Hal yumkinuk musāʿadatī?"],
+ /* jawaban lawan bicara: [teks, latin, kata kunci suara] */
+ yes:["نعم، تفضل.", "Naʿam, tafaḍḍal.", ["نعم", "ايوه", "ايوا", "اكيد", "تفضل", "طيب", "حاضر", "اي نعم"]],
+ no:["لا، لا أستطيع.", "Lā, lā astaṭīʿ.", ["لا", "ما اقدر", "لا استطيع", "مستحيل", "ممنوع", "ما ينفع"]],
+ wait:["لحظة من فضلك.", "Laḥẓa min faḍlak.", ["لحظه", "انتظر", "شوي", "دقيقه واحده"]],
+ dk:["لا أعرف.", "Lā aʿrif.", ["لا اعرف", "ما اعرف", "ما ادري", "لا ادري", "ما عندي فكره"]],
+ there:["هناك (اتبع يدي).", "Hunāk (ittabiʿ yadī).", ["هناك", "هنالك", "هناك هناك", "هذاك"]],
+ follow:["تعال معي، سأوصلك.", "Taʿāl maʿī, sa-uwaṣṣiluk.", ["تعال", "معي", "اتبعني", "اوصلك", "امش معي"]],
+ straight:["امشِ على طول.", "Imshi ʿalā ṭūl.", ["على طول", "سيده", "مستقيم", "دغري"]],
+ right:["لِف يمين.", "Liff yamīn.", ["يمين"]],
+ left:["لِف يسار.", "Liff yasār.", ["يسار"]],
+ near:["قريب، تقدر تمشي.", "Qarīb, taqdar tamshī.", ["قريب", "تمشي"]],
+ far:["بعيد، الأفضل تأخذ قطارًا أو تاكسي.", "Baʿīd, al-afḍal taʾkhudh qiṭāran aw tāksī.", ["بعيد"]],
+ train:["تقدر تروح بالقطار.", "Taqdar tarūḥ bil-qiṭār.", ["قطار", "مترو", "محطه"]],
+ bus:["تقدر تروح بالباص.", "Taqdar tarūḥ bil-bāṣ.", ["باص", "حافله", "اتوبيس"]],
+ taxi:["خذ تاكسي.", "Khudh tāksī.", ["تاكسي", "تكسي", "سياره اجره"]],
+ callTaxi:["سأطلب لك تاكسي.", "Sa-aṭlub lak tāksī.", ["اطلب لك", "اطلبلك"]],
+ conbini:["يوجد بقالة.", "Yūjad baqāla.", ["بقاله", "سوبرماركت", "دكان", "ماركت"]],
+ hotelNear:["يوجد فندق قريب.", "Yūjad funduq qarīb.", ["فندق", "شقق", "سكن"]],
+ callFor:["سأتصل وأسأل.", "Sa-attaṣil wa asʾal.", ["اتصل واسال", "بسال", "اسال"]],
+ restHere:["تقدر ترتاح هنا.", "Taqdar tartāḥ hunā.", ["ارتاح", "استريح", "ترتاح"]],
+ noneHere:["لا يوجد قريب من هنا.", "Lā yūjad qarīb min hunā.", ["لا يوجد", "ما فيه", "مافي", "ما في"]],
+ tapOk:["ماء الحنفية صالح للشرب.", "Māʾ al-ḥanafiyya ṣāliḥ lish-shurb.", ["حنفيه", "صنبور"]],
+ vend:["توجد آلة بيع مشروبات.", "Tūjad ālat bayʿ mashrūbāt.", ["اله بيع", "مكينه", "براد"]],
+ lendC:["تقدر تستخدم دورة المياه في البقالة.", "Taqdar tastakhdim dawrat al-miyāh fī al-baqāla.", ["دوره المياه في البقاله"]],
+ amb:["هل أطلب لك الإسعاف؟", "Hal aṭlub lak al-isʿāf?", ["اسعاف"]],
+ pharm:["توجد صيدلية.", "Tūjad ṣaydaliyya.", ["صيدليه"]],
+ hosp:["المستشفى هناك.", "Al-mustashfā hunāk.", ["مستشفي", "مستوصف", "عياده"]],
+ whereTo:["إلى أين تريد أن تذهب؟", "Ilā ayna turīd an tadhhab?", ["الي اين", "وين تبي", "وين تروح", "اين تريد"]],
+ koban:["لنذهب إلى مركز الشرطة.", "Li-nadhhab ilā markaz ash-shurṭa.", ["مركز الشرطه", "نذهب الي الشرطه"]],
+ callPol:["هل أتصل بالشرطة؟", "Hal attaṣil bish-shurṭa?", ["اتصل بالشرطه", "الشرطه"]],
+ cash:["نقدًا فقط.", "Naqdan faqaṭ.", ["نقدا", "نقد", "كاش"]],
+ card:["البطاقة مقبولة أيضًا.", "Al-biṭāqa maqbūla ayḍan.", ["بطاقه", "فيزا", "مدي", "شبكه"]],
+ lostCtr:["سأوصلك إلى مركز إرشاد التائهين.", "Sa-uwaṣṣiluk ilā markaz irshād at-tāʾihīn.", ["مركز", "التائهين", "ارشاد"]]
+}};
+/* kalimat pendek layar percakapan per bahasa */
+window.CVTX = {ar:{nMin:"كم دقيقة؟ اضغط من فضلك.", nPrice:"بكم؟ اضغط من فضلك.", noRec:"هذه المحادثة لا تُسجَّل.", goAddr:"أريد الذهاب إلى هذا العنوان."}};
+const CVT = k => (window.CVTX[cvL()] || {})[k];
+/* jawaban baru + alur baru (semua bahasa) */
+CA.lostCtr = cvA("🧭", "迷子センターへご案内します。", "Maigo sentā e go-annai shimasu.", "Saya antar ke pusat jamaah/orang tersesat", "I'll take you to the lost-persons center", ["迷子", "センター", "lost", "center"], ["thanks"], 1);
+FLOWS.sep = {ic:"👥", id:"Terpisah dari rombongan", en:"Separated from my group", kw:"terpisah pisah ketinggalan rombongan jamaah haji umrah maktab separated group pilgrim",
+  s:cvS("グループとはぐれました。これがグループの情報です。助けていただけますか？", "Gurūpu to hagure mashita. Kore ga gurūpu no jōhō desu. Tasukete itadakemasu ka?", "Saya terpisah dari rombongan. Ini info rombongan saya. Bisa bantu saya?", "I got separated from my group. Here is my group's information. Could you help me?", ["whereTo", "follow", "lostCtr", "koban", "callFor", "dk"]), more:["writeName", "hotelBack", "embassy"]};
+/* tempelkan teks bahasa lain ke objek kalimat */
+(function(){
+  Object.keys(window.CVX).forEach(l => { const X = window.CVX[l];
+    Object.keys(X).forEach(k => { const v = X[k];
+      const o = k.indexOf("f:") === 0 ? (FLOWS[k.slice(2)] || {}).s : (CS[k] || CA[k]);
+      if (!o) return; o[l] = v[0]; o[l + "ro"] = v[1] || "";
+      if (v[2] && CA[k] === o) o[l + "kw"] = v[2];
+    });
+  });
+})();
+/* pengenal jawaban suara bahasa Arab: tanpa harakat, kata utuh, kata kunci terpanjang menang */
+const arNorm = s => (" " + String(s || "") + " ").replace(/[ً-ٰٟـ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[؟?!.,،:؛]/g, " ").replace(/\s+/g, " ");
+(function(){ const o = heardMatch; heardMatch = function(t, keys){
+  const l = cvL(); if (l === "ja" || l === "en") return o.apply(this, arguments);
+  const tx = l === "ar" ? arNorm(t) : " " + String(t || "").toLowerCase() + " ";
+  const hits = [];
+  keys.forEach(k => { const a = CA[k]; if (!a) return; let best = 0;
+    (a[l + "kw"] || []).concat(a.kw || []).forEach(w => { const n = (l === "ar" ? arNorm(w) : " " + w.toLowerCase() + " ").trim(); if (!n) return;
+      if (tx.includes(" " + n + " ") || (n.length >= 4 && tx.includes(n))) best = Math.max(best, n.length); });
+    if (best) hits.push({k, best}); });
+  return hits.sort((a, b) => b.best - a.best).map(x => x.k);
+}; })();
+/* ---------- 🕋 Haji & Umrah ---------- */
+const HAJI = [
+ {k:"hj_maktab", ar:["أنا حاجّ من إندونيسيا. أين مكتب حجّاجنا؟", "Anā ḥājj min Indūnīsiyā. Ayna maktab ḥujjājinā?"], id:"Saya jamaah haji Indonesia. Di mana maktab kami?", en:"I'm a pilgrim from Indonesia. Where is our pilgrims' office (maktab)?", a:"dir"},
+ {k:"hj_hotel", ar:["من فضلك خذني إلى هذا الفندق.", "Min faḍlak khudhnī ilā hādhā al-funduq."], id:"Tolong antar saya ke hotel ini.", en:"Please take me to this hotel.", a:"go"},
+ {k:"hj_lost", ar:["تُهتُ عن مجموعتي. هذا رقم مكتبي.", "Tuhtu ʿan majmūʿatī. Hādhā raqm maktabī."], id:"Saya terpisah dari rombongan. Ini nomor maktab saya.", en:"I got separated from my group. This is my maktab number.", a:"help"},
+ {k:"hj_lostctr", ar:["أين مركز إرشاد التائهين؟", "Ayna markaz irshād at-tāʾihīn?"], id:"Di mana pusat bantuan jamaah tersesat?", en:"Where is the lost-pilgrims help center?", a:"dir"},
+ {k:"hj_card", ar:["هذه بطاقتي وسواري. هل تساعدني؟", "Hādhihi biṭāqatī wa siwārī. Hal tusāʿidunī?"], id:"Ini kartu dan gelang identitas saya. Bisa bantu?", en:"This is my ID card and wristband. Can you help me?", a:"help"},
+ {k:"hj_nusuk", ar:["هذا تصريحي في تطبيق نسك.", "Hādhā taṣrīḥī fī taṭbīq Nusuk."], id:"Ini izin (tasrih) saya di aplikasi Nusuk.", en:"This is my permit in the Nusuk app.", a:"yn"},
+ {k:"hj_bus", ar:["أين الحافلة إلى المسجد الحرام؟", "Ayna al-ḥāfila ilā al-Masjid al-Ḥarām?"], id:"Di mana bus ke Masjidil Haram?", en:"Where is the bus to the Grand Mosque (Masjid al-Haram)?", a:"dir"},
+ {k:"hj_gate", ar:["ما رقم هذا الباب؟", "Mā raqm hādhā al-bāb?"], id:"Pintu ini nomor berapa?", en:"What number is this gate?", a:"dir"},
+ {k:"hj_miqat", ar:["أين الميقات؟ متى أُحرِم؟", "Ayna al-mīqāt? Matā uḥrim?"], id:"Di mana miqat? Kapan saya berihram?", en:"Where is the miqat? When should I enter ihram?", a:"dir"},
+ {k:"hj_ihram", ar:["أين مكان الاغتسال ولبس الإحرام؟", "Ayna makān al-ightisāl wa lubs al-iḥrām?"], id:"Di mana tempat mandi dan berganti pakaian ihram?", en:"Where can I bathe and change into ihram?", a:"dir"},
+ {k:"hj_tawaf", ar:["أين بداية الطواف؟ خط الحجر الأسود؟", "Ayna bidāyat aṭ-ṭawāf? Khaṭṭ al-ḥajar al-aswad?"], id:"Di mana awal tawaf? Garis Hajar Aswad?", en:"Where does tawaf start? The Black Stone line?", a:"dir"},
+ {k:"hj_sai", ar:["أين المسعى؟ أين الصفا؟", "Ayna al-masʿā? Ayna aṣ-Ṣafā?"], id:"Di mana tempat sa'i? Di mana Shafa?", en:"Where is the sa'i area? Where is Safa?", a:"dir"},
+ {k:"hj_wheel", ar:["أحتاج كرسيًّا متحرّكًا.", "Aḥtāj kursiyyan mutaḥarrikan."], id:"Saya butuh kursi roda.", en:"I need a wheelchair.", a:"have"},
+ {k:"hj_wheelfee", ar:["كم أجرة الكرسي المتحرك للطواف والسعي؟", "Kam ujrat al-kursī al-mutaḥarrik liṭ-ṭawāf was-saʿy?"], id:"Berapa ongkos kursi roda dorong untuk tawaf dan sa'i?", en:"How much is a pushed wheelchair for tawaf and sa'i?"},
+ {k:"hj_zamzam", ar:["أين ماء زمزم؟", "Ayna māʾ Zamzam?"], id:"Di mana air zamzam?", en:"Where is the Zamzam water?", a:"dir"},
+ {k:"hj_wudu", ar:["أين مكان الوضوء؟", "Ayna makān al-wuḍūʾ?"], id:"Di mana tempat wudu?", en:"Where can I do wudu (ablution)?", a:"dir"},
+ {k:"hj_toiletw", ar:["أين دورة مياه النساء؟", "Ayna dawrat miyāh an-nisāʾ?"], id:"Di mana toilet wanita?", en:"Where is the women's toilet?", a:"dir"},
+ {k:"hj_women", ar:["أين مصلّى النساء؟", "Ayna muṣallā an-nisāʾ?"], id:"Di mana tempat salat wanita?", en:"Where is the women's prayer area?", a:"dir"},
+ {k:"hj_prayer", ar:["متى الصلاة القادمة؟", "Matā aṣ-ṣalāh al-qādima?"], id:"Kapan salat berikutnya?", en:"When is the next prayer?"},
+ {k:"hj_shoes", ar:["أين أضع حذائي؟", "Ayna aḍaʿ ḥidhāʾī?"], id:"Di mana saya menaruh sandal/sepatu?", en:"Where do I put my shoes?", a:"dir"},
+ {k:"hj_train", ar:["أين محطة قطار المشاعر؟", "Ayna maḥaṭṭat qiṭār al-Mashāʿir?"], id:"Di mana stasiun kereta Masyair?", en:"Where is the Mashaer train station?", a:"dir"},
+ {k:"hj_mina", ar:["أين خيمة مكتبي في منى؟ هذا رقمها.", "Ayna khaymat maktabī fī Minā? Hādhā raqmuhā."], id:"Di mana tenda maktab saya di Mina? Ini nomornya.", en:"Where is my maktab's tent in Mina? This is its number.", a:"dir"},
+ {k:"hj_arafah", ar:["هل هذا المكان داخل حدود عرفة؟", "Hal hādhā al-makān dākhil ḥudūd ʿArafa?"], id:"Apakah tempat ini masih di dalam batas Arafah?", en:"Is this place inside the boundary of Arafah?", a:"yn"},
+ {k:"hj_muzdalifah", ar:["أين نبيت في مزدلفة؟", "Ayna nabīt fī Muzdalifa?"], id:"Di mana kami bermalam di Muzdalifah?", en:"Where do we spend the night in Muzdalifah?", a:"dir"},
+ {k:"hj_jamarat", ar:["ما الطريق إلى الجمرات؟", "Mā aṭ-ṭarīq ilā al-Jamarāt?"], id:"Jalan mana ke Jamarat?", en:"Which way to the Jamarat?", a:"dir"},
+ {k:"hj_tahallul", ar:["أين الحلّاق للتحلّل؟", "Ayna al-ḥallāq lit-taḥallul?"], id:"Di mana tukang cukur untuk tahalul?", en:"Where is a barber for tahallul?", a:"dir"},
+ {k:"hj_hady", ar:["أين أدفع الهدي؟", "Ayna adfaʿ al-hady?"], id:"Di mana membayar dam (hadyu)?", en:"Where do I pay for the sacrifice (hady)?", a:"dir"},
+ {k:"hj_rawdah", ar:["أين الروضة الشريفة؟", "Ayna ar-Rawḍa ash-Sharīfa?"], id:"Di mana Raudhah?", en:"Where is the Rawdah?", a:"dir"},
+ {k:"hj_crowd", ar:["الزحمة شديدة، أريد الخروج. أين المخرج؟", "Az-zaḥma shadīda, urīd al-khurūj. Ayna al-makhraj?"], id:"Terlalu ramai, saya ingin keluar. Di mana jalan keluar?", en:"It's too crowded, I want to get out. Where is the exit?", a:"dir"},
+ {k:"hj_heat", ar:["أشعر بحرارة شديدة ودوخة.", "Ashʿur bi-ḥarāra shadīda wa dawkha."], id:"Saya kepanasan dan pusing.", en:"I feel very hot and dizzy.", a:"help"},
+ {k:"hj_cold", ar:["من فضلك أعطني ماءً باردًا.", "Min faḍlak aʿṭinī māʾan bāridan."], id:"Tolong beri saya air dingin.", en:"Please give me cold water.", a:"have"},
+ {k:"hj_clinic", ar:["أين أقرب مركز صحي؟", "Ayna aqrab markaz ṣiḥḥī?"], id:"Di mana pos kesehatan terdekat?", en:"Where is the nearest health center?", a:"dir"},
+ {k:"hj_elder", ar:["هذا الكبير لا يستطيع المشي، ساعدنا من فضلك.", "Hādhā al-kabīr lā yastaṭīʿ al-mashy, sāʿidnā min faḍlak."], id:"Orang tua ini tidak kuat berjalan, tolong bantu kami.", en:"This elderly person can't walk, please help us.", a:"help"},
+ {k:"hj_meds", ar:["عندي مرض مزمن، وأحتاج دوائي.", "ʿIndī maraḍ muzmin, wa aḥtāj dawāʾī."], id:"Saya punya penyakit menahun, saya butuh obat saya.", en:"I have a chronic illness and I need my medicine.", a:"help"},
+ {k:"hj_bag", ar:["ضاعت حقيبتي.", "Ḍāʿat ḥaqībatī."], id:"Tas saya hilang.", en:"I lost my bag.", a:"help"},
+ {k:"hj_phone", ar:["ضاع هاتفي.", "Ḍāʿa hātifī."], id:"HP saya hilang.", en:"I lost my phone.", a:"help"},
+ {k:"hj_sim", ar:["أين أشتري شريحة اتصال؟", "Ayna ashtarī sharīḥat ittiṣāl?"], id:"Di mana beli kartu SIM?", en:"Where can I buy a SIM card?", a:"dir"},
+ {k:"hj_exch", ar:["أين محل الصرافة؟", "Ayna maḥall aṣ-ṣirāfa?"], id:"Di mana tempat tukar uang?", en:"Where is a money exchange?", a:"dir"},
+ {k:"hj_haggle", ar:["بكم هذا؟ ممكن تخفّض السعر؟", "Bikam hādhā? Mumkin tukhaffiḍ as-siʿr?"], id:"Berapa harganya? Bisa kurang?", en:"How much is this? Can you lower the price?", a:"yn"},
+ {k:"hj_fare", ar:["كم الأجرة إلى الحرم؟", "Kam al-ujra ilā al-Ḥaram?"], id:"Berapa ongkos ke Masjidil Haram?", en:"How much is the fare to the Haram?"}
+];
+const HAJI_L = ["ar", "en"];
+CATS.splice(Math.max(0, CATS.findIndex(c => c.k === "day")), 0, {k:"haji", ic:"🕋", cls:"", id:"Haji & umrah", en:"Hajj & Umrah", ms:"Haji & umrah", jv:"Haji & umrah", su:"Haji & umrah", zh:"朝觐与副朝"});
+(function(){ const o = applyLang; applyLang = function(){
+  const r = o.apply(this, arguments);
+  delete PH.haji;
+  if (HAJI_L.includes(tl)){
+    PH.haji = HAJI.map(h => { const q = {k:h.k, id:h.id, en:h.en}; if (h.a) q.a = h.a;
+      if (tl === "ar"){ q.ja = h.ar[0]; q.ro = h.ar[1]; } else { q.ja = h.en; q.ro = typeof enPron === "function" ? enPron(h.en) : ""; }
+      return q; });
+    PH.haji.forEach(p => { LIB[p.k] = p; }); SIDX = null;
+  }
+  return r;
+}; })();
+(function(){ const o = catVisible; catVisible = function(c){ if (c && c.k === "haji") return !!(PH.haji && PH.haji.length); return o.apply(this, arguments); }; })();
+/* kepala kategori Haji: latih semua + catatan terjemahan */
+(function(){ const o = render; render = function(){
+  const r = o.apply(this, arguments);
+  if (view === "haji" && PH.haji){ const h2 = document.querySelector("#app h2");
+    if (h2 && !document.querySelector("#app .hjtop")) h2.insertAdjacentHTML("afterend", `<div class="hjtop"><p class="small">${T("hjD")}</p><div class="gacts"><button class="b" data-act="hjlatih">${T("hjPr")}</button><button class="b sec" data-act="cvopen" data-k="sep">👥 ${T("hjSep")}</button></div><p class="small hjchk">${T("arChk")} <button class="chip" data-act="usul" data-q="Terjemahan Arab / haji">💡 ${T("arLapor")}</button></p></div>`); }
+  return r;
+}; })();
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest('[data-act="hjlatih"]'); if (!b) return;
+  e.stopPropagation(); let n = 0; (PH.haji || []).forEach((p, i) => { if (prAdd("haji", i)) n++; }); toast(T("hjAdded").replace("{n}", n)); prOpen(); }, true);
+/* catatan pada layar percakapan bahasa Arab */
+(function(){ const o = cvRender; cvRender = function(){ const r = o.apply(this, arguments);
+  if (cvL() === "ar"){ const t = document.querySelector("#cv .cvtitle"); if (t && !t.querySelector(".archk")) t.insertAdjacentHTML("beforeend", `<small class="archk">${T("arChk")}</small>`); }
+  return r; }; })();
 
 
 applyLang();
