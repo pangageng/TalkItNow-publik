@@ -413,7 +413,7 @@ export default {
         sha256_cert_fingerprints: ["92:78:FA:05:3B:0D:84:C3:4E:4A:70:4D:F2:BA:A7:95:A3:16:F6:87:8E:0A:15:99:92:10:35:6C:EE:C7:46:E6"] } }]);
     }
     // tautan undangan grup: …/gabung#g=… → halaman aplikasi yang sama
-    if (["/gabung", "/gabung/", "/telpon", "/telpon/", "/profil", "/profil/"].includes(u.pathname)) return env.ASSETS.fetch(new Request(new URL("/", u), req));
+    if (["/gabung", "/gabung/", "/telpon", "/telpon/", "/profil", "/profil/", "/pasang", "/pasang/"].includes(u.pathname)) return env.ASSETS.fetch(new Request(new URL("/", u), req));
     return env.ASSETS.fetch(req);
   },
 };

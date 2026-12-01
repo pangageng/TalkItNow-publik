@@ -77,7 +77,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   ok("2_pribadi_kembaliKeDaftar", await A.evaluate(() => view === "hub" && !DMTO));
   await A.evaluate(p => { view = "chat"; DMTO = null; render(); openDM(p); }, pb); await sl(200);
   await A.evaluate(() => tinBack()); await sl(200);
-  ok("2_dariGrup_kembaliKeGrup", await A.evaluate(() => view === "chat" && !DMTO));
+  ok("2_dariGrup_kembaliKeDaftarObrolan_v66", await A.evaluate(() => view === "hub" && HUBTAB === "chats" && !DMTO));
   await A.evaluate(() => { view = "hub"; render(); openDM(RB.m[0].pid); }); await sl(100);
   await A.evaluate(() => $("#backBtn").click()); await sl(200);
   ok("2_tombolAtas_samaPerilaku", await A.evaluate(() => view === "hub" && !DMTO));

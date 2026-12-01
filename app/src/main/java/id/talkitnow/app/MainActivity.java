@@ -64,7 +64,18 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
                 if (HOST.equals(u.getHost())) return false;
-                try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { }
+                String h = u.getHost() == null ? "" : u.getHost(), pth = u.getPath() == null ? "" : u.getPath();
+                /* v66: undangan / profil / telepon dari situs TalkItNow sendiri dibuka di dalam aplikasi, bukan di Chrome */
+                if (h.equals("talkitnow.pangageng.workers.dev") && (pth.startsWith("/gabung") || pth.startsWith("/telpon") || pth.startsWith("/profil"))) {
+                    v.evaluateJavascript("window.openJoin&&window.openJoin(" + org.json.JSONObject.quote(u.toString()) + ")", null);
+                    return true;
+                }
+                Intent it = new Intent(Intent.ACTION_VIEW, u);
+                /* v66: rute & peta langsung ke aplikasi Google Maps (bila tidak ada, sistem memilih sendiri) */
+                if ("geo".equals(u.getScheme()) || "google.navigation".equals(u.getScheme()) || h.equals("maps.google.com") || ((h.endsWith("google.com") || h.startsWith("www.google.")) && pth.startsWith("/maps"))) {
+                    try { startActivity(new Intent(it).setPackage("com.google.android.apps.maps")); return true; } catch (Exception e) { }
+                }
+                try { startActivity(it); } catch (Exception e) { }
                 return true;
             }
         });

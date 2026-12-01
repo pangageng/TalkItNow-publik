@@ -1314,6 +1314,42 @@ html.dark .mlbox{border:1px solid #274741;background:#142f27}
 html.dark .mlst.ok{color:#b6edc3!important}
 html.dark .mlst.wait{color:#ffd5a3!important}
 html.dark .mlst.no{color:#e18989!important}
+/* v66 */
+.webnote{background:#fff6dd;color:#4a3300;border:1px solid #f0d58a;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:15px}
+.webnote a{font-weight:800;color:#0b57d0;margin-left:6px}
+.prw [data-act="prsay"].prbusy{background:#a52a2a;color:#fff;animation:prpulse 1.2s ease-in-out infinite}
+@keyframes prpulse{50%{opacity:.75}}
+@media (prefers-reduced-motion:reduce){.prw [data-act="prsay"].prbusy{animation:none}}
+.prstuck{margin-top:6px}
+.prstuck summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.prstuck ol{padding-left:20px;margin:4px 0}
+.ptnear{font-size:20px;font-weight:800;color:#1b6b2f;padding:16px 8px;text-align:center}
+.ptwhen{margin-top:6px}
+.monf{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.monf .chip{flex:0 0 auto;flex-direction:row;min-height:44px}
+.mongrp{border-top:1px solid #e2e7ec;padding-top:6px;margin-top:6px}
+.mongrp h4{display:flex;align-items:center;gap:8px;margin:6px 0}
+.mongrp h4 .hav,.mongrp h4 .av{width:36px;height:36px;font-size:15px}
+.lnw,.shw{display:flex;flex-direction:column;gap:8px}
+.lnpick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lnc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:#fff;border:1px solid #b9d8d2;border-radius:14px;padding:12px;font:inherit;color:inherit;min-height:120px}
+.lnc .lni{font-size:30px}
+.lnc small{color:#3c4a4a}
+.lnul{margin:2px 0;padding-left:20px}
+.lnul li{margin:4px 0}
+.lnonb{margin:4px 0 0;min-height:44px}
+.shw .qrbox{display:flex;flex-direction:column;align-items:center;gap:4px}
+.shw canvas{width:220px;height:220px;image-rendering:pixelated;background:#fff;padding:8px;border-radius:12px}
+.shurl{font-weight:800;font-size:17px;margin:0;word-break:break-all}
+.shw .b{margin:0}
+
+html.dark .webnote{background:#3b3116;color:#ffe2a3;border:1px solid #574921}
+html.dark .webnote a{color:#659df7}
+html.dark .ptnear{color:#b6edc3}
+html.dark .mongrp{border-top:1px solid #252f39}
+html.dark .lnc{background:#141c1f;border:1px solid #274741}
+html.dark .lnc small{color:#c0cccc}
+html.dark .shw canvas{background:#141c1f}
 </style>
 </head>
 <body>
@@ -3458,7 +3494,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "65";
+const APP_VER = "66";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -9969,6 +10005,7 @@ setTimeout(() => {
   const h = location.hash || "";
   const m = /^#v=([a-z]+)/.exec(h);
   if (m && m[1] !== "home" && window.openView){ window.openView(m[1]); try { history.replaceState(null, "", location.pathname); } catch(e){} }
+  else if (h === "#unduh" && typeof paOpen === "function" && !IN_APP){ paOpen(); try { history.replaceState(null, "", location.pathname); } catch(e){} }
   else if (h === "#unduh" && typeof updHTML === "function"){ ovPlain(`<h2>${T("lkApp")}</h2>${updHTML() || `<a class="b wide" href="${SITE}/unduh/TalkItNow.apk" download>${T("updGet")}</a>`}`); try { history.replaceState(null, "", location.pathname); } catch(e){} }
 }, 700);
 
@@ -14163,6 +14200,224 @@ document.addEventListener("click", e => {
   }
 });
 SUPKB.push({id:"pantaulive", tp:"grup", k:"pantau langsung lokasi anggota live ketua monitor tanpa berbagi lokasi tertutup layar mati semua anggota", q:"Bagaimana ketua memantau lokasi semua anggota secara langsung?", a:"Obrolan grup ＋ → 📍 Lokasi → 🛡️ Pantau langsung anggota → ▶️ Mulai. Lokasi anggota yang sudah setuju tampil & bergerak di peta (± 30 dtk) tanpa mereka perlu membagikan lokasi, juga saat aplikasi mereka tertutup atau layar mati (aplikasi Android). Anggota yang belum setuju: tekan Minta persetujuan. Ketuk anggota untuk foto depan/belakang & suara sekitar.", go:["Buka Lokasi", "act:radar"]});
+
+/* ===================== v66 · PERBAIKAN DARI MASUKAN PENGGUNA (26–29 Nov 2026) + ARAHAN PEMILIK (1 Des 2026, 11:21) =====================
+   Galat: • tautan ke situs TalkItNow sendiri (undangan, profil, telepon) membuka Chrome → tampak "versi lama" → kini ditangani di dalam aplikasi;
+          versi situs diberi tanda jelas • latih ucapan: tombol 🎤 tampak tidak bereaksi → keadaan "Mendengarkan…" + penyebab gagal + kalau macet
+          • menu ⋮ tidak bisa ditutup dengan mengetuk ⋮ lagi • panah arah: sasaran ikut posisi terbaru orang itu, jam posisi, "sudah dekat"
+          • hasil pantau bercampur → dikelompokkan per orang; halaman pantau grup hanya hasil anggota grup, hasil perorangan di kartu orang itu
+   Arahan pemilik: • tombol kembali gaya WhatsApp: dari obrolan pribadi selalu ke daftar Obrolan • 📱 Perangkat tertaut di menu ⋮ (seperti WhatsApp)
+          • 📤 Bagikan aplikasi: QR, WhatsApp, tautan, kirim berkas aplikasi tanpa internet, halaman /pasang berisi cara memasang (belum di Play Store) */
+Object.assign(UI.id, {
+ webNote:"🌐 Ini versi situs TalkItNow (v{v}).", webOpen:"Buka aplikasi", inAppAlready:"Anda sudah di aplikasi TalkItNow.",
+ prListening:"🎤 Mendengarkan… ketuk untuk berhenti", prE_perm:"Mikrofon belum diizinkan.", prE_none:"Pengenal suara belum tersedia di HP ini.", prE_busy:"Mikrofon sedang dipakai aplikasi lain.",
+ prE_7:"Belum terdengar suara.", prStuck:"Kalau macet", prStuckP:"1. Setelan HP → Aplikasi → TalkItNow → Izin → Mikrofon → Izinkan. 2. Tekan 🎤 lagi lalu bicara dekat HP.",
+ prStuckN:"1. Pengaturan TalkItNow → 📦 Modul bahasa & suara → ikuti langkah pengenal suara (Google). 2. Pastikan internet nyala bila paket bahasa luring belum diunduh. 3. Tekan 🎤 lagi.",
+ prStuck7:"1. Dengarkan 🔊 dulu. 2. Tekan 🎤, tunggu tulisan \"Mendengarkan…\", lalu ucapkan pelan & jelas dekat HP. 3. Hindari tempat bising.", prOpenSet:"⚙️ Buka Modul bahasa & suara",
+ ptAt:"Posisi {n} pukul {t}", ptAgo:"({m} mnt lalu)", ptNear:"🎯 Sudah sangat dekat (± {m} m). Lihat sekeliling atau panggil namanya.", ptLive:"↻ Mengikuti posisi terbaru",
+ monBy:"Hasil per orang", monAllP:"Semua orang", monOther:"Hasil pantau perorangan ada di kartu orang itu (📍 Lokasi → ketuk orangnya).", monCount:"{n} hasil",
+ lnT:"📱 Perangkat tertaut", lnD:"Pakai akun TalkItNow yang sama di tablet atau HP lain — seperti WhatsApp.", lnAdd:"＋ Tautkan perangkat",
+ lnMain:"Ini HP utama saya", lnMainD:"Tampilkan kode QR, lalu pindai dari tablet/HP baru.", lnNew:"Ini perangkat baru", lnNewD:"Pindai kode QR yang tampil di HP utama Anda.",
+ lnHow:"Cara kerja", lnHow1:"Akun, grup, kontak, kartu & pengaturan disalin ke perangkat baru.", lnHow2:"Pesan baru masuk ke semua perangkat.", lnHow3:"Riwayat obrolan lama tidak ikut; grup/kontak baru sesudahnya → tautkan ulang.",
+ lnStuck:"Kalau macet", lnStuck1:"Kode salah → ketik angka yang sedang tampil (kodenya bisa berganti).", lnStuck2:"Kamera tidak memindai → izinkan kamera, terangkan layar HP, jarak 20–30 cm.", lnStuck3:"Tidak ada tombol tampilkan QR → perbarui aplikasi & sambungkan internet.",
+ lnLast:"Terakhir menautkan: {t}", lnOnb:"Sudah memakai TalkItNow di HP lain? Tautkan perangkat ini",
+ shT:"📤 Bagikan aplikasi", shD:"Ajak keluarga, rombongan, atau teman memasang TalkItNow. Gratis, tanpa iklan.", shQr:"Pindai dengan kamera HP untuk membuka halaman pemasangan.",
+ shWa:"💬 Kirim lewat WhatsApp", shAny:"↗️ Bagikan ke aplikasi lain", shCopy:"📋 Salin tautan", shCopied:"✓ Tautan disalin", shApk:"📲 Kirim file aplikasinya langsung (tanpa internet)",
+ shApkD:"Lewat Quick Share / Nearby Share atau Bluetooth ke HP di dekat Anda.", shHow:"Cara memasang (belum ada di Play Store)", shHow1:"Buka tautan → tekan ⬇️ Unduh TalkItNow.",
+ shHow2:"Buka berkas TalkItNow.apk → bila diminta, izinkan \"pasang dari sumber ini\".", shHow3:"Tekan Pasang → Buka. Selesai.", shStuckT:"Kalau macet",
+ shStuck1:"Muncul peringatan Play Protect → tekan \"Detail lainnya\" → \"Tetap pasang\". (Muncul karena aplikasi belum di Play Store.)", shStuck2:"\"Aplikasi tidak terpasang\" di HP lama → pakai versi 32-bit di halaman pemasangan.",
+ shStuck3:"iPhone → belum ada aplikasinya; buka tautan di Safari → Bagikan → \"Tambahkan ke Layar Utama\" (versi situs).", shMsg:"TalkItNow — bantu bicara bahasa asing & darurat di luar negeri. Gratis, tanpa iklan, jalan tanpa internet.\nPasang (Android): {u}\nBelum di Play Store: setelah unduh, izinkan \"pasang dari sumber ini\".",
+ paT:"📲 Pasang TalkItNow", paD:"Aplikasi bantu bahasa asing & darurat di luar negeri. Gratis, tanpa iklan.", paGet:"⬇️ Unduh TalkItNow (Android)", pa32:"HP lama / \"aplikasi tidak terpasang\"? Unduh versi 32-bit",
+ paWeb:"🌐 Pakai versi situs dulu", paIos:"iPhone: buka di Safari → Bagikan → Tambahkan ke Layar Utama.", mnLink:"Perangkat tertaut", mnShareApp:"Bagikan aplikasi"
+});
+Object.assign(UI.en, {
+ webNote:"🌐 This is the TalkItNow website (v{v}).", webOpen:"Open the app", inAppAlready:"You're already in the TalkItNow app.",
+ prListening:"🎤 Listening… tap to stop", prE_perm:"Microphone permission not granted.", prE_none:"Speech recognition isn't available on this phone yet.", prE_busy:"The microphone is used by another app.",
+ prE_7:"No speech heard yet.", prStuck:"If stuck", prStuckP:"1. Phone settings → Apps → TalkItNow → Permissions → Microphone → Allow. 2. Tap 🎤 again and speak close to the phone.",
+ prStuckN:"1. TalkItNow Settings → 📦 Language & voice modules → follow the speech recognition steps (Google). 2. Turn on internet if the offline language pack isn't downloaded. 3. Tap 🎤 again.",
+ prStuck7:"1. Listen to 🔊 first. 2. Tap 🎤, wait for \"Listening…\", then speak slowly and clearly near the phone. 3. Avoid noisy places.", prOpenSet:"⚙️ Open Language & voice modules",
+ ptAt:"{n}'s position at {t}", ptAgo:"({m} min ago)", ptNear:"🎯 Very close (± {m} m). Look around or call their name.", ptLive:"↻ Following the latest position",
+ monBy:"Results per person", monAllP:"Everyone", monOther:"Personal check-on results are on that person's card (📍 Location → tap the person).", monCount:"{n} results",
+ lnT:"📱 Linked devices", lnD:"Use the same TalkItNow account on a tablet or another phone — like WhatsApp.", lnAdd:"＋ Link a device",
+ lnMain:"This is my main phone", lnMainD:"Show the QR code, then scan it from the tablet/new phone.", lnNew:"This is the new device", lnNewD:"Scan the QR code shown on your main phone.",
+ lnHow:"How it works", lnHow1:"Account, groups, contacts, cards & settings are copied to the new device.", lnHow2:"New messages arrive on all devices.", lnHow3:"Old chat history doesn't move; new groups/contacts afterwards → link again.",
+ lnStuck:"If stuck", lnStuck1:"Wrong code → type the digits currently shown (the code can change).", lnStuck2:"Camera won't scan → allow camera, brighten the phone screen, 20–30 cm away.", lnStuck3:"No show-QR button → update the app & connect to the internet.",
+ lnLast:"Last linked: {t}", lnOnb:"Already using TalkItNow on another phone? Link this device",
+ shT:"📤 Share the app", shD:"Invite family, your group or friends to install TalkItNow. Free, no ads.", shQr:"Scan with a phone camera to open the install page.",
+ shWa:"💬 Send via WhatsApp", shAny:"↗️ Share to another app", shCopy:"📋 Copy link", shCopied:"✓ Link copied", shApk:"📲 Send the app file directly (no internet)",
+ shApkD:"Via Quick Share / Nearby Share or Bluetooth to a phone near you.", shHow:"How to install (not on Play Store yet)", shHow1:"Open the link → tap ⬇️ Download TalkItNow.",
+ shHow2:"Open TalkItNow.apk → if asked, allow \"install from this source\".", shHow3:"Tap Install → Open. Done.", shStuckT:"If stuck",
+ shStuck1:"Play Protect warning → tap \"More details\" → \"Install anyway\". (It appears because the app isn't on Play Store.)", shStuck2:"\"App not installed\" on an older phone → use the 32-bit version on the install page.",
+ shStuck3:"iPhone → no app yet; open the link in Safari → Share → \"Add to Home Screen\" (website version).", shMsg:"TalkItNow — help speaking foreign languages & emergencies abroad. Free, no ads, works offline.\nInstall (Android): {u}\nNot on Play Store yet: after downloading, allow \"install from this source\".",
+ paT:"📲 Install TalkItNow", paD:"Foreign-language & emergency helper for abroad. Free, no ads.", paGet:"⬇️ Download TalkItNow (Android)", pa32:"Older phone / \"app not installed\"? Download the 32-bit version",
+ paWeb:"🌐 Use the website first", paIos:"iPhone: open in Safari → Share → Add to Home Screen.", mnLink:"Linked devices", mnShareApp:"Share the app"
+});
+const PASANG = SITE + "/pasang";
+
+/* ---------- galat: tautan ke situs sendiri ditangani di dalam aplikasi ---------- */
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("a[href]"); if (!a || !IN_APP) return;
+  const h = a.getAttribute("href") || ""; if (h.indexOf(SITE) !== 0 || a.classList.contains("xlink")) return;
+  const p = h.slice(SITE.length);
+  if (/^\/(gabung|telpon|profil)/.test(p)){ e.preventDefault(); e.stopImmediatePropagation(); try { window.openJoin(h); } catch(x){} return; }
+  if (/^\/(unduh|berkas|dir|kamus|dana)/.test(p)) return;
+  e.preventDefault(); e.stopImmediatePropagation(); toast(T("inAppAlready"));
+}, true);
+/* versi situs di peramban Android: tanda jelas + buka aplikasi */
+(function(){ const o = render; render = function(){
+  const r = o.apply(this, arguments);
+  try {
+    if (!IN_APP && view === "home" && /Android/i.test(navigator.userAgent) && !document.querySelector("#app .webnote")){
+      const a = document.querySelector("#app"); if (a) a.insertAdjacentHTML("afterbegin", `<div class="webnote" role="note">${T("webNote").replace("{v}", APP_VER)} <a class="xlink" href="intent://buka/home#Intent;scheme=talkitnow;package=id.talkitnow.app;S.browser_fallback_url=${encodeURIComponent(PASANG)};end">${T("webOpen")}</a></div>`);
+    }
+  } catch(e){}
+  return r;
+}; })();
+
+/* ---------- galat: latih ucapan — keadaan jelas, penyebab gagal, kalau macet ---------- */
+(function(){ const o = prSayIt; prSayIt = async function(){
+  if (LS){ lsStop(); return; }   /* ketuk lagi = berhenti */
+  try { kStop(); if (window.speechSynthesis) speechSynthesis.cancel(); if (window.TINSpeak && TINSpeak.stop) TINSpeak.stop(); } catch(e){}
+  const b = document.querySelector('.prw [data-act="prsay"]'); if (b){ b.textContent = T("prListening"); b.classList.add("prbusy"); b.setAttribute("aria-pressed", "true"); }
+  const ol = listen;
+  listen = async function(){ const r = await ol.apply(this, arguments); listen = ol; if (r && r.err) PRS && (PRS.lerr = r.err); return r; };
+  try { await o.apply(this, arguments); } finally { listen = ol; }
+}; })();
+(function(){ const o = prScoreHTML; prScoreHTML = function(sc){
+  if (!sc || !sc.err || !PRS || !PRS.lerr) return o.apply(this, arguments);
+  const e = PRS.lerr, k = /perm|not-allowed|^9$/.test(e) ? "perm" : /busy|^8$|^3$|audio/.test(e) ? "busy" : /none|start|service|network|language|^[1-2]$|^5$|^1[0-3]$/.test(e) ? "none" : "7";
+  PRS.lerr = null;
+  return `<div class="prsc bad" role="status"><b>${T("prE_" + k)}</b><details class="prstuck" open><summary>${T("prStuck")}</summary><p>${T(k === "perm" ? "prStuckP" : k === "none" ? "prStuckN" : "prStuck7")}</p>` +
+    (k === "none" ? `<button class="b sec" data-act="setgo" data-k="pack">${T("prOpenSet")}</button>` : "") + `</details></div>`;
+}; })();
+
+/* ---------- galat: menu ⋮ — ketuk ⋮ lagi menutup menu ---------- */
+let DMANCH = null;
+dropMenu = function(items, anchor){
+  dropClose();
+  const m = document.createElement("div"); m.id = "dmenu"; m.setAttribute("role", "menu");
+  m.innerHTML = items.filter(Boolean).map(x => `<button class="dmi" role="menuitem" data-act="${x[2]}" ${x[3] || ""}><span>${x[0]}</span>${x[1]}</button>`).join("");
+  document.body.appendChild(m);
+  const r = anchor ? anchor.getBoundingClientRect() : {bottom:56, right:window.innerWidth - 8};
+  m.style.top = (r.bottom + 4) + "px"; m.style.right = Math.max(8, window.innerWidth - r.right) + "px";
+  const mh = m.getBoundingClientRect().height; if (r.bottom + 4 + mh > window.innerHeight - 8 && anchor) m.style.top = Math.max(8, r.top - 4 - mh) + "px";
+  DMANCH = anchor || null; if (anchor) anchor.setAttribute("aria-expanded", "true");
+  setTimeout(() => document.addEventListener("click", ev => {
+    const hit = DMANCH && ev.target.closest && ev.target.closest("[data-act]") === DMANCH;
+    dropClose();
+    if (hit){ ev.stopImmediatePropagation(); ev.preventDefault(); }
+  }, {once:true, capture:true}), 0);
+  const f = m.querySelector(".dmi"); if (f) try { f.focus({preventScroll:true}); } catch(e){}
+};
+(function(){ const o = dropClose; dropClose = function(){ if (DMANCH) try { DMANCH.setAttribute("aria-expanded", "false"); } catch(e){} DMANCH = null; return o.apply(this, arguments); }; })();
+
+/* ---------- galat: panah arah mengikuti posisi terbaru, jam posisi, sudah dekat ---------- */
+(function(){ const o = drawPt; drawPt = function(){
+  if (RB.pt && RB.pt.pid){
+    try { const q = lcPeople().find(x => x.pid === RB.pt.pid); if (q && q.t && (!RB.pt.at || q.t > RB.pt.at)){ RB.pt.lat = q.la; RB.pt.lon = q.lo; RB.pt.at = q.t; saveRB(); } } catch(e){}
+  }
+  const r = o.apply(this, arguments), b = $("#ptbox");
+  if (!b || !RB.pt || !lastPos) return r;
+  const [d] = distBear({lat:lastPos.latitude, lon:lastPos.longitude}, RB.pt), lim = Math.max(15, Math.round(lastPos.accuracy || 0));
+  if (d <= lim){ const ar = b.querySelector(".arrow"); if (ar) ar.outerHTML = `<div class="ptnear" role="status">${T("ptNear").replace("{m}", lim)}</div>`; }
+  if (RB.pt.pid){ const at = RB.pt.at || RB.pt.t, mins = Math.round((Date.now() - at) / 60000);
+    b.insertAdjacentHTML("beforeend", `<div class="small ptwhen">${T("ptAt").replace("{n}", esc(RB.pt.name || "")).replace("{t}", hm(at))} ${mins >= 2 ? T("ptAgo").replace("{m}", mins) : ""} · ${T("ptLive")}</div>`); }
+  return r;
+}; })();
+/* tombol 🧭 di hasil pantau/radar juga mengikuti orangnya bila diketahui */
+document.addEventListener("click", e => {
+  const el = e.target.closest('[data-act="mgo"]'); if (!el) return;
+  setTimeout(() => { if (!RB.pt || RB.pt.pid) return; const n = el.dataset.n || "", m = (RB.m || []).find(x => x.name === n) || null; if (m && m.pid){ RB.pt.pid = m.pid; RB.pt.at = Date.now(); saveRB(); } }, 0);
+}, true);
+
+/* ---------- galat: hasil pantau per orang, tidak bercampur ---------- */
+let MONF = "";
+(function(){ const o = pmResIn; pmResIn = async function(f, n, d){ const k = MONR.length; const r = await o.apply(this, arguments); for (let i = k; i < MONR.length; i++) if (MONR[i].f === f) MONR[i].via = "pm"; saveMONR(); return r; }; })();
+monResHTML = function(){
+  const L = MONR.map((r, i) => [r, i]).filter(([r]) => r.via !== "pm" && (!RB.grp || memOf(r.f)));
+  const other = MONR.some(r => r.via === "pm");
+  if (!L.length) return `<p class="small">${T("monNone")}</p>` + (other ? `<p class="small">${T("monOther")}</p>` : "");
+  const P = [...new Set(L.map(([r]) => r.f))].sort((a, b) => Math.max(...L.filter(([r]) => r.f === b).map(([r]) => r.ts)) - Math.max(...L.filter(([r]) => r.f === a).map(([r]) => r.ts)));
+  const F = MONF && P.includes(MONF) ? MONF : "";
+  const row = ([r, i]) => `<div class="ph monit"><small>${hm(r.ts)}</small>${["img", "aud", "loc"].includes(r.k) ? ` <button class="chip" data-act="monfwd" data-i="${i}">${T("monFwd")}</button>` : ""}<div>` +
+    (r.k === "img" ? `<img class="cimg" src="${r.d}" data-act="cimg" alt="">${r.face === "front" ? "🤳" : "📷"}` : r.k === "aud" ? `<audio controls src="${r.d}"></audio>` :
+     r.k === "loc" && Array.isArray(r.d) ? `📍 ${(+r.d[0]).toFixed(5)}, ${(+r.d[1]).toFixed(5)} ±${r.d[2]} m <a class="chip" href="${mapURL(r.d[0], r.d[1], r.n)}" target="_blank" rel="noopener">🗺️</a><a class="chip rte" href="${routeURL(r.d[0], r.d[1])}" target="_blank" rel="noopener" aria-label="${T("rteL")}">🚗</a><button class="chip" data-act="mgo" data-lat="${r.d[0]}" data-lon="${r.d[1]}" data-n="${esc(r.n || "")}">🧭</button>` :
+     r.k === "deny" ? `⛔ ${T("monNoOK")}` : `⚠️ ${T("monNoCam")}`) + `</div></div>`;
+  return `<div class="monf" role="tablist" aria-label="${T("monBy")}"><button class="chip${F ? "" : " on"}" role="tab" aria-selected="${!F}" data-act="monf" data-p="">${T("monAllP")}</button>` +
+    P.map(p => `<button class="chip${F === p ? " on" : ""}" role="tab" aria-selected="${F === p}" data-act="monf" data-p="${esc(p)}">${esc((memOf(p) || {}).name || nameOfP(p))}</button>`).join("") + `</div>` +
+    P.filter(p => !F || p === F).map(p => { const R = L.filter(([r]) => r.f === p).reverse();
+      return `<section class="mongrp"><h4>${avTile((memOf(p) || {}).name || nameOfP(p), avOfP(p))} <span>${esc((memOf(p) || {}).name || nameOfP(p))}</span> <small>${T("monCount").replace("{n}", R.length)}</small></h4>${R.slice(0, F ? 60 : 6).map(row).join("")}</section>`; }).join("") +
+    (other ? `<p class="small">${T("monOther")}</p>` : "");
+};
+(function(){ const o = openMon; openMon = function(p){ MONF = p || ""; return o.apply(this, arguments); }; })();
+
+/* ---------- alur kembali gaya WhatsApp ---------- */
+dmLeave = function(){ DMTO = null; EDIT = null; DMFROM = "hub"; view = "hub"; HUBTAB = "chats"; render(); window.scrollTo(0, 0); };
+
+/* ---------- 📱 Perangkat tertaut ---------- */
+function lnOpen(){
+  ovPlain(`<div class="lnw"><h2>${T("lnT")}</h2><p>${T("lnD")}</p>` +
+    `<div class="lnpick"><button class="lnc" data-act="acdev"><span class="lni" aria-hidden="true">📱</span><b>${T("lnMain")}</b><small>${T("lnMainD")}</small></button>` +
+    `<button class="lnc" data-act="qrscan"><span class="lni" aria-hidden="true">💻</span><b>${T("lnNew")}</b><small>${T("lnNewD")}</small></button></div>` +
+    (RB.lnLast ? `<p class="small">${T("lnLast").replace("{t}", new Date(RB.lnLast).toLocaleString(uiId() ? "id-ID" : "en-GB"))}</p>` : "") +
+    `<h3>${T("lnHow")}</h3><ul class="lnul"><li>${T("lnHow1")}</li><li>${T("lnHow2")}</li><li>${T("lnHow3")}</li></ul>` +
+    `<details class="prstuck"><summary>${T("lnStuck")}</summary><ol><li>${T("lnStuck1")}</li><li>${T("lnStuck2")}</li><li>${T("lnStuck3")}</li></ol></details>` +
+    `<p class="small">${T("acDevWarn")}</p></div>`);
+}
+document.addEventListener("click", e => { const el = e.target.closest('[data-act="acdev"]'); if (el){ RB.lnLast = Date.now(); saveRB(); } }, true);
+
+/* ---------- 📤 Bagikan aplikasi + halaman /pasang ---------- */
+const shText = () => T("shMsg").replace("{u}", PASANG);
+function shOpen(){
+  ovPlain(`<div class="shw"><h2>${T("shT")}</h2><p>${T("shD")}</p><div class="qrbox"><canvas id="shqr" aria-label="QR ${esc(PASANG)}"></canvas><p class="small">${T("shQr")}</p><p class="shurl">${esc(PASANG.replace(/^https:\/\//, ""))}</p></div>` +
+    `<a class="b wide" href="https://wa.me/?text=${encodeURIComponent(shText())}" target="_blank" rel="noopener">${T("shWa")}</a>` +
+    `<div class="tunav"><button class="b sec" data-act="shany">${T("shAny")}</button><button class="b sec" data-act="shcopy">${T("shCopy")}</button></div>` +
+    (window.TINTools && TINTools.shareApk ? `<button class="b sec wide" data-act="gsapk">${T("shApk")}</button><p class="small">${T("shApkD")}</p>` : "") +
+    `<h3>${T("shHow")}</h3><ol class="lnul"><li>${T("shHow1")}</li><li>${T("shHow2")}</li><li>${T("shHow3")}</li></ol>` +
+    `<details class="prstuck"><summary>${T("shStuckT")}</summary><ol><li>${T("shStuck1")}</li><li>${T("shStuck2")}</li><li>${T("shStuck3")}</li></ol></details></div>`);
+  setTimeout(() => { const c = $("#shqr"); if (c) try { drawQR(c, PASANG, "M"); } catch(e){} }, 0);
+}
+function paOpen(){
+  ovPlain(`<div class="shw"><h2>${T("paT")}</h2><p>${T("paD")}</p>` +
+    `<a class="b wide" href="${SITE}/unduh/TalkItNow.apk" download>${T("paGet")}</a>` +
+    `<h3>${T("shHow")}</h3><ol class="lnul"><li>${T("shHow2")}</li><li>${T("shHow3")}</li></ol>` +
+    `<details class="prstuck"><summary>${T("shStuckT")}</summary><ol><li>${T("shStuck1")}</li><li>${T("shStuck2")}</li><li>${T("shStuck3")}</li></ol></details>` +
+    `<p class="small"><a href="${SITE}/unduh/TalkItNow-32bit.apk" download>${T("pa32")}</a></p><p class="small">${T("paIos")}</p>` +
+    `<button class="b sec wide" data-act="close">${T("paWeb")}</button></div>`);
+}
+setTimeout(() => {
+  if (IN_APP) return;
+  if (/^\/pasang/.test(location.pathname) || location.hash === "#unduh"){ paOpen(); try { history.replaceState(null, "", "/"); } catch(e){} }
+}, 800);
+/* pintu masuk: menu ⋮, Pengaturan → Tentang, panduan pertama */
+(function(){ const o = appMenu; appMenu = function(a){
+  const r = o.apply(this, arguments), m = $("#dmenu"); if (!m) return r;
+  const ref = m.querySelector('[data-act="appupd"]') || m.querySelector('[data-k="usul"]');
+  const add = `<button class="dmi" role="menuitem" data-act="lnopen"><span>📱</span>${T("mnLink")}</button><button class="dmi" role="menuitem" data-act="shopen"><span>📤</span>${T("mnShareApp")}</button>`;
+  if (ref) ref.insertAdjacentHTML("beforebegin", add); else m.insertAdjacentHTML("beforeend", add);
+  return r;
+}; })();
+(function(){ const o = setPageHTML; setPageHTML = function(k){
+  const h = o.apply(this, arguments);
+  return k === "about" ? `<button class="tuentry" data-act="shopen"><span class="tuic" aria-hidden="true">📤</span><span class="hrt"><b>${T("shT").replace(/^\S+\s/, "")}</b><small>${T("shD")}</small></span><span class="setgo">›</span></button>` + h :
+    k === "acct" ? `<button class="tuentry" data-act="lnopen"><span class="tuic" aria-hidden="true">📱</span><span class="hrt"><b>${T("lnT").replace(/^\S+\s/, "")}</b><small>${T("lnD")}</small></span><span class="setgo">›</span></button>` + h : h;
+}; })();
+(function(){ const o = onbOpen; onbOpen = function(i){
+  const r = o.apply(this, arguments);
+  if (!i){ const g = document.querySelector("#ov .onb .gacts"); if (g && !document.querySelector('#ov [data-act="lnopen"]')) g.insertAdjacentHTML("beforebegin", `<button class="lnk lnonb" data-act="lnopen">${T("lnOnb")}</button>`); }
+  return r;
+}; })();
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act;
+  if (a === "lnopen") lnOpen();
+  else if (a === "shopen") shOpen();
+  else if (a === "shany") bagiTeks(shText());
+  else if (a === "shcopy"){ try { salin(PASANG); } catch(x){} toast(T("shCopied")); }
+  else if (a === "monf"){ MONF = el.dataset.p || ""; const b = $("#monres"); if (b) b.innerHTML = monResHTML(); }
+});
+SUPKB.push({id:"tautan", tp:"akun", k:"perangkat tertaut tautkan tablet hp lain akun sama whatsapp link device qr", q:"Bagaimana memakai akun yang sama di tablet / HP lain?", a:"Menu ⋮ (pojok kanan atas) → 📱 Perangkat tertaut. Di HP utama pilih \"Ini HP utama saya\" (tampil QR + kode). Di tablet pilih \"Ini perangkat baru\" → pindai QR → ketik kode 6 angka. Pesan baru masuk ke semua perangkat.", go:["Perangkat tertaut", "act:lnopen"]},
+ {id:"bagiapp", tp:"mulai", k:"bagikan aplikasi ajak teman unduh pasang install apk play store kirim aplikasi", q:"Bagaimana membagikan aplikasi ke orang lain?", a:"Menu ⋮ → 📤 Bagikan aplikasi: QR untuk dipindai, kirim lewat WhatsApp, salin tautan, atau kirim berkas aplikasinya langsung lewat Quick Share/Bluetooth (tanpa internet). Penerima membuka tautan → Unduh → izinkan \"pasang dari sumber ini\" → Pasang.", go:["Bagikan aplikasi", "act:shopen"]});
 
 
 applyLang();
