@@ -36,4 +36,5 @@ dependencies {
     implementation 'com.google.android.gms:play-services-mlkit-text-recognition-chinese:16.0.1'
     implementation 'com.google.android.gms:play-services-mlkit-text-recognition-korean:16.0.1'
     implementation 'com.google.mlkit:translate:17.0.3'
+    implementation 'androidx.car.app:app:1.4.0'   // v70: layar TalkItNow di Android Auto
 }

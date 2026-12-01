@@ -39,6 +39,14 @@
         <!-- Balas & tandai dibaca dari notifikasi obrolan (juga Android Auto) -->
         <receiver android:name=".Auto" android:exported="false" />
         <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc" />
+        <!-- v70: layar TalkItNow di Android Auto (templat). Kategori IOT: tombol kendali juru bahasa & kirim lokasi. -->
+        <service android:name=".Mobil" android:exported="true">
+            <intent-filter>
+                <action android:name="androidx.car.app.CarAppService" />
+                <category android:name="androidx.car.app.category.IOT" />
+            </intent-filter>
+        </service>
+        <meta-data android:name="androidx.car.app.minCarApiLevel" android:value="1" />
         <receiver android:name=".Boot" android:exported="false">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
         </receiver>

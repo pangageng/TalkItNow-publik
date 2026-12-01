@@ -66,7 +66,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
     await p.emulate({viewport:{width:412, height:860, deviceScaleFactor:2, isMobile:true, hasTouch:true}, userAgent:"Mozilla/5.0 (Linux; Android 14; wv) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36"});
     p.on("pageerror", e => log.push("D ERROR: " + e.message));
     await p.evaluateOnNewDocument(() => { window.__jc = []; let st = "off", L = [];
-      window.TINTools = {juru(j){ const o = JSON.parse(j); window.__jc.push(o); if (o.cmd === "on"){ st = o.first === 1 ? "them" : "me"; L = [{w:"listen", t:"them", ts:Date.now()}]; } else if (o.cmd === "pause") st = "pause"; else if (o.cmd === "resume") st = "them"; else if (o.cmd === "swap") st = st === "them" ? "me" : "them"; else if (o.cmd === "off"){ st = "off"; L.push({w:"stop", ts:Date.now()}); } return true; },
+      window.TINTools = {juru(j){ const o = JSON.parse(j); window.__jc.push(o); if (o.cmd === "on"){ st = o.first === 1 ? "them" : "me"; L = [{w:"listen", t:"them", ts:Date.now()}]; } else if (o.cmd === "pause") st = "pause"; else if (o.cmd === "resume") st = "them"; else if (o.cmd === "swap") st = st === "them" ? "me" : "them"; else if (o.cmd === "them" || o.cmd === "me") st = o.cmd; else if (o.cmd === "off"){ st = "off"; L.push({w:"stop", ts:Date.now()}); } return true; },
         juruLog(){ return JSON.stringify(L); }, juruState(){ return st; }, __turn(w, t, tr){ L.push({w, t, tr, ts:Date.now()}); }, standby(){}, keepAlive(){}, shareApk(){}};
       window.WebSocket = class { constructor(){ this.readyState = 0; } send(){} close(){} }; });
     await p.goto("http://localhost:8805/index.html", {waitUntil:"load"}); await sl(800); return p; })();
@@ -87,7 +87,10 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await D.screenshot({path:__dirname + "/hasil-v68-juru2.png"});
   await D.evaluate(() => document.querySelector('[data-act="jmpause"]').click()); await sl(900);
   ok("5_jeda", await D.evaluate(() => window.__jc.some(o => o.cmd === "pause") && /Dijeda/.test($(".jmst").textContent)));
-  await D.evaluate(() => document.querySelector('[data-act="jmswap"]').click());
+  await D.evaluate(() => document.querySelector('[data-act="jmwho"][data-v="them"]').click()); await sl(900);
+  ok("5b_pilihPenumpangBicara", await D.evaluate(() => window.__jc.some(o => o.cmd === "them") && /Mendengarkan penumpang/.test($(".jmst").textContent)));
+  await D.evaluate(() => { TINTools.__turn("err", "them", "13"); }); await sl(1000);
+  ok("5c_pengenalTakAda_penjelasan", await D.evaluate(() => /belum tersedia/.test(($(".jmerr") || {}).textContent || "") && /Inggris|Jepang/.test($(".jmerr").textContent)));
   await D.evaluate(() => tinBack()); await sl(200);
   ok("6_kembali_tutupLayar_tetapJalan", await D.evaluate(() => !$("#jmw") && !window.__jc.some(o => o.cmd === "off")));
   await D.evaluate(() => jmOpen()); await sl(300);

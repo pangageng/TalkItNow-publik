@@ -111,7 +111,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await A.evaluate(() => window.__rel({err:"9"})); await sl(300);
   ok("4_izinMikrofon_penyebabDanLangkah", await A.evaluate(() => /Mikrofon belum diizinkan/.test($(".prsc").textContent) && /Izin → Mikrofon/.test($(".prsc").textContent)));
   await A.evaluate(() => { listen = async () => ({err:"none"}); document.querySelector('[data-act="prsay"]').click(); }); await sl(300);
-  ok("4_pengenalBelumAda_tombolModul", await A.evaluate(() => /Pengenal suara belum tersedia/.test($(".prsc").textContent) && !!document.querySelector('.prsc [data-act="setgo"][data-k="pack"]')));
+  ok("4_pengenalBelumAda_tombolModul", await A.evaluate(() => /Pengenal suara.*belum tersedia/.test($(".prsc").textContent) && !!document.querySelector('.prsc [data-act="setgo"][data-k="pack"]')));
   await A.evaluate(() => { listen = async () => ({text:prFind(PRS.q[PRS.i]).p.ja}); document.querySelector('[data-act="prsay"]').click(); }); await sl(300);
   ok("4_berhasil_tetapJalan", await A.evaluate(() => !!$(".prsc.good")));
   await A.evaluate(() => closeShow());

@@ -32,7 +32,9 @@ public class Listen {
         return SpeechRecognizer.isRecognitionAvailable(act);
     }
 
-    @JavascriptInterface public void start(String id, String lang) {
+    @JavascriptInterface public void start(String id, String lang) { go(id, lang, true); }
+    /** v70: bila paket suara luring bahasa itu belum ada (galat 12/13), otomatis dicoba lagi lewat internet */
+    void go(String id, String lang, boolean offline) {
         if (act.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             act.runOnUiThread(() -> act.requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 8));
             out(id, "err", "perm"); return;
@@ -48,7 +50,10 @@ public class Listen {
                     public void onRmsChanged(float v) { }
                     public void onBufferReceived(byte[] b) { }
                     public void onEndOfSpeech() { }
-                    public void onError(int e) { Rute.micOff(act); out(id, "err", String.valueOf(e)); }
+                    public void onError(int e) {
+                        if (offline && (e == 12 || e == 13) && id.equals(cur)) { act.runOnUiThread(() -> go(id, lang, false)); return; }
+                        Rute.micOff(act); out(id, "err", String.valueOf(e));
+                    }
                     public void onResults(Bundle b) { Rute.micOff(act); out(id, "final", best(b)); }
                     public void onPartialResults(Bundle b) { String t = best(b); if (!t.isEmpty()) out(id, "part", t); }
                     public void onEvent(int t, Bundle b) { }
@@ -57,7 +62,7 @@ public class Listen {
                     .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                     .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
                     .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-                    .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+                    .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, offline)
                     .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L)
                     .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
                 sr.startListening(it);

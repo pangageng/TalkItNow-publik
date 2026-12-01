@@ -1133,7 +1133,8 @@ public class Siaga extends Service {
             final WebSocket gw = s.socks.get(cv.to.room);
             final String msg = text.trim();
             /* v68: perintah suara "kirim lokasi saya" → kirim lokasi, bukan teks */
-            if (isLocCmd(msg)) {
+            if (isLocCmd(msg)) { s.locTo(cv); return; }
+            if (false) {
                 s.monLoc(l -> {
                     if (l == null) { cv.msgs.add(new String[]{ME, "⚠️ " + s.pl2("locFail", "Lokasi belum didapat"), "" + System.currentTimeMillis()}); s.showConv(cfg(s), cv); return; }
                     final org.json.JSONArray d = new org.json.JSONArray();
@@ -1150,6 +1151,36 @@ public class Siaga extends Service {
                 s.h.post(() -> { cv.msgs.add(new String[]{ME, ok ? msg : "⚠️ " + msg, "" + System.currentTimeMillis()}); s.showConv(cfg(s), cv); });
             }).start();
         });
+    }
+    void locTo(Conv cv) {
+        monLoc(l -> {
+            if (l == null) { cv.msgs.add(new String[]{ME, "⚠️ " + pl2("locFail", "Lokasi belum didapat"), "" + System.currentTimeMillis()}); showConv(cfg(this), cv); return; }
+            final org.json.JSONArray d = new org.json.JSONArray();
+            try { d.put(Math.round(l.getLatitude() * 1e6) / 1e6).put(Math.round(l.getLongitude() * 1e6) / 1e6).put(Math.round(l.getAccuracy())); } catch (Exception x) { }
+            new Thread(() -> {
+                boolean ok = sendOut(cv.to, "loc", d, 0, socks.get(cv.to.room));
+                h.post(() -> { cv.msgs.add(new String[]{ME, (ok ? "📍 " : "⚠️ 📍 ") + pl2("locSent", "Lokasi saya terkirim"), "" + System.currentTimeMillis()}); showConv(cfg(this), cv); });
+            }).start();
+        });
+    }
+    /** layar mobil: daftar percakapan terakhir [kunci, judul] (tanpa juru bahasa) */
+    static java.util.List<String[]> recentConvs() {
+        java.util.List<String[]> r = new java.util.ArrayList<>();
+        java.util.List<Conv> l = new java.util.ArrayList<>();
+        for (Conv c : convs.values()) if (!JURU.equals(c.key) && c.to != null) l.add(c);
+        java.util.Collections.sort(l, (x, y) -> Long.compare(lastTs(y), lastTs(x)));
+        for (Conv c : l) r.add(new String[]{c.key, c.title});
+        return r;
+    }
+    static long lastTs(Conv c) { try { return c.msgs.isEmpty() ? 0 : Long.parseLong(c.msgs.get(c.msgs.size() - 1)[2]); } catch (Exception x) { return 0; }
+    }
+    static void locToKey(String key) { Siaga s = inst; if (s == null) return; s.h.post(() -> { Conv cv = convs.get(key); if (cv != null) s.locTo(cv); }); }
+    static String juruLastTurn() {
+        Siaga s = inst; if (s == null) return "";
+        try { org.json.JSONArray a = new org.json.JSONArray(sp(s).getString("juruLog", "[]"));
+            for (int i = a.length() - 1; i >= 0; i--) { JSONObject o = a.getJSONObject(i); String w = o.optString("w"); if (w.equals("them") || w.equals("me")) return w + "\n" + o.optString("t") + "\n" + o.optString("tr"); }
+        } catch (Exception x) { }
+        return "";
     }
     static boolean isLocCmd(String m) {
         String s = " " + m.toLowerCase(java.util.Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]+", " ") + " ";
@@ -1171,15 +1202,21 @@ public class Siaga extends Service {
             String cmd = o.optString("cmd", "on");
             if (cmd.equals("off")) { juruStop(); return; }
             if (cmd.equals("pause")) { juruPause = true; srKill(); juruLog("pause", "", ""); return; }
-            if (cmd.equals("swap")) { jTurn = 1 - jTurn; srKill(); if (juruOn && !juruPause) h.postDelayed(this::juruNext, 300); return; }
+            if (cmd.equals("swap") || cmd.equals("them") || cmd.equals("me")) {   // v70: pilih siapa bicara sekarang
+                jTurn = cmd.equals("swap") ? 1 - jTurn : cmd.equals("them") ? 1 : 0; srKill(); jMiss = 0;
+                if (juruOn) { juruPause = false; juruLog("turn", jTurn == 1 ? "them" : "me", ""); h.postDelayed(this::juruNext, 250); }
+                return;
+            }
             if (cmd.equals("resume")) { if (juruOn && juruPause) { juruPause = false; jMiss = 0; juruLog("resume", "", ""); h.postDelayed(this::juruNext, 300); } return; }
             jMe = o.optString("me", jMe); jThem = o.optString("them", jThem);
             JSONObject l = o.optJSONObject("lbl"); if (l != null) jLbl = l;
             boolean was = juruOn; juruOn = true; juruPause = false; jMiss = 0;
+            try { JSONObject keep = new JSONObject().put("me", jMe).put("them", jThem).put("lbl", jLbl); sp(this).edit().putString("juruLast", keep.toString()).apply(); } catch (Exception x) { }
             if (!was) { jTurn = o.optInt("first", 1); sp(this).edit().putString("juruLog", "[]").apply(); juruConv(); h.postDelayed(this::juruNext, 500); }
         } catch (Exception x) { }
     }
-    void srKill() { if (sr != null) { try { sr.cancel(); sr.destroy(); } catch (Exception x) { } sr = null; } }
+    int hearGen = 0;
+    void srKill() { hearGen++; if (sr != null) { try { sr.cancel(); sr.destroy(); } catch (Exception x) { } sr = null; } }
     void juruStop() {
         juruOn = false; juruPause = false; srKill();
         convs.remove(JURU);
@@ -1192,10 +1229,15 @@ public class Siaga extends Service {
         final boolean them = jTurn == 1; final String lg = them ? jThem : jMe;
         hear(lg, text -> {
             if (!juruOn || juruPause) return;
+            if (text != null && text.startsWith("\u0000err:")) {   // pengenal suara bahasa ini tidak tersedia
+                juruPause = true; juruLog("err", them ? "them" : "me", text.substring(5));
+                juruPost(jLbl.optString("sys", "TalkItNow"), jLbl.optString("noSr", "Pengenal suara untuk bahasa ini belum tersedia di HP. Sambungkan internet atau unduh paket bahasa suara Google, lalu Lanjut."), false);
+                return;
+            }
             if (text == null || text.trim().isEmpty()) {
-                jMiss++;
+                jMiss++;   // v70: diam → tetap giliran yang sama (penumpang tetap diberi kesempatan)
                 if (jMiss >= 8) { juruPause = true; juruLog("pause", "", ""); juruPost(jLbl.optString("sys", "TalkItNow"), jLbl.optString("paused", "Juru bahasa dijeda karena tidak ada suara. Balas di sini atau buka aplikasi untuk lanjut."), false); return; }
-                jTurn = 1 - jTurn; h.postDelayed(this::juruNext, 250); return;
+                h.postDelayed(this::juruNext, 250); return;
             }
             jMiss = 0;
             juruTurn(them, text.trim(), () -> { jTurn = 1 - jTurn; h.postDelayed(this::juruNext, 300); });
@@ -1234,13 +1276,16 @@ public class Siaga extends Service {
     }
     interface Heard { void got(String text); }
     /** dengar satu ucapan dalam bahasa lg (berhenti sendiri saat diam ± 1,5 dtk, paling lama 15 dtk) */
-    void hear(String lg, Heard cb) {
+    void hear(String lg, Heard cb) { hear(lg, cb, true); }
+    void hear(String lg, Heard cb0, boolean offline) {
         try {
             srKill();
-            if (!android.speech.SpeechRecognizer.isRecognitionAvailable(this)) { h.postDelayed(() -> cb.got(null), 3000); return; }
+            final int gen = hearGen;
+            final Heard cb = t -> { if (gen == hearGen) cb0.got(t); };
+            if (!android.speech.SpeechRecognizer.isRecognitionAvailable(this)) { h.postDelayed(() -> cb.got("\u0000err:none"), 300); return; }
             sr = android.speech.SpeechRecognizer.createSpeechRecognizer(this);
             final boolean[] once = {false};
-            final Runnable timeout = () -> { if (!once[0]) { once[0] = true; srKill(); cb.got(null); } };
+            final Runnable timeout = () -> { if (!once[0] && gen == hearGen) { once[0] = true; srKill(); cb0.got(null); } };
             sr.setRecognitionListener(new android.speech.RecognitionListener() {
                 public void onReadyForSpeech(android.os.Bundle b) { juruLog("listen", jTurn == 1 ? "them" : "me", ""); }
                 public void onBeginningOfSpeech() { }
@@ -1249,7 +1294,14 @@ public class Siaga extends Service {
                 public void onEndOfSpeech() { }
                 public void onPartialResults(android.os.Bundle b) { }
                 public void onEvent(int t, android.os.Bundle b) { }
-                public void onError(int err) { if (once[0]) return; once[0] = true; h.removeCallbacks(timeout); h.postDelayed(() -> cb.got(null), err == 8 ? 600 : 150); }
+                public void onError(int err) {
+                    if (once[0]) return; once[0] = true; h.removeCallbacks(timeout);
+                    if (gen != hearGen) return;
+                    // 12/13 = bahasa tak didukung / paket luring tak ada → coba lagi lewat internet sekali
+                    if ((err == 12 || err == 13 || err == 5) && offline) { h.postDelayed(() -> { if (gen == hearGen) hear(lg, cb0, false); }, 150); return; }
+                    if (err == 12 || err == 13 || err == 9) { h.post(() -> cb.got("\u0000err:" + err)); return; }
+                    h.postDelayed(() -> cb.got(null), err == 8 ? 600 : 150);
+                }
                 public void onResults(android.os.Bundle b) {
                     if (once[0]) return; once[0] = true; h.removeCallbacks(timeout);
                     java.util.ArrayList<String> r = b.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
@@ -1260,11 +1312,11 @@ public class Siaga extends Service {
                 .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, lg)
                 .putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-                .putExtra(android.speech.RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+                .putExtra(android.speech.RecognizerIntent.EXTRA_PREFER_OFFLINE, offline)
                 .putExtra(android.speech.RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L);
             sr.startListening(i);
             h.postDelayed(timeout, 15000);
-        } catch (Exception x) { h.postDelayed(() -> cb.got(null), 2000); }
+        } catch (Exception x) { h.postDelayed(() -> cb0.got(null), 2000); }
     }
     /** terjemahkan di HP (ML Kit); modul diunduh bila perlu (butuh internet sekali) */
     void juruTr(String text, String src, String tgt, java.util.function.Consumer<String> cb) {
