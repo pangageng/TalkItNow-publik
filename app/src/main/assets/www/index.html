@@ -1359,6 +1359,35 @@ html.dark .shw canvas{background:#141c1f}
 
 html.dark .hjtop{background:#212f17;border:1px solid #354b2c}
 html.dark .hjtop .hjchk{color:#ffdfa3}
+/* v68 — lintas versi */
+.avban{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff7e0;border:1px solid #f0d58a;color:#5c4300;border-radius:12px;padding:8px 10px;margin:6px 10px;font-size:.88rem}
+.avban>span{flex:1 1 200px}.avbtn{display:flex;gap:6px}
+/* v68 — juru bahasa mobil */
+#jmw{position:fixed;inset:0;z-index:60;background:#f4f7f6;display:flex;flex-direction:column;overflow:auto}
+.jmhd{display:flex;align-items:center;gap:10px;padding:10px 12px;background:linear-gradient(135deg,#1f7a74,#2b6cb0);color:#fff;font-size:1.1rem;position:sticky;top:0}
+.jmbody{padding:14px;display:flex;flex-direction:column;gap:12px;max-width:720px;width:100%;margin:0 auto}
+.jmrow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid #dfe7e5;border-radius:12px;padding:10px 12px;min-height:48px}
+.jmrow select{font-size:1rem;min-height:44px;max-width:60%}
+.jmseg{display:flex;gap:6px}.jmseg .chip.on{background:#1f7a74;color:#fff}
+.jmgo{font-size:1.15rem;min-height:56px}
+.jmst{font-size:1.5rem;font-weight:700;text-align:center;padding:18px 12px;border-radius:16px;background:#e6f2f1;color:#13524e}
+.jmst.them{background:#fff1d6;color:#6b4500}.jmst.pause{background:#eceff1;color:#37474f}
+.jmlang{text-align:center;color:#455a64}
+.jmacts{display:flex;gap:8px;flex-wrap:wrap}.jmacts .b{flex:1 1 30%;min-height:52px}
+.jmlog{display:flex;flex-direction:column;gap:8px}
+.jmit{background:#fff;border:1px solid #dfe7e5;border-radius:12px;padding:10px 12px}
+.jmit.me{border-left:4px solid #1f7a74}.jmit.them{border-left:4px solid #c28a00}
+.jmo{font-size:1.05rem;margin-top:2px}.jmt{font-size:1.2rem;font-weight:700;margin-top:4px}
+.jmo[lang="ar"],.jmt[lang="ar"]{direction:rtl;unicode-bidi:isolate}
+
+html.dark .avban{background:#393016;border:1px solid #574921;color:#ffe6a3}
+html.dark #jmw{background:#1d2724}
+html.dark .jmrow{background:#141c1f;border:1px solid #2b3a36}
+html.dark .jmst{background:#1d3836;color:#b4eeea}
+html.dark .jmst.them{background:#403218;color:#ffdea3}
+html.dark .jmst.pause{background:#222a2e;color:#bcc9d0}
+html.dark .jmlang{color:#aabcc4}
+html.dark .jmit{background:#141c1f;border:1px solid #2b3a36}
 </style>
 </head>
 <body>
@@ -3503,7 +3532,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "67";
+const APP_VER = "68";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -4938,7 +4967,7 @@ async function meshSend(t, d, extra){
   if (extra && extra._g){ extra = Object.assign({}, extra); delete extra._g; }
   else if (DMTO && view === "chat" && ["msg", "img", "voice", "loc", "file"].includes(t) && !(extra && extra.auto)) return dmSend(DMTO, t, d, extra);
   if (!hasGrpKey() || (!nearOn() && !wsOK)) { if (hasGrpKey() && QT.includes(t) && !(extra && extra.auto)) return outQ(t, d, extra); if (!["grp","pos","mon","monr","hi","stf","dm","edit","del","gce","pin","av","sts","sv","sub","subreq","subjoin","chart","subnew","claim","sch","rcp","lreq","gf","monask"].includes(t)) toast(T("meshIdle")); return; }
-  const o = Object.assign({f:RB.me.id, n:RB.me.name || "", ts:Date.now(), t, d, lg:typeof trSrc === "function" ? trSrc() : my}, extra || {}), id = Math.random().toString(36).slice(2, 12);
+  const o = Object.assign({f:RB.me.id, n:RB.me.name || "", ts:Date.now(), t, d, lg:typeof trSrc === "function" ? trSrc() : my, av:+APP_VER}, extra || {}), id = ((window.MS_EPH || []).includes(t) ? "E_" : "") + Math.random().toString(36).slice(2, 12);
   SEEN.add(id); if (!["grp","call","pos","mon","monr","hi","stf","dm","edit","del","gce","pin","av","sts","sv","sub","subreq","subjoin","chart","subnew","claim","sch","rcp","lreq","gf","monask"].includes(t)){ CH.push(Object.assign({id, me:1}, o, t === "file" ? {d:fileMine(id, d)} : {})); saveCH(); }
   if (view === "chat") chatRefresh();
   let body; try { body = await enc(o); } catch(e){ return; }
@@ -6661,7 +6690,7 @@ async function standbyCfg(){
   const N = window.TINTools; if (!N || !N.standby) return;
   const on = (!!(RB.grp && RB.grp.k) || allGroups().length > 0 || Object.keys(RB.ct || {}).length > 0) && RB.bgOn !== false;
   const c = on ? {on:true, room:RB.grp && RB.grp.k ? await roomId() : "", k:(RB.grp || {}).k || "", gid:(RB.grp || {}).gid || "", me:RB.me.id, name:RB.me.name || "", site:SITE, grp:(RB.grp || {}).name || "TalkItNow",
-    mute:!!(RB.grp || {}).mute, rooms:await bgRooms(), inbox:await roomOf("user|" + RB.me.id), dmT:T("dmLock"), spk:RB.readAloud || "off", dk:((RB.readAloud && RB.readAloud !== "off") || pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.priv : null, dkp:(pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.pub : null, car:RB.carOn === false ? 0 : 1, bo:allGroups().filter(g => isBossIn(g, RB.me.id)).map(g => g.gid), gfn:Object.fromEntries([].concat(...allGroups().map(g => (g.gf || []).map(f => [f.id, f.n])))), pend:pendCfg(), lbl:{file:T("nFile"), video:T("nVid"), img:T("nImg"), voice:T("nVoice"), loc:T("nLoc"), lost:T("nLost"), dm:T("nDm"), call:T("nCall"), missed:T("nMissed"), spkDm:T("spkDm"), reply:T("nReply"), read:T("nRead"), gfOut:T("gfAlertOut"), gfIn:T("gfAlertIn"), lreq:T("lcReqIn"), monDid:T("monDid"), wLoc:T("wLoc"), wPhoto:T("wPhoto"), wAud:T("wAud")}} : {on:false};
+    mute:!!(RB.grp || {}).mute, rooms:await bgRooms(), inbox:await roomOf("user|" + RB.me.id), dmT:T("dmLock"), spk:RB.readAloud || "off", dk:((RB.readAloud && RB.readAloud !== "off") || pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.priv : null, dkp:(pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.pub : null, car:RB.carOn === false ? 0 : 1, bo:allGroups().filter(g => isBossIn(g, RB.me.id)).map(g => g.gid), gfn:Object.fromEntries([].concat(...allGroups().map(g => (g.gf || []).map(f => [f.id, f.n])))), pend:pendCfg(), lbl:{file:T("nFile"), video:T("nVid"), img:T("nImg"), voice:T("nVoice"), loc:T("nLoc"), lost:T("nLost"), dm:T("nDm"), call:T("nCall"), missed:T("nMissed"), spkDm:T("spkDm"), reply:T("nReply"), read:T("nRead"), gfOut:T("gfAlertOut"), gfIn:T("gfAlertIn"), lreq:T("lcReqIn"), monDid:T("monDid"), wLoc:T("wLoc"), wPhoto:T("wPhoto"), wAud:T("wAud"), locSent:T("drLocSent"), locFail:T("drLocFail")}} : {on:false};
   if (on){ const g = allGroups().find(x => x.gid === RB.monOK && x.mon); c.mo = g ? [g.gid] : []; c.mb = g ? {[g.gid]:[g.lid].concat(g.adm || []).filter(Boolean)} : {}; c.mq = RB.monQuiet ? 1 : 0; }
   const s = JSON.stringify(c); if (s === standbyLast) return; standbyLast = s;
   try { N.standby(s); } catch(e){}
@@ -7521,7 +7550,7 @@ function meshRestart(){ if (!MESH || !RB.mesh) return; try { MESH.start(meshGids
 async function grpSend(gid, t, d, extra){
   if (RB.grp && RB.grp.gid === gid) return meshSend(t, d, Object.assign({_g:1}, extra || {}));
   const G = RB.gs[gid]; if (!G || !G.grp || !G.grp.k) return;
-  const o = Object.assign({f:RB.me.id, n:RB.me.name || "", ts:Date.now(), t, d, lg:typeof trSrc === "function" ? trSrc() : my}, extra || {}), id = Math.random().toString(36).slice(2, 12);
+  const o = Object.assign({f:RB.me.id, n:RB.me.name || "", ts:Date.now(), t, d, lg:typeof trSrc === "function" ? trSrc() : my, av:+APP_VER}, extra || {}), id = ((window.MS_EPH || []).includes(t) ? "E_" : "") + Math.random().toString(36).slice(2, 12);
   SEEN.add(id);
   let body; try { body = await encK(G.grp.k, o); } catch(e){ return; }
   const lines = body.length <= PART ? [`${id}|${gid}|${body}`] : Array.from({length:Math.ceil(body.length / PART)}, (_, k, n) => `${id}~${k}~${Math.ceil(body.length / PART)}|${gid}|${body.slice(k * PART, (k + 1) * PART)}`);
@@ -11392,7 +11421,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) setT
 RB.outq = RB.outq || [];
 const QT = ["msg", "img", "voice", "loc"];
 function outQ(t, d, extra){
-  const o = Object.assign({f:RB.me.id, n:RB.me.name || "", ts:Date.now(), t, d, lg:typeof trSrc === "function" ? trSrc() : my}, extra || {}), id = Math.random().toString(36).slice(2, 12);
+  const o = Object.assign({f:RB.me.id, n:RB.me.name || "", ts:Date.now(), t, d, lg:typeof trSrc === "function" ? trSrc() : my, av:+APP_VER}, extra || {}), id = ((window.MS_EPH || []).includes(t) ? "E_" : "") + Math.random().toString(36).slice(2, 12);
   SEEN.add(id); CH.push(Object.assign({id, me:1, pend:1}, o)); saveCH();
   RB.outq.push({k:"g", g:RB.grp.gid, id, o}); saveRB(); if (view === "chat") chatRefresh();
 }
@@ -12196,6 +12225,7 @@ async function ffTheirs(text){
   const [tr, ro] = await Promise.all([trP(text, tl, trSrc()), ffReadHTML(text, tl)]);
   $("#ffbot").innerHTML = `<small class="ffwho">${T("ffTheirT")}</small>` + (tr ? `<b>${esc(tr)}</b>` : "") + `<span class="fffor" lang="${tl}">${esc(text)}</span>${ro}` +
     (tr ? "" : `<small>${T("ffNoTr")}</small>`) + `<div class="ffspks">${ffSpk(text, tl, ffLn(tl))}${tr ? ffSpk(tr, trSrc(), ffLn(trSrc())) : ""}</div>`;
+  if (tr) try { say(tr, null, trSrc()); } catch(e){}
 }
 ffListen = async function(who){
   const b = document.querySelector(who === "me" ? '[data-act="ffme"]' : '[data-act="ffthem"]'); if (b) b.classList.add("on");
@@ -14623,6 +14653,160 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
 (function(){ const o = cvRender; cvRender = function(){ const r = o.apply(this, arguments);
   if (cvL() === "ar"){ const t = document.querySelector("#cv .cvtitle"); if (t && !t.querySelector(".archk")) t.insertAdjacentHTML("beforeend", `<small class="archk">${T("arChk")}</small>`); }
   return r; }; })();
+
+/* ============================================================
+   v68 — Lintas versi seperti WhatsApp + Juru bahasa mobil + Android Auto
+   ============================================================ */
+/* ---------- lintas versi ----------
+   • Sinyal rutin (posisi berkala, pantau, tanda dibaca, sapa) dikirim dengan id berawalan "E_" → perantara
+     menyimpannya di riwayat pendek sendiri, sehingga pesan penting tidak terdorong keluar dari riwayat.
+   • Setiap pesan membawa nomor versi aplikasi pengirim (av); HP lama mengabaikan kolom ini.
+   • Di obrolan grup tampil pemberitahuan bila ada anggota yang masih memakai versi lama + tombol kirim tautan pembaruan. */
+window.MS_EPH = ["pos", "mon", "monr", "hi", "rcp"];
+const AVJUDGE = ["msg", "hi", "st", "img", "loc"];
+(window.AGH = window.AGH || []).unshift(o => {
+  try { const m = memOf(o.f); if (!m) return false;
+    const v = o.av ? +o.av : (AVJUDGE.includes(o.t) ? -1 : null);
+    if (v !== null && m.av !== v && !(v === -1 && m.av > 0 && Date.now() - (m.avT || 0) < 6 * 3600e3)){ m.av = v; m.avT = Date.now(); saveRB(); }
+  } catch(e){}
+  return false;
+});
+const avOld = m => !!m && (m.av === -1 || (m.av > 0 && m.av < +APP_VER));
+const avTxt = m => !m || m.av == null ? "" : m.av === -1 ? T("avOld") : T("avVer").replace("{v}", m.av);
+let AVHIDE = false;
+function avBannerHTML(){
+  if (DMTO || !RB.grp || AVHIDE) return "";
+  const old = RB.m.filter(m => m.pid && avOld(m)); if (!old.length) return "";
+  const nm = old.slice(0, 3).map(m => esc(m.name || T("unnamed"))).join(", ") + (old.length > 3 ? " +" + (old.length - 3) : "");
+  return `<div class="avban" role="status"><span>📲 ${T("avBan").replace("{n}", nm)}</span><div class="avbtn"><button class="chip" data-act="avsend">📤 ${T("avSend")}</button><button class="chip" data-act="avhide" aria-label="${esc(T("close"))}">✕</button></div></div>`;
+}
+(function(){ const o = chatHTML; chatHTML = function(){ let h = o.apply(this, arguments); const b = avBannerHTML(); if (b) h = h.replace('<div class="chat" id="chatlist">', b + '<div class="chat" id="chatlist">'); return h; }; })();
+(function(){ const o = openProfile; openProfile = function(pid){ const r = o.apply(this, arguments); const m = memOf(pid), t = avTxt(m), p = document.querySelector("#ov .prof");
+  if (t && p && !p.querySelector(".avln")) p.insertAdjacentHTML("beforeend", `<p class="small avln">📱 ${t}${avOld(m) ? ` · <button class="chip" data-act="avsend">📤 ${T("avSend")}</button>` : ""}</p>`); return r; }; })();
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest('[data-act="avsend"],[data-act="avhide"]'); if (!b) return; e.stopPropagation();
+  if (b.dataset.act === "avhide"){ AVHIDE = true; const x = document.querySelector(".avban"); if (x) x.remove(); return; }
+  try { closeShow(); } catch(x){}
+  meshSend("msg", T("avMsg").replace("{u}", typeof PASANG !== "undefined" ? PASANG : SITE + "/pasang")); toast(T("avSent"));
+}, true);
+/* ---------- 🚗 Juru bahasa mobil ----------
+   Tanpa sentuh: HP mendengar bergantian (penumpang ⇄ saya), menerjemahkan di HP, lalu mengucapkan terjemahannya
+   lewat suara mobil. Berjalan di layanan latar aplikasi Android, juga saat layar mati / Android Auto tampil.
+   Di Android Auto tiap giliran tampil sebagai percakapan "🚗 Juru bahasa"; balasan suara di mobil diterjemahkan
+   dan diucapkan ke penumpang. Suara tidak direkam atau disimpan. */
+let JM = null;
+const jmOK = () => !!(window.TINTools && window.TINTools.juru);
+const jmLangs = () => Object.keys(LANGS).filter(l => l !== trSrc());
+function jmLbl(){
+  return {title:T("jmT"), them:T("jmThem") + " · " + (M(LANGS[JM.them] || {}) || JM.them), me:T("jmMe"), noTr:T("jmNoTr"), noTrSay:T("jmNoTrSay"), paused:T("jmPausedAA"),
+    pause:"⏸ " + T("jmPause"), resume:"▶️ " + T("jmResume"), stop:"⏹ " + T("jmStop"), sys:"TalkItNow"};
+}
+function jmOpen(){
+  JM = JM || {them:tl, first:1, run:false, st:"off", log:[], timer:null};
+  if (!document.getElementById("jmw")) document.body.insertAdjacentHTML("beforeend", `<div id="jmw" role="dialog" aria-modal="true" aria-label="${esc(T("jmT"))}"></div>`);
+  jmDraw();
+  if (JM.run && !JM.timer) JM.timer = setInterval(jmPoll, 800);
+}
+function jmClose(){ const w = document.getElementById("jmw"); if (w) w.remove(); if (JM && JM.timer){ clearInterval(JM.timer); JM.timer = null; } }
+function jmDraw(){
+  const w = document.getElementById("jmw"); if (!w || !JM) return;
+  const L = LANGS[JM.them] || {}, me = MYINFO(trSrc());
+  const stTxt = JM.st === "them" ? `🎤 ${T("jmHearThem")}` : JM.st === "me" ? `🎤 ${T("jmHearMe")}` : JM.st === "pause" ? `⏸ ${T("jmPaused")}` : JM.run ? `⏳ ${T("jmStarting")}` : "";
+  const log = (JM.log || []).filter(x => x.w === "them" || x.w === "me").slice(-12).reverse();
+  w.innerHTML = `<div class="jmhd"><button class="hbtn" data-act="jmx" aria-label="${esc(T("close"))}">←</button><b>${T("jmT")}</b></div><div class="jmbody">` +
+    (!JM.run ? `<p class="small">${T("jmD")}</p>` +
+      `<label class="jmrow"><span>${T("jmThem")}</span><select id="jmthem">${jmLangs().map(l => `<option value="${l}" ${l === JM.them ? "selected" : ""}>${LANGS[l].flag} ${esc(M(LANGS[l]))}</option>`).join("")}</select></label>` +
+      `<div class="jmrow"><span>${T("jmMe")}</span><b>${me.flag || ""} ${esc(M(me) || trSrc())}</b></div>` +
+      `<div class="jmrow"><span>${T("jmFirst")}</span><div class="jmseg"><button class="chip ${JM.first === 1 ? "on" : ""}" data-act="jmfirst" data-v="1" aria-pressed="${JM.first === 1}">${T("jmThem")}</button><button class="chip ${JM.first === 0 ? "on" : ""}" data-act="jmfirst" data-v="0" aria-pressed="${JM.first === 0}">${T("jmMe")}</button></div></div>` +
+      (jmOK() ? `<button class="b wide jmgo" data-act="jmstart">▶️ ${T("jmStart")}</button>` : `<div class="tip warn">${T("jmNeedApp")}</div><a class="b wide" href="${typeof PASANG !== "undefined" ? PASANG : SITE + "/pasang"}">📲 ${T("jmGetApp")}</a>`)
+    : `<div class="jmst ${JM.st}" aria-live="polite">${stTxt}</div><div class="jmlang">${L.flag || ""} ${esc(M(L))} ⇄ ${me.flag || ""} ${esc(M(me) || "")}</div>` +
+      `<div class="jmacts"><button class="b sec" data-act="jmpause">${JM.st === "pause" ? "▶️ " + T("jmResume") : "⏸ " + T("jmPause")}</button><button class="b sec" data-act="jmswap">🔁 ${T("jmSwap")}</button><button class="b no" data-act="jmstop">⏹ ${T("jmStop")}</button></div>` +
+      `<div class="jmlog">${log.length ? log.map(x => `<div class="jmit ${x.w}"><small>${x.w === "them" ? T("jmThem") : T("jmMe")} · ${hm(x.ts)}</small><div class="jmo" lang="${x.w === "them" ? JM.them : trSrc()}">${esc(x.t)}</div><div class="jmt" lang="${x.w === "them" ? trSrc() : JM.them}">→ ${esc(x.tr || T("jmNoTr"))}</div></div>`).join("") : `<p class="small">${T("jmEmpty")}</p>`}</div>`) +
+    `<details class="prstuck"><summary>🚘 ${T("jmAAT")}</summary><ul class="lnul"><li>${T("jmAA1")}</li><li>${T("jmAA2")}</li><li>${T("jmAA3")}</li></ul></details>` +
+    `<details class="prstuck"><summary>${T("shStuckT")}</summary><ol><li>${T("jmS1")} <button class="chip" data-act="setgo" data-k="pack">📦</button></li><li>${T("jmS2")}</li><li>${T("jmS3")}</li><li>${T("jmS4")}</li></ol></details></div>`;
+}
+function jmCmd(o){ try { return window.TINTools.juru(JSON.stringify(o)); } catch(e){ return false; } }
+function jmStart(){
+  if (!jmOK()) return;
+  const s = $("#jmthem"); if (s) JM.them = s.value;
+  JM.run = true; JM.st = "on"; JM.log = [];
+  jmCmd({cmd:"on", me:srLang(trSrc()), them:srLang(JM.them), first:JM.first, lbl:jmLbl()});
+  try { RB.jmThem = JM.them; saveRB(); } catch(e){}
+  jmDraw(); if (!JM.timer) JM.timer = setInterval(jmPoll, 800);
+}
+function jmPoll(){
+  if (!JM || !jmOK()) return;
+  let st = "off", log = []; try { st = window.TINTools.juruState() || "off"; log = JSON.parse(window.TINTools.juruLog() || "[]"); } catch(e){}
+  const ch = st !== JM.st || log.length !== JM.log.length;
+  JM.st = st; JM.log = log; if (st === "off" && JM.run && log.some(x => x.w === "stop")){ JM.run = false; }
+  if (ch) jmDraw();
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest && e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act; if (!/^jm/.test(a)) return;
+  e.stopPropagation();
+  if (a === "jmopen"){ try { closeShow(); } catch(x){} try { dropClose(); } catch(x){} jmOpen(); }
+  else if (a === "jmx") jmClose();
+  else if (a === "jmfirst"){ const s = $("#jmthem"); if (s) JM.them = s.value; JM.first = +el.dataset.v; jmDraw(); }
+  else if (a === "jmstart") jmStart();
+  else if (a === "jmpause"){ jmCmd({cmd:JM.st === "pause" ? "resume" : "pause"}); JM.st = JM.st === "pause" ? "them" : "pause"; jmDraw(); }
+  else if (a === "jmswap") jmCmd({cmd:"swap"});
+  else if (a === "jmstop"){ jmCmd({cmd:"off"}); JM.run = false; JM.st = "off"; jmDraw(); }
+}, true);
+document.addEventListener("change", e => { if (e.target && e.target.id === "jmthem" && JM) JM.them = e.target.value; });
+/* tombol kembali HP: tutup layar juru bahasa dulu (juru bahasa tetap berjalan di latar) */
+(function(){ const o = window.tinBack; if (typeof o !== "function") return; window.tinBack = tinBack = function(){ if (document.getElementById("jmw")){ jmClose(); return 1; } return o.apply(this, arguments); }; })();
+/* pintu masuk: menu ⋮, mode berhadapan, topik Arah/Perjalanan */
+(function(){ const o = appMenu; appMenu = function(a){
+  const r = o.apply(this, arguments), m = $("#dmenu"); if (!m || m.querySelector('[data-act="jmopen"]')) return r;
+  const ref = m.querySelector('[data-act="lnopen"]');
+  const add = `<button class="dmi" role="menuitem" data-act="jmopen"><span>🚗</span>${T("jmMenu")}</button>`;
+  if (ref) ref.insertAdjacentHTML("beforebegin", add); else m.insertAdjacentHTML("beforeend", add);
+  return r;
+}; })();
+(function(){ const o = ffOpen; ffOpen = function(){ const r = o.apply(this, arguments); const m = document.querySelector("#ff .ffmid"); if (m && !m.querySelector('[data-act="jmopen"]')) m.insertAdjacentHTML("beforeend", `<button class="lnk" data-act="jmopen">🚗 ${T("jmMenu")}</button>`); return r; }; })();
+(function(){ const o = render; render = function(){ const r = o.apply(this, arguments);
+  if (["dir", "trip"].includes(view)){ const h2 = document.querySelector("#app h2"); if (h2 && !document.querySelector('#app .jmentry')) h2.insertAdjacentHTML("afterend", `<button class="tuentry jmentry" data-act="jmopen"><span class="tuic" aria-hidden="true">🚗</span><span class="hrt"><b>${T("jmMenu")}</b><small>${T("jmShort")}</small></span><span class="setgo">›</span></button>`); }
+  return r; }; })();
+SUPKB.push({id:"jurumobil", tp:"bahasa", k:"juru bahasa mobil sopir penumpang android auto terjemah langsung suara tanpa sentuh berkendara taksi driver car interpreter", q:"Bagaimana menerjemahkan percakapan dengan penumpang di mobil tanpa menyentuh HP?", a:"Menu ⋮ → 🚗 Juru bahasa mobil → pilih bahasa penumpang → ▶️ Mulai. HP mendengar bergantian (penumpang, lalu Anda), menerjemahkan, dan mengucapkan terjemahannya lewat suara mobil. Di Android Auto buka percakapan \"🚗 Juru bahasa\" → Balas dengan suara: kalimat Anda diterjemahkan & diucapkan ke penumpang.", go:["Juru bahasa mobil", "act:jmopen"]},
+ {id:"lintasversi", tp:"obrolan", k:"versi lama belum update pesan tidak masuk tidak diterima hp lain beda versi perbarui", q:"Teman belum memperbarui aplikasi, apakah pesan tetap sampai?", a:"Ya. Pesan teks, foto, suara, dan lokasi tetap sampai antar versi. Fitur yang lebih baru (mis. pantau langsung) belum terlihat di HP versi lama. Di obrolan grup muncul pemberitahuan siapa yang masih versi lama, dengan tombol 📤 kirim tautan pembaruan.", go:["Bagikan aplikasi", "act:shopen"]});
+Object.assign(UI.id, {
+ avOld:"versi lama (sebelum 68)", avVer:"versi {v}", avBan:"{n} masih memakai versi lama. Pesan teks, foto, suara & lokasi tetap sampai; fitur baru belum terlihat di HP-nya.",
+ avSend:"Kirim tautan pembaruan", avMsg:"📲 TalkItNow sudah ada versi baru. Perbarui di sini: {u}", avSent:"Tautan pembaruan terkirim ke grup",
+ jmT:"🚗 Juru bahasa mobil", jmMenu:"Juru bahasa mobil", jmShort:"Terjemah bolak-balik dengan penumpang tanpa menyentuh HP",
+ jmD:"HP mendengar bergantian — penumpang, lalu Anda — menerjemahkan, dan mengucapkan terjemahannya lewat suara mobil. Tetap berjalan saat layar mati atau Android Auto tampil. Suara tidak direkam.",
+ jmThem:"Penumpang", jmMe:"Saya", jmFirst:"Yang bicara duluan", jmStart:"Mulai (tanpa sentuh)", jmStarting:"Menyiapkan…",
+ jmHearThem:"Mendengarkan penumpang…", jmHearMe:"Mendengarkan Anda…", jmPaused:"Dijeda", jmPause:"Jeda", jmResume:"Lanjut", jmSwap:"Ganti giliran", jmStop:"Selesai",
+ jmEmpty:"Belum ada percakapan. Silakan bicara.", jmNoTr:"(belum bisa diterjemahkan)", jmNoTrSay:"Maaf, terjemahan belum tersedia.",
+ jmPausedAA:"Juru bahasa dijeda karena tidak ada suara. Balas di sini, atau buka aplikasi untuk melanjutkan.",
+ jmNeedApp:"Juru bahasa mobil butuh aplikasi Android TalkItNow (penerjemah di dalam HP & layanan latar).", jmGetApp:"Pasang aplikasi Android",
+ jmAAT:"Di Android Auto", jmAA1:"Percakapan \"🚗 Juru bahasa\" muncul di layar mobil; setiap giliran dibacakan bila Anda mengetuknya.",
+ jmAA2:"Ketuk Balas lalu bicara dalam bahasa Anda → diterjemahkan dan diucapkan ke penumpang.",
+ jmAA3:"Di obrolan biasa: saat membalas, ucapkan \"kirim lokasi saya\" untuk mengirim lokasi Anda (bukan teks).",
+ jmS1:"Terjemahan gagal: unduh modul bahasa penumpang & bahasa Anda dulu (sekali, butuh internet).",
+ jmS2:"TalkItNow tidak tampil di Android Auto: buka aplikasi Android Auto → ketuk Versi 10× → ⋮ Setelan pengembang → centang \"Sumber tidak dikenal\" (aplikasi ini belum di Play Store).",
+ jmS3:"Suara tidak keluar di mobil: pastikan HP tersambung Bluetooth/Android Auto dan volume panduan navigasi tidak nol.",
+ jmS4:"Sering salah dengar: dekatkan HP ke yang bicara, kurangi suara musik, bicara bergantian dengan jeda.",
+ drLocSent:"Lokasi saya terkirim", drLocFail:"Lokasi belum didapat — coba lagi"
+});
+Object.assign(UI.en, {
+ avOld:"old version (before 68)", avVer:"version {v}", avBan:"{n} still uses an old version. Text, photos, voice & location still arrive; newer features don't show on their phone.",
+ avSend:"Send update link", avMsg:"📲 A new TalkItNow version is available. Update here: {u}", avSent:"Update link sent to the group",
+ jmT:"🚗 Car interpreter", jmMenu:"Car interpreter", jmShort:"Two-way translation with passengers, hands-free",
+ jmD:"The phone listens in turns — passenger, then you — translates, and speaks the translation through the car audio. Keeps working with the screen off or Android Auto showing. Voice is not recorded.",
+ jmThem:"Passenger", jmMe:"Me", jmFirst:"Who speaks first", jmStart:"Start (hands-free)", jmStarting:"Getting ready…",
+ jmHearThem:"Listening to the passenger…", jmHearMe:"Listening to you…", jmPaused:"Paused", jmPause:"Pause", jmResume:"Resume", jmSwap:"Switch turn", jmStop:"Finish",
+ jmEmpty:"No conversation yet. Please speak.", jmNoTr:"(can't translate yet)", jmNoTrSay:"Sorry, translation isn't available yet.",
+ jmPausedAA:"Interpreter paused because no one spoke. Reply here, or open the app to continue.",
+ jmNeedApp:"The car interpreter needs the TalkItNow Android app (on-phone translator & background service).", jmGetApp:"Install the Android app",
+ jmAAT:"On Android Auto", jmAA1:"A \"🚗 Car interpreter\" conversation appears on the car screen; each turn is read out when you tap it.",
+ jmAA2:"Tap Reply and speak in your language → it's translated and spoken to the passenger.",
+ jmAA3:"In normal chats: when replying, say \"send my location\" to send your location (not text).",
+ jmS1:"Translation fails: download the passenger's and your language modules first (once, needs internet).",
+ jmS2:"TalkItNow not on Android Auto: open the Android Auto app → tap Version 10× → ⋮ Developer settings → tick \"Unknown sources\" (this app isn't on the Play Store yet).",
+ jmS3:"No sound in the car: make sure the phone is connected via Bluetooth/Android Auto and navigation volume isn't zero.",
+ jmS4:"Often misheard: hold the phone closer to the speaker, lower the music, take turns with a pause.",
+ drLocSent:"My location was sent", drLocFail:"Couldn't get location — try again"
+});
 
 
 applyLang();

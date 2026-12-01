@@ -5,25 +5,31 @@
 import { DurableObject } from "cloudflare:workers";
 import AWAL from "../app/src/main/assets/www/layanan-awal.json";
 
-const MAX_LINE = 40000, HIST_N = 120, HIST_BYTES = 200000, HIST_LINE = 12000;
-
+const MAX_LINE = 40000, HIST_N = 250, HIST_BYTES = 200000, HIST_LINE = 12000, EPH_N = 40, EPH_BYTES = 60000;
+/* Riwayat kamar: pesan penting (teks, foto, suara, lokasi, status) disimpan terpisah dari sinyal rutin
+   (posisi berkala, pantau, tanda dibaca, sapa). Sinyal rutin dari versi 68+ ditandai id berawalan "E_" dan
+   disimpan di cincin pendek sendiri, sehingga tidak lagi mendorong keluar pesan penting dari riwayat
+   — HP yang sedang tertutup/versi lama tetap menerima pesannya saat tersambung lagi. */
 export class Room extends DurableObject {
   async fetch(req) {
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
-    const h = (await this.ctx.storage.get("h")) || [];
-    if (h.length) server.send(h.join("\n"));
+    const h = (await this.ctx.storage.get("h")) || [], e = (await this.ctx.storage.get("e")) || [];
+    const all = h.concat(e);
+    if (all.length) server.send(all.join("\n"));
     return new Response(null, { status: 101, webSocket: client });
   }
   async webSocketMessage(ws, msg) {
     if (typeof msg !== "string" || msg.length > MAX_LINE || msg.split("|").length < 3) return;
     for (const o of this.ctx.getWebSockets()) if (o !== ws) { try { o.send(msg); } catch (e) {} }
     if (msg.length > HIST_LINE) return;
-    let h = (await this.ctx.storage.get("h")) || [];
+    const eph = msg.startsWith("E_"), key = eph ? "e" : "h", N = eph ? EPH_N : HIST_N, B = eph ? EPH_BYTES : HIST_BYTES;
+    let h = (await this.ctx.storage.get(key)) || [];
     h.push(msg);
-    while (h.length > HIST_N || h.reduce((a, l) => a + l.length, 0) > HIST_BYTES) h.shift();
-    await this.ctx.storage.put("h", h);
+    let bytes = h.reduce((a, l) => a + l.length, 0);
+    while (h.length > N || bytes > B) bytes -= h.shift().length;
+    await this.ctx.storage.put(key, h);
     await this.ctx.storage.setAlarm(Date.now() + 3 * 24 * 3600 * 1000);
   }
   async webSocketClose(ws, code) { try { ws.close(code, "selesai"); } catch (e) {} }

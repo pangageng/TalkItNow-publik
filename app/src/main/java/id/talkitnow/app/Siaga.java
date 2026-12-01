@@ -395,7 +395,7 @@ public class Siaga extends Service {
             JSONObject d = new JSONObject().put("ids", new org.json.JSONArray().put(mid)).put("k", "d");
             JSONObject o = new JSONObject().put("f", c.optString("me")).put("n", c.optString("name")).put("ts", System.currentTimeMillis()).put("t", "rcp").put("d", d).put("lg", "");
             byte[] rb = new byte[8]; new SecureRandom().nextBytes(rb);
-            String id = Base64.encodeToString(rb, Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING).replaceAll("[^A-Za-z0-9]", "x");
+            String id = "E_" + Base64.encodeToString(rb, Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING).replaceAll("[^A-Za-z0-9]", "x");
             WebSocket w = socks.get(e.optString("room"));
             if (w != null) w.send(id + "|" + e.optString("gid") + "|" + enc(o.toString(), e.optString("k")));
         } catch (Exception x) { }
@@ -581,7 +581,7 @@ public class Siaga extends Service {
             JSONObject c = cfg(this);
             JSONObject o = new JSONObject().put("f", c.optString("me")).put("n", c.optString("name")).put("ts", System.currentTimeMillis()).put("t", t).put("d", d).put("lg", "");
             WebSocket w = socks.get(e.optString("room"));
-            if (w != null) sendGroup(w, e.optString("gid"), rid(), enc(o.toString(), e.optString("k")));
+            if (w != null) sendGroup(w, e.optString("gid"), (t.equals("pos") || t.equals("monr") ? "E_" : "") + rid(), enc(o.toString(), e.optString("k")));
         } catch (Exception x) { }
     }
     void monNote(String what) {
@@ -998,7 +998,7 @@ public class Siaga extends Service {
         } catch (Exception x) { return false; }
     }
     /** kirim pesan (suara / teks) ke obrolan asal — dipakai Mode Pendamping & balasan dari notifikasi / Android Auto */
-    boolean sendOut(Item it, String t, String data, int sec, WebSocket gw) {
+    boolean sendOut(Item it, String t, Object data, int sec, WebSocket gw) {
         try {
             JSONObject c = cfg(this);
             String me = c.optString("me"), name = c.optString("name"), mid = rid();
@@ -1117,21 +1117,169 @@ public class Siaga extends Service {
         androidx.core.app.NotificationCompat.Builder b = new androidx.core.app.NotificationCompat.Builder(this, "chat")
             .setSmallIcon(R.drawable.ic_stat).setStyle(st).setContentIntent(pi).setAutoCancel(true).addAction(reply).addAction(read)
             .setCategory(androidx.core.app.NotificationCompat.CATEGORY_MESSAGE).setOnlyAlertOnce(mineLast).setSilent(mineLast).setDeleteIntent(mpi);
+        if (JURU.equals(cv.key)) {   // v68: tombol di HP untuk juru bahasa (Android Auto hanya memakai Balas & Tandai dibaca)
+            PendingIntent jp = PendingIntent.getBroadcast(this, id + 2, new Intent(this, Auto.class).setAction(Auto.JEDA).putExtra("k", cv.key), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            PendingIntent js = PendingIntent.getBroadcast(this, id + 3, new Intent(this, Auto.class).setAction(Auto.HENTI).putExtra("k", cv.key), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            b.addAction(R.drawable.ic_stat, juruPause ? jLbl.optString("resume", "▶️ Lanjut") : jLbl.optString("pause", "⏸ Jeda"), jp).addAction(R.drawable.ic_stat, jLbl.optString("stop", "⏹ Selesai"), js).setAutoCancel(false).setOngoing(juruOn);
+        }
         try { nm.notify("tin", id, b.build()); synchronized (posted) { if (!posted.contains(id)) posted.add(id); } } catch (SecurityException x) { }
     }
     /** balasan dari notifikasi / Android Auto (suara didiktekan jadi teks oleh Android Auto) */
     static void reply(String key, String text) {
         Siaga s = inst; if (s == null || text == null || text.trim().isEmpty()) return;
+        if (JURU.equals(key)) { s.h.post(() -> s.juruReply(text.trim())); return; }
         s.h.post(() -> {
             Conv cv = convs.get(key); if (cv == null) return;
             final WebSocket gw = s.socks.get(cv.to.room);
             final String msg = text.trim();
+            /* v68: perintah suara "kirim lokasi saya" → kirim lokasi, bukan teks */
+            if (isLocCmd(msg)) {
+                s.monLoc(l -> {
+                    if (l == null) { cv.msgs.add(new String[]{ME, "⚠️ " + s.pl2("locFail", "Lokasi belum didapat"), "" + System.currentTimeMillis()}); s.showConv(cfg(s), cv); return; }
+                    final org.json.JSONArray d = new org.json.JSONArray();
+                    try { d.put(Math.round(l.getLatitude() * 1e6) / 1e6).put(Math.round(l.getLongitude() * 1e6) / 1e6).put(Math.round(l.getAccuracy())); } catch (Exception x) { }
+                    new Thread(() -> {
+                        boolean ok = s.sendOut(cv.to, "loc", d, 0, s.socks.get(cv.to.room));
+                        s.h.post(() -> { cv.msgs.add(new String[]{ME, (ok ? "📍 " : "⚠️ 📍 ") + s.pl2("locSent", "Lokasi saya terkirim"), "" + System.currentTimeMillis()}); s.showConv(cfg(s), cv); });
+                    }).start();
+                });
+                return;
+            }
             new Thread(() -> {
                 boolean ok = s.sendOut(cv.to, "msg", msg, 0, gw);
                 s.h.post(() -> { cv.msgs.add(new String[]{ME, ok ? msg : "⚠️ " + msg, "" + System.currentTimeMillis()}); s.showConv(cfg(s), cv); });
             }).start();
         });
     }
+    static boolean isLocCmd(String m) {
+        String s = " " + m.toLowerCase(java.util.Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]+", " ") + " ";
+        return s.matches(".*\\b(kirim|kirimkan|bagikan|bagi|share|send|kasih)\\b.*\\b(lokasi|posisi|location)\\b.*") || s.trim().matches("(lokasi|posisi) (saya|ku|aku)|my location|lokasiku");
+    }
+    String pl2(String k, String def) { JSONObject l = cfg(this).optJSONObject("lbl"); return l == null ? def : l.optString(k, def); }
+
+    // ================= 🚗 Juru bahasa mobil (v68) =================
+    // Dengar bergantian (penumpang ⇄ saya) → terjemahkan di HP (ML Kit, tanpa internet bila modul sudah diunduh)
+    // → ucapkan lewat suara mobil. Tiap giliran tampil juga sebagai percakapan di Android Auto; balasan suara
+    // dari Android Auto diterjemahkan lalu diucapkan ke penumpang. Suara tidak direkam/disimpan.
+    static final String JURU = "juru";
+    boolean juruOn = false, juruPause = false; String jMe = "id-ID", jThem = "en-US"; int jTurn = 1, jMiss = 0; JSONObject jLbl = new JSONObject();
+    static boolean juru(String json) { Siaga s = inst; if (s == null) return false; s.h.post(() -> s.juruCfg(json)); return true; }
+    static String juruState() { Siaga s = inst; return s == null || !s.juruOn ? "off" : s.juruPause ? "pause" : (s.jTurn == 1 ? "them" : "me"); }
+    void juruCfg(String json) {
+        try {
+            JSONObject o = new JSONObject(json);
+            String cmd = o.optString("cmd", "on");
+            if (cmd.equals("off")) { juruStop(); return; }
+            if (cmd.equals("pause")) { juruPause = true; srKill(); juruLog("pause", "", ""); return; }
+            if (cmd.equals("swap")) { jTurn = 1 - jTurn; srKill(); if (juruOn && !juruPause) h.postDelayed(this::juruNext, 300); return; }
+            if (cmd.equals("resume")) { if (juruOn && juruPause) { juruPause = false; jMiss = 0; juruLog("resume", "", ""); h.postDelayed(this::juruNext, 300); } return; }
+            jMe = o.optString("me", jMe); jThem = o.optString("them", jThem);
+            JSONObject l = o.optJSONObject("lbl"); if (l != null) jLbl = l;
+            boolean was = juruOn; juruOn = true; juruPause = false; jMiss = 0;
+            if (!was) { jTurn = o.optInt("first", 1); sp(this).edit().putString("juruLog", "[]").apply(); juruConv(); h.postDelayed(this::juruNext, 500); }
+        } catch (Exception x) { }
+    }
+    void srKill() { if (sr != null) { try { sr.cancel(); sr.destroy(); } catch (Exception x) { } sr = null; } }
+    void juruStop() {
+        juruOn = false; juruPause = false; srKill();
+        convs.remove(JURU);
+        try { ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel("tin", 700000 + (JURU.hashCode() & 0xFFFF)); } catch (Exception x) { }
+        juruLog("stop", "", "");
+    }
+    Conv juruConv() { return conv(JURU, jLbl.optString("title", "🚗 Juru bahasa"), true); }
+    void juruNext() {
+        if (!juruOn || juruPause) return;
+        final boolean them = jTurn == 1; final String lg = them ? jThem : jMe;
+        hear(lg, text -> {
+            if (!juruOn || juruPause) return;
+            if (text == null || text.trim().isEmpty()) {
+                jMiss++;
+                if (jMiss >= 8) { juruPause = true; juruLog("pause", "", ""); juruPost(jLbl.optString("sys", "TalkItNow"), jLbl.optString("paused", "Juru bahasa dijeda karena tidak ada suara. Balas di sini atau buka aplikasi untuk lanjut."), false); return; }
+                jTurn = 1 - jTurn; h.postDelayed(this::juruNext, 250); return;
+            }
+            jMiss = 0;
+            juruTurn(them, text.trim(), () -> { jTurn = 1 - jTurn; h.postDelayed(this::juruNext, 300); });
+        });
+    }
+    /** satu giliran: terjemahkan, catat, tampilkan di mobil, ucapkan */
+    void juruTurn(boolean them, String text, Runnable then) {
+        final String src = them ? jThem : jMe, tgt = them ? jMe : jThem;
+        juruTr(text, src, tgt, tr -> {
+            boolean got = tr != null && !tr.isEmpty();
+            juruLog(them ? "them" : "me", text, got ? tr : "");
+            juruPost(them ? jLbl.optString("them", "Penumpang") : jLbl.optString("me", "Saya"), text + "\n→ " + (got ? tr : jLbl.optString("noTr", "(belum bisa diterjemahkan)")), !them);
+            if (!got) { say(jLbl.optString("noTrSay", "Maaf, terjemahan belum tersedia."), jMe, then); return; }
+            say(tr, tgt, then);
+        });
+    }
+    void juruReply(String text) {
+        if (!juruOn) { juruOn = true; jTurn = 1; juruConv(); }
+        juruPause = true; srKill();
+        juruTurn(false, text, () -> { juruPause = false; jTurn = 1; jMiss = 0; h.postDelayed(this::juruNext, 300); });
+    }
+    void juruPost(String who, String line, boolean mine) {
+        Conv cv = juruConv();
+        cv.msgs.add(new String[]{mine ? ME : who, line, "" + System.currentTimeMillis()});
+        while (cv.msgs.size() > 6) cv.msgs.remove(0);
+        try { showConv(cfg(this), cv); } catch (Exception x) { }
+    }
+    void juruLog(String who, String text, String tr) {
+        try {
+            android.content.SharedPreferences p = sp(this);
+            org.json.JSONArray a = new org.json.JSONArray(p.getString("juruLog", "[]"));
+            a.put(new JSONObject().put("w", who).put("t", text).put("tr", tr).put("ts", System.currentTimeMillis()));
+            while (a.length() > 40) a.remove(0);
+            p.edit().putString("juruLog", a.toString()).apply();
+        } catch (Exception x) { }
+    }
+    interface Heard { void got(String text); }
+    /** dengar satu ucapan dalam bahasa lg (berhenti sendiri saat diam ± 1,5 dtk, paling lama 15 dtk) */
+    void hear(String lg, Heard cb) {
+        try {
+            srKill();
+            if (!android.speech.SpeechRecognizer.isRecognitionAvailable(this)) { h.postDelayed(() -> cb.got(null), 3000); return; }
+            sr = android.speech.SpeechRecognizer.createSpeechRecognizer(this);
+            final boolean[] once = {false};
+            final Runnable timeout = () -> { if (!once[0]) { once[0] = true; srKill(); cb.got(null); } };
+            sr.setRecognitionListener(new android.speech.RecognitionListener() {
+                public void onReadyForSpeech(android.os.Bundle b) { juruLog("listen", jTurn == 1 ? "them" : "me", ""); }
+                public void onBeginningOfSpeech() { }
+                public void onRmsChanged(float v) { }
+                public void onBufferReceived(byte[] b) { }
+                public void onEndOfSpeech() { }
+                public void onPartialResults(android.os.Bundle b) { }
+                public void onEvent(int t, android.os.Bundle b) { }
+                public void onError(int err) { if (once[0]) return; once[0] = true; h.removeCallbacks(timeout); h.postDelayed(() -> cb.got(null), err == 8 ? 600 : 150); }
+                public void onResults(android.os.Bundle b) {
+                    if (once[0]) return; once[0] = true; h.removeCallbacks(timeout);
+                    java.util.ArrayList<String> r = b.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
+                    cb.got(r == null || r.isEmpty() ? null : r.get(0));
+                }
+            });
+            Intent i = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, lg)
+                .putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+                .putExtra(android.speech.RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+                .putExtra(android.speech.RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L);
+            sr.startListening(i);
+            h.postDelayed(timeout, 15000);
+        } catch (Exception x) { h.postDelayed(() -> cb.got(null), 2000); }
+    }
+    /** terjemahkan di HP (ML Kit); modul diunduh bila perlu (butuh internet sekali) */
+    void juruTr(String text, String src, String tgt, java.util.function.Consumer<String> cb) {
+        final boolean[] once = {false};
+        final java.util.function.Consumer<String> fin = v -> { if (once[0]) return; once[0] = true; h.post(() -> cb.accept(v)); };
+        try {
+            final com.google.mlkit.nl.translate.Translator tr = Lens.translator(src.split("-")[0], tgt.split("-")[0]);
+            if (tr == null) { fin.accept(null); return; }
+            tr.downloadModelIfNeeded()
+                .addOnSuccessListener(v -> tr.translate(text).addOnSuccessListener(fin::accept).addOnFailureListener(e -> fin.accept(null)))
+                .addOnFailureListener(e -> fin.accept(null));
+            h.postDelayed(() -> fin.accept(null), 15000);
+        } catch (Throwable x) { fin.accept(null); }
+    }
+
     static void read(String key) {
         Siaga s = inst; if (s == null) return;
         s.h.post(() -> {

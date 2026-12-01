@@ -203,6 +203,20 @@ public class Tools {
         });
     }
 
+    /** 🚗 Juru bahasa mobil (v68): perintah ke layanan latar — {cmd:on|pause|resume|swap|off, me, them, first, lbl}.
+     *  Layanan dinyalakan dulu bila belum (mikrofon di latar harus dimulai saat aplikasi terbuka). */
+    @JavascriptInterface public boolean juru(String json) {
+        boolean start = false; try { start = "on".equals(new org.json.JSONObject(json).optString("cmd", "on")); } catch (Exception e) { }
+        if (start && Siaga.inst == null) keepAlive(true);
+        final int[] n = {0};
+        final Runnable[] r = new Runnable[1];
+        r[0] = () -> { if (Siaga.juru(json)) return; if (++n[0] < 20) act.getWindow().getDecorView().postDelayed(r[0], 250); };
+        act.runOnUiThread(r[0]);
+        return true;
+    }
+    @JavascriptInterface public String juruLog() { return Siaga.sp(act).getString("juruLog", "[]"); }
+    @JavascriptInterface public String juruState() { return Siaga.juruState(); }
+
     /** Nyalakan/matikan mode siaga (layanan latar depan). */
     @JavascriptInterface public void keepAlive(boolean on) {
         act.runOnUiThread(() -> {
