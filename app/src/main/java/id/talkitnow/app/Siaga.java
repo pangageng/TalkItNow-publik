@@ -322,7 +322,7 @@ public class Siaga extends Service {
                 if (d == null || !boss) return;
                 String an = ""; org.json.JSONObject gfn = c.optJSONObject("gfn"); if (gfn != null) an = gfn.optString(d.optString("id"), "");
                 txt = lbl.optString(d.optInt("o") == 1 ? "gfOut" : "gfIn", "⚠️ {p} · {a}").replace("{p}", name).replace("{a}", an).replace("{d}", d.optInt("d") + " m");
-                alert = d.optInt("o") == 1; break;
+                alert = d.optInt("o") == 1; gfAdd(txt); break;
             }
             case "lreq": { JSONObject d = o.optJSONObject("d"); if (d == null || !("*".equals(d.optString("to")) || me.equals(d.optString("to")))) return; txt = lbl.optString("lreq", "📍 {p}").replace("{p}", name); break; }
             case "st":
@@ -1164,6 +1164,10 @@ public class Siaga extends Service {
         });
     }
     /** layar mobil: daftar percakapan terakhir [kunci, judul] (tanpa juru bahasa) */
+    /** v71: peringatan area aman terakhir (anggota keluar/masuk area) — ditampilkan juga di layar Android Auto */
+    static final java.util.List<String[]> gfLog = new java.util.ArrayList<>();
+    static void gfAdd(String txt) { synchronized (gfLog) { gfLog.add(0, new String[]{txt, "" + System.currentTimeMillis()}); while (gfLog.size() > 8) gfLog.remove(gfLog.size() - 1); } }
+    static java.util.List<String[]> gfRecent() { synchronized (gfLog) { return new java.util.ArrayList<>(gfLog); } }
     static java.util.List<String[]> recentConvs() {
         java.util.List<String[]> r = new java.util.ArrayList<>();
         java.util.List<Conv> l = new java.util.ArrayList<>();

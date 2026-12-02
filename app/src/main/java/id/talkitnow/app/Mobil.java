@@ -66,7 +66,8 @@ public class Mobil extends CarAppService {
         final Handler h = new Handler(Looper.getMainLooper());
         String sig = "";
         final Runnable poll = new Runnable() { public void run() {
-            String s = Siaga.juruState() + "|" + Siaga.juruLastTurn();
+            java.util.List<String[]> g = Siaga.gfRecent();
+            String s = Siaga.juruState() + "|" + Siaga.juruLastTurn() + "|" + (g.isEmpty() ? "" : g.get(0)[1]);
             if (!s.equals(sig)) { sig = s; invalidate(); }
             h.postDelayed(this, 1200);
         } };
@@ -84,22 +85,57 @@ public class Mobil extends CarAppService {
         @NonNull @Override public Template onGetTemplate() {
             CarContext c = getCarContext();
             String st = Siaga.juruState();
-            ItemList.Builder l = new ItemList.Builder();
+            java.util.List<Row> rows = new java.util.ArrayList<>();
+            Row area = areaRow(c);
             if (st.equals("off")) {
-                l.addItem(row("▶️ " + lbl(c, "startCar", "Mulai juru bahasa"), lbl(c, "startCarD", "Dengar bergantian penumpang ⇄ saya, terjemahan diucapkan lewat suara mobil"), () -> { juru(c, "on"); invalidate(); }));
+                rows.add(row("▶️ " + lbl(c, "startCar", "Mulai juru bahasa"), lbl(c, "startCarD", "Dengar bergantian penumpang ⇄ saya, terjemahan diucapkan lewat suara mobil"), () -> { juru(c, "on"); invalidate(); }));
             } else {
                 String now = st.equals("them") ? "🎤 " + lbl(c, "hearThem", "Mendengarkan penumpang…") : st.equals("me") ? "🎤 " + lbl(c, "hearMe", "Mendengarkan Anda…") : "⏸ " + lbl(c, "pausedS", "Dijeda");
                 String last = Siaga.juruLastTurn();
                 String lastTxt = "";
                 if (!last.isEmpty()) { String[] p = last.split("\n", 3); lastTxt = (p.length > 2 ? p[1] + " → " + p[2] : last); }
-                l.addItem(row(now, lastTxt, null));
-                l.addItem(row("🎤 " + lbl(c, "them", "Penumpang") + " " + lbl(c, "speaks", "bicara"), null, () -> { juru(c, "them"); invalidate(); }));
-                l.addItem(row("🎤 " + lbl(c, "me", "Saya") + " " + lbl(c, "speaks", "bicara"), null, () -> { juru(c, "me"); invalidate(); }));
-                l.addItem(row(st.equals("pause") ? lbl(c, "resume", "▶️ Lanjut") : lbl(c, "pause", "⏸ Jeda"), null, () -> { juru(c, st.equals("pause") ? "resume" : "pause"); invalidate(); }));
-                l.addItem(row(lbl(c, "stop", "⏹ Selesai"), null, () -> { juru(c, "off"); invalidate(); }));
+                rows.add(row(now, lastTxt, null));
+                if (area != null) { rows.add(area); area = null; }
+                rows.add(row("🎤 " + lbl(c, "them", "Penumpang") + " " + lbl(c, "speaks", "bicara"), null, () -> { juru(c, "them"); invalidate(); }));
+                rows.add(row("🎤 " + lbl(c, "me", "Saya") + " " + lbl(c, "speaks", "bicara"), null, () -> { juru(c, "me"); invalidate(); }));
+                rows.add(row(st.equals("pause") ? lbl(c, "resume", "▶️ Lanjut") : lbl(c, "pause", "⏸ Jeda"), null, () -> { juru(c, st.equals("pause") ? "resume" : "pause"); invalidate(); }));
+                rows.add(row(lbl(c, "stop", "⏹ Selesai"), null, () -> { juru(c, "off"); invalidate(); }));
             }
-            l.addItem(row("📍 " + lbl(c, "locCar", "Kirim lokasi saya"), lbl(c, "locCarD", "Pilih percakapan"), () -> getScreenManager().push(new Lokasi(c))));
+            if (area != null) rows.add(area);
+            Row loc = row("📍 " + lbl(c, "locCar", "Kirim lokasi saya"), lbl(c, "locCarD", "Pilih percakapan"), () -> getScreenManager().push(new Lokasi(c)));
+            int max = 6;
+            try { max = c.getCarService(androidx.car.app.constraints.ConstraintManager.class).getContentLimit(androidx.car.app.constraints.ConstraintManager.CONTENT_LIMIT_TYPE_LIST); } catch (Throwable t) { }
+            ItemList.Builder l = new ItemList.Builder();
+            int n = 0;
+            for (Row r : rows) { if (n >= max - 1) break; l.addItem(r); n++; }
+            l.addItem(loc);
             return new ListTemplate.Builder().setSingleList(l.build()).setTitle(lbl(c, "title", "🚗 Juru bahasa")).setHeaderAction(Action.APP_ICON).build();
+        }
+    }
+
+    /** v71: peringatan area aman terakhir (2 jam terakhir) → baris di layar utama; ketuk = daftar peringatan */
+    static Row areaRow(CarContext c) {
+        java.util.List<String[]> g = Siaga.gfRecent();
+        if (g.isEmpty()) return null;
+        long ago = (System.currentTimeMillis() - Long.parseLong(g.get(0)[1])) / 60000;
+        if (ago > 120) return null;
+        return new Row.Builder().setTitle("🛡️ " + lbl(c, "gfCar", "Area aman"))
+            .addText(g.get(0)[0] + " · " + ago + " " + lbl(c, "minAgo", "mnt lalu"))
+            .setOnClickListener(() -> c.getCarService(androidx.car.app.ScreenManager.class).push(new Area(c))).build();
+    }
+    static class Area extends Screen {
+        Area(CarContext c) { super(c); }
+        @NonNull @Override public Template onGetTemplate() {
+            CarContext c = getCarContext();
+            ItemList.Builder l = new ItemList.Builder();
+            int n = 0;
+            for (String[] g : Siaga.gfRecent()) {
+                if (n++ >= 6) break;
+                long ago = (System.currentTimeMillis() - Long.parseLong(g[1])) / 60000;
+                l.addItem(new Row.Builder().setTitle(g[0]).addText(ago + " " + lbl(c, "minAgo", "mnt lalu")).build());
+            }
+            if (n == 0) l.setNoItemsMessage(lbl(c, "gfNone", "Belum ada peringatan area."));
+            return new ListTemplate.Builder().setSingleList(l.build()).setTitle("🛡️ " + lbl(c, "gfCar", "Area aman")).setHeaderAction(Action.BACK).build();
         }
     }
 

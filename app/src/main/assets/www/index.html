@@ -1840,6 +1840,8 @@ const PH = {
     {k:"hai",ja:"はい",ro:"Hai",id:"Ya",en:"Yes"},
     {k:"iie",ja:"いいえ",ro:"Iie",id:"Tidak",en:"No"},
     {k:"wakaranai",ja:"分かりません",ro:"Wakarimasen",id:"Saya tidak mengerti",en:"I don't understand",then:["slow","write"]},
+    {k:"idk",ja:"すみません、分かりません。この辺の者ではないので。",ro:"Sumimasen, wakarimasen. Kono hen no mono de wa nai node.",id:"Maaf, saya tidak tahu. Saya bukan orang sini.",en:"Sorry, I don't know. I'm not from around here.",then:["askother"]},
+    {k:"askother",ja:"すみません、ほかの人か係の人に聞いてみてください。",ro:"Sumimasen, hoka no hito ka kakari no hito ni kiite mite kudasai.",id:"Maaf, silakan tanya orang lain atau petugas.",en:"Sorry, please ask someone else or a staff member."},
     {k:"slow",ja:"ゆっくりお願いします",ro:"Yukkuri onegaishimasu",id:"Pelan-pelan, tolong",en:"Slowly, please"},
     {k:"again",ja:"もう一度お願いします",ro:"Mō ichido onegaishimasu",id:"Tolong ulangi sekali lagi",en:"Once more, please"},
     {k:"eigo",ja:"英語は大丈夫ですか？",ro:"Eigo wa daijōbu desu ka?",id:"Bisa bahasa Inggris?",en:"Do you speak English?",a:"yn",
@@ -3548,7 +3550,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "70";
+const APP_VER = "71";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -3560,15 +3562,18 @@ const GF = {post:"https://docs.google.com/forms/d/e/1FAIpQLSf_4vtF555WiyTVBEObGz
   eJenis:"entry.590822317", eHalaman:"entry.327880960", eDetail:"entry.1178511958", eLangkah:"entry.1634492163",
   jenis:{kal:"Feature Request / Suggestion", fix:"Bug Report / Something isn't working"}};
 const gfReady = () => !!(GF.eJenis && GF.eDetail);
-const uqText = u => `${u.kebutuhan || u.kata || ""}${u.kata && u.kebutuhan ? ` [kata dicari: ${u.kata}]` : ""} [situasi: ${u.situasi||"-"}; bahasa: ${u.bahasa}; menu: ${u.menu}; versi: ${APP_VER}; ${u.waktu}]`;
+/* v71: laporan masalah terstruktur (judul · letak · penjelasan · foto layar) */
+const uqDetail = u => (u.judul ? `Judul: ${u.judul} · ` : "") + (u.letak ? `Letak: ${u.letak} · ` : "") + `${u.kebutuhan || u.kata || "-"}${u.kata && u.kebutuhan ? ` [kata dicari: ${u.kata}]` : ""}${u.situasi ? ` [situasi: ${u.situasi}]` : ""}${u.fotoUrl ? ` [foto layar: ${u.fotoUrl}]` : u.fotoId ? " [foto layar: belum terunggah]" : ""}`;
+const uqText = u => `${u.judul ? u.judul + " — " : ""}${u.kebutuhan || u.kata || ""}${u.kata && u.kebutuhan ? ` [kata dicari: ${u.kata}]` : ""}${u.fotoUrl ? ` [foto layar: ${u.fotoUrl}]` : ""} [situasi: ${u.situasi||"-"}; bahasa: ${u.bahasa}; menu: ${u.menu}; versi: ${APP_VER}; ${u.waktu}]`;
 async function flushUQ(){
   if (!canPost() || !navigator.onLine || !gfReady()) return;
   for (const u of UQ.filter(x => x.st !== "ok")){
     try {
       const f = new URLSearchParams();
       f.append(GF.eJenis, GF.jenis[u.jenis] || GF.jenis.kal);
-      f.append(GF.eHalaman, `${u.menu || "-"} · bahasa ${u.bahasa || "-"}`);
-      f.append(GF.eDetail, `${u.kebutuhan || u.kata || "-"}${u.kata && u.kebutuhan ? ` [kata dicari: ${u.kata}]` : ""}${u.situasi ? ` [situasi: ${u.situasi}]` : ""}`);
+      if (u.fotoId && !u.fotoUrl){ u.fotoUrl = await uqFotoUp(u); if (!u.fotoUrl && u.fotoId) break; saveUQ(); }
+      f.append(GF.eHalaman, `${u.letak || u.menu || "-"} · bahasa ${u.bahasa || "-"}`);
+      f.append(GF.eDetail, uqDetail(u));
       f.append(GF.eLangkah, `Dikirim otomatis dari aplikasi TalkItNow v${APP_VER} · ${u.waktu}`);
       f.append("fvv", "1"); f.append("pageHistory", "0");
       await fetch(GF.post, {method:"POST", mode:"no-cors", body:f});
@@ -3588,16 +3593,27 @@ window.addEventListener("online", flushUQ);
 setTimeout(flushUQ, 1500);
 const SITU = ["Darurat","Bandara","Makan & minum","Arah & kendaraan","Kesehatan","Penginapan","Uang & belanja","Polisi & dokumen","Bahasa baru","Lainnya"];
 let usulDraft = {kata:"", situasi:""};
-function openUsul(kata){
-  usulDraft = {kata: kata || "", situasi: "", jenis: "kal"};
+function openUsul(kata, jenis){
+  usulDraft = {kata: kata || "", situasi: "", jenis: jenis === "fix" ? "fix" : "kal", letak: lastMenu};
+  try { const N = window.TINTools; if (N && N.shot && view !== "usul"){ const d = N.shot(); if (d && d.length > 200) usulDraft.shotAuto = d; } } catch(e){}
   view = "usul"; render();
   setTimeout(() => { const t = $("#ukeb"); if (t) t.focus(); }, 80);
 }
+function usulKeep(){ ["kata:ukata","keb:ukeb","judul:ujudul","letak:uletak","newl:unewl"].forEach(x => { const [k, id] = x.split(":"), el = $("#" + id); if (el) usulDraft[k] = el.value; }); }
 function usulHTML(){
-  let h = `<div class="tip">${T("usulTip")}</div>
-    <label class="flab">${T("usulJenis")}</label><div class="splaces">${[["kal","jKal"],["fix","jFix"]].map(x => `<button class="chip${(usulDraft.jenis||"kal")===x[0]?" on":""}" data-act="ujenis" data-v="${x[0]}">${T(x[1])}</button>`).join("")}</div>
-    <label class="flab">${T("usulKata")}</label><input id="ukata" class="fin" value="${esc(usulDraft.kata)}" placeholder="${T("usulKataPh")}">
-    <label class="flab">${T("usulKeb")}</label><textarea id="ukeb" class="tin" style="min-height:110px;font-size:18px" placeholder="${T("usulKebPh")}"></textarea>
+  const fix = usulDraft.jenis === "fix";
+  if (fix && usulDraft.foto === undefined && usulDraft.shotAuto) usulDraft.foto = usulDraft.shotAuto;
+  let h = `<div class="tip">${T(fix ? "fixTip" : "usulTip")}</div>
+    <label class="flab">${T("usulJenis")}</label><div class="splaces">${[["kal","jKal"],["fix","jFix"]].map(x => `<button class="chip${(usulDraft.jenis||"kal")===x[0]?" on":""}" data-act="ujenis" data-v="${x[0]}">${T(x[1])}</button>`).join("")}</div>` +
+    (fix ? `<label class="flab">1. ${T("fixJudul")}</label><input id="ujudul" class="fin" value="${esc(usulDraft.judul || "")}" placeholder="${T("fixJudulPh")}">
+    <label class="flab">2. ${T("fixLetak")}</label><input id="uletak" class="fin" value="${esc(usulDraft.letak ?? lastMenu)}" placeholder="${T("fixLetakPh")}">
+    <label class="flab">3. ${T("fixKeb")}</label><textarea id="ukeb" class="tin" style="min-height:110px;font-size:18px" placeholder="${T("fixKebPh")}">${esc(usulDraft.keb || "")}</textarea>
+    <label class="flab">4. ${T("fixFoto")}</label>` +
+      (usulDraft.foto ? `<div class="ufoto"><img src="${usulDraft.foto}" alt="${T("fixFoto")}" style="max-width:100%;max-height:260px;border-radius:10px;border:1px solid var(--line,#ccc);display:block"><button class="b sec" data-act="ufotox">✕ ${T("fixFotoDel")}</button></div>` : "") +
+      `<div class="splaces">${usulDraft.shotAuto && usulDraft.foto !== usulDraft.shotAuto ? `<button class="chip" data-act="ufotoshot">📸 ${T("fixFotoShot")}</button>` : ""}<label class="chip" style="cursor:pointer">🖼️ ${T(usulDraft.foto ? "fixFotoGanti" : "fixFotoPick")}<input type="file" id="ufoto" accept="image/*" hidden></label></div>
+    <p class="small">${T(usulDraft.shotAuto ? "fixFotoTipApp" : "fixFotoTip")}</p><input id="ukata" type="hidden" value="${esc(usulDraft.kata || "")}">`
+    : `<label class="flab">${T("usulKata")}</label><input id="ukata" class="fin" value="${esc(usulDraft.kata)}" placeholder="${T("usulKataPh")}">
+    <label class="flab">${T("usulKeb")}</label><textarea id="ukeb" class="tin" style="min-height:110px;font-size:18px" placeholder="${T("usulKebPh")}">${esc(usulDraft.keb || "")}</textarea>`) + `
     <label class="flab">${T("usulSitu")}</label><div class="splaces">` +
     SITU.map(x => `<button class="chip${usulDraft.situasi===x?" on":""}" data-act="usitu" data-v="${x}">${x}</button>`).join("") + `</div>` +
     (usulDraft.situasi === "Bahasa baru" ? `<label class="flab">${T("usulNewLang")}</label><input id="unewl" class="fin" value="${esc(usulDraft.newl || "")}" placeholder="${T("usulNewLangPh")}">`
@@ -3608,7 +3624,7 @@ function usulHTML(){
     const wait = UQ.filter(x => x.st !== "ok").length;
     h += `<h3>${T("usulList")} (${UQ.length})</h3>`;
     if (wait) h += `<div class="tip warn">${T(!canPost() ? "usulNoPost" : gfReady() ? "usulWait" : "usulWaitGF").replace("{n}", wait)}</div>${gfReady() && canPost() ? "" : `<button class="b wide" data-act="ugf">📝 ${T("usulGF")}</button>`}<button class="b wide sec" data-act="ushare">💬 ${T("usulShare")}</button>`;
-    h += UQ.slice().reverse().map(u => `<div class="ph"><div class="mean"><b>${esc(u.kebutuhan || u.kata)}</b></div><div class="small" style="margin:4px 0 0">${u.kata?`🔎 “${esc(u.kata)}” · `:""}${esc(u.situasi||"-")} · ${esc(u.bahasa)} · ${new Date(u.waktu).toLocaleString(uiId()?"id-ID":"en-US")}</div><div class="ust ${u.st==="ok"?"ok":""}">${u.st==="ok" ? "✅ " + T("usulSent") : "⏳ " + T("usulQueued")}</div></div>`).join("");
+    h += UQ.slice().reverse().map(u => `<div class="ph"><div class="mean"><b>${u.judul ? "🐞 " + esc(u.judul) + (u.kebutuhan ? " — " : "") : ""}${esc(u.kebutuhan || (u.judul ? "" : u.kata))}</b>${u.fotoId ? " 📸" : ""}</div><div class="small" style="margin:4px 0 0">${u.kata?`🔎 “${esc(u.kata)}” · `:""}${esc(u.situasi||"-")} · ${esc(u.bahasa)} · ${new Date(u.waktu).toLocaleString(uiId()?"id-ID":"en-US")}</div><div class="ust ${u.st==="ok"?"ok":""}">${u.st==="ok" ? "✅ " + T("usulSent") : "⏳ " + T("usulQueued")}</div></div>`).join("");
   }
   return h;
 }
@@ -3621,7 +3637,7 @@ function shareUQ(){
 let lastMenu = "Beranda";
 
 /* ================= TOMBOL-TOMBOL FITUR BAHASA & USULAN ================= */
-document.addEventListener("click", e => {
+document.addEventListener("click", async e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   const a = el.dataset.act;
   if (a === "setlang"){ tl = el.dataset.l; try { localStorage.setItem("bt_tl", tl); } catch(err){} if (!(CTRY[locC] && CTRY[locC].langs.includes(tl))){ locC = countryOfLang(tl); try { localStorage.setItem("bt_loc", locC); } catch(err){} } applyLang(); if (!$("#ov").hidden) closeShow(); sQuery = ""; view = "home"; render(); toast(LANGS[tl].flag + " " + T("langSet") + " " + TLN()); }
@@ -3635,19 +3651,26 @@ document.addEventListener("click", e => {
   else if (a === "swap"){ pick = null; swapLangs(); render(); toast(MYINFO(my).flag + " ⇄ " + (LANGS[tl]||{}).flag + " " + TLN()); }
   else if (a === "savenat"){ natName = ($("#natname").value || "").trim(); try { localStorage.setItem("bt_natname", natName); } catch(err){} applyLang(); render(); toast("✓"); }
   else if (a === "setui"){ lang = el.dataset.u; try { localStorage.setItem("bt_lang", lang); } catch(err){} render(); }
-  else if (a === "usul"){ openUsul(el.dataset.q || sQuery); }
-  else if (a === "usitu"){ usulDraft.situasi = el.dataset.v; usulDraft.kata = $("#ukata").value; if ($("#unewl")) usulDraft.newl = $("#unewl").value; const keb = $("#ukeb").value; render(); $("#ukeb").value = keb; }
+  else if (a === "usul"){ openUsul(el.dataset.q || sQuery, el.dataset.j); }
+  else if (a === "usitu"){ usulKeep(); usulDraft.situasi = el.dataset.v; render(); }
+  else if (a === "ufotox"){ usulKeep(); usulDraft.foto = null; render(); }
+  else if (a === "ufotoshot"){ usulKeep(); usulDraft.foto = usulDraft.shotAuto; render(); }
   else if (a === "usend"){
-    const kata = $("#ukata").value.trim(), keb = $("#ukeb").value.trim();
-    if (!kata && !keb){ $("#umsg").innerHTML = `<div class="tip warn">${T("usulEmpty")}</div>`; return; }
+    const kata = $("#ukata").value.trim(), keb = $("#ukeb").value.trim(), fix = usulDraft.jenis === "fix";
+    const judul = fix && $("#ujudul") ? $("#ujudul").value.trim() : "", letak = fix && $("#uletak") ? $("#uletak").value.trim() : "";
+    if (!kata && !keb && !judul){ $("#umsg").innerHTML = `<div class="tip warn">${T(fix ? "fixEmpty" : "usulEmpty")}</div>`; return; }
     const newl = $("#unewl") ? $("#unewl").value.trim() : "";
-    UQ.push({jenis:usulDraft.jenis || "kal", kata, kebutuhan:keb, situasi:usulDraft.situasi, bahasa:usulDraft.situasi === "Bahasa baru" && newl ? "Bahasa baru: " + newl : LANGS[tl].id, menu:lastMenu, waktu:new Date().toISOString(), st:"q"});
-    saveUQ(); usulDraft = {kata:"", situasi:"", jenis:usulDraft.jenis}; render();
+    const item = {jenis:usulDraft.jenis || "kal", kata, kebutuhan:keb, situasi:usulDraft.situasi, bahasa:usulDraft.situasi === "Bahasa baru" && newl ? "Bahasa baru: " + newl : LANGS[tl].id, menu:lastMenu, waktu:new Date().toISOString(), st:"q"};
+    if (fix){ item.judul = judul; item.letak = letak || lastMenu; }
+    const foto = fix ? usulDraft.foto : null;
+    if (foto){ item.fotoId = "uqf_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); try { await IDB.put(item.fotoId, {d:foto, ts:Date.now()}); } catch(err){ delete item.fotoId; } }
+    UQ.push(item);
+    saveUQ(); usulDraft = {kata:"", situasi:"", jenis:usulDraft.jenis, letak:lastMenu}; render();
     toast(T("usulSaved")); flushUQ();
   }
   else if (a === "ushare") shareUQ();
   else if (a === "ugf") gfSend();
-  else if (a === "ujenis"){ usulDraft.jenis = el.dataset.v; usulDraft.kata = $("#ukata").value; const keb = $("#ukeb").value; render(); $("#ukeb").value = keb; }
+  else if (a === "ujenis"){ usulKeep(); usulDraft.jenis = el.dataset.v; render(); }
   else if (a === "pickscr"){ $("#scrres").innerHTML = pickHTML(el.dataset.l); $("#scrres").scrollIntoView({behavior:"smooth", block:"center"}); }
   else if (a === "nodphoto"){ detPhoto = null; render(); }
 });
@@ -6790,6 +6813,96 @@ CTRY.IN = {flag:"🇮🇳", id:"India", en:"India", langs:["hi", "en"], cur:"in"
   calls:[["112","Darurat terpadu (polisi, pemadam, ambulans)","Integrated emergency (police, fire, ambulance)"],["100","Polisi","Police"],["101","Pemadam kebakaran","Fire"],["102","Ambulans","Ambulance"],["108","Ambulans gawat darurat (sebagian besar negara bagian)","Emergency ambulance (most states)"],["1363","Bantuan wisatawan 24 jam, banyak bahasa (juga 1800-11-1363)","24-hour multilingual tourist helpline (also 1800-11-1363)"]],
   kbri:{n:"KBRI New Delhi", a:"50-A Kautilya Marg, Chanakyapuri, New Delhi 110021", t:"+91 11 2611 8642", v:0}};
 CUR.in = {s:"₹ ", n:{id:"rupee", en:"rupees"}};
+CUR.hi = CUR.in;   /* v71: mata uang mengikuti kode bahasa (sebelumnya tidak terpakai) */
+
+
+/* ===================== v71: "Maaf, saya tidak tahu" (usulan pengguna 26 Nov 2026, 10:13:46) — terjemahan untuk semua paket ===================== */
+const IDK71 = {
+ en:[["Sorry, I don't know. I'm not from around here."],["Sorry, please ask someone else or a staff member."]],
+ zh:[["对不起，我不知道。我不是本地人。","Duìbuqǐ, wǒ bù zhīdào. Wǒ bú shì běndì rén."],["对不起，请问问别人或工作人员。","Duìbuqǐ, qǐng wènwen biérén huò gōngzuò rényuán."]],
+ ko:[["죄송해요, 잘 몰라요. 저도 이 동네 사람이 아니에요.","Joesonghaeyo, jal mollayo. Jeodo i dongne sarami anieyo."],["죄송하지만 다른 분이나 직원에게 물어보세요.","Joesonghajiman dareun bunina jigwonege mureoboseyo."]],
+ ar:[["آسف، لا أعرف. أنا لست من هذه المنطقة.","Āsif, lā aʿrif. Anā lastu min hādhihi al-manṭiqa."],["آسف، من فضلك اسأل شخصًا آخر أو أحد الموظفين.","Āsif, min faḍlik isʾal shakhṣan ākhar aw aḥad al-muwaẓẓafīn."]],
+ es:[["Perdón, no lo sé. No soy de aquí.","perdon, no lo se. no soi de aki."],["Perdón, pregunte a otra persona o a un empleado, por favor.","perdon, pregunte a otra persona o a un empleado, por fabor."]],
+ fr:[["Désolé, je ne sais pas. Je ne suis pas d'ici.","dezole, je ne se pa. je ne sui pa disi."],["Désolé, demandez à quelqu'un d'autre ou à un employé, s'il vous plaît.","dezole, demangde a kelkeng dotr u a eng angpluaye, sil vu ple."]],
+ ru:[["Извините, я не знаю. Я не местный.","Izvinite, ya ne znayu. Ya ne mestnyy."],["Извините, спросите, пожалуйста, кого-нибудь другого или сотрудника.","Izvinite, sprosite, pozhaluysta, kogo-nibud' drugogo ili sotrudnika."]],
+ ms:[["Maaf, saya tak tahu. Saya bukan orang sini."],["Maaf, sila tanya orang lain atau petugas."]],
+ th:[["ขอโทษครับ ไม่ทราบครับ ผมไม่ใช่คนแถวนี้","Kho thot khrap, mai sap khrap. Phom mai chai khon thaeo ni."],["ขอโทษครับ ลองถามคนอื่นหรือเจ้าหน้าที่นะครับ","Kho thot khrap, long tham khon uen rue chaonathi na khrap."]],
+ jv:[["Nyuwun pangapunten, kula mboten mangertos. Kula sanes tiyang ngriki."],["Nyuwun pangapunten, mangga nyuwun pirsa tiyang sanes utawi petugas."]],
+ su:[["Punten, abdi teu terang. Abdi sanés urang dieu."],["Punten, mangga taros ka nu sanés atanapi ka petugas."]],
+ mad:[["Sapora, kaula ta' oneng. Kaula banne oreng dhinto."],["Sapora, tolong tanyaaghi ka oreng laen otaba petugas."]],
+ de:[["Entschuldigung, das weiß ich nicht. Ich bin nicht von hier.","entsyuldigung, das vais ikh nikht. ikh bin nikht fon hir."],["Entschuldigung, bitte fragen Sie jemand anderen oder das Personal.","entsyuldigung, bite fragen zi yemant anderen oder das perzonal."]],
+ cy:[["Mae'n ddrwg gen i, dw i ddim yn gwybod. Dw i ddim yn dod o'r ardal hon.","main dhrug gen i, du i dhim an gwibod. du i dhim an dod or ardal hon."],["Mae'n ddrwg gen i, gofynnwch i rywun arall neu i aelod o staff.","main dhrug gen i, govanukh i riwin arall nei i ailod o staff."]],
+ hi:[["माफ़ कीजिए, मुझे नहीं पता। मैं यहाँ का नहीं हूँ।","Maaf kijiye, mujhe nahin pata. Main yahan ka nahin hoon."],["माफ़ कीजिए, कृपया किसी और से या कर्मचारी से पूछिए।","Maaf kijiye, kripya kisi aur se ya karmachaari se poochhiye."]]
+};
+Object.keys(IDK71).forEach(l => { if (PK[l]) Object.assign(PK[l].ph, {idk:IDK71[l][0], askother:IDK71[l][1]}); });
+Object.assign(SYN, {tau:["tidak tahu"], gatau:["tidak tahu"], "ga tau":["tidak tahu"], "nggak tau":["tidak tahu"], "ndak tau":["tidak tahu"], "tidak tau":["tidak tahu"], "tidak tahu":["tidak tahu","orang lain"]});
+
+
+/* ===================== v71: paket bahasa Turki tahap 1 (darurat, kebutuhan dasar, internet, arah & kendaraan, bandara) — usulan pengguna 26 Nov 2026 ===================== */
+/* cara baca: c = j, ç = c, ş = sy, ğ = dipanjangkan/diam, ı = e (pepet), ö ≈ o, ü ≈ u. Draf — belum dicek penutur asli. */
+Object.assign(LANGS, {tr:{flag:"🇹🇷", native:"Türkçe", id:"Turki", en:"Turkish", code:"tr-TR", script:"word", draft:true}});
+delete LANGS_SOON.tr;
+PK.tr = {
+  ask:{point:["Kusura bakmayın, Türkçe bilmiyorum. Lütfen cevabınızı parmağınızla gösterin.","kusura bakmayen, turkce bilmiyorum. lutfen jevabenezi parmaenezla gosterin."],
+   write:["Kusura bakmayın, Türkçe bilmiyorum. Lütfen buraya yazın.","kusura bakmayen, turkce bilmiyorum. lutfen buraya yazen."], num:["Lütfen sayıyı yazın.","lutfen sayeye yazen."]},
+  ph:{help:["Yardım edin! Lütfen bana yardım edin!","yardem edin! lutfen bana yardem edin!"],callpolice:["Lütfen polisi arayın.","lutfen polisi arayen."],callamb:["Lütfen ambulans çağırın.","lutfen ambulans caaren."],
+   abunai:["Dikkat! Tehlike!","dikkat! tehlike!"],escaped:["Lütfen bana yardım edin. Kaçtım.","lutfen bana yardem edin. kactem."],chased:["Biri beni kovalıyor.","biri beni kovaleyor."],
+   victim:["Ben insan ticareti mağduruyum.","ben insan tijareti maaduruyum."],policetake:["Lütfen beni polise götürün.","lutfen beni polise goturun."],passport:["Pasaportum elimden alındı.","pasaportum elimden alende."],
+   embcontact:["Lütfen Endonezya Büyükelçiliği ile iletişime geçin.","lutfen endonezya buyukelciliyi ile iletisyime gecin."],koban:["Karakol nerede?","karakol nerede?"],lost:["Kayboldum.","kayboldum."],
+   wallet:["Cüzdanımı kaybettim.","juzdanemi kaybettim."],
+   sick:["Kendimi iyi hissetmiyorum.","kendimi iyi hissetmiyorum."],hosp:["Lütfen beni hastaneye götürün.","lutfen beni hastaneye goturun."],hurt:["Burası ağrıyor.","burase aareyor."],allergy:["Alerjim var.","alerjim var."],
+   water:["Su, lütfen.","su, lutfen."],drinkable:["Bu su içilebilir mi?","bu su icilebilir mi?"],konbini:["Market nerede?","market nerede?"],toilet:["Tuvalet nerede?","tuvalet nerede?"],toiletuse:["Tuvaletinizi kullanabilir miyim?","tuvaletinizi kullanabilir miyim?"],
+   hungry:["Acıktım.","ajektem."],kore:["Bunu istiyorum, lütfen.","bunu istiyorum, lutfen."],pork:["Bunda domuz eti var mı?","bunda domuz eti var me?"],alcohol:["Bunda alkol var mı?","bunda alkol var me?"],whereget:["Bunu nereden alabilirim?","bunu nereden alabilirim?"],
+   howmuch:["Bu ne kadar?","bu ne kadar?"],writenum:["Lütfen rakamı yazın.","lutfen rakame yazen."],card:["Kartla ödeyebilir miyim?","kartla odeyebilir miyim?"],atm:["ATM nerede?","a-te-me nerede?"],
+   station:["İstasyon nerede?","istasyon nerede?"],bus:["Otobüs durağı nerede?","otobus duraa nerede?"],place:["Buraya gitmek istiyorum.","buraya gitmek istiyorum."],far:["Uzak mı?","uzak me?"],
+   howgo:["Oraya nasıl giderim?","oraya nasel giderim?"],mins:["Yaklaşık kaç dakika sürer?","yaklasyek kac dakika surer?"],walk:["Oraya yürüyerek gidebilir miyim?","oraya yuruyerek gidebilir miyim?"],
+   taxi:["Lütfen bana bir taksi çağırın.","lutfen bana bir taksi caaren."],map:["Lütfen bana bir harita çizin.","lutfen bana bir harita cizin."],
+   stay:["Kalacak bir yer arıyorum.","kalajak bir yer areyorum."],cheaphotel:["Ucuz bir otel var mı?","ujuz bir otel var me?"],tonight:["Bu gece kalabilir miyim?","bu geje kalabilir miyim?"],
+   iamindo:["Endonezyalıyım.","endonezyaleyem."],embgo:["Endonezya Büyükelçiliği'ne gitmek istiyorum.","endonezya buyukelciliyine gitmek istiyorum."],phone:["Telefonunuzu kullanabilir miyim?","telefonunuzu kullanabilir miyim?"],
+   thanks:["Teşekkür ederim.","tesyekkur ederim."],sumimasen:["Affedersiniz.","affedersiniz."],hai:["Evet.","evet."],iie:["Hayır.","hayer."],wakaranai:["Anlamadım.","anlamadem."],
+   idk:["Kusura bakmayın, bilmiyorum. Buralı değilim.","kusura bakmayen, bilmiyorum. buraleh deyilim."],askother:["Kusura bakmayın, lütfen başka birine ya da bir görevliye sorun.","kusura bakmayen, lutfen baska birine ya da bir gorevliye sorun."],
+   slow:["Lütfen yavaş konuşun.","lutfen yavasy konusyun."],again:["Bir kez daha, lütfen.","bir kez daha, lutfen."],write:["Lütfen yazar mısınız?","lutfen yazar mesenez?"],
+   eigo:["İngilizce biliyor musunuz?","ingilizje biliyor musunuz?"],bindo:["Endonezce biliyor musunuz?","endonezje biliyor musunuz?"],
+   tired:["Yorgunum. Dinlenmek istiyorum.","yorgunum. dinlenmek istiyorum."],sleepwhere:["Bu gece nerede uyuyabilirim?","bu geje nerede uyuyabilirim?"],shower:["Duş alabileceğim bir yer var mı?","dusy alabilejeyim bir yer var me?"],
+   soap:["Sabun, lütfen.","sabun, lutfen."],towel:["Bir havlu, lütfen.","bir havlu, lutfen."],toothbrush:["Diş fırçanız var mı?","disy fercanez var me?"],breakfast:["Nerede kahvaltı yapabilirim?","nerede kahvalte yapabilirim?"],
+   cheapfood:["Yakında ucuz yemek yiyebileceğim bir yer var mı?","yakende ujuz yemek yiyebilejeyim bir yer var me?"],charge:["Telefonumu şarj edebilir miyim?","telefonumu syarj edebilir miyim?"],whattime:["Saat kaç?","saat kac?"],
+   cold:["Üşüyorum. Kalın bir giysi var mı?","usyuyorum. kalen bir giysi var me?"],laundry:["Çamaşırlarımı nerede yıkayabilirim?","camasyerlaremi nerede yekayabilirim?"],pray:["Burada ibadet edebileceğim bir yer var mı?","burada ibadet edebilejeyim bir yer var me?"],
+   callfamily:["Ailemle iletişime geçmek istiyorum.","ailemle iletisyime gecmek istiyorum."],nomoney:["Hiç param yok.","hic param yok."],needmed:["İlaca ihtiyacım var.","ilaja ihtiyajem var."],
+   eyedrop:["Göz damlasına ihtiyacım var. Gözlerim ağrıyor.","goz damlasena ihtiyajem var. gozlerim aareyor."],
+   safearea:["Bu bölge güvenli mi?","bu bolge guvenli mi?"],sit:["Buraya oturabilir miyim?","buraya oturabilir miyim?"],waithere:["Burada bekleyebilir miyim?","burada bekleyebilir miyim?"],
+   pharmacy:["Eczane nerede?","ejzane nerede?"],wifi:["Burada Wi-Fi var mı?","burada vay-fay var me?"],
+   /* internet & telepon */
+   wifipass:["Lütfen Wi-Fi şifresini yazar mısınız?","lutfen vay-fay syifresini yazar mesenez?"],freewifi:["Ücretsiz Wi-Fi nerede var?","ujretsiz vay-fay nerede var?"],
+   topup:["Telefonuma kontör ya da internet paketi nereden yükleyebilirim?","telefonuma kontor ya da internet paketi nereden yukleyebilirim?"],phonedead:["Telefonumun şarjı bitti.","telefonumun syarje bitti."],nophone:["Telefonum yok.","telefonum yok."],
+   callnum:["Benim için bu numarayı arayabilir misiniz?","benim icin bu numaraye arayabilir misiniz?"],sendmsg:["Telefonunuzdan bir mesaj gönderebilir miyim?","telefonunuzdan bir mesaj gonderebilir miyim?"],
+   embmine:["Lütfen ülkemin büyükelçiliğiyle iletişime geçin.","lutfen ulkemin buyukelciliyiyle iletisyime gecin."],simcard:["SIM kartı nereden alabilirim?","sim karte nereden alabilirim?"],
+   /* arah & kendaraan */
+   whereami:["Neredeyiz? Lütfen yazar mısınız?","neredeyiz? lutfen yazar mesenez?"],writeaddr:["Lütfen bu yerin adresini yazın.","lutfen bu yerin adresini yazen."],
+   cityname:["Bu şehrin adı ne? Lütfen yazın.","bu syehrin ade ne? lutfen yazen."],landmark:["Yakında istasyon ya da karakol gibi bilinen bir yer var mı?","yakende istasyon ya da karakol gibi bilinen bir yer var me?"],
+   wherego:["Nereye gidiyoruz? Lütfen yazın.","nereye gidiyoruz? lutfen yazen."],mydest:["Lütfen beni bu adrese götürün.","lutfen beni bu adrese goturun."],
+   fare:["Oraya kadar ücret ne kadar?","oraya kadar ujret ne kadar?"],meter:["Lütfen taksimetreyi açın.","lutfen taksimetreyi acen."],eta:["Saat kaç gibi varırız?","saat kac gibi varerez?"],
+   wrongway:["Burası gideceğim yerin yolu değil.","burase gidejeyim yerin yolu deyil."],stophere:["Lütfen burada durun. İnmek istiyorum.","lutfen burada durun. inmek istiyorum."],opendoor:["Lütfen kapıyı açın.","lutfen kapeye acen."],
+   thisbus:["Bu tren ya da otobüs buraya gidiyor mu?","bu tren ya da otobus buraya gidiyor mu?"],getoff:["Nerede inmeliyim? Lütfen yazın.","nerede inmeliyim? lutfen yazen."],
+   whichstop:["Burası hangi istasyon ya da durak?","burase hangi istasyon ya da durak?"],waitme:["Lütfen beni burada bekleyin.","lutfen beni burada bekleyin."],sharepin:["Bana konumunuzu gönderebilir misiniz?","bana konumunuzu gonderebilir misiniz?"],
+   /* bandara */
+   checkin:["Check-in kontuarı nerede?","cek-in kontuare nerede?"],bag1:["Bir bavul vermek istiyorum.","bir bavul vermek istiyorum."],window:["Cam kenarı, lütfen.","jam kenare, lutfen."],aisle:["Koridor tarafı, lütfen.","koridor tarafe, lutfen."],
+   gate:["Kapı numarası kaç?","kape numarase kac?"],boardtime:["Biniş saat kaçta? Lütfen yazın.","binisy saat kacta? lutfen yazen."],carryok:["Bunu uçağa alabilir miyim?","bunu ucaa alabilir miyim?"],checkitem:["Bunu bagaja verebilir miyim?","bunu bagaja verebilir miyim?"],
+   immigdep:["Dış hatlar pasaport kontrolü nerede?","desy hatlar pasaport kontrolu nerede?"],gatewhere:["Bu kapı nerede?","bu kape nerede?"],rightgate:["Bu uçuşa buradan mı biniliyor?","bu ucusya buradan me biniliyor?"],delay:["Uçuş rötarlı mı?","ucusy rotarle me?"],
+   fwater:["Su, lütfen.","su, lutfen."],blanket:["Bir battaniye, lütfen.","bir battaniye, lutfen."],nomeat:["Etsiz yemek var mı?","etsiz yemek var me?"],edcard:["Giriş kartı ve gümrük formu, lütfen.","girisy karte ve gumruk formu, lutfen."],
+   pen:["Kaleminizi ödünç alabilir miyim?","kaleminizi odunc alabilir miyim?"],howfill:["Nasıl doldurulacağını gösterir misiniz?","nasel doldurulajaane gosterir misiniz?"],unwell:["Kendimi kötü hissediyorum.","kendimi kotu hissediyorum."],
+   foreignline:["Yabancılar için sıra nerede?","yabanjelar icin sera nerede?"],sightseeing:["Turistik gezi.","turistik gezi."],hotelshow:["Bu otelde kalacağım.","bu otelde kalajaam."],returntk:["Bu benim dönüş biletim.","bu benim donusy biletim."],
+   claim:["Bagaj alım yeri nerede?","bagaj alem yeri nerede?"],cart:["Bagaj arabaları nerede?","bagaj arabalare nerede?"],nobag:["Bavulum çıkmadı.","bavulum cekmade."],brokenbag:["Bavulum hasar görmüş.","bavulum hasar gormusy."],
+   bagdesk:["Kayıp bagaj ofisi nerede?","kayep bagaj ofisi nerede?"],nodeclare:["Beyan edecek bir şeyim yok.","beyan edejek bir syeyim yok."],souvenir:["Bunlar hediyelik eşya.","bunlar hediyelik esya."],mymed:["Bu benim kendi ilacım.","bu benim kendi ilajem."],
+   info:["Danışma nerede?","danesyma nerede?"],exchange:["Nerede döviz bozdurabilirim?","nerede doviz bozdurabilirim?"],citybus:["Şehir merkezine giden otobüs nerede?","syehir merkezine giden otobus nerede?"],ticketbuy:["Bilet gişesi nerede?","bilet gisyesi nerede?"]},
+  ans:{dir:[["Solda","solda"],["Sağda","saada"],["Dümdüz","dumduz"],["Geri dönün","geri donun"],["Yakın","yaken"],["Uzak","uzak"],["Benimle gelin","benimle gelin"],["Bilmiyorum","bilmiyorum"]],
+   yn:[["Evet","evet"],["Hayır","hayer"],["Bir dakika","bir dakika"],["Bilmiyorum","bilmiyorum"]], have:[["Evet, var","evet, var"],["Hayır, yok","hayer, yok"],["Orada","orada"],["Bir dakika","bir dakika"]],
+   help:[["Polisi arıyorum","polisi areyorum"],["Ambulans çağırıyorum","ambulans caareyorum"],["Hadi polise gidelim","hadi polise gidelim"],["Burada bekleyin","burada bekleyin"],["Merak etmeyin, güvendesiniz","merak etmeyin, guvendesiniz"],["Anlamadım","anlamadem"]],
+   go:[["Tren","tren"],["Otobüs","otobus"],["Taksi","taksi"],["Yürüyerek","yuruyerek"]]}
+};
+CTRY.TR = {flag:"🇹🇷", id:"Turki", en:"Türkiye", langs:["tr", "en"], cur:"tr", tz:/^(Europe\/Istanbul|Asia\/Istanbul)$/,
+  calls:[["112","Darurat terpadu (ambulans, polisi, pemadam) — operator bisa bahasa Inggris","Single emergency number (ambulance, police, fire) — English-speaking operators"],["155","Polisi (pencurian, gangguan keamanan)","Police (theft, security incidents)"],["110","Pemadam kebakaran","Fire"],["+90 212 527 4503","Polisi Pariwisata Istanbul (Sultanahmet)","Istanbul Tourist Police (Sultanahmet)"]],
+  kbri:{n:"KBRI Ankara", a:"Prof. Dr. Aziz Sancar Cad. (d/h Abdullah Cevdet Sok.) No. 10, Çankaya, Ankara", t:"+90 312 438 2190", v:0}};
+CUR.tr = {s:"₺ ", n:{id:"lira", en:"lira"}, min:" dakika", loc:"tr-TR"};
 
 
 /* ===================== v40: telepon grup (maks 6) · tambah orang di tengah telepon · tautan gabung telepon · tarik kembali pesan · pengaturan tertata ===================== */
@@ -15044,6 +15157,162 @@ document.addEventListener("click", e => {
     $(".big").style.fontSize = "30px";
   }
 });
+
+/* ===================== v71 · USULAN PENGGUNA 26–27 NOV 2026 (disetujui pemilik 2 Des 2026) =====================
+   1) laporan masalah terstruktur + foto layar  2) arti per kata untuk semua kalimat & bahasa + sorotan mengikuti suara HP */
+Object.assign(UI.id, {
+  fixTip:"Laporan masalah: isi judul, letak, dan penjelasan singkat. Foto layar membantu pengembang melihat persis apa yang terjadi.",
+  fixJudul:"Judul masalah", fixJudulPh:"Misal: Tombol dengar tidak bisa ditekan",
+  fixLetak:"Letak masalah (menu / layar)", fixLetakPh:"Misal: Latihan harian → Latih ucapan",
+  fixKeb:"Jelaskan masalahnya", fixKebPh:"Apa yang Anda lakukan, apa yang terjadi, dan apa yang seharusnya terjadi?",
+  fixFoto:"Foto layar (tidak wajib)", fixFotoDel:"Hapus foto", fixFotoShot:"Pakai foto layar tadi", fixFotoPick:"Pilih foto dari galeri", fixFotoGanti:"Ganti foto",
+  fixFotoTipApp:"Foto layar tadi diambil otomatis dari tampilan TalkItNow sebelum formulir ini dibuka (hanya isi aplikasi). Periksa dulu: hapus bila ada data pribadi.",
+  fixFotoTip:"Ambil foto layar dengan tombol HP (biasanya Daya + Volume turun), lalu pilih dari galeri. Periksa dulu: jangan sertakan data pribadi.",
+  fixEmpty:"Isi judul atau penjelasan masalahnya dulu.",
+  fotoTitle:"Foto layar laporan masalah", fotoLoading:"Membuka foto…", fotoFail:"Foto tidak bisa dibuka (sudah lewat 4 bulan atau tautan tidak lengkap).", fotoSave:"Simpan foto",
+  kwBtn:"Arti per kata", kwHide:"Tutup arti per kata", kwTap:"Ketuk 🔊 untuk mendengar — kata yang sedang diucapkan disorot.",
+  kwNote:"Arti kata yang belum ada di data aplikasi diterjemahkan oleh penerjemah tanpa internet di aplikasi Android.", kwWait:"…", kwNone:"?",
+  kwNoteWeb:"Versi situs: arti hanya dari data aplikasi. Arti semua kata tersedia di aplikasi Android (penerjemah tanpa internet)."
+});
+Object.assign(UI.en, {
+  fixTip:"Problem report: fill in the title, location and a short explanation. A screenshot helps the developer see exactly what happened.",
+  fixJudul:"Problem title", fixJudulPh:"E.g. The listen button can't be tapped",
+  fixLetak:"Where it happens (menu / screen)", fixLetakPh:"E.g. Daily practice → Practise saying it",
+  fixKeb:"Describe the problem", fixKebPh:"What did you do, what happened, and what should have happened?",
+  fixFoto:"Screenshot (optional)", fixFotoDel:"Remove photo", fixFotoShot:"Use the screenshot from before", fixFotoPick:"Choose a photo from the gallery", fixFotoGanti:"Change photo",
+  fixFotoTipApp:"The screenshot was taken automatically from the TalkItNow screen before this form opened (app content only). Check it first: remove it if it shows personal data.",
+  fixFotoTip:"Take a screenshot with your phone buttons (usually Power + Volume down), then pick it from the gallery. Check it first: don't include personal data.",
+  fixEmpty:"Fill in the problem title or description first.",
+  fotoTitle:"Problem report screenshot", fotoLoading:"Opening photo…", fotoFail:"The photo can't be opened (older than 4 months or the link is incomplete).", fotoSave:"Save photo",
+  kwBtn:"Word by word", kwHide:"Close word by word", kwTap:"Tap 🔊 to listen — the word being spoken is highlighted.",
+  kwNote:"Words not in the app's data are translated by the offline translator in the Android app.", kwWait:"…", kwNone:"?",
+  kwNoteWeb:"Website version: meanings only from the app's data. Meanings for every word are available in the Android app (offline translator)."
+});
+
+/* ---------- laporan masalah: unggah foto layar (terkunci di HP, kunci hanya ada di tautan) ---------- */
+async function uqFotoUp(u){
+  try {
+    const v = await IDB.get(u.fotoId); if (!v || !v.d){ delete u.fotoId; return ""; }
+    const blob = await (await fetch(v.d)).blob();
+    const raw = new Uint8Array(await blob.arrayBuffer()), fk = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await crypto.subtle.importKey("raw", fk, "AES-GCM", false, ["encrypt"]);
+    const ct = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, raw));
+    const r = await fetch(SITE + "/berkas?hari=120", {method:"POST", body:ct}); if (!r.ok) return "";
+    const id = (await r.json()).id; if (!id) return "";
+    IDB.del(u.fotoId);
+    return SITE + "/#lapor-foto=" + id + "." + b64u(fk) + "." + b64u(iv);
+  } catch(e){ return ""; }
+}
+/* foto dari galeri diperkecil (sisi terpanjang 1280 px, JPEG) agar ringan dikirim */
+function shrinkImg(file){
+  return new Promise(ok => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const s = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(im.width * s)); c.height = Math.max(1, Math.round(im.height * s));
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg", 0.75)); };
+    im.onerror = () => { URL.revokeObjectURL(u); ok(""); };
+    im.src = u;
+  });
+}
+document.addEventListener("change", async e => {
+  if (e.target.id !== "ufoto") return;
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  usulKeep(); const d = await shrinkImg(f); if (d){ usulDraft.foto = d; if (view === "usul") render(); }
+});
+/* pengembang membuka tautan foto dari spreadsheet → foto dibuka & dibuka kuncinya di peramban */
+function laporFoto(){
+  const m = /^#lapor-foto=([0-9a-f]{32})\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(location.hash || ""); if (!m) return;
+  ovPlain(`<h4>📸 ${T("fotoTitle")}</h4><p class="small" id="lfst">${T("fotoLoading")}</p><div id="lfimg"></div>`);
+  (async () => {
+    try {
+      const r = await fetch(SITE + "/berkas/" + m[1]); if (!r.ok) throw 0;
+      const key = await crypto.subtle.importKey("raw", ub64u(m[2]), "AES-GCM", false, ["decrypt"]);
+      const b = new Blob([await crypto.subtle.decrypt({name:"AES-GCM", iv:ub64u(m[3])}, key, await r.arrayBuffer())], {type:"image/jpeg"});
+      const u = URL.createObjectURL(b);
+      $("#lfimg").innerHTML = `<img src="${u}" alt="${T("fotoTitle")}" style="max-width:100%;border-radius:10px;display:block;margin:8px 0"><a class="b wide sec" href="${u}" download="foto-layar-talkitnow.jpg">⬇️ ${T("fotoSave")}</a>`;
+      $("#lfst").textContent = "";
+    } catch(err){ const s = $("#lfst"); if (s) s.textContent = T("fotoFail"); }
+  })();
+}
+setTimeout(laporFoto, 600); window.addEventListener("hashchange", laporFoto);
+
+/* ---------- arti per kata untuk semua kalimat (selain 20 kalimat Jepang yang sudah punya data lengkap) ---------- */
+let KW_ON = false; try { KW_ON = localStorage.getItem("bt_kw") === "1"; } catch(e){}
+let KWX = null, KWX_TL = "";
+const kwNorm = w => String(w || "").toLocaleLowerCase().replace(/[\s.,!?¿¡。、！？「」（）()"'“”‘’:;…—-]+/g, "");
+function kwWords(text, lng){
+  const t = String(text || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(); if (!t) return [];
+  try { if (window.Intl && Intl.Segmenter){ const sg = new Intl.Segmenter(lng || tl, {granularity:"word"}); const out = []; for (const s of sg.segment(t)) if (s.isWordLike) out.push(s.segment); if (out.length) return out; } } catch(e){}
+  return t.split(/\s+/).map(w => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "")).filter(Boolean);
+}
+/* kamus kecil dari data aplikasi: kalimat/jawaban satu kata + potongan kata Jepang */
+function kwIndex(){
+  if (KWX && KWX_TL === tl + "|" + lang) return KWX;
+  const x = {}, add = (w, m) => { const k = kwNorm(w); if (k && m && !x[k]) x[k] = m; };
+  try { Object.values(PH).flat().forEach(p => { if (p && p.ja && kwWords(p.ja).length === 1) add(p.ja, M(p)); }); } catch(e){}
+  try { Object.values(ANS).forEach(a => (a || []).forEach(o => { if (o && o.ja && kwWords(o.ja).length === 1) add(o.ja, M(o)); })); } catch(e){}
+  if (tl === "ja") Object.values(GLOSS).forEach(g => g.s.forEach(s => { if (s[3] !== -1 && s[2]) add(s[0], s[2]); }));
+  KWX = x; KWX_TL = tl + "|" + lang; return x;
+}
+function kwMean(w, redraw){
+  const loc = kwIndex()[kwNorm(w)]; if (loc) return loc;
+  if (window.TINLens){ const r = trText(w, tl, uiId() ? trSrc() : "en", redraw); return r || T("kwWait"); }
+  return T("kwNone");
+}
+function kwHTML(p){
+  const ws = kwWords(p.sayText || p.ja, tl); if (ws.length < 2) return "";
+  const rs = String(p.ro || "").trim().split(/\s+/), ro = (LANGS[tl] || {}).script === "word" || rs.length !== ws.length ? null : rs;
+  const redraw = () => { const b = document.querySelector("#ov .kw71"); if (b && curPh === p) b.outerHTML = kwHTML(p); };
+  return `<div class="kw71">${ws.map((w, i) => `<span class="kwc" data-i="${i}"><b>${esc(w)}</b>${ro ? `<i>${esc(ro[i].replace(/[.,!?。、]+$/, ""))}</i>` : ""}<small>${esc(kwMean(w, redraw))}</small></span>`).join("")}` +
+    `<p class="small" style="flex-basis:100%;margin:6px 0 0">${T("kwTap")} ${T(window.TINLens ? "kwNote" : "kwNoteWeb")}</p></div>`;
+}
+(function(){
+  const st = document.createElement("style");
+  st.textContent = `.kw71{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.kwc{display:flex;flex-direction:column;align-items:center;padding:6px 9px;border-radius:10px;border:1px solid var(--line,#ccd);background:var(--card,#fff);min-width:44px;transition:background .15s}
+.kwc b{font-size:20px;font-weight:600}.kwc i{font-size:13px;opacity:.8}.kwc small{font-size:13px;color:var(--mut,#555);margin-top:2px;text-align:center;max-width:9em}.kwc.on{background:#ffe27a;border-color:#d4a800;color:#222}.kwc.on small{color:#333}
+.kwbtn{margin:6px 0}`;
+  document.head.appendChild(st);
+})();
+const openShow70 = openShow;
+openShow = function(p, mode){
+  const r = openShow70.apply(this, arguments);
+  try {
+    if (p && !glossOf(p) && p.ja && !p.self){
+      const me = document.querySelector("#ov .bigme");
+      if (me && kwWords(p.sayText || p.ja, tl).length >= 2){
+        me.insertAdjacentHTML("afterend", `<button class="b sec kwbtn" data-act="kw71">🔤 ${T(KW_ON ? "kwHide" : "kwBtn")}</button>` + (KW_ON ? kwHTML(p) : ""));
+      }
+    }
+  } catch(e){}
+  return r;
+};
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act=kw71]"); if (!el || !curPh) return;
+  KW_ON = !KW_ON; try { localStorage.setItem("bt_kw", KW_ON ? "1" : "0"); } catch(err){}
+  const b = document.querySelector("#ov .kw71"); if (b) b.remove();
+  el.textContent = "🔤 " + T(KW_ON ? "kwHide" : "kwBtn");
+  if (KW_ON) el.insertAdjacentHTML("afterend", kwHTML(curPh));
+});
+/* sorotan kata ikut kemajuan suara: suara HP Android memberi tahu kata yang sedang diucapkan (onRangeStart);
+   di peramban memakai onboundary bila ada, selain itu perkiraan waktu seperti sebelumnya */
+const say70 = say;
+say = function(text, box, lng){
+  const r = say70.apply(this, arguments);
+  const K = kCur; if (!K) return r;
+  K.len = String(text || "").length;
+  const kw = box && box.querySelector && box.querySelector(".kw71");
+  if (kw){
+    const cs = [...kw.querySelectorAll(".kwc")], wt = cs.map(c => Math.max(1, (c.querySelector("b").textContent || "").length));
+    const tot = wt.reduce((a, b) => a + b, 0); let acc = 0; const lim = wt.map(w => (acc += w) / tot);
+    const t = setInterval(() => {
+      if (kCur !== K || K.done && Date.now() - K.doneAt > 600){ cs.forEach(c => c.classList.remove("on")); return clearInterval(t); }
+      const i = lim.findIndex(x => K.f < x - 1e-6); cs.forEach((c, j) => c.classList.toggle("on", j === (i < 0 ? cs.length - 1 : i) && !K.done));
+    }, 60);
+  }
+  return r;
+};
+window.__ttsRange = function(id, s, e){ const K = kCur; if (!K || K.done || !K.len) return; K.dur = 1e9; K.f = Math.max(K.f, Math.min(0.97, s / K.len)); };
+
 render();
 if ("serviceWorker" in navigator && location.protocol === "https:" && !window.TINMesh){ navigator.serviceWorker.register("sw.js").catch(() => {}); }
 </script>

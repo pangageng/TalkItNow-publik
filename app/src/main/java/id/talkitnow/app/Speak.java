@@ -29,6 +29,10 @@ public class Speak implements TextToSpeech.OnInitListener {
             @Override public void onDone(String id) { ev(id, "end"); }
             @Override public void onError(String id) { ev(id, "error"); }
             @Override public void onStop(String id, boolean interrupted) { ev(id, "end"); }
+            /* v71: kata yang sedang diucapkan (Android 8+) → sorotan karaoke per kata tepat mengikuti suara */
+            @Override public void onRangeStart(String id, int start, int end, int frame) {
+                web.post(() -> web.evaluateJavascript("window.__ttsRange&&window.__ttsRange(" + JSONObject.quote(id) + "," + start + "," + end + ")", null));
+            }
         });
     }
 

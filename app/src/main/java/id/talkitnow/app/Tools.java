@@ -311,4 +311,28 @@ public class Tools {
             try { act.startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { }
         });
     }
+
+    /** v71: foto layar aplikasi (isi tampilan TalkItNow saja, bukan layar HP lain) sebagai dataURL JPEG — untuk laporan masalah. */
+    @JavascriptInterface public String shot() {
+        if (!(act instanceof MainActivity)) return "";
+        final android.webkit.WebView w = ((MainActivity) act).web; if (w == null) return "";
+        final String[] out = {""};
+        final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+        act.runOnUiThread(() -> {
+            try {
+                int W = w.getWidth(), H = w.getHeight();
+                if (W > 0 && H > 0) {
+                    float sc = Math.min(1f, 1080f / W);
+                    android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(Math.max(1, Math.round(W * sc)), Math.max(1, Math.round(H * sc)), android.graphics.Bitmap.Config.RGB_565);
+                    android.graphics.Canvas cv = new android.graphics.Canvas(b); cv.scale(sc, sc); w.draw(cv);
+                    java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+                    b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 70, o); b.recycle();
+                    out[0] = "data:image/jpeg;base64," + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP);
+                }
+            } catch (Throwable e) { }
+            done.countDown();
+        });
+        try { done.await(3, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException e) { }
+        return out[0];
+    }
 }
