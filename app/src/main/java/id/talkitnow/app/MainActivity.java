@@ -112,7 +112,7 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        mesh = new Mesh(this, web);
+        mesh = Mesh.attach(this, web);
         web.addJavascriptInterface(mesh, "TINMesh");
         speak = new Speak(this, web);
         web.addJavascriptInterface(speak, "TINSpeak");
@@ -217,5 +217,5 @@ public class MainActivity extends Activity {
     protected void onPause() { visible = false; super.onPause(); }
 
     @Override
-    protected void onDestroy() { alive = false; visible = false; mesh.stop(); speak.shutdown(); compass.stop(); callAudio.end(); super.onDestroy(); }
+    protected void onDestroy() { alive = false; visible = false; mesh.detach(this); speak.shutdown(); compass.stop(); callAudio.end(); super.onDestroy(); }
 }

@@ -51,8 +51,11 @@ public class Mesh {
     static final String SVC = "id.talkitnow.mesh";
     static final int HIST = 400, MAXB = 30000;
 
-    final Activity act;
-    final WebView web;
+    /** v77: satu jaringan untuk seluruh aplikasi — tetap hidup di layanan latar walau halaman ditutup */
+    static volatile Mesh inst;
+    volatile Activity act;
+    volatile WebView web;
+    final android.content.Context app;
     final ConnectionsClient cc;
     final Handler ui = new Handler(Looper.getMainLooper());
     final Set<String> peers = ConcurrentHashMap.newKeySet();
@@ -68,7 +71,22 @@ public class Mesh {
     boolean on = false, lowPow = false;
     final Map<String, Integer> quality = new ConcurrentHashMap<>();
 
-    Mesh(Activity a, WebView w) { act = a; web = w; cc = Nearby.getConnectionsClient(a); }
+    Mesh(Activity a, WebView w) { act = a; web = w; app = a.getApplicationContext(); cc = Nearby.getConnectionsClient(app); }
+    /** halaman (dibuka lagi) memakai jaringan yang sama bila masih hidup di latar */
+    static synchronized Mesh attach(Activity a, WebView w) {
+        Mesh m = inst;
+        if (m == null) { m = new Mesh(a, w); inst = m; return m; }
+        m.act = a; m.web = w; if (m.on) m.ui.post(m::peersChanged);
+        return m;
+    }
+    /** halaman ditutup: tetap berjalan bila layanan latar menyala & diizinkan, selain itu berhenti */
+    void detach(Activity a) {
+        if (act != a) return;
+        act = null; web = null;
+        if (!(on && Siaga.inst != null && Siaga.cfg(app).optBoolean("meshBg", true))) { halt(); inst = null; }
+    }
+    /** dipakai layanan latar untuk mengirim baris (gerbang / estafet) */
+    void sendLine(String line) { ui.post(() -> send(line)); }
 
     String me() {
         StringBuilder t = new StringBuilder();
@@ -102,9 +120,10 @@ public class Mesh {
             gid = gs[0]; pid = p; name = n;
             if (mine.isEmpty() && !open) return;
             List<String> need = new ArrayList<>();
-            for (String x : perms()) if (act.checkSelfPermission(x) != PackageManager.PERMISSION_GRANTED) need.add(x);
+            for (String x : perms()) if (app.checkSelfPermission(x) != PackageManager.PERMISSION_GRANTED) need.add(x);
+            Activity a = act;
             if (need.isEmpty()) begin();
-            else act.requestPermissions(need.toArray(new String[0]), MainActivity.RQ_MESH);
+            else if (a != null) a.requestPermissions(need.toArray(new String[0]), MainActivity.RQ_MESH);
         });
     }
 
@@ -121,7 +140,7 @@ public class Mesh {
     @JavascriptInterface public void notify(String title, String text) { notify(title, text, false); }
 
     @JavascriptInterface public void notify(String title, String text, boolean alert) {
-        NotificationManager nm = (NotificationManager) act.getSystemService(Activity.NOTIFICATION_SERVICE);
+        NotificationManager nm = (NotificationManager) app.getSystemService(Activity.NOTIFICATION_SERVICE);
         String ch = alert ? "alert" : "chat";
         Notification.Builder b;
         if (Build.VERSION.SDK_INT >= 26) {
@@ -129,10 +148,10 @@ public class Mesh {
                     alert ? NotificationManager.IMPORTANCE_HIGH : NotificationManager.IMPORTANCE_DEFAULT);
             if (alert) c.setVibrationPattern(new long[]{0, 500, 200, 500, 200, 900});
             nm.createNotificationChannel(c);
-            b = new Notification.Builder(act, ch);
-        } else b = new Notification.Builder(act);
-        Intent open = new Intent(act, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        PendingIntent pi = PendingIntent.getActivity(act, 0, open, PendingIntent.FLAG_IMMUTABLE);
+            b = new Notification.Builder(app, ch);
+        } else b = new Notification.Builder(app);
+        Intent open = new Intent(app, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent pi = PendingIntent.getActivity(app, 0, open, PendingIntent.FLAG_IMMUTABLE);
         b.setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text)).setAutoCancel(true).setContentIntent(pi);
         if (Build.VERSION.SDK_INT < 26 && alert) b.setPriority(Notification.PRIORITY_MAX).setVibrate(new long[]{0, 500, 200, 500, 200, 900});
@@ -158,7 +177,7 @@ public class Mesh {
     void afterPermissions() {
         for (String x : perms()) {
             if (x.equals(Manifest.permission.POST_NOTIFICATIONS)) continue;
-            if (act.checkSelfPermission(x) != PackageManager.PERMISSION_GRANTED) { js("meshErr", ""); return; }
+            if (app.checkSelfPermission(x) != PackageManager.PERMISSION_GRANTED) { js("meshErr", ""); return; }
         }
         begin();
     }
@@ -284,6 +303,11 @@ public class Mesh {
     }
 
     void js(String fn, String arg) {
-        ui.post(() -> web.evaluateJavascript("window." + fn + "&&window." + fn + "(" + JSONObject.quote(arg == null ? "" : arg) + ")", null));
+        WebView w = web;
+        if (w == null) {   // v77: halaman tertutup → layanan latar yang menangani (estafet, gerbang, pesan untuk HP ini)
+            if ("meshIn".equals(fn) && arg != null) { Siaga s = Siaga.inst; if (s != null) s.meshLine(arg); }
+            return;
+        }
+        ui.post(() -> { try { w.evaluateJavascript("window." + fn + "&&window." + fn + "(" + JSONObject.quote(arg == null ? "" : arg) + ")", null); } catch (Exception e) { } });
     }
 }

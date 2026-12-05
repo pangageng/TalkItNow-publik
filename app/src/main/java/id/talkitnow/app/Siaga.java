@@ -188,6 +188,95 @@ public class Siaga extends Service {
 
     void closeAll() { for (String r : new ArrayList<>(socks.keySet())) closeWs(r); netAlive = false; }
 
+    // ---------------- v77: Bluetooth/Wi-Fi di latar — estafet, gerbang internet, pesan untuk HP ini ----------------
+    /** baris dari HP sekitar saat halaman aplikasi tertutup (dipanggil Mesh) */
+    void meshLine(String l) {
+        h.post(() -> { try { meshLine0(l); } catch (Exception x) { } });
+    }
+    void meshLine0(String l) throws Exception {
+        String[] p = l.split("\\|", 3); if (p.length < 3) return;
+        JSONObject c = cfg(this); boolean gate = c.optBoolean("gw", true) && netAlive;
+        if (!p[1].equals("pub")) {   // baris grup saya: beri tahu seperti dari perantara; bila ada internet teruskan ke perantara
+            for (Map.Entry<String, JSONObject> en : rooms.entrySet()) {
+                JSONObject e = en.getValue();
+                if (e.optInt("inbox") == 1 || !p[1].equals(e.optString("gid"))) continue;
+                WebSocket w = socks.get(en.getKey()); if (w != null) try { w.send(l); } catch (Exception x) { }
+                line(l, e); return;
+            }
+            return;
+        }
+        int dot = p[2].indexOf('.'); if (dot < 0) return;
+        String type = p[2].substring(0, dot), b = p[2].substring(dot + 1);
+        if (!type.equals("pm") && !type.equals("gw") && !type.equals("gws") && !type.equals("gwl")) return;
+        if (gwSeen.containsKey(type + p[0])) return; gwSeen.put(type + p[0], true);
+        JSONObject x = new JSONObject(new String(ub(b), StandardCharsets.UTF_8));
+        long age = System.currentTimeMillis() - x.optLong("ts");
+        if (age > (type.equals("pm") ? 86400000L : 600000L)) return;
+        if (type.equals("pm")) {
+            if (c.optString("me").equals(x.optString("to"))) { inboxLine("pm|" + p[0] + "|" + b); return; }
+            if (gate && !x.optString("to").isEmpty() && gwBudget(b.length())) gwUp(roomOf("user|" + x.optString("to")), "pm|" + p[0] + "|" + b);
+            return;
+        }
+        if (type.equals("gwl")) { if (!netAlive && !x.optString("l").isEmpty()) meshLine0(x.optString("l")); return; }
+        if (type.equals("gw")) {
+            String r = x.optString("r"), ln = x.optString("l");
+            if (gate && r.matches("[A-Za-z0-9_-]{16,64}") && !rooms.containsKey(r) && !ln.isEmpty() && gwBudget(ln.length())) gwUp(r, ln);
+            return;
+        }
+        if (type.equals("gws") && gate && !x.optString("p").equals(c.optString("me"))) {
+            org.json.JSONArray ra = x.optJSONArray("r"); if (ra == null) return;
+            for (int i = 0; i < ra.length() && i < 8; i++) { String r = ra.optString(i); if (r.matches("[A-Za-z0-9_-]{16,64}")) gwListen(r, r.equals(x.optString("ib"))); }
+        }
+    }
+    final Map<String, Boolean> gwSeen = new java.util.LinkedHashMap<String, Boolean>() { @Override protected boolean removeEldestEntry(Map.Entry<String, Boolean> e) { return size() > 2000; } };
+    final Map<String, WebSocket> gwSocks = new java.util.concurrent.ConcurrentHashMap<>();
+    final Map<String, Long> gwTs = new java.util.concurrent.ConcurrentHashMap<>();
+    static String roomOf(String s) { try { return b64u(java.security.MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8))).substring(0, 32); } catch (Exception e) { return ""; } }
+    /** batas gerbang 5 MB per hari (sama dengan halaman) */
+    boolean gwBudget(int n) {
+        String d = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(new java.util.Date());
+        SharedPreferences s = sp(this); long b = d.equals(s.getString("gwD", "")) ? s.getLong("gwB", 0) : 0;
+        if (b + n > 5_000_000L) return false;
+        s.edit().putString("gwD", d).putLong("gwB", b + n).putLong("gwN", (d.equals(s.getString("gwD", "")) ? s.getLong("gwN", 0) : 0) + 1).apply();
+        return true;
+    }
+    /** naik: kirim satu baris ke ruang perantara lalu tutup */
+    void gwUp(String room, String line) {
+        String site = cfg(this).optString("site"); if (site.isEmpty() || room.isEmpty()) return;
+        try {
+            http.newWebSocket(new Request.Builder().url(site.replaceFirst("^http", "ws") + "/relay?r=" + room).build(), new WebSocketListener() {
+                @Override public void onOpen(WebSocket w, Response r) { w.send(line); h.postDelayed(() -> { try { w.close(1000, null); } catch (Exception x) { } }, 8000); }
+            });
+        } catch (Exception x) { }
+    }
+    /** turun: dengarkan ruang HP tanpa internet selama 3 menit, teruskan pesan lewat Bluetooth/Wi-Fi */
+    void gwListen(String room, boolean inbox) {
+        gwTs.put(room, System.currentTimeMillis());
+        if (gwSocks.containsKey(room) || gwSocks.size() >= 24) return;
+        String site = cfg(this).optString("site"); if (site.isEmpty()) return;
+        final int[] burst = {0};
+        WebSocket w = http.newWebSocket(new Request.Builder().url(site.replaceFirst("^http", "ws") + "/relay?r=" + room).build(), new WebSocketListener() {
+            @Override public void onMessage(WebSocket w, String text) {
+                Mesh m = Mesh.inst; if (m == null || !m.on || !cfg(Siaga.this).optBoolean("gw", true)) return;
+                for (String l : text.split("\n")) {
+                    if (l.isEmpty()) continue;
+                    if (inbox) { String[] q = l.split("\\|", 3); if (q.length == 3 && q[0].equals("pm") && gwBudget(l.length())) m.sendLine(q[1] + "|pub|pm." + q[2]); continue; }
+                    if (l.length() > 4000 || ++burst[0] > 80 || !gwBudget(l.length())) continue;
+                    try { String body = b64u(new JSONObject().put("l", l).put("ts", System.currentTimeMillis()).toString().getBytes(StandardCharsets.UTF_8));
+                      m.sendLine(Long.toString(System.nanoTime(), 36) + "|pub|gwl." + body); } catch (Exception x) { }
+                }
+            }
+            @Override public void onFailure(WebSocket w, Throwable t, Response r) { gwSocks.remove(room); }
+            @Override public void onClosed(WebSocket w, int code, String why) { gwSocks.remove(room); }
+        });
+        gwSocks.put(room, w);
+        h.postDelayed(new Runnable() { @Override public void run() {
+            Long t = gwTs.get(room); if (t == null) return;
+            if (System.currentTimeMillis() - t >= 180000) gwClose(room); else h.postDelayed(this, 30000);
+        } }, 30000);
+    }
+    void gwClose(String room) { WebSocket w = gwSocks.remove(room); gwTs.remove(room); if (w != null) try { w.close(1000, null); } catch (Exception x) { } }
+
     /** kotak masuk pribadi: isinya terkunci khusus untuk HP ini; layanan hanya memberi tahu ada pesan pribadi */
     synchronized void inboxLine(String l) throws Exception {
         String[] p = l.split("\\|", 3);
@@ -507,6 +596,8 @@ public class Siaga extends Service {
     @Override public void onDestroy() {
         stopping = true;
         inst = null;
+        try { Mesh m = Mesh.inst; if (m != null && m.web == null){ m.halt(); Mesh.inst = null; } } catch (Exception x) { }   // v77
+        for (String r : new ArrayList<>(gwSocks.keySet())) gwClose(r);
         stopRinging();
         closeAll();
         try { if (tts != null) tts.shutdown(); } catch (Exception x) { }

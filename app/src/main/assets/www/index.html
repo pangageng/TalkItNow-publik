@@ -3658,7 +3658,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "76";
+const APP_VER = "77";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -6837,7 +6837,7 @@ async function standbyCfg(){
   const N = window.TINTools; if (!N || !N.standby) return;
   const on = (!!(RB.grp && RB.grp.k) || allGroups().length > 0 || Object.keys(RB.ct || {}).length > 0) && RB.bgOn !== false;
   const c = on ? {on:true, room:RB.grp && RB.grp.k ? await roomId() : "", k:(RB.grp || {}).k || "", gid:(RB.grp || {}).gid || "", me:RB.me.id, name:RB.me.name || "", site:SITE, grp:(RB.grp || {}).name || "TalkItNow",
-    mute:!!(RB.grp || {}).mute, rooms:await bgRooms(), inbox:await roomOf("user|" + RB.me.id), dmT:T("dmLock"), spk:RB.readAloud || "off", dk:((RB.readAloud && RB.readAloud !== "off") || pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.priv : null, dkp:(pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.pub : null, car:RB.carOn === false ? 0 : 1, bo:allGroups().filter(g => isBossIn(g, RB.me.id)).map(g => g.gid), gfn:Object.fromEntries([].concat(...allGroups().map(g => (g.gf || []).map(f => [f.id, f.n])))), pend:pendCfg(), lbl:{file:T("nFile"), video:T("nVid"), img:T("nImg"), voice:T("nVoice"), loc:T("nLoc"), lost:T("nLost"), dm:T("nDm"), call:T("nCall"), missed:T("nMissed"), spkDm:T("spkDm"), reply:T("nReply"), read:T("nRead"), gfOut:T("gfAlertOut"), gfIn:T("gfAlertIn"), lreq:T("lcReqIn"), monDid:T("monDid"), wLoc:T("wLoc"), wPhoto:T("wPhoto"), wAud:T("wAud"), locSent:T("drLocSent"), locFail:T("drLocFail")}} : {on:false};
+    mute:!!(RB.grp || {}).mute, rooms:await bgRooms(), inbox:await roomOf("user|" + RB.me.id), gw:RB.gwOff !== true, meshBg:RB.meshBg !== false, dmT:T("dmLock"), spk:RB.readAloud || "off", dk:((RB.readAloud && RB.readAloud !== "off") || pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.priv : null, dkp:(pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.pub : null, car:RB.carOn === false ? 0 : 1, bo:allGroups().filter(g => isBossIn(g, RB.me.id)).map(g => g.gid), gfn:Object.fromEntries([].concat(...allGroups().map(g => (g.gf || []).map(f => [f.id, f.n])))), pend:pendCfg(), lbl:{file:T("nFile"), video:T("nVid"), img:T("nImg"), voice:T("nVoice"), loc:T("nLoc"), lost:T("nLost"), dm:T("nDm"), call:T("nCall"), missed:T("nMissed"), spkDm:T("spkDm"), reply:T("nReply"), read:T("nRead"), gfOut:T("gfAlertOut"), gfIn:T("gfAlertIn"), lreq:T("lcReqIn"), monDid:T("monDid"), wLoc:T("wLoc"), wPhoto:T("wPhoto"), wAud:T("wAud"), locSent:T("drLocSent"), locFail:T("drLocFail")}} : {on:false};
   if (on){ const g = allGroups().find(x => x.gid === RB.monOK && x.mon); c.mo = g ? [g.gid] : []; c.mb = g ? {[g.gid]:[g.lid].concat(g.adm || []).filter(Boolean)} : {}; c.mq = RB.monQuiet ? 1 : 0; }
   const s = JSON.stringify(c); if (s === standbyLast) return; standbyLast = s;
   try { N.standby(s); } catch(e){}
@@ -16193,6 +16193,28 @@ Object.assign(UI.en, {
  pfTrustMiss:"Complete these to raise your trust score:", pfTrustFull:"Profile complete.", pfTrustD:"Trust score = profile completeness (self-declared) + star ratings from people who agreed a ride with you. Not identity verification.",
  tm_nm:"Name", tm_ph:"Profile photo", tm_ab:"About me", tm_at:"Custom @ID (Settings → Account & devices)", tm_tel:"Phone number", tm_gd:"Gender", tm_age:"Account 7 days old", tm_veh:"Complete vehicle (type, make, colour, plate)", tm_rt:"Star ratings after trips",
  rtBtn:"Done — rate", rtT:"Rate {p}", rtStars:"Stars", rtTx:"Comment (optional)", rtTxPh:"e.g. on time, friendly", rtSend:"Send rating", rtD:"Ratings help others choose safely. One rating per trip.", rtThanks:"Thanks for rating", rtDone:"You gave {s} stars", rtDaily:"You've already rated this person in the last 24 hours."
+});
+
+/* ============================================================
+   v77 — Bluetooth/Wi-Fi tetap berjalan di layanan latar walau aplikasi ditutup (usulan §54, disetujui 5 Des 2026, 16:22)
+   • Jaringan Bluetooth/Wi-Fi kini milik seluruh aplikasi: saat halaman ditutup, layanan latar (siaga) yang meneruskan
+     (estafet), menjadi gerbang internet untuk HP sekitar yang tanpa kuota, dan menerima pesan untuk HP ini.
+   • Pengaturan → Sambungan & baterai: "Tetap tersambung lewat Bluetooth/Wi-Fi saat aplikasi ditutup" (bawaan menyala).
+   ============================================================ */
+(function(){ const o = setPageHTML; setPageHTML = function(k){ const h = o.apply(this, arguments); if (k !== "net" || !MESH || !window.TINTools) return h;
+  const box = `<label class="setchk"><input type="checkbox" id="meshbg" ${RB.meshBg !== false ? "checked" : ""}> <span>📡 ${T("mbgOpt")}</span></label><p class="small">${T("mbgD")}</p>`;
+  const i = h.indexOf('<label class="setchk"><input type="checkbox" id="gwon"'); return i < 0 ? h + box : h.slice(0, i) + box + h.slice(i); }; })();
+document.addEventListener("change", e => { const id = e.target && e.target.id; if (id !== "meshbg" && id !== "gwon") return;
+  if (id === "meshbg"){ RB.meshBg = e.target.checked; saveRB(); }
+  try { standbyLast = ""; standbyCfg(); } catch(x){} });
+SUPKB.push({id:"meshlatar", tp:"obrolan", k:"bluetooth wifi aplikasi ditutup latar tetap tersambung tanpa internet estafet gerbang", q:"Apakah Bluetooth/Wi-Fi tetap jalan saat aplikasi ditutup?", a:"Ya, selama penerima pesan di latar (siaga) menyala: HP tetap meneruskan pesan sekitar, membantu HP tanpa kuota lewat internet Anda, dan menerima pesan untuk Anda. Atur di Pengaturan → Sambungan & baterai.", go:["Sambungan & baterai", "set:net"]});
+Object.assign(UI.id, {
+ mbgOpt:"Tetap tersambung lewat Bluetooth/Wi-Fi saat aplikasi ditutup",
+ mbgD:"HP tetap meneruskan pesan sekitar, menjadi penyambung internet bagi pengguna tanpa kuota, dan menerima pesan untuk Anda. Memakai sedikit baterai tambahan; berjalan selama penerima pesan di latar menyala."
+});
+Object.assign(UI.en, {
+ mbgOpt:"Stay connected via Bluetooth/Wi-Fi when the app is closed",
+ mbgD:"Your phone keeps relaying nearby messages, acts as an internet bridge for users without data, and receives messages for you. Uses a little extra battery; runs while the background receiver is on."
 });
 
 
