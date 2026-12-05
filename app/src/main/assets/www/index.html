@@ -1404,6 +1404,17 @@ html.dark .lkcode{color:#b4eeea}
 .webnote{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 
 
+/* v71 — selalu tersambung */
+.bgcard{background:#fff7e0;border:1px solid #f0d58a;border-radius:14px;padding:10px 12px;margin:8px 10px}
+.bgcard.good{background:#eef7ee;border-color:#cfe6cf}
+.bghd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bgcard ul{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.bgcard li{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.9rem}
+.bgcard li.info{color:#455a64}
+
+html.dark .bgcard{background:#393016;border:1px solid #574921}
+html.dark .bgcard.good{background:#183218;border-color:#284d28}
+html.dark .bgcard li.info{color:#aabcc4}
 </style>
 </head>
 <body>
@@ -5792,7 +5803,7 @@ document.addEventListener("click", e => {
 /* ---------- pintasan ikon & mode siaga ---------- */
 window.openView = v => { if (v === "sos" || CATS.some(c => c.k === v)){ closeShow && !$("#ov").hidden && closeShow(); view = v; render(); } };
 let siagaOn = null;
-setInterval(() => { const want = !!(TOOLS && RB.grp && (RB.bgOn !== false || nearOn() || wsOK)); if (want !== siagaOn){ siagaOn = want; try { TOOLS.keepAlive(want); } catch(e){} } }, 5000);
+setInterval(() => { const want = !!(TOOLS && (((RB.grp && RB.grp.k) || allGroups().length > 0 || Object.keys(RB.ct || {}).length > 0) && RB.bgOn !== false || nearOn())); if (want !== siagaOn){ siagaOn = want; try { TOOLS.keepAlive(want); } catch(e){} } }, 5000);
 
 /* ================= v30: TERJEMAHAN OTOMATIS OBROLAN + PANTAUAN DARURAT OLEH KETUA ================= */
 Object.assign(UI.id, {trFrom:"🌐 diterjemahkan dari {l}", trOrig:"lihat asli", trHide:"lihat terjemahan", trNeed:"⬇️ Unduh paket terjemahan {l}", trOpt:"🌐 Terjemahkan pesan ke Bahasa Saya", trWeb:"Terjemahan otomatis ada di aplikasi Android.",
@@ -15106,6 +15117,67 @@ Object.assign(UI.en, {
  mnNewGrp:"New group", setCardsD:"Passport, visa, blood type, allergies, emergency contacts, PDF card", setGrpOpen:"Open group info",
  prE_none:"Speech recognition for this language isn't available on this phone yet.",
  prStuckN:"1. Connect to the internet and tap 🎤 again (Google speech recognition can work online). 2. To use it offline: Google app → Settings → Voice → Offline speech recognition → download that language. 3. Still failing? TalkItNow Settings → 📦 Language & voice modules → follow the speech recognition steps."
+});
+
+/* ============================================================
+   v71 — Selalu tersambung seperti WhatsApp
+   • Penerima latar menyala untuk semua pengguna yang punya grup ATAU kontak (sebelumnya hanya bila ada grup aktif).
+   • Layanan dorong Google (FCM): pengaturan diambil dari server (/fcm/cfg); HP dibangunkan saat ada pesan baru.
+   • Kartu "Selalu tersambung" di Obrolan: status + izin baterai + mulai otomatis + kalau macet per merek HP.
+   ============================================================ */
+const bgWant = () => !!(window.TINTools && RB.bgOn !== false && ((RB.grp && RB.grp.k) || allGroups().length > 0 || Object.keys(RB.ct || {}).length > 0));
+setInterval(() => { try { const w = bgWant() || (typeof nearOn === "function" && nearOn()); if (w && !siagaOn){ siagaOn = true; TOOLS.keepAlive(true); standbyCfg(); } } catch(e){} }, 5000);
+/* layanan dorong */
+async function fcmSetup(force){
+  const N = window.TINTools; if (!N || !N.fcmInit || !navigator.onLine) return;
+  if (!force && Date.now() - (RB.fcmT || 0) < 24 * 3600e3 && N.fcmReady && N.fcmReady()) return;
+  try { const r = await fetch(SITE + "/fcm/cfg", {cache:"no-store"}); const c = await r.json();
+    if (c && c.projectId){ N.fcmInit(JSON.stringify(c)); RB.fcmT = Date.now(); saveRB(); } } catch(e){}
+}
+setTimeout(() => fcmSetup(), 6000);
+const bgState = () => { const N = window.TINTools; if (!N) return null; let run = true, bat = true, push = false;
+  try { run = !N.siagaRunning || N.siagaRunning(); } catch(e){} try { bat = !N.batteryOk || N.batteryOk(); } catch(e){} try { push = !!(N.fcmReady && N.fcmReady()); } catch(e){}
+  return {run, bat, push, want:bgWant()}; };
+function bgCardHTML(){
+  const s = bgState(); if (!s || !s.want) return "";
+  const good = s.run && s.bat && RB.bgAutoDone;
+  if (good && RB.bgCardX) return "";
+  const row = (okk, t, act, btn) => `<li class="${okk ? "ok" : ""}"><span>${okk ? "✅" : "⚠️"} ${t}</span>${!okk && act ? `<button class="chip" data-act="${act}">${btn}</button>` : ""}</li>`;
+  return `<div class="bgcard ${good ? "good" : ""}" role="status"><div class="bghd"><b>📶 ${T("bgCardT")}</b>${good ? `<button class="chip" data-act="bgcardx" aria-label="${esc(T("close"))}">✕</button>` : ""}</div>` +
+    `<ul>${row(s.run, s.run ? T("bgRunOk") : T("bgRunNo"), "bgrun", T("bgRunBtn"))}${row(s.bat, s.bat ? T("bgBatOk2") : T("bgBatNo"), "bgbat", T("bgBatBtn"))}` +
+    `${row(!!RB.bgAutoDone, RB.bgAutoDone ? T("bgAutoOk") : T("bgAutoNo"), "bgauto2", T("bgAutoBtn"))}<li class="${s.push ? "ok" : "info"}"><span>${s.push ? "✅ " + T("bgPushOk") : "ℹ️ " + T("bgPushNo")}</span></li></ul>` +
+    `<details class="prstuck"><summary>${T("shStuckT")}</summary><ol><li>${T("bgS1")}</li><li>${T("bgS2")}</li><li>${T("bgS3")}</li><li>${T("bgS4")}</li></ol></details></div>`;
+}
+(function(){ const o = hubChatsHTML; hubChatsHTML = function(){ const h = o.apply(this, arguments); const c = bgCardHTML(); return c ? c + h : h; }; })();
+document.addEventListener("click", e => {
+  const el = e.target.closest && e.target.closest('[data-act="bgrun"],[data-act="bgauto2"],[data-act="bgcardx"]'); if (!el) return;
+  e.stopPropagation(); const a = el.dataset.act;
+  if (a === "bgrun"){ RB.bgOn = true; saveRB(); try { TOOLS.keepAlive(true); siagaOn = true; standbyLast = ""; standbyCfg(); } catch(x){} setTimeout(() => render(), 1500); }
+  else if (a === "bgauto2"){ try { TINTools.autostart(); } catch(x){} RB.bgAutoDone = 1; saveRB(); setTimeout(() => render(), 800); }
+  else if (a === "bgcardx"){ RB.bgCardX = 1; saveRB(); render(); }
+}, true);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && view === "hub") setTimeout(() => { try { render(); } catch(e){} }, 600); });
+/* tawaran sekali di awal juga untuk pengguna tanpa grup */
+setTimeout(() => { const s = bgState(); if (s && s.want && (!s.bat || !RB.bgAutoDone) && !RB.bgAsked2 && $("#ov").hidden && view !== "hub"){ RB.bgAsked2 = 1; saveRB(); view = "hub"; HUBTAB = "chats"; render(); } }, 12000);
+Object.assign(UI.id, {
+ bgCardT:"Selalu tersambung (seperti WhatsApp)", bgRunOk:"Penerima pesan di latar berjalan", bgRunNo:"Penerima pesan di latar belum berjalan", bgRunBtn:"Nyalakan",
+ bgBatOk2:"Baterai: tanpa batasan", bgBatNo:"Baterai masih dibatasi — pesan bisa tertunda", bgBatBtn:"Izinkan",
+ bgAutoOk:"Mulai otomatis sudah diatur", bgAutoNo:"Mulai otomatis belum diatur (Xiaomi, Vivo, Oppo, Huawei)", bgAutoBtn:"Atur",
+ bgPushOk:"Layanan dorong aktif: HP dibangunkan saat ada pesan, walau aplikasi ditutup", bgPushNo:"Layanan dorong belum aktif di server — sementara mengandalkan penerima latar",
+ bgS1:"Xiaomi/Redmi/POCO: Setelan → Aplikasi → TalkItNow → Penghemat baterai → Tanpa batasan; lalu Mulai otomatis → nyalakan.",
+ bgS2:"Vivo/iQOO: i Manager → Manajemen aplikasi → Mulai otomatis → TalkItNow; Baterai → Konsumsi daya latar tinggi → TalkItNow.",
+ bgS3:"Oppo/Realme: Setelan → Baterai → TalkItNow → Izinkan aktivitas latar; Setelan aplikasi → Mulai otomatis.",
+ bgS4:"Samsung: Setelan → Aplikasi → TalkItNow → Baterai → Tidak dibatasi. Jangan geser-tutup TalkItNow dari daftar aplikasi terbaru (bisa dikunci 🔒)."
+});
+Object.assign(UI.en, {
+ bgCardT:"Always connected (like WhatsApp)", bgRunOk:"Background message receiver is running", bgRunNo:"Background message receiver isn't running", bgRunBtn:"Turn on",
+ bgBatOk2:"Battery: unrestricted", bgBatNo:"Battery is still restricted — messages may be delayed", bgBatBtn:"Allow",
+ bgAutoOk:"Autostart is set", bgAutoNo:"Autostart not set (Xiaomi, Vivo, Oppo, Huawei)", bgAutoBtn:"Set up",
+ bgPushOk:"Push service active: the phone wakes up for new messages even when the app is closed", bgPushNo:"Push service not active on the server yet — relying on the background receiver",
+ bgS1:"Xiaomi/Redmi/POCO: Settings → Apps → TalkItNow → Battery saver → No restrictions; then Autostart → on.",
+ bgS2:"Vivo/iQOO: i Manager → App manager → Autostart → TalkItNow; Battery → High background power use → TalkItNow.",
+ bgS3:"Oppo/Realme: Settings → Battery → TalkItNow → Allow background activity; App settings → Auto launch.",
+ bgS4:"Samsung: Settings → Apps → TalkItNow → Battery → Unrestricted. Don't swipe TalkItNow away from recent apps (you can lock it 🔒)."
 });
 
 

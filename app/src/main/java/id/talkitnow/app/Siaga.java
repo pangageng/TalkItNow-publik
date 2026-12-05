@@ -100,6 +100,7 @@ public class Siaga extends Service {
         inst = this;
         h = new Handler(Looper.getMainLooper());
         http = new OkHttpClient.Builder().pingInterval(25, TimeUnit.SECONDS).retryOnConnectionFailure(true).build();
+        try { Dorong.init(this, sp(this).getString("fcmCfg", "")); } catch (Throwable x) { }   // v71: token dorong tetap segar walau halaman tak dibuka
     }
 
     @Override public int onStartCommand(Intent i, int flags, int id) {
@@ -152,6 +153,7 @@ public class Siaga extends Service {
         for (String r : new ArrayList<>(socks.keySet())) if (!want.containsKey(r)) closeWs(r);
         rooms.clear(); rooms.putAll(want);
         if (want.isEmpty()) return;
+        h.postDelayed(this::fcmDaftar, 1500);
         if (sp(this).getLong("last", 0) == 0) sp(this).edit().putLong("last", System.currentTimeMillis()).apply();
         for (String r : want.keySet()) {
             if (socks.containsKey(r)) continue;
@@ -1185,6 +1187,40 @@ public class Siaga extends Service {
             for (int i = a.length() - 1; i >= 0; i--) { JSONObject o = a.getJSONObject(i); String w = o.optString("w"); if (w.equals("them") || w.equals("me")) return w + "\n" + o.optString("t") + "\n" + o.optString("tr"); }
         } catch (Exception x) { }
         return "";
+    }
+    // ================= 📶 Dorong (FCM) — v71 =================
+    /** dibangunkan pesan dorong: sambungan yang mungkin sudah mati (mode hemat) dibuka ulang */
+    static void bangun() {
+        Siaga s = inst; if (s == null) return;
+        s.h.post(() -> {
+            long now = System.currentTimeMillis();
+            if (now - s.lastWake < 8000) return; s.lastWake = now;
+            for (String r : new ArrayList<>(s.socks.keySet())) s.closeWs(r);
+            s.connect();
+        });
+    }
+    long lastWake = 0;
+    static void fcmUbah() { Siaga s = inst; if (s != null) s.h.post(s::fcmDaftar); }
+    /** daftarkan token ke semua ruang yang didengar (kotak masuk + grup); diulang bila ruang berubah atau tiap 12 jam */
+    void fcmDaftar() {
+        try {
+            String t = sp(this).getString("fcmTok", ""), site = cfg(this).optString("site");
+            if (t.isEmpty() || site.isEmpty() || rooms.isEmpty()) return;
+            java.util.List<String> rs = new ArrayList<>(rooms.keySet()); java.util.Collections.sort(rs);
+            String sig = t + "|" + rs.toString();
+            long last = sp(this).getLong("fcmRegT", 0);
+            if (sig.equals(sp(this).getString("fcmReg", "")) && System.currentTimeMillis() - last < 12 * 3600 * 1000L) return;
+            JSONObject b = new JSONObject().put("t", t).put("rooms", new org.json.JSONArray(rs));
+            final String body = b.toString(), fsig = sig;
+            new Thread(() -> {
+                try {
+                    okhttp3.Response r = http.newCall(new Request.Builder().url(site + "/fcm/daftar")
+                        .post(okhttp3.RequestBody.create(body, okhttp3.MediaType.parse("application/json"))).build()).execute();
+                    if (r.isSuccessful()) sp(this).edit().putString("fcmReg", fsig).putLong("fcmRegT", System.currentTimeMillis()).apply();
+                    r.close();
+                } catch (Exception x) { }
+            }).start();
+        } catch (Exception x) { }
     }
     static boolean isLocCmd(String m) {
         String s = " " + m.toLowerCase(java.util.Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]+", " ") + " ";

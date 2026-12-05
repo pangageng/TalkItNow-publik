@@ -214,6 +214,11 @@ public class Tools {
         act.runOnUiThread(r[0]);
         return true;
     }
+    /** v71: pasang layanan dorong Google dengan pengaturan dari server */
+    @JavascriptInterface public boolean fcmInit(String json) { return Dorong.init(act.getApplicationContext(), json); }
+    @JavascriptInterface public boolean fcmReady() { return !Siaga.sp(act).getString("fcmTok", "").isEmpty(); }
+    /** v71: apakah penerima latar sedang berjalan */
+    @JavascriptInterface public boolean siagaRunning() { return Siaga.inst != null; }
     @JavascriptInterface public String juruLog() { return Siaga.sp(act).getString("juruLog", "[]"); }
     @JavascriptInterface public String juruState() { return Siaga.juruState(); }
 

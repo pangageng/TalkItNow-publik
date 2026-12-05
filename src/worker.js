@@ -10,8 +10,51 @@ const MAX_LINE = 40000, HIST_N = 250, HIST_BYTES = 200000, HIST_LINE = 12000, EP
    (posisi berkala, pantau, tanda dibaca, sapa). Sinyal rutin dari versi 68+ ditandai id berawalan "E_" dan
    disimpan di cincin pendek sendiri, sehingga tidak lagi mendorong keluar pesan penting dari riwayat
    — HP yang sedang tertutup/versi lama tetap menerima pesannya saat tersambung lagi. */
+/* 📶 Layanan dorong Google (FCM, v71): saat ada pesan baru di ruang, HP anggota yang terdaftar dibangunkan
+   dengan pesan kosong {w:"1"} — tanpa isi & tanpa pengirim. Isi tetap terkunci dan diambil HP dari perantara.
+   Aktif hanya bila pemilik memasang FCM_SA (kunci akun layanan, rahasia) & FCM_CFG (pengaturan publik). */
+let FCM_TOK = null, FCM_EXP = 0;
+const b64u = b => btoa(typeof b === "string" ? b : String.fromCharCode(...b)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+async function fcmAccess(env) {
+  if (FCM_TOK && Date.now() < FCM_EXP) return FCM_TOK;
+  const sa = JSON.parse(env.FCM_SA), now = Math.floor(Date.now() / 1000);
+  const head = b64u(JSON.stringify({ alg: "RS256", typ: "JWT" })), claim = b64u(JSON.stringify({ iss: sa.client_email, scope: "https://www.googleapis.com/auth/firebase.messaging", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }));
+  const der = Uint8Array.from(atob(sa.private_key.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "")), c => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(head + "." + claim)));
+  const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=" + head + "." + claim + "." + b64u(sig) });
+  const j = await r.json(); if (!j.access_token) throw new Error("fcm token");
+  FCM_TOK = j.access_token; FCM_EXP = Date.now() + ((j.expires_in || 3600) - 120) * 1000;
+  return FCM_TOK;
+}
 export class Room extends DurableObject {
+  async wake() {
+    if (!this.env || !this.env.FCM_SA) return;
+    const now = Date.now(); if (now - (this.lastWake || 0) < 10000) return; this.lastWake = now;
+    const tk = (await this.ctx.storage.get("tk")) || {}, list = Object.keys(tk); if (!list.length) return;
+    let at; try { at = await fcmAccess(this.env); } catch (e) { return; }
+    const pid = JSON.parse(this.env.FCM_SA).project_id, gone = [];
+    await Promise.all(list.slice(0, 300).map(async t => {
+      try {
+        const r = await fetch("https://fcm.googleapis.com/v1/projects/" + pid + "/messages:send", { method: "POST", headers: { authorization: "Bearer " + at, "content-type": "application/json" },
+          body: JSON.stringify({ message: { token: t, data: { w: "1" }, android: { priority: "HIGH", ttl: "600s", collapse_key: "tin" } } }) });
+        if (r.status === 404 || r.status === 400) gone.push(t);
+      } catch (e) { }
+    }));
+    if (gone.length) { const cur = (await this.ctx.storage.get("tk")) || {}; gone.forEach(t => delete cur[t]); await this.ctx.storage.put("tk", cur); }
+  }
   async fetch(req) {
+    const u = new URL(req.url);
+    if (u.pathname === "/fcm" && req.method === "POST") {   // daftar / hapus token HP untuk ruang ini
+      let b = {}; try { b = await req.json(); } catch (e) { }
+      const t = String(b.t || ""); if (t.length < 20 || t.length > 400) return new Response("tidak sah", { status: 400 });
+      const tk = (await this.ctx.storage.get("tk")) || {};
+      if (b.op === "del") delete tk[t]; else tk[t] = Date.now();
+      const ks = Object.keys(tk).sort((a, c) => tk[c] - tk[a]); ks.slice(300).forEach(k => delete tk[k]);
+      await this.ctx.storage.put("tk", tk);
+      if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + 3 * 24 * 3600 * 1000);
+      return Response.json({ ok: 1 });
+    }
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
@@ -31,6 +74,7 @@ export class Room extends DurableObject {
     while (h.length > N || bytes > B) bytes -= h.shift().length;
     await this.ctx.storage.put(key, h);
     await this.ctx.storage.setAlarm(Date.now() + 3 * 24 * 3600 * 1000);
+    if (!eph) this.ctx.waitUntil(this.wake());
   }
   async webSocketClose(ws, code) { try { ws.close(code, "selesai"); } catch (e) {} }
   async alarm() { await this.ctx.storage.deleteAll(); }
@@ -403,6 +447,17 @@ export default {
       const r = u.searchParams.get("r") || "";
       if (!/^[A-Za-z0-9_-]{16,64}$/.test(r)) return new Response("Ruang tidak sah", { status: 400 });
       return env.ROOM.get(env.ROOM.idFromName(r)).fetch(req);
+    }
+    if (u.pathname === "/fcm/cfg") {   // pengaturan publik proyek Firebase (bukan rahasia): apiKey, appId, projectId, senderId
+      let c = {}; try { c = env.FCM_CFG && env.FCM_SA ? JSON.parse(env.FCM_CFG) : {}; } catch (e) { }
+      return Response.json(c, { headers: CORS });
+    }
+    if (u.pathname === "/fcm/daftar" && req.method === "POST") {
+      let b = {}; try { b = await req.json(); } catch (e) { }
+      const t = String(b.t || ""), rooms = Array.isArray(b.rooms) ? b.rooms.slice(0, 40) : [];
+      if (t.length < 20 || t.length > 400) return new Response("tidak sah", { status: 400 });
+      await Promise.all(rooms.filter(r => /^[A-Za-z0-9_-]{16,64}$/.test(String(r))).map(r => env.ROOM.get(env.ROOM.idFromName(r)).fetch(new Request("https://room/fcm", { method: "POST", body: JSON.stringify({ t, op: b.op === "del" ? "del" : "add" }) })).catch(() => null)));
+      return Response.json({ ok: 1 }, { headers: CORS });
     }
     if (u.pathname === "/berkas" || u.pathname.startsWith("/berkas/")) {
       if (req.method === "OPTIONS") return new Response(null, { headers: CORS });

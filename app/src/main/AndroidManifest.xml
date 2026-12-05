@@ -39,6 +39,11 @@
         <!-- Balas & tandai dibaca dari notifikasi obrolan (juga Android Auto) -->
         <receiver android:name=".Auto" android:exported="false" />
         <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc" />
+        <!-- v71: layanan dorong Google (hanya tanda "ada pesan baru", tanpa isi) -->
+        <service android:name=".Dorong" android:exported="false">
+            <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter>
+        </service>
+        <meta-data android:name="firebase_analytics_collection_deactivated" android:value="true" />
         <!-- v70: layar TalkItNow di Android Auto (templat). Kategori IOT: tombol kendali juru bahasa & kirim lokasi. -->
         <service android:name=".Mobil" android:exported="true">
             <intent-filter>
