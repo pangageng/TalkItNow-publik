@@ -187,6 +187,11 @@ export class Direktori extends DurableObject {
     /* v78: sumber harga */
     const SRC = ["self", "app:maxim", "app:gojek", "app:grab", "app:indrive", "app:lain", "driver", "warga", "papan"];
     sql.exec("CREATE TABLE IF NOT EXISTS nl (to_ TEXT, fr TEXT, rid TEXT, st INTEGER, tx TEXT, ts INTEGER, PRIMARY KEY (to_, fr, rid))");
+    /* v81: perjalanan selesai (dikonfirmasi dua pihak), laporan dua arah, tanggapan */
+    sql.exec("CREATE TABLE IF NOT EXISTS tj (rid TEXT, pid TEXT, other TEXT, ts INTEGER, PRIMARY KEY (rid, pid))");
+    sql.exec("CREATE TABLE IF NOT EXISTS lr (to_ TEXT, fr TEXT, rid TEXT, why TEXT, tx TEXT, ph TEXT, sb INTEGER, ts INTEGER, PRIMARY KEY (to_, fr, rid))");
+    sql.exec("CREATE TABLE IF NOT EXISTS lt (to_ TEXT PRIMARY KEY, tx TEXT, ts INTEGER)");
+    const WHY = ["veh", "plat", "orang", "jumlah", "harga", "aman", "bayar", "telat", "lain"];
     const one = (q, ...a) => { for (const x of sql.exec(q, ...a)) return x; return null; };
     const str = (x, m) => String(x == null ? "" : x).trim().slice(0, m);
     const num = (x, lo, hi) => typeof x === "number" && isFinite(x) && x >= lo && x <= hi ? x : null;
@@ -214,7 +219,14 @@ export class Direktori extends DurableObject {
     }
     if (op === "nilai/lihat") {
       const ps = Array.isArray(b.p) ? b.p.filter(x => okS(x, 40)).slice(0, 60) : [], out = {};
-      for (const p of ps) { let n = 0, s = 0; for (const r of sql.exec("SELECT fr, st, ts FROM nl WHERE to_ = ?", p)) { if (held(r.fr)) continue; n++; s += r.st; } if (n) out[p] = { n, av: Math.round(s / n * 10) / 10 }; }
+      for (const p of ps) { let n = 0, s = 0; const L = [];
+        for (const r of sql.exec("SELECT fr, st, tx, ts FROM nl WHERE to_ = ? ORDER BY ts DESC", p)) { if (held(r.fr)) continue; n++; s += r.st; if (b.full && L.length < 5) L.push({ st: r.st, tx: r.tx || "", ts: r.ts }); }
+        const c = (one("SELECT COUNT(*) AS c FROM tj a JOIN tj b2 ON a.rid = b2.rid AND a.other = b2.pid AND b2.other = a.pid WHERE a.pid = ?", p) || {}).c || 0;
+        /* peringatan: tampil hanya bila ≥2 pelapor berbeda (akun bukan baru); nama pelapor tidak pernah dikirim */
+        const W = {}, frs = new Set(); for (const r of sql.exec("SELECT fr, why FROM lr WHERE to_ = ?", p)) { if (held(r.fr)) continue; frs.add(r.fr); W[r.why] = (W[r.why] || 0) + 1; }
+        const o = {}; if (n) { o.n = n; o.av = Math.round(s / n * 10) / 10; } if (c) o.c = c; if (b.full && L.length) o.L = L;
+        if (frs.size >= 2) { o.w = W; o.wn = frs.size; const t = one("SELECT tx FROM lt WHERE to_ = ?", p); if (t) o.tg = t.tx; }
+        if (Object.keys(o).length) out[p] = o; }
       return Response.json({ r: out });
     }
     /* yang mengubah data wajib membuktikan pemilik ID (sama dengan Cari Layanan) */
@@ -242,6 +254,18 @@ export class Direktori extends DurableObject {
       if (v) sql.exec("INSERT OR REPLACE INTO ofv (id, pid, v) VALUES (?, ?, ?)", id, b.pid, v); else sql.exec("DELETE FROM ofv WHERE id = ? AND pid = ?", id, b.pid);
       return Response.json(Object.assign({ ok: 1 }, votes(id)));
     }
+    if (op === "jalan/selesai") {
+      const rid = str(b.rid, 20), other = str(b.other, 40); if (!rid || !okS(other, 40) || other === b.pid) return Response.json({ err: "data" }, { status: 400 });
+      sql.exec("INSERT OR REPLACE INTO tj (rid, pid, other, ts) VALUES (?, ?, ?, ?)", rid, b.pid, other, now); return Response.json({ ok: 1 });
+    }
+    if (op === "lapor/tambah") {
+      const to = str(b.to, 40), rid = str(b.rid, 20), why = WHY.includes(b.why) ? b.why : "";
+      if (!okS(to, 40) || to === b.pid || !rid || !why) return Response.json({ err: "data" }, { status: 400 });
+      const today = (one("SELECT COUNT(*) AS c FROM lr WHERE fr = ? AND ts > ?", b.pid, now - HOLD) || {}).c || 0; if (today >= 10) return Response.json({ err: "batas" }, { status: 429 });
+      sql.exec("INSERT OR REPLACE INTO lr (to_, fr, rid, why, tx, ph, sb, ts) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", to, b.pid, rid, why, str(b.tx, 300), /^[0-9a-f]{32}$/.test(b.ph || "") ? b.ph : "", b.sb ? 1 : 0, now);
+      return Response.json({ ok: 1 });
+    }
+    if (op === "lapor/tanggap") { sql.exec("INSERT OR REPLACE INTO lt (to_, tx, ts) VALUES (?, ?, ?)", b.pid, str(b.tx, 300), now); return Response.json({ ok: 1 }); }
     if (op === "nilai/tambah") {
       const to = str(b.to, 40), st = [1, 2, 3, 4, 5].includes(+b.st) ? +b.st : 0, rid = str(b.rid, 20);
       if (!okS(to, 40) || to === b.pid || !st || !rid) return Response.json({ err: "data" }, { status: 400 });
@@ -579,14 +603,15 @@ export default {
         url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&accept-language=${encodeURIComponent((u.searchParams.get("hl") || "id").slice(0, 5))}&lat=${la}&lon=${lo}`; }
       else { const a1 = (u.searchParams.get("a") || "").split(",").map(f), b1 = (u.searchParams.get("b") || "").split(",").map(f), pf = u.searchParams.get("p") === "motor" ? "driving" : "driving";
         if (a1.length !== 2 || b1.length !== 2 || a1.includes(null) || b1.includes(null)) return Response.json({}, { headers: CORS });
-        url = `https://router.project-osrm.org/route/v1/${pf}/${a1[1]},${a1[0]};${b1[1]},${b1[0]}?overview=simplified&geometries=geojson`; }
+        url = `https://router.project-osrm.org/route/v1/${pf}/${a1[1]},${a1[0]};${b1[1]},${b1[0]}?overview=simplified&geometries=geojson` + (u.searchParams.get("alt") === "1" ? "&alternatives=3" : ""); }
       let out = u.pathname === "/geo/cari" ? [] : {};
       try {
         const r = await fetch(url, { headers: { "User-Agent": "TalkItNow/1.0 (+https://talkitnow.pangageng.workers.dev; pangageng@users.noreply.github.com)", "Referer": "https://talkitnow.pangageng.workers.dev/" } });
         if (r.ok) { const j = await r.json();
           if (u.pathname === "/geo/cari") out = (Array.isArray(j) ? j : []).map(x => ({ n: String(x.display_name || "").slice(0, 160), la: +x.lat, lo: +x.lon }));
           else if (u.pathname === "/geo/balik") out = { n: String(j.display_name || "").slice(0, 160), s: String(((j.address || {}).road || (j.address || {}).pedestrian || j.name || "")).slice(0, 80), cc: String((j.address || {}).country_code || "").toUpperCase().slice(0, 2) };
-          else { const rt = (j.routes || [])[0]; out = rt ? { km: Math.round(rt.distance / 100) / 10, mn: Math.round(rt.duration / 60), g: ((rt.geometry || {}).coordinates || []).filter((_, i, A) => i % Math.max(1, Math.ceil(A.length / 120)) === 0 || i === A.length - 1).map(c => [+c[1].toFixed(5), +c[0].toFixed(5)]) } : {}; }
+          else { const one1 = rt => ({ km: Math.round(rt.distance / 100) / 10, mn: Math.round(rt.duration / 60), g: ((rt.geometry || {}).coordinates || []).filter((_, i, A) => i % Math.max(1, Math.ceil(A.length / 120)) === 0 || i === A.length - 1).map(c => [+c[1].toFixed(5), +c[0].toFixed(5)]) });
+            const R0 = j.routes || []; out = R0[0] ? one1(R0[0]) : {}; if (R0.length > 1 && u.searchParams.get("alt") === "1") out.alt = R0.slice(1, 3).map(one1); }
           const resp = Response.json(out, { headers: { ...CORS, "cache-control": "public, max-age=86400" } }); await cache.put(ck, resp.clone()); return resp; }
       } catch (e) { }
       return Response.json(out, { headers: CORS });
