@@ -1512,6 +1512,16 @@ html.dark .rdstar{color:#ffdca3}
 html.dark .rdwo{background:#361424;color:#f1abcf}
 html.dark .rtst{color:#ffd058}
 html.dark .pftrust{background:#1a2925}
+/* v78 */
+.rflist{list-style:none;margin:6px 0 10px;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.rflist li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;border-bottom:1px solid #e3eae8;padding-bottom:6px}
+.rfvote{display:flex;gap:6px}.rfvote .chip{min-height:36px;min-width:52px}
+.lcbtn[aria-pressed="true"]{box-shadow:0 0 0 3px #2f9e8f}
+#rfsheet{position:fixed;inset:0;z-index:48;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
+.rfsbox{background:#fff;width:100%;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:12px 14px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+
+html.dark .rflist li{border-bottom:1px solid #293632}
+html.dark .rfsbox{background:#141c1f}
 </style>
 </head>
 <body>
@@ -3658,7 +3668,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "77";
+const APP_VER = "78";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -13559,10 +13569,10 @@ function svMapDraw(fit){
   if (fit){ SM.sel = ""; smFit(L.map(x => [x.la, x.lo])); const h = $("#svmhere"); if (h) h.hidden = true; }
   const bg = navigator.onLine && !RB.dataSave, z = SM.z, n = Math.pow(2, z), c = lmPx(SM.lat, SM.lon, z);
   let t = "";
-  if (bg){ const u = TILE.map, x0 = Math.floor((c.x - SM.w / 2) / 256), x1 = Math.floor((c.x + SM.w / 2) / 256), y0 = Math.floor((c.y - SM.h / 2) / 256), y1 = Math.floor((c.y + SM.h / 2) / 256);
+  if (bg){ const u = RB.rpSat ? TILE.sat : TILE.map, x0 = Math.floor((c.x - SM.w / 2) / 256), x1 = Math.floor((c.x + SM.w / 2) / 256), y0 = Math.floor((c.y - SM.h / 2) / 256), y1 = Math.floor((c.y + SM.h / 2) / 256);
     for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++){ if (y < 0 || y >= n) continue; t += `<img src="${u(z, ((x % n) + n) % n, y)}" style="left:${(x * 256 - c.x + SM.w / 2).toFixed(0)}px;top:${(y * 256 - c.y + SM.h / 2).toFixed(0)}px" alt="" draggable="false">`; } }
   const T1 = $("#svtiles"); T1.innerHTML = t; T1.classList.toggle("grid", !bg);
-  $("#svattr").textContent = bg ? "© OpenStreetMap" : T("lcOffMap");
+  $("#svattr").textContent = bg ? (RB.rpSat ? "© Esri World Imagery" : "© OpenStreetMap") : T("lcOffMap");
   let k = "";
   if (lastPos){ const q = smScr(lastPos.latitude, lastPos.longitude); k += `<span class="lcmed" style="left:${q.x}px;top:${q.y}px" aria-label="${T("lcMe")}"></span>`; }
   L.forEach(x => { const q = smScr(x.la, x.lo); if (q.x < -40 || q.y < -40 || q.x > SM.w + 40 || q.y > SM.h + 40) return; const s = jbStatus(x);
@@ -15930,8 +15940,8 @@ function rpDraw(){
   const m = $("#rpmap"); if (!m) return; RP.w = m.clientWidth || 360; RP.h = m.clientHeight || 420;
   const bg = navigator.onLine && !RB.dataSave, z = RP.z, n = Math.pow(2, z), c = lmPx(RP.lat, RP.lon, z); let t = "";
   if (bg){ const x0 = Math.floor((c.x - RP.w / 2) / 256), x1 = Math.floor((c.x + RP.w / 2) / 256), y0 = Math.floor((c.y - RP.h / 2) / 256), y1 = Math.floor((c.y + RP.h / 2) / 256);
-    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++){ if (y < 0 || y >= n) continue; t += `<img src="${TILE.map(z, ((x % n) + n) % n, y)}" style="left:${(x * 256 - c.x + RP.w / 2).toFixed(0)}px;top:${(y * 256 - c.y + RP.h / 2).toFixed(0)}px" alt="" draggable="false">`; } }
-  const T1 = $("#rptiles"); T1.innerHTML = t; T1.classList.toggle("grid", !bg); $("#rpattr").textContent = bg ? "© OpenStreetMap" : T("lcOffMap");
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++){ if (y < 0 || y >= n) continue; t += `<img src="${(RB.rpSat ? TILE.sat : TILE.map)(z, ((x % n) + n) % n, y)}" style="left:${(x * 256 - c.x + RP.w / 2).toFixed(0)}px;top:${(y * 256 - c.y + RP.h / 2).toFixed(0)}px" alt="" draggable="false">`; } }
+  const T1 = $("#rptiles"); T1.innerHTML = t; T1.classList.toggle("grid", !bg); $("#rpattr").textContent = bg ? (RB.rpSat ? "© Esri World Imagery" : "© OpenStreetMap") : T("lcOffMap");
   const scr = (la, lo) => { const q = lmPx(la, lo, z); return {x:q.x - c.x + RP.w / 2, y:q.y - c.y + RP.h / 2}; };
   let k = ""; if (lastPos){ const q = scr(lastPos.latitude, lastPos.longitude); k += `<span class="lcmed" style="left:${q.x}px;top:${q.y}px"></span>`; }
   const other = RP.which === "to" ? RDF.fr : RDF.to; if (other){ const q = scr(other.la, other.lo); k += `<span class="rpother" style="left:${q.x}px;top:${q.y}px">${RP.which === "to" ? "🟢" : "🏁"}</span>`; }
@@ -15968,7 +15978,7 @@ document.addEventListener("click", e => {
   if (a === "rpz"){ RP.z = Math.max(3, Math.min(19, RP.z + +el.dataset.v)); return rpDraw(); }
   if (a === "rpme"){ if (lastPos){ RP.lat = lastPos.latitude; RP.lon = lastPos.longitude; RP.z = Math.max(RP.z, 16); rpDraw(); rpName(); } else ambilPos().then(p => { if (p){ RP.lat = p.latitude; RP.lon = p.longitude; RP.z = 16; rpDraw(); rpName(); } }); return; }
   if (a === "rpres"){ const r = RP.res[+el.dataset.i]; if (!r) return; RP.lat = r.la; RP.lon = r.lo; RP.z = 17; $("#rpres").hidden = true; rpDraw(); RP.label = r.n.split(",").slice(0, 2).join(","); $("#rplab").textContent = RP.label; return; }
-  if (a === "rpok"){ const w = RP.which, pt = {la:+RP.lat.toFixed(5), lo:+RP.lon.toFixed(5), t:RP.label || T("rpPoint").replace("{c}", RP.lat.toFixed(4) + ", " + RP.lon.toFixed(4))};
+  if (a === "rpok"){ if (!RP.label && navigator.onLine && el.dataset.w !== "1"){ el.dataset.w = "1"; el.disabled = true; let n = 0; const iv = setInterval(() => { if (RP.label || ++n > 30){ clearInterval(iv); el.disabled = false; el.click(); } }, 100); return; } delete el.dataset.w; const w = RP.which, pt = {la:+RP.lat.toFixed(5), lo:+RP.lon.toFixed(5), t:RP.label || T("rpPoint").replace("{c}", RP.lat.toFixed(4) + ", " + RP.lon.toFixed(4))};
     RDF[w] = pt; const i = $(w === "fr" ? "#rdfr" : "#rdto"); if (i) i.value = pt.t; rpClose(); rdRoute(); }
 }, true);
 /* ---------- jarak rute & panel ongkos ---------- */
@@ -16128,7 +16138,7 @@ let RFG = null;
 function rfGiveOpen(){
   RFG = {fr:RDF.fr, to:RDF.to, km:RDF.km};
   const hasRt = !!(RFG.fr && RFG.to), cur = RFG.fr ? rdCurOf(RFG.fr.la, RFG.fr.lo) : "";
-  ovPlain(`<h2>📊 ${T("rfGiveT")}</h2><p class="small">${T("rfGiveD")}</p><form data-rfform="1">` +
+  rfSheet(`<h2>📊 ${T("rfGiveT")}</h2><p class="small">${T("rfGiveD")}</p><form data-rfform="1">` +
     `<div class="seg" role="radiogroup"><label class="chip"><input type="radio" name="rfk" value="rt" ${hasRt ? "checked" : "disabled"}> ${T("rfKRt")}</label><label class="chip"><input type="radio" name="rfk" value="km" ${hasRt ? "" : "checked"}> ${T("rfKKm")}</label></div>` +
     (hasRt ? `<p class="small">🟢 ${esc(RFG.fr.t || T("rdHere"))} → 🏁 ${esc(RFG.to.t)} · ± ${String(RFG.km).replace(".", ",")} km</p>` : `<p class="small">${T("rfNoRt")}</p>`) +
     `<label class="flab" for="rfvt">${T("rfVehOrPub")}</label><select id="rfvt" class="tin1">${VTY.map(([v, ic]) => `<option value="${v}">${ic} ${vtName(v)}</option>`).join("")}<optgroup label="${esc(T("rfPubT"))}">${VTPUB.map(([v, ic]) => `<option value="${v}">${ic} ${vtName(v)}</option>`).join("")}</optgroup></select>` +
@@ -16143,7 +16153,7 @@ document.addEventListener("submit", async e => { const f = e.target; if (!f || !
   if (k === "rt"){ if (!RFG.to) return; Object.assign(b, {la2:+RFG.to.la.toFixed(4), lo2:+RFG.to.lo.toFixed(4), km:RFG.km}); }
   let r = null; try { r = await dirPost("tp/ongkos/tambah", Object.assign(b, svAuth())); } catch(x){}
   if (!r || !r.ok){ toast(r && r.st === 429 ? T("rfLimit") : T("rdSendFail")); return; }
-  toast("📊 " + T("rfThanks")); closeShow();
+  toast("📊 " + T("rfThanks")); rfClose();
   if (RDF.fr && RDF.to){ try { const q = await dirPost("tp/ongkos", {la:RDF.fr.la, lo:RDF.fr.lo, la2:RDF.to.la, lo2:RDF.to.lo, pid:RB.me.id}); RDF.comm = q.j || null; } catch(x){} rdFarePanel(); } }, true);
 /* papan: tombol sumbang data ongkos (per km, tanpa rute) */
 (function(){ const o = rdHTML; rdHTML = function(){ const h = o.apply(this, arguments); return h.replace(`<label class="setchk"><input type="checkbox" id="rdalert"`, `<button class="b sec wide" data-act="rfgive">📊 ${T("rfGiveBtn")}</button><label class="setchk"><input type="checkbox" id="rdalert"`); }; })();
@@ -16215,6 +16225,89 @@ Object.assign(UI.id, {
 Object.assign(UI.en, {
  mbgOpt:"Stay connected via Bluetooth/Wi-Fi when the app is closed",
  mbgD:"Your phone keeps relaying nearby messages, acts as an internet bridge for users without data, and receives messages for you. Uses a little extra battery; runs while the background receiver is on."
+});
+
+/* ============================================================
+   v78 — masukan pemilik 5 Des 2026, 17:28
+   • Sumbang data ongkos: pilihan SUMBER HARGA (saya bayar/terima sendiri · harga di aplikasi Maxim/Gojek/Grab/inDrive/lainnya ·
+     pengemudi/sopir setempat · warga setempat · papan/daftar tarif resmi). Orang yang sama boleh mencatat harga dari beberapa
+     aplikasi untuk rute yang sama.
+   • Panel ongkos: daftar data rute dari pengguna lengkap dengan sumber, tanggal, 👍/👎; acuan tarif aplikasi (bersumber).
+   • Peta satelit (🛰️) di pemilih titik & peta Cari Layanan, dengan nama jalan/tempat di atasnya.
+   • "Pakai titik ini" menunggu nama jalan selesai dimuat (sebelumnya bisa tersimpan sebagai koordinat).
+   ============================================================ */
+/* formulir sumbang data ongkos tampil sebagai lembar di atas (formulir tumpangan di bawahnya tidak hilang) */
+function rfSheet(h){ rfClose(); document.body.insertAdjacentHTML("beforeend", `<div id="rfsheet" role="dialog" aria-modal="true"><div class="rfsbox"><button class="hbtn" data-act="rfx">${T("close")}</button>${h}</div></div>`); setTimeout(() => { const i = $("#rfpr"); if (i) i.focus(); }, 60); }
+function rfClose(){ const s = $("#rfsheet"); if (s) s.remove(); }
+document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="rfx"]'); if (el){ e.stopPropagation(); rfClose(); } }, true);
+(function(){ const o = window.tinBack; if (typeof o !== "function") return; window.tinBack = tinBack = function(){ if ($("#rfsheet")){ rfClose(); return 1; } return o.apply(this, arguments); }; })();
+const RSRC = [["self", "🧾"], ["app:maxim", "📱"], ["app:gojek", "📱"], ["app:grab", "📱"], ["app:indrive", "📱"], ["app:lain", "📱"], ["driver", "🧑‍✈️"], ["warga", "🏘️"], ["papan", "📋"]];
+const srcLbl = s => { const x = RSRC.find(r => r[0] === s) || RSRC[0]; return x[1] + " " + T("src_" + x[0].replace(":", "_")); };
+/* formulir sumbang: tambah pilihan sumber */
+(function(){ const o = rfGiveOpen; rfGiveOpen = function(){ const r = o.apply(this, arguments);
+  const lb = document.querySelector('form[data-rfform] label[for="rfpr"]');
+  if (lb && !$("#rfsrc")) lb.insertAdjacentHTML("beforebegin", `<label class="flab" for="rfsrc">${T("rfSrcL")}</label><select id="rfsrc" class="tin1">` +
+    `<option value="self">${srcLbl("self")}</option><optgroup label="${esc(T("rfSrcApp"))}">${RSRC.filter(x => x[0].startsWith("app:")).map(x => `<option value="${x[0]}">${srcLbl(x[0])}</option>`).join("")}</optgroup>` +
+    `<option value="driver">${srcLbl("driver")}</option><option value="warga">${srcLbl("warga")}</option><option value="papan">${srcLbl("papan")}</option></select><p class="small">${T("rfSrcD")}</p>`);
+  return r; }; })();
+(function(){ const o = dirPost; dirPost = function(path, body){ if (path === "tp/ongkos/tambah" && body && !body.src){ const s = $("#rfsrc"); if (s) body = Object.assign({}, body, {src:s.value}); } return o.call(this, path, body); }; })();
+/* acuan tarif aplikasi (data terbitan, bersumber; harga di aplikasi bisa berbeda karena promo/jam sibuk) */
+function appRefs(km, la, lo){
+  if (km == null || la == null || !inID(la, lo)) return [];
+  return [{vt:"motor", t:"Maxim Bike", pr:8000 + Math.max(0, km - 3.05) * 2100, note:T("arMaxB")},
+    {vt:"mobil", t:"Maxim Car", pr:5000 + Math.max(0, km - 0.2) * 3900, note:T("arMaxC")}];
+}
+(function(){ const o = rdFarePanel; rdFarePanel = function(){ o.apply(this, arguments);
+  const box = $("#rdfare"); if (!box || !RDF.fr || !RDF.to || RDF.km == null) return;
+  const cur = rdCurOf(RDF.fr.la, RDF.fr.lo), sel = ($("#rdvt") || {}).value || "", A = appRefs(RDF.km, RDF.fr.la, RDF.fr.lo).filter(a => !sel || sel === "any" || a.vt === sel);
+  let h = "";
+  if (A.length || inID(RDF.fr.la, RDF.fr.lo)) h += `<h4>📱 ${T("arT")}</h4><ul class="rfpub">` + A.map(a => `<li>${vtIc(a.vt)} <b>${esc(a.t)}</b>: ± ${fmtMoney(a.pr, "Rp")} <small>${esc(a.note)}</small></li>`).join("") +
+    `<li><small>${T("arGojekGrab")}</small></li><li><small>${T("arInDrive")}</small></li></ul>`;
+  const L = ((RDF.comm || {}).rt || []).flatMap(g => (g.list || []).map(x => Object.assign({vt:g.vt}, x))).filter(x => !sel || sel === "any" || x.vt === sel || VTPUB.some(p => p[0] === x.vt)).sort((a, c) => c.ts - a.ts).slice(0, 12);
+  if (L.length) h += `<h4>📋 ${T("rdDataT")} (${L.length})</h4><ul class="rflist">` + L.map(x => `<li><span>${vtIc(x.vt)} <b>${fmtMoney(x.pr, x.cur || cur)}</b> · ${esc(srcLbl(x.src))}${x.note ? ` · <i>${esc(x.note)}</i>` : ""}<small> · ${new Date(x.ts).toLocaleDateString(uiId() ? "id-ID" : "en-GB")}</small></span>` +
+    (x.me ? `<small>${T("rdYours")}</small>` : `<span class="rfvote"><button class="chip sm" data-act="ofv" data-id="${esc(x.id)}" data-v="1" aria-label="${esc(T("ofUp"))}">👍 ${x.up || 0}</button><button class="chip sm" data-act="ofv" data-id="${esc(x.id)}" data-v="-1" aria-label="${esc(T("ofDn"))}">👎 ${x.dn || 0}</button></span>`) + `</li>`).join("") + `</ul>`;
+  if (!h) return;
+  const d = box.querySelector("details.rfsrc"); if (d) d.insertAdjacentHTML("beforebegin", h); else box.insertAdjacentHTML("beforeend", h);
+  const ul = box.querySelector("details.rfsrc ul"); if (ul && A.length) ul.insertAdjacentHTML("beforeend", `<li>${esc(T("arSrc"))}</li>`);
+}; })();
+document.addEventListener("click", async e => { const el = e.target.closest && e.target.closest('[data-act="ofv"]'); if (!el) return; e.stopPropagation(); e.preventDefault();
+  try { const r = await dirPost("tp/ongkos/nilai", Object.assign({id:el.dataset.id, v:+el.dataset.v}, svAuth())); if (!r.ok){ toast(T("rdSendFail")); return; } } catch(x){ toast(T("rdSendFail")); return; }
+  toast("✓ " + T("ofThanks"));
+  if (RDF.fr && RDF.to){ try { const q = await dirPost("tp/ongkos", {la:RDF.fr.la, lo:RDF.fr.lo, la2:RDF.to.la, lo2:RDF.to.lo, pid:RB.me.id}); RDF.comm = q.j || null; } catch(x){} rdFarePanel(); } }, true);
+/* peta satelit + nama jalan/tempat di atasnya */
+const TILE_LBL = [(z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/${z}/${y}/${x}`, (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/${z}/${y}/${x}`];
+function satOverlay(boxSel, lat, lon, z, W, H){
+  const t = $(boxSel); if (!t || !RB.rpSat || !navigator.onLine || RB.dataSave) return;
+  const n = Math.pow(2, z), c = lmPx(lat, lon, z), x0 = Math.floor((c.x - W / 2) / 256), x1 = Math.floor((c.x + W / 2) / 256), y0 = Math.floor((c.y - H / 2) / 256), y1 = Math.floor((c.y + H / 2) / 256); let s = "";
+  for (const u of TILE_LBL) for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++){ if (y < 0 || y >= n) continue; s += `<img src="${u(z, ((x % n) + n) % n, y)}" style="left:${(x * 256 - c.x + W / 2).toFixed(0)}px;top:${(y * 256 - c.y + H / 2).toFixed(0)}px" alt="" draggable="false">`; }
+  t.insertAdjacentHTML("beforeend", s);
+}
+(function(){ const o = rpDraw; rpDraw = function(){ o.apply(this, arguments); satOverlay("#rptiles", RP.lat, RP.lon, RP.z, RP.w, RP.h); const b = document.querySelector('[data-act="rpsat"]'); if (b) b.setAttribute("aria-pressed", !!RB.rpSat); }; })();
+(function(){ const o = svMapDraw; svMapDraw = function(){ o.apply(this, arguments); satOverlay("#svtiles", SM.lat, SM.lon, SM.z, SM.w, SM.h); const b = document.querySelector('[data-act="rpsat"]'); if (b) b.setAttribute("aria-pressed", !!RB.rpSat); }; })();
+(function(){ const o = rpOpen; rpOpen = function(){ const r = o.apply(this, arguments); rpSatBtn("#rpmap"); rpDraw(); return r; }; })();
+(function(){ const o = svVw; svVw = function(){ const r = o.apply(this, arguments); rpSatBtn("#svmap"); if (SV.vw === "map") svMapDraw(); return r; }; })();
+function rpSatBtn(sel){ const z = document.querySelector(sel + " .lczoom"); if (z && !z.querySelector('[data-act="rpsat"]')) z.insertAdjacentHTML("beforeend", `<button class="lcbtn" data-act="rpsat" aria-pressed="${!!RB.rpSat}" aria-label="${esc(T("satBtn"))}" title="${esc(T("satBtn"))}">🛰️</button>`); }
+document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="rpsat"]'); if (!el) return; e.stopPropagation(); e.preventDefault();
+  RB.rpSat = !RB.rpSat; saveRB(); if ($("#rpmap")) rpDraw(); if ($("#svmap") && SV.vw === "map") svMapDraw(); toast(RB.rpSat ? "🛰️ " + T("satOn") : "🗺️ " + T("satOff")); }, true);
+
+SUPKB.push({id:"satelit", tp:"layanan", k:"peta satelit citra udara foto satelit tampilan peta", q:"Bagaimana melihat peta satelit?", a:"Di pemilih titik (🗺️ pada formulir Tumpangan) dan peta Cari Layanan, ketuk 🛰️ di kanan atas peta. Ketuk lagi untuk kembali ke peta biasa. Perlu internet.", go:["Tumpangan", "act:rdopen"]});
+Object.assign(UI.id, {
+ rfSrcL:"Sumber harga", rfSrcApp:"Harga di aplikasi", rfSrcD:"Boleh mencatat harga dari beberapa aplikasi untuk rute yang sama — masing-masing tersimpan terpisah.",
+ src_self:"Saya bayar/terima sendiri", src_app_maxim:"Aplikasi Maxim", src_app_gojek:"Aplikasi Gojek", src_app_grab:"Aplikasi Grab", src_app_indrive:"Aplikasi inDrive", src_app_lain:"Aplikasi lain", src_driver:"Pengemudi/sopir setempat", src_warga:"Warga setempat", src_papan:"Papan/daftar tarif resmi",
+ rdDataT:"Data rute ini dari pengguna", rdYours:"data Anda", ofUp:"Sesuai", ofDn:"Tidak sesuai", ofThanks:"Terima kasih atas penilaiannya",
+ arT:"Acuan tarif aplikasi", arMaxB:"Rp8.000 untuk ± 3 km pertama + Rp2.100/km (tarif terbitan; di aplikasi bisa lebih murah karena promo)", arMaxC:"Rp5.000 awal + Rp3.900/km (tarif terbitan)",
+ arGojekGrab:"Gojek & Grab: mengikuti batas resmi Kemenhub di tabel atas; sejak 1 Juli 2026 potongan aplikasi GoRide/GrabBike maks. 8%.", arInDrive:"inDrive: harga ditawar penumpang & pengemudi, tanpa tarif tetap.",
+ arSrc:"Acuan aplikasi: tarif Maxim terbitan (kurirdekat.com 2024, Tempo 2023); komisi 8% GoRide/GrabBike (Kompas, 1 Jul 2026). Harga di aplikasi berubah menurut promo, jam sibuk, dan wilayah — catat harga sungguhan lewat 📊.",
+ satBtn:"Peta satelit", satOn:"Peta satelit", satOff:"Peta biasa"
+});
+Object.assign(UI.en, {
+ rfSrcL:"Price source", rfSrcApp:"Price shown in an app", rfSrcD:"You can record prices from several apps for the same route — each is stored separately.",
+ src_self:"I paid/received it myself", src_app_maxim:"Maxim app", src_app_gojek:"Gojek app", src_app_grab:"Grab app", src_app_indrive:"inDrive app", src_app_lain:"Another app", src_driver:"Local driver", src_warga:"Local resident", src_papan:"Official fare board/list",
+ rdDataT:"User data for this route", rdYours:"yours", ofUp:"Accurate", ofDn:"Not accurate", ofThanks:"Thanks for rating",
+ arT:"App fare references", arMaxB:"Rp8,000 for the first ± 3 km + Rp2,100/km (published rate; the app may be cheaper due to promos)", arMaxC:"Rp5,000 start + Rp3,900/km (published rate)",
+ arGojekGrab:"Gojek & Grab: follow the Ministry's official limits in the table above; since 1 July 2026 GoRide/GrabBike app commission max 8%.", arInDrive:"inDrive: price negotiated by passenger & driver, no fixed rate.",
+ arSrc:"App references: Maxim published rates (kurirdekat.com 2024, Tempo 2023); 8% GoRide/GrabBike commission (Kompas, 1 Jul 2026). In-app prices vary with promos, peak hours and region — record real prices via 📊.",
+ satBtn:"Satellite map", satOn:"Satellite map", satOff:"Standard map"
 });
 
 

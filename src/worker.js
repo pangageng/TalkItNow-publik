@@ -182,6 +182,9 @@ export class Direktori extends DurableObject {
     sql.exec("CREATE TABLE IF NOT EXISTS au (pid TEXT PRIMARY KEY, sh TEXT, ts INTEGER)");
     sql.exec("CREATE TABLE IF NOT EXISTS ofr (id TEXT PRIMARY KEY, pid TEXT, k TEXT, vt TEXT, cc TEXT, c1 TEXT, la REAL, lo REAL, la2 REAL, lo2 REAL, km REAL, pr REAL, cur TEXT, note TEXT, ts INTEGER, rp INTEGER DEFAULT 0)");
     sql.exec("CREATE TABLE IF NOT EXISTS ofv (id TEXT, pid TEXT, v INTEGER, PRIMARY KEY (id, pid))");
+    try { sql.exec("ALTER TABLE ofr ADD COLUMN src TEXT"); } catch (e) {}
+    /* v78: sumber harga */
+    const SRC = ["self", "app:maxim", "app:gojek", "app:grab", "app:indrive", "app:lain", "driver", "warga", "papan"];
     sql.exec("CREATE TABLE IF NOT EXISTS nl (to_ TEXT, fr TEXT, rid TEXT, st INTEGER, tx TEXT, ts INTEGER, PRIMARY KEY (to_, fr, rid))");
     const one = (q, ...a) => { for (const x of sql.exec(q, ...a)) return x; return null; };
     const str = (x, m) => String(x == null ? "" : x).trim().slice(0, m);
@@ -202,11 +205,11 @@ export class Direktori extends DurableObject {
         const v = votes(r.id); if (v.dn >= 3 && v.dn > v.up) continue;
         if (r.k === "km") { (byVt[r.vt] = byVt[r.vt] || []).push(r.pr); continue; }
         if (la2 == null || r.la2 == null) continue;
-        if (dkm(la, lo, r.la, r.lo) <= 1.5 && dkm(la2, lo2, r.la2, r.lo2) <= 1.5) rt.push({ id: r.id, vt: r.vt, pr: r.pr, cur: r.cur, km: r.km, note: r.note, ts: r.ts, up: v.up, dn: v.dn, me: r.pid === b.pid ? 1 : 0 });
+        if (dkm(la, lo, r.la, r.lo) <= 1.5 && dkm(la2, lo2, r.la2, r.lo2) <= 1.5) rt.push({ id: r.id, vt: r.vt, pr: r.pr, cur: r.cur, km: r.km, note: r.note, src: r.src || "self", ts: r.ts, up: v.up, dn: v.dn, me: r.pid === b.pid ? 1 : 0 });
       }
       const km = Object.keys(byVt).map(vt => ({ vt, n: byVt[vt].length, med: q(byVt[vt], .5), p25: q(byVt[vt], .25), p75: q(byVt[vt], .75) }));
       const g = {}; rt.forEach(r => { (g[r.vt] = g[r.vt] || []).push(r); });
-      return Response.json({ km, rt: Object.keys(g).map(vt => ({ vt, n: g[vt].length, med: q(g[vt].map(r => r.pr), .5), cur: g[vt][0].cur, list: g[vt].sort((x, y) => y.ts - x.ts).slice(0, 5) })) });
+      return Response.json({ km, rt: Object.keys(g).map(vt => ({ vt, n: g[vt].length, med: q(g[vt].map(r => r.pr), .5), cur: g[vt][0].cur, list: g[vt].sort((x, y) => y.ts - x.ts).slice(0, 8) })) });
     }
     if (op === "nilai/lihat") {
       const ps = Array.isArray(b.p) ? b.p.filter(x => okS(x, 40)).slice(0, 60) : [], out = {};
@@ -227,10 +230,10 @@ export class Direktori extends DurableObject {
       const n24 = (one("SELECT COUNT(*) AS n FROM ofr WHERE pid = ? AND ts > ?", b.pid, now - HOLD) || {}).n || 0;
       if (n24 >= 20) return Response.json({ err: "batas" }, { status: 429 });
       /* satu data per orang per jenis per petak/rute: data lama diganti */
-      const key = k === "km" ? [b.pid, k, vt, cell(la, lo)].join("|") : [b.pid, k, vt, cell(la, lo), Math.round(la2 * 100), Math.round(lo2 * 100), Math.round(la * 100), Math.round(lo * 100)].join("|");
+      const key = k === "km" ? [b.pid, k, vt, cell(la, lo)].join("|") : [b.pid, k, vt, cell(la, lo), Math.round(la2 * 100), Math.round(lo2 * 100), Math.round(la * 100), Math.round(lo * 100), SRC.includes(b.src) && b.src !== "self" ? b.src : ""].join("|");
       const id = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key)))].slice(0, 9).map(v => v.toString(16).padStart(2, "0")).join("");
-      sql.exec("INSERT OR REPLACE INTO ofr (id, pid, k, vt, cc, c1, la, lo, la2, lo2, km, pr, cur, note, ts, rp) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)",
-        id, b.pid, k, vt, str(b.cc, 2), cell(la, lo), la, lo, la2, lo2, num(b.km, 0, 5000), pr, str(b.cur, 6), str(b.note, 120), now);
+      sql.exec("INSERT OR REPLACE INTO ofr (id, pid, k, vt, cc, c1, la, lo, la2, lo2, km, pr, cur, note, ts, rp, src) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)",
+        id, b.pid, k, vt, str(b.cc, 2), cell(la, lo), la, lo, la2, lo2, num(b.km, 0, 5000), pr, str(b.cur, 6), str(b.note, 120), now, SRC.includes(b.src) ? b.src : "self");
       return Response.json({ ok: 1, id });
     }
     if (op === "ongkos/nilai") {
