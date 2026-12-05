@@ -585,11 +585,32 @@ export default {
         const r = await fetch(url, { headers: { "User-Agent": "TalkItNow/1.0 (+https://talkitnow.pangageng.workers.dev; pangageng@users.noreply.github.com)", "Referer": "https://talkitnow.pangageng.workers.dev/" } });
         if (r.ok) { const j = await r.json();
           if (u.pathname === "/geo/cari") out = (Array.isArray(j) ? j : []).map(x => ({ n: String(x.display_name || "").slice(0, 160), la: +x.lat, lo: +x.lon }));
-          else if (u.pathname === "/geo/balik") out = { n: String(j.display_name || "").slice(0, 160), s: String(((j.address || {}).road || (j.address || {}).pedestrian || j.name || "")).slice(0, 80) };
+          else if (u.pathname === "/geo/balik") out = { n: String(j.display_name || "").slice(0, 160), s: String(((j.address || {}).road || (j.address || {}).pedestrian || j.name || "")).slice(0, 80), cc: String((j.address || {}).country_code || "").toUpperCase().slice(0, 2) };
           else { const rt = (j.routes || [])[0]; out = rt ? { km: Math.round(rt.distance / 100) / 10, mn: Math.round(rt.duration / 60), g: ((rt.geometry || {}).coordinates || []).filter((_, i, A) => i % Math.max(1, Math.ceil(A.length / 120)) === 0 || i === A.length - 1).map(c => [+c[1].toFixed(5), +c[0].toFixed(5)]) } : {}; }
           const resp = Response.json(out, { headers: { ...CORS, "cache-control": "public, max-age=86400" } }); await cache.put(ck, resp.clone()); return resp; }
       } catch (e) { }
       return Response.json(out, { headers: CORS });
+    }
+    if (u.pathname === "/kurs") {   // v80: kurs harian (Exchange Rate API, tanpa kunci), disimpan 12 jam
+      const cache = caches.default, ck = new Request("https://cache.talkitnow/kurs");
+      const hit = await cache.match(ck); if (hit) return new Response(hit.body, { headers: { ...CORS, "content-type": "application/json" } });
+      try { const r = await fetch("https://open.er-api.com/v6/latest/USD"); if (r.ok) { const j = await r.json();
+        if (j && j.result === "success" && j.rates) { const resp = Response.json({ r: j.rates, d: j.time_last_update_utc || "", src: "Rates By Exchange Rate API (https://www.exchangerate-api.com)" }, { headers: { ...CORS, "cache-control": "public, max-age=43200" } });
+          await cache.put(ck, resp.clone()); return resp; } } } catch (e) { }
+      return Response.json({}, { headers: CORS });
+    }
+    if (u.pathname === "/terjemah") {   // v80: terjemahan catatan pendek (Workers AI m2m100); tidak disimpan selain tembolok 7 hari
+      if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+      if (req.method !== "POST" || !env.AI) return Response.json({}, { headers: CORS });
+      let b = {}; try { b = await req.json(); } catch (e) { }
+      const t = String(b.t || "").slice(0, 400).trim(), L = x => String(x || "").toLowerCase().replace(/[^a-z]/g, "").slice(0, 3);
+      const sl = { jv: "jv", su: "su", mad: "id" }[L(b.s)] || L(b.s), tl = L(b.g);
+      if (!t || !sl || !tl || sl === tl) return Response.json({}, { headers: CORS });
+      const ck = new Request("https://cache.talkitnow/tr/" + sl + "/" + tl + "/" + encodeURIComponent(t).slice(0, 1500)), cache = caches.default;
+      const hit = await cache.match(ck); if (hit) return new Response(hit.body, { headers: { ...CORS, "content-type": "application/json" } });
+      try { const r = await env.AI.run("@cf/meta/m2m100-1.2b", { text: t, source_lang: sl, target_lang: tl }); const o = String((r && r.translated_text) || "").slice(0, 800);
+        if (o) { const resp = Response.json({ t: o }, { headers: { ...CORS, "cache-control": "public, max-age=604800" } }); await cache.put(ck, resp.clone()); return resp; } } catch (e) { }
+      return Response.json({}, { headers: CORS });
     }
     if (u.pathname.startsWith("/dir/")) {
       if (req.method === "OPTIONS") return new Response(null, { headers: CORS });

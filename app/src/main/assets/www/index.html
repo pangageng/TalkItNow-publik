@@ -1541,6 +1541,82 @@ html.dark .rfsbox{background:#141c1f}
 
 html.dark .phvbox{background:#141c1f}
 html.dark .phthumb{border:1px solid #2b3a36}
+/* v80 — tumpangan lintas bahasa/mata uang/layanan */
+.rdsv{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.rdsv .chip{min-height:44px;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.rdsv .chip input{position:absolute;opacity:0;width:1px;height:1px}
+.rdsv .chip.on{background:#0f6d63;color:#fff;border-color:#0f6d63}
+.rdsvx:empty{display:none}
+.rdsvx{background:#f4f8f7;border:1px solid #dfe7e5;border-radius:12px;padding:8px 10px;margin:6px 0}
+.rdpt{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px;padding-left:10px;border-left:3px solid #dfe7e5}
+.rdcks{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.rdck{min-height:40px;display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+.rdck input{width:18px;height:18px;margin:0}
+.rdgrid{display:grid;grid-template-columns:minmax(110px,40%) 1fr;gap:6px 10px;align-items:center;margin:6px 0}
+.rdgrid .flab{margin:0}
+.rdtm{background:#f8fbfa;border:1px solid #dfe7e5;border-radius:12px;padding:8px 10px;margin:10px 0}
+.rdtm>summary,.rdtmd>summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}
+.rdtmd{margin-top:6px;font-size:14px}
+.rdterms{list-style:none;margin:6px 0;padding:0}
+.rdterms li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #e9efed;font-size:14px}
+.rdterms li span{color:#4a5a58}
+.rdterms li b{font-weight:600;text-align:right}
+.rdbad{color:#9b1c1c;font-weight:700}
+.rdtmx{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:6px;font-size:13px}
+.rdtmx span{background:#f1f5f4;border-radius:10px;padding:2px 8px}
+.rdtmx .rdnb{background:#e3f4ec;color:#0f5a3a;font-weight:700}
+.rdtmx .rdlg{background:#eef0fb;color:#2d3a7a}
+.rdsvtag{background:#fff6e5;border-radius:10px;padding:6px 8px;margin:6px 0;font-size:14px}
+.rdpts{display:flex;flex-direction:column;gap:2px;font-size:13px;color:#3d4d4b;margin-top:4px}
+.rdptd i{font-style:normal;color:#5b6b69}
+.rdfx{display:block;color:#5b6b69;font-weight:400}
+.rdtr{background:#eef0fb;border-radius:8px;padding:6px 8px}
+.rdlgtip{background:#eef0fb;border-radius:8px;padding:6px 8px;margin:6px 0}
+.rdqk{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.rdqk .chip{min-height:40px}
+.rdqlog{list-style:none;margin:4px 0;padding:0;font-size:14px}
+.rdqlog li{padding:4px 8px;border-radius:8px;margin:2px 0;background:#f1f5f4}
+.rdqlog li.me{background:#e3f4ec}
+.rdqlog small{display:block;color:#5b6b69}
+.rdfav,.rpfav{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.rpfav{background:#fff;padding:6px 10px;border-top:1px solid #dfe7e5}
+.rpfavf{background:#fff;padding:6px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rpfavf .tin1{flex:1;min-width:120px}
+.rdsort{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.rdsort .chip{min-height:40px}
+.rdsort .chip.on{background:#0f6d63;color:#fff;border-color:#0f6d63}
+.tin1.sm{width:auto;min-height:40px;padding:4px 8px;font-size:14px}
+.rdcu{flex:0 0 auto;width:auto;min-width:84px}
+.favlist{list-style:none;padding:0;margin:6px 0}
+.favlist li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #e9efed;flex-wrap:wrap}
+.favlist li small{flex:1;color:#5b6b69}
+.gwq{background:#f4f8f7;border-radius:12px;padding:8px 10px;margin:6px 0}
+.rdtmsum{font-weight:400;color:#5b6b69;margin-left:6px}
+
+html.dark .rdsvx{background:#1a2925;border:1px solid #2b3a36}
+html.dark .rdpt{border-left:3px solid #2b3a36}
+html.dark .rdtm{background:#162721;border:1px solid #2b3a36}
+html.dark .rdterms li{border-bottom:1px solid #24312d}
+html.dark .rdterms li span{color:#b2c0be}
+html.dark .rdbad{color:#ec9797}
+html.dark .rdtmx span{background:#1e2a27}
+html.dark .rdtmx .rdnb{background:#183e2c;color:#b0f2d6}
+html.dark .rdtmx .rdlg{background:#131833;color:#b3bbe3}
+html.dark .rdsvtag{background:#362a14}
+html.dark .rdpts{color:#becbc9}
+html.dark .rdptd i{color:#a4b2b0}
+html.dark .rdfx{color:#a4b2b0}
+html.dark .rdtr{background:#131833}
+html.dark .rdlgtip{background:#131833}
+html.dark .rdqlog li{background:#1e2a27}
+html.dark .rdqlog li.me{background:#183e2c}
+html.dark .rdqlog small{color:#a4b2b0}
+html.dark .rpfav{background:#141c1f;border-top:1px solid #2b3a36}
+html.dark .rpfavf{background:#141c1f}
+html.dark .favlist li{border-bottom:1px solid #24312d}
+html.dark .favlist li small{color:#a4b2b0}
+html.dark .gwq{background:#1a2925}
+html.dark .rdtmsum{color:#a4b2b0}
 </style>
 </head>
 <body>
@@ -3687,7 +3763,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "79";
+const APP_VER = "80";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -6866,7 +6942,7 @@ async function standbyCfg(){
   const N = window.TINTools; if (!N || !N.standby) return;
   const on = (!!(RB.grp && RB.grp.k) || allGroups().length > 0 || Object.keys(RB.ct || {}).length > 0) && RB.bgOn !== false;
   const c = on ? {on:true, room:RB.grp && RB.grp.k ? await roomId() : "", k:(RB.grp || {}).k || "", gid:(RB.grp || {}).gid || "", me:RB.me.id, name:RB.me.name || "", site:SITE, grp:(RB.grp || {}).name || "TalkItNow",
-    mute:!!(RB.grp || {}).mute, rooms:await bgRooms(), inbox:await roomOf("user|" + RB.me.id), gw:RB.gwOff !== true, meshBg:RB.meshBg !== false, dmT:T("dmLock"), spk:RB.readAloud || "off", dk:((RB.readAloud && RB.readAloud !== "off") || pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.priv : null, dkp:(pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.pub : null, car:RB.carOn === false ? 0 : 1, bo:allGroups().filter(g => isBossIn(g, RB.me.id)).map(g => g.gid), gfn:Object.fromEntries([].concat(...allGroups().map(g => (g.gf || []).map(f => [f.id, f.n])))), pend:pendCfg(), lbl:{file:T("nFile"), video:T("nVid"), img:T("nImg"), voice:T("nVoice"), loc:T("nLoc"), lost:T("nLost"), dm:T("nDm"), call:T("nCall"), missed:T("nMissed"), spkDm:T("spkDm"), reply:T("nReply"), read:T("nRead"), gfOut:T("gfAlertOut"), gfIn:T("gfAlertIn"), lreq:T("lcReqIn"), monDid:T("monDid"), wLoc:T("wLoc"), wPhoto:T("wPhoto"), wAud:T("wAud"), locSent:T("drLocSent"), locFail:T("drLocFail")}} : {on:false};
+    mute:!!(RB.grp || {}).mute, rooms:await bgRooms(), inbox:await roomOf("user|" + RB.me.id), gw:RB.gwOff !== true, meshBg:RB.meshBg !== false, gwMb:RB.gwMb == null ? 5 : +RB.gwMb, gwWifi:!!RB.gwWifi, dmT:T("dmLock"), spk:RB.readAloud || "off", dk:((RB.readAloud && RB.readAloud !== "off") || pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.priv : null, dkp:(pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.pub : null, car:RB.carOn === false ? 0 : 1, bo:allGroups().filter(g => isBossIn(g, RB.me.id)).map(g => g.gid), gfn:Object.fromEntries([].concat(...allGroups().map(g => (g.gf || []).map(f => [f.id, f.n])))), pend:pendCfg(), lbl:{file:T("nFile"), video:T("nVid"), img:T("nImg"), voice:T("nVoice"), loc:T("nLoc"), lost:T("nLost"), dm:T("nDm"), call:T("nCall"), missed:T("nMissed"), spkDm:T("spkDm"), reply:T("nReply"), read:T("nRead"), gfOut:T("gfAlertOut"), gfIn:T("gfAlertIn"), lreq:T("lcReqIn"), monDid:T("monDid"), wLoc:T("wLoc"), wPhoto:T("wPhoto"), wAud:T("wAud"), locSent:T("drLocSent"), locFail:T("drLocFail")}} : {on:false};
   if (on){ const g = allGroups().find(x => x.gid === RB.monOK && x.mon); c.mo = g ? [g.gid] : []; c.mb = g ? {[g.gid]:[g.lid].concat(g.adm || []).filter(Boolean)} : {}; c.mq = RB.monQuiet ? 1 : 0; }
   const s = JSON.stringify(c); if (s === standbyLast) return; standbyLast = s;
   try { N.standby(s); } catch(e){}
@@ -16123,7 +16199,7 @@ rdSubmit = async function(f){
   return h.replace(/<\/div>$/, vv + rate + `</div>`);
 }; })();
 /* kirim data kendaraan saat sepakat (pelat hanya ke lawan sepakat, tidak disiarkan) */
-const myVehDeal = () => { const v = RB.me.veh || {}; return v.t ? {t:v.t, mk:v.mk || "", cl:v.cl || "", pl:v.pl || "", cap:+v.cap || 0} : null; };
+const myVehDeal = () => { const v = RB.me.veh || {}; return v.t ? {t:v.t, mk:v.mk || "", cl:v.cl || "", pl:v.pl || "", cap:+v.cap || 0, fac:(v.fac || []).slice(0, 8)} : null; };
 (function(){ const o = negSend; negSend = function(other, t, d){
   if (t === "rdo"){ const v = myVehDeal(); if (v) delete v.pl; d = Object.assign({}, d, {veh:v, gd:RB.me.gd || ""}); }   // saat menawar: tanpa pelat
   return o.call(this, other, t, d); }; })();
@@ -16445,6 +16521,406 @@ Object.assign(UI.en, {
  rdcT:"Cover private details", rdcD:"Drag your finger over names, phone numbers or faces to cover them with a black box.", rdcUndo:"Undo", rdcCancel:"Cancel", rdcOk:"Use this photo",
  rfPhBtn:"Screenshot of the price (proof)", rfPhD:"Optional — makes the data more trustworthy. Cover private details first.", rfPhOk:"Proof attached", rfPhCap:"Price proof",
  rdPhF:"Pickup point photo", rdPhT:"Destination photo", rdPhFS:"Pickup", rdPhTS:"Destination", rdPhD:"Optional — helps you meet (e.g. gate, shop, landmark). Avoid people's faces. Kept ± 3 days."
+});
+
+/* ============================================================
+   v80 — Tumpangan lintas bahasa, lintas mata uang, lintas layanan (arahan pemilik 5 Des 2026, §60–§66 disetujui, 22:53)
+   • 📷 Foto titik jemput/tujuan bisa dari galeri (sebelumnya dipaksa kamera).
+   • Satu alur untuk 🧍 antar orang · 📦 kirim barang · 🛍️ titip beli barang · 🍜 beli makanan.
+   • Tiap titik: detail alamat/patokan + akses jalan (motor saja / mobil kecil / mobil besar, portal, satu arah, tanjakan).
+     Pengemudi menyatakan batas antar (depan pintu / mulut gang / titik aman terdekat).
+   • Ketentuan tertulis di kartu sepakat: tol, parkir, bensin, cara bayar, kembalian, waktu tunggu gratis, fasilitas,
+     suasana (tenang/mengobrol), rokok, mampir, aturan hujan, barang bawaan. Semua berupa pilihan → tampil otomatis
+     dalam bahasa masing-masing pembaca.
+   • Mata uang mengikuti negara titik jemput; harga dikonversi ke mata uang asal pembaca (kurs harian).
+   • 💬 Kalimat cepat ("Saya di depan gerbang", "Tunggu 5 menit"…) terkirim sebagai kode → muncul dalam bahasa penerima.
+     🌐 Catatan bebas bisa diterjemahkan.
+   • ⭐ Tempat favorit (Rumah, Kantor, Berbintang, Ingin dikunjungi) di pemilih peta & formulir.
+   • 🧭 Nebeng searah: order yang searah dengan tawaran Anda ditandai, bisa diurutkan (searah/terdekat/Rp per km),
+     pemberitahuan ringkas hanya untuk yang searah.
+   • 🤝 Batas kuota penyambung bisa dipilih: 5 / 20 / 100 MB per hari / tanpa batas, + hanya lewat Wi-Fi.
+   ============================================================ */
+/* ---------- 📷 foto: kamera ATAU galeri (pemilih Android menawarkan keduanya) ---------- */
+(function(){ const o = phPick; phPick = function(){ return o.call(this, false); }; })();
+
+/* ---------- mata uang ---------- */
+const CC2CUR = {ID:"IDR", JP:"JPY", MY:"MYR", SG:"SGD", TH:"THB", VN:"VND", PH:"PHP", KR:"KRW", CN:"CNY", HK:"HKD", TW:"TWD", MO:"MOP", IN:"INR", PK:"PKR", BD:"BDT", LK:"LKR", NP:"NPR",
+  BN:"BND", KH:"KHR", LA:"LAK", MM:"MMK", TL:"USD", SA:"SAR", AE:"AED", QA:"QAR", KW:"KWD", OM:"OMR", BH:"BHD", JO:"JOD", EG:"EGP", MA:"MAD", TR:"TRY", IR:"IRR", IQ:"IQD",
+  GB:"GBP", US:"USD", CA:"CAD", AU:"AUD", NZ:"NZD", CH:"CHF", NO:"NOK", SE:"SEK", DK:"DKK", PL:"PLN", CZ:"CZK", HU:"HUF", RO:"RON", RU:"RUB", UA:"UAH", BR:"BRL", MX:"MXN", AR:"ARS",
+  CL:"CLP", CO:"COP", PE:"PEN", ZA:"ZAR", NG:"NGN", KE:"KES", DE:"EUR", FR:"EUR", ES:"EUR", IT:"EUR", NL:"EUR", BE:"EUR", AT:"EUR", PT:"EUR", IE:"EUR", FI:"EUR", GR:"EUR",
+  LU:"EUR", SK:"EUR", SI:"EUR", EE:"EUR", LV:"EUR", LT:"EUR", MT:"EUR", CY:"EUR", HR:"EUR"};
+const CUR0 = new Set(["IDR", "JPY", "KRW", "VND", "KHR", "LAK", "MMK", "CLP", "IRR", "IQD", "HUF", "COP", "TWD"]);
+const CURLIST = ["IDR", "MYR", "SGD", "THB", "VND", "PHP", "JPY", "KRW", "CNY", "HKD", "TWD", "INR", "SAR", "AED", "QAR", "TRY", "EGP", "EUR", "GBP", "CHF", "USD", "CAD", "AUD", "NZD", "RUB", "BRL", "MXN", "ZAR"];
+const homeCur = () => CC2CUR[homeC] || "IDR";
+const rdCC = (la, lo) => la == null ? (RB.ccLast || (CTRY[locC] && locC) || homeC || "ID") : inID(la, lo) ? "ID" : inJP(la, lo) ? "JP" : (RB.ccLast || (CTRY[locC] && locC) || homeC || "ID");
+const curOfCC = cc => CC2CUR[cc] || "USD";
+const symToCur = s => s === "Rp" ? "IDR" : s === "¥" ? "JPY" : "";
+function fmtCur(n, code){
+  if (n == null || !isFinite(n)) return "?";
+  try { return new Intl.NumberFormat(uiId() ? "id-ID" : "en-US", {style:"currency", currency:code, maximumFractionDigits:CUR0.has(code) ? 0 : 2, minimumFractionDigits:0}).format(n); }
+  catch(e){ return code + " " + Math.round(n).toLocaleString(); }
+}
+/* kurs harian (dari server, disimpan 12 jam di HP) */
+let FX = null; try { FX = JSON.parse(localStorage.getItem("bt_fx") || "null"); } catch(e){}
+let FXTRY = 0;
+async function fxLoad(){
+  if (FX && Date.now() - FX.t < 12 * 3600e3) return FX; if (!navigator.onLine || Date.now() - FXTRY < 60000) return FX; FXTRY = Date.now();
+  try { const j = await (await fetch(SITE + "/kurs")).json(); if (j && j.r && j.r.USD){ FX = {t:Date.now(), r:j.r, d:j.d || ""}; try { localStorage.setItem("bt_fx", JSON.stringify(FX)); } catch(e){} } } catch(e){}
+  return FX;
+}
+function fxConv(n, from, to){ if (n == null || from === to) return n; const r = FX && FX.r; if (!r || !r[from] || !r[to]) return null; return n / r[from] * r[to]; }
+/* "≈ Rp 150.000" untuk pembaca yang mata uang asalnya berbeda */
+function fxNote(n, code){
+  const h = homeCur(); if (n == null || !code || code === h) return "";
+  const v = fxConv(n, code, h); if (v == null){ const old = FX; fxLoad().then(f => { if (f && f !== old && view === "ride") rdRefresh(); }); return ""; }
+  return `<small class="rdfx" title="${esc(T("fxSrc"))}">≈ ${fmtCur(v, h)}</small>`;
+}
+
+/* ---------- bahasa: nama, kalimat cepat, terjemahan catatan ---------- */
+const rdLgName = l => { try { const i = jmInfo(l); return ((i.flag || "") + " " + (M(i) || l)).trim(); } catch(e){ return l; } };
+const QK = ["otw", "here", "gate", "wait5", "late", "noenter", "see", "call", "ok", "thx"];
+const TRX = {};
+function trAny(text, src, tgt, cb){
+  const k = src + ">" + tgt + ":" + text; if (TRX[k] !== undefined) return TRX[k];
+  if (!text || src === tgt) return (TRX[k] = "");
+  TRX[k] = "";
+  if (window.TINLens){ const r = trText(text, src, tgt, () => { TRX[k] = trText(text, src, tgt) || ""; if (TRX[k]) cb && cb(); else trNet(); }); if (r) return (TRX[k] = r); return ""; }
+  function trNet(){ if (!navigator.onLine) return; fetch(SITE + "/terjemah", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({t:String(text).slice(0, 400), s:src, g:tgt})})
+    .then(r => r.json()).then(j => { if (j && j.t){ TRX[k] = String(j.t); cb && cb(); } else { TRX[k] = "\u0000"; cb && cb(); } }).catch(() => {}); }
+  trNet(); return "";
+}
+const trShow = k => TRX[k] && TRX[k] !== "\u0000" ? TRX[k] : "";
+
+/* ---------- pilihan terstruktur (tampil dalam bahasa pembaca) ---------- */
+const RSVC = [["orang", "🧍"], ["barang", "📦"], ["beli", "🛍️"], ["makan", "🍜"]];
+const svIc = s => ((RSVC.find(x => x[0] === s) || RSVC[0])[1]);
+const AKS = [["motor", "🏍️"], ["kecil", "🚗"], ["besar", "🚐"]];
+const AKF = [["portal", "🚧"], ["satu", "⬆️"], ["curam", "⛰️"]];
+const BDS = [["pintu", "🚪"], ["gang", "🛣️"], ["aman", "🅿️"]];
+const PAYS = [["cash", "💵"], ["qr", "🔳"], ["tf", "🏦"], ["ew", "📱"], ["card", "💳"]];
+const FACS = [["ac", "❄️"], ["bag", "🧳"], ["wc", "♿"], ["pet", "🐾"], ["kid", "👶"], ["chg", "🔌"], ["helm", "⛑️"], ["jas", "🧥"]];
+const COST3 = ["in", "pax", "no"];   /* sudah termasuk harga / ditanggung penumpang / tidak ada */
+const TMDEF = {tol:"no", pk:"no", bb:"in", pay:["cash"], kb:0, wt:5, fac:[], mood:"", smk:"no", stop:1, lug:"", rain:""};
+const tmOf = x => { const t = Object.assign({}, TMDEF, (x && typeof x === "object") ? x : {});
+  return {tol:COST3.includes(t.tol) ? t.tol : "no", pk:COST3.includes(t.pk) ? t.pk : "no", bb:COST3.includes(t.bb) ? t.bb : "in",
+    pay:(Array.isArray(t.pay) ? t.pay : []).filter(p => PAYS.some(q => q[0] === p)).slice(0, 5), kb:Math.max(0, Math.min(1e9, +t.kb || 0)), wt:[0, 5, 10, 15, 30].includes(+t.wt) ? +t.wt : 5,
+    fac:(Array.isArray(t.fac) ? t.fac : []).filter(f => FACS.some(q => q[0] === f)).slice(0, 8), mood:["q", "t"].includes(t.mood) ? t.mood : "", smk:t.smk === "ok" ? "ok" : "no",
+    stop:t.stop ? 1 : 0, lug:String(t.lug || "").slice(0, 80), rain:["teduh", "jalan"].includes(t.rain) ? t.rain : ""}; };
+const ptOf = (x, keep) => ({d:String((x || {}).d || "").slice(0, 100), a:AKS.some(q => q[0] === (x || {}).a) ? x.a : "", f:(Array.isArray((x || {}).f) ? x.f : []).filter(f => AKF.some(q => q[0] === f)).slice(0, 3)});
+
+/* ringkas di kartu: ikon ketentuan */
+function tmChips(r){
+  const t = tmOf(r.tm), c = [];
+  if (t.tol !== "no") c.push(`🛣️ ${T("tmTol")}: ${T("c3_" + t.tol)}`);
+  if (t.pk !== "no") c.push(`🅿️ ${T("tmPk")}: ${T("c3_" + t.pk)}`);
+  if (t.bb === "pax") c.push(`⛽ ${T("tmBb")}: ${T("c3_pax")}`);
+  if (t.pay.length) c.push(t.pay.map(p => (PAYS.find(q => q[0] === p) || [])[1]).join("") + " " + t.pay.map(p => T("pay_" + p)).join(" · "));
+  if (t.pay.includes("cash")) c.push(t.kb ? `💵 ${T("tmKbWith").replace("{n}", fmtCur(t.kb, r.cu || "IDR"))}` : `💵 ${T("tmKbExact")}`);
+  if (t.fac.length) c.push(t.fac.map(f => (FACS.find(q => q[0] === f) || [])[1]).join(""));
+  if (t.mood) c.push(t.mood === "q" ? "🤫 " + T("mood_q") : "💬 " + T("mood_t"));
+  c.push(t.smk === "ok" ? "🚬 " + T("smk_ok") : "🚭 " + T("smk_no"));
+  return c.map(x => `<span>${x}</span>`).join("");
+}
+/* lengkap (kartu sepakat & detail) */
+function tmFull(r, g){
+  const t = tmOf(r.tm), cu = r.cu || "IDR", li = [];
+  const P = (ic, k, v) => li.push(`<li><span>${ic} ${T(k)}</span><b>${v}</b></li>`);
+  P(svIc(r.sv), "tmSv", T("sv_" + (r.sv || "orang")));
+  if (r.it) P("📝", r.sv === "barang" ? "tmItem" : "tmList", esc(r.it));
+  if (r.sv === "barang" && r.isz) P("📐", "tmSize", T("isz_" + r.isz));
+  if ((r.sv === "beli" || r.sv === "makan") && r.ibuy) P("🧾", "tmBuy", fmtCur(r.ibuy, cu) + (r.tln ? " · " + T("tmTalang") : " · " + T("tmNoTalang")));
+  const pt = (p, w) => { const x = ptOf(p); if (x.d) P(w === "f" ? "🟢" : "🏁", w === "f" ? "tmFd" : "tmTd", esc(x.d)); if (x.a || x.f.length) P("🛣️", w === "f" ? "tmFa" : "tmTa", [x.a ? T("aks_" + x.a) : "", ...x.f.map(f => T("akf_" + f))].filter(Boolean).join(" · ")); };
+  pt(r.fp, "f"); pt(r.tp, "t");
+  const bd = (g && g.bd) || r.bd; if (bd) P((BDS.find(q => q[0] === bd) || [])[1] || "🅿️", "tmBd", T("bd_" + bd));
+  P("🛣️", "tmTol", T("c3_" + t.tol)); P("🅿️", "tmPk", T("c3_" + t.pk)); P("⛽", "tmBb", T("c3_" + t.bb));
+  P("💳", "tmPay", t.pay.length ? t.pay.map(p => T("pay_" + p)).join(" · ") : "—");
+  if (t.pay.includes("cash")) P("💵", "tmKb", (t.kb ? T("tmKbWith").replace("{n}", fmtCur(t.kb, cu)) : T("tmKbExact")) + (g && g.kbok ? " · ✅ " + T("tmKbOk") : ""));
+  P("⏱️", "tmWt", t.wt ? T("tmWtN").replace("{n}", t.wt) : T("tmWt0"));
+  const vf = (g && g.veh && g.veh.fac) || (r.pf && r.pf.veh && r.pf.veh.fac) || null;
+  if (t.fac.length) P("🧩", "tmFac", t.fac.map(f => { const ic = (FACS.find(q => q[0] === f) || [])[1]; const miss = vf && !vf.includes(f); return `${ic} ${T("fac_" + f)}${miss ? ` <span class="rdbad">✗</span>` : vf ? " ✓" : ""}`; }).join(" · "));
+  if (t.mood) P(t.mood === "q" ? "🤫" : "💬", "tmMood", T("mood_" + t.mood));
+  P(t.smk === "ok" ? "🚬" : "🚭", "tmSmk", T("smk_" + t.smk));
+  P("🕌", "tmStop", T(t.stop ? "tmStopOk" : "tmStopNo"));
+  if (t.rain) P("🌧️", "tmRain", T("rain_" + t.rain));
+  if (t.lug) P("🧳", "tmLug", esc(t.lug));
+  return `<ul class="rdterms">${li.join("")}</ul><p class="small">${T("tmRule")}</p>`;
+}
+
+/* ---------- formulir: layanan, detail titik, ketentuan, mata uang ---------- */
+let RDSV = "orang";
+const rdChk = (name, val, on, lab) => `<label class="chip rdck"><input type="checkbox" name="${name}" value="${val}" ${on ? "checked" : ""}> ${lab}</label>`;
+const rdSel = (id, opts, cur) => `<select id="${id}" class="tin1">${opts.map(([v, lab]) => `<option value="${v}" ${String(cur) === String(v) ? "selected" : ""}>${lab}</option>`).join("")}</select>`;
+function ptBox(w){
+  const L = RB.rdPt || {};
+  return `<div class="rdpt" id="rdpt${w}"><input id="rd${w}d" class="tin1" maxlength="100" placeholder="${esc(T(w === "f" ? "ptDPhF" : "ptDPhT"))}" aria-label="${esc(T(w === "f" ? "tmFd" : "tmTd"))}">` +
+    `<div class="rdrow">${rdSel("rd" + w + "a", [["", T("aksAny")]].concat(AKS.map(([v, ic]) => [v, ic + " " + T("aks_" + v)])), "")}</div>` +
+    `<div class="rdcks">${AKF.map(([v, ic]) => rdChk("rd" + w + "x", v, false, ic + " " + T("akf_" + v))).join("")}</div></div>`;
+}
+function tmBoxHTML(k){
+  const t = tmOf(RB.rdTm), gp = k === "give";
+  const c3 = id => rdSel(id, COST3.map(v => [v, T("c3_" + v)]), t[id.slice(4)]);
+  return `<details class="rdtm"><summary>📋 ${T("tmT")} <small class="rdtmsum">${T("tmTap")}</small></summary><div class="rdtmx">${tmChips({tm:t, cu:"IDR"}).replace(/<span>💵[^<]*<\/span>/, "")}</div><p class="small">${T("tmD")}</p>` +
+    `<div class="rdgrid"><label class="flab" for="rdtmtol">🛣️ ${T("tmTol")}</label>${c3("rdtmtol")}<label class="flab" for="rdtmpk">🅿️ ${T("tmPk")}</label>${c3("rdtmpk")}<label class="flab" for="rdtmbb">⛽ ${T("tmBb")}</label>${c3("rdtmbb")}</div>` +
+    `<p class="flab">💳 ${T("tmPay")}</p><div class="rdcks">${PAYS.map(([v, ic]) => rdChk("rdpay", v, t.pay.includes(v), ic + " " + T("pay_" + v))).join("")}</div><p class="small">${T("tmPayD")}</p>` +
+    `<label class="flab" for="rdkb">💵 ${T("tmKb")}</label><input id="rdkb" class="tin1" inputmode="numeric" maxlength="12" placeholder="${esc(T("tmKbPh"))}">` +
+    `<label class="flab" for="rdwt">⏱️ ${T("tmWt")}</label>${rdSel("rdwt", [0, 5, 10, 15, 30].map(n => [n, n ? T("tmWtN").replace("{n}", n) : T("tmWt0")]), t.wt)}` +
+    `<p class="flab">🧩 ${T(gp ? "tmFacGive" : "tmFacNeed")}</p><div class="rdcks">${FACS.map(([v, ic]) => rdChk("rdfac", v, gp ? ((RB.me.veh || {}).fac || []).includes(v) : t.fac.includes(v), ic + " " + T("fac_" + v))).join("")}</div>` +
+    `<div class="rdgrid"><label class="flab" for="rdmood">💬 ${T("tmMood")}</label>${rdSel("rdmood", [["", T("mood_")], ["q", "🤫 " + T("mood_q")], ["t", "💬 " + T("mood_t")]], t.mood)}` +
+    `<label class="flab" for="rdsmk">🚭 ${T("tmSmk")}</label>${rdSel("rdsmk", [["no", "🚭 " + T("smk_no")], ["ok", "🚬 " + T("smk_ok")]], t.smk)}` +
+    `<label class="flab" for="rdstop">🕌 ${T("tmStop")}</label>${rdSel("rdstop", [[1, T("tmStopOk")], [0, T("tmStopNo")]], t.stop)}` +
+    `<label class="flab" for="rdrain">🌧️ ${T("tmRain")}</label>${rdSel("rdrain", [["", T("rain_")], ["teduh", T("rain_teduh")], ["jalan", T("rain_jalan")]], t.rain)}</div>` +
+    `<label class="flab" for="rdlug">🧳 ${T("tmLug")}</label><input id="rdlug" class="tin1" maxlength="80" placeholder="${esc(T("tmLugPh"))}">` +
+    (gp ? `<label class="flab" for="rdbd">🚪 ${T("tmBd")}</label>${rdSel("rdbd", BDS.map(([v, ic]) => [v, ic + " " + T("bd_" + v)]), RB.rdBd || "pintu")}<p class="small">${T("tmBdD")}</p>` : "") +
+    `</details>`;
+}
+function svBoxHTML(k){
+  if (k === "give") return "";
+  return `<div class="seg rdsv" role="radiogroup" aria-label="${esc(T("tmSv"))}">${RSVC.map(([v, ic]) => `<label class="chip ${v === RDSV ? "on" : ""}"><input type="radio" name="rdsv" value="${v}" ${v === RDSV ? "checked" : ""}> ${ic} ${T("sv_" + v)}</label>`).join("")}</div>` +
+    `<div id="rdsvx" class="rdsvx">${svExtra(RDSV)}</div>`;
+}
+function svExtra(v){
+  if (v === "orang") return "";
+  if (v === "barang") return `<label class="flab" for="rdit">📦 ${T("tmItem")} *</label><input id="rdit" class="tin1" maxlength="160" placeholder="${esc(T("itPhB"))}">` +
+    `<label class="flab" for="rdisz">📐 ${T("tmSize")}</label>${rdSel("rdisz", ["s", "m", "l"].map(x => [x, T("isz_" + x)]), "s")}<p class="small">${T("svBarangD")}</p>`;
+  return `<label class="flab" for="rdit">📝 ${T("tmList")} *</label><textarea id="rdit" class="tin1" maxlength="400" rows="3" placeholder="${esc(T(v === "makan" ? "itPhM" : "itPhS"))}"></textarea>` +
+    `<label class="flab" for="rdibuy">🧾 ${T("tmBuy")}</label><input id="rdibuy" class="tin1" inputmode="numeric" maxlength="12" placeholder="${esc(T("tmBuyPh"))}">` +
+    `<label class="setchk"><input type="checkbox" id="rdtln" checked> <span>${T("tmTalangQ")}</span></label><p class="small">${T("svBeliD")}</p>`;
+}
+const favChips = w => (RB.fav || []).length ? `<div class="rdfav">${(RB.fav || []).slice(0, 8).map(f => `<button class="chip sm" type="button" data-act="favuse" data-w="${w}" data-id="${esc(f.id)}">${FAVC[f.c] || "⭐"} ${esc(f.n)}</button>`).join("")}</div>` : "";
+function curSel(cc){ const c = curOfCC(cc), L = CURLIST.includes(c) ? CURLIST : [c].concat(CURLIST);
+  return `<select id="rdcu" class="tin1 rdcu" aria-label="${esc(T("curL"))}">${L.map(x => `<option ${x === c ? "selected" : ""}>${x}</option>`).join("")}</select>`; }
+(function(){ const o = rdFormHTML; rdFormHTML = function(k){ RDSV = k === "give" ? "orang" : (RB.rdSv || "orang"); let h = o.apply(this, arguments);
+  const cc = rdCC(lastPos ? lastPos.latitude : null, lastPos ? lastPos.longitude : null);
+  h = h.replace(`<form data-rdform="${k}">`, `<form data-rdform="${k}">` + svBoxHTML(k));
+  h = h.replace(/(<input id="rdfr"[^>]*>\s*<button[^>]*data-k="fr"[^>]*>🗺️<\/button><\/div>)/, `$1${favChips("fr")}${ptBox("f")}`);
+  h = h.replace(/(<input id="rdto"[^>]*>\s*<button[^>]*data-k="to"[^>]*>🗺️<\/button><\/div>)/, `$1${favChips("to")}${ptBox("t")}`);
+  h = h.replace(/<input id="rdpr" class="tin1"([^>]*)>/, `<div class="rdrow"><input id="rdpr" class="tin1"$1>${curSel(cc)}</div><div id="rdprfx" class="small"></div>`);
+  h = h.replace(`<label class="flab" for="rdnote">`, tmBoxHTML(k) + `<label class="flab" for="rdnote">`);
+  return h; }; })();
+document.addEventListener("change", e => { const t = e.target; if (!t) return;
+  if (t.name === "rdsv"){ RDSV = t.value; RB.rdSv = RDSV; saveRB(); document.querySelectorAll(".rdsv .chip").forEach(c => c.classList.toggle("on", c.querySelector("input").checked)); const x = $("#rdsvx"); if (x) x.innerHTML = svExtra(RDSV); }
+  if (t.id === "rdcu" || t.id === "rdpr") rdPrFx(); });
+document.addEventListener("input", e => { if (e.target && e.target.id === "rdpr") rdPrFx(); });
+function rdPrFx(){ const b = $("#rdprfx"); if (!b) return; const n = priceNum(($("#rdpr") || {}).value), c = ($("#rdcu") || {}).value; b.innerHTML = n ? fxNote(n, c) : ""; }
+/* kumpulkan isian tambahan saat mengirim */
+function rdExtra(k){
+  const v = id => ($(id) || {}).value || "", on = n => [...document.querySelectorAll(`input[name="${n}"]:checked`)].map(i => i.value);
+  const pt = w => ptOf({d:v("#rd" + w + "d").trim(), a:v("#rd" + w + "a"), f:on("rd" + w + "x")});
+  const tm = tmOf({tol:v("#rdtmtol"), pk:v("#rdtmpk"), bb:v("#rdtmbb"), pay:on("rdpay"), kb:priceNum(v("#rdkb")) || 0, wt:+v("#rdwt"), fac:k === "give" ? [] : on("rdfac"),
+    mood:v("#rdmood"), smk:v("#rdsmk"), stop:+v("#rdstop"), lug:v("#rdlug").trim(), rain:v("#rdrain")});
+  const x = {sv:k === "give" ? "orang" : RDSV, fp:pt("f"), tp:pt("t"), tm, cu:v("#rdcu") || curOfCC(rdCC(RDF.fr && RDF.fr.la, RDF.fr && RDF.fr.lo))};
+  if (k === "give"){ x.bd = v("#rdbd") || "pintu"; RB.rdBd = x.bd; RB.me.veh = RB.me.veh || {}; if (RB.me.veh.t){ RB.me.veh.fac = on("rdfac"); } }
+  if (x.sv !== "orang"){ x.it = v("#rdit").trim().slice(0, 400); if (x.sv === "barang") x.isz = v("#rdisz") || "s"; else { x.ibuy = priceNum(v("#rdibuy")) || 0; x.tln = ($("#rdtln") || {}).checked ? 1 : 0; } }
+  RB.rdTm = Object.assign({}, tm, {lug:"", kb:0}); saveRB();
+  return x;
+}
+(function(){ const o = rdSubmit; rdSubmit = async function(f){
+  const k = f.dataset.rdform;
+  if (k !== "give" && RDSV !== "orang" && !(($("#rdit") || {}).value || "").trim()){ const i = $("#rdit"); if (i){ i.focus(); toast(T("itNeed")); } return; }
+  window.RDX = rdExtra(k); return o.apply(this, arguments); }; })();
+(function(){ const o = rdPost; rdPost = function(r){ if (r && r.p === RB.me.id && window.RDX && !r.sv){ Object.assign(r, window.RDX); window.RDX = null; const m = RIDES[r.id]; if (m) Object.assign(m, r); rdSave(); } return o.apply(this, arguments); }; })();
+/* data kendaraan: fasilitas ikut profil */
+(function(){ const o = myPf; myPf = function(){ const p = o.apply(this, arguments); if (p.veh) p.veh.fac = ((RB.me.veh || {}).fac || []).slice(0, 8); return p; }; })();
+/* iklan masuk: simpan isian tambahan dengan batas aman */
+(function(){ const o = rdIn; rdIn = function(x){ o.apply(this, arguments); const r = x && RIDES[x.id]; if (!r) return;
+  r.sv = RSVC.some(s => s[0] === x.sv) ? x.sv : "orang"; r.it = String(x.it || "").slice(0, 400); r.isz = ["s", "m", "l"].includes(x.isz) ? x.isz : "";
+  r.ibuy = Math.max(0, +x.ibuy || 0); r.tln = x.tln ? 1 : 0; r.fp = ptOf(x.fp); r.tp = ptOf(x.tp); r.tm = tmOf(x.tm); r.cu = /^[A-Z]{3}$/.test(x.cu || "") ? x.cu : curOfCC(rdCC(r.fr.la, r.fr.lo));
+  r.bd = BDS.some(b => b[0] === x.bd) ? x.bd : ""; if (r.pf && r.pf.veh) r.pf.veh.fac = (Array.isArray(((x.pf || {}).veh || {}).fac) ? x.pf.veh.fac : []).filter(f => FACS.some(q => q[0] === f)).slice(0, 8);
+  rdSave(); rdNb(r); if (view === "ride") rdRefresh(); }; })();
+/* tawaran ikut membawa iklannya (post) → sertakan isian tambahan juga */
+(function(){ const o = negSend; negSend = function(other, t, d){
+  if (t === "rdo" && d){ const r = RIDES[d.rid]; if (r && d.post) Object.assign(d.post, {sv:r.sv, it:r.it, isz:r.isz, ibuy:r.ibuy, tln:r.tln, fp:r.fp, tp:r.tp, tm:r.tm, cu:r.cu, bd:r.bd, km:r.km, vt:r.vt});
+    const bd = $("#rdobd"), kb = $("#rdokb"); d = Object.assign({}, d, {bd:bd ? bd.value : "", kbok:kb && kb.checked ? 1 : 0}); }
+  return o.call(this, other, t, d); }; })();
+PMX.unshift((f, env, x) => {
+  if (x.t === "rdo" && x.d && x.d.rid){ setTimeout(() => { const g = NEG[negKey(String(x.d.rid), f)]; if (g){ if (BDS.some(b => b[0] === x.d.bd)) g.bd = x.d.bd; if (x.d.kbok) g.kbok = 1;
+    if (g.veh && x.d.veh && Array.isArray(x.d.veh.fac)) g.veh.fac = x.d.veh.fac.filter(z => FACS.some(q => q[0] === z)).slice(0, 8); rdSave(); if (view === "ride") rdRefresh(); } }, 30); }
+  if (x.t === "rdv" && x.d && x.d.veh && Array.isArray(x.d.veh.fac)){ setTimeout(() => { const g = NEG[negKey(String(x.d.rid), f)]; if (g && g.veh){ g.veh.fac = x.d.veh.fac.filter(z => FACS.some(q => q[0] === z)).slice(0, 8); rdSave(); if (view === "ride") rdRefresh(); } }, 30); }
+  if (x.t !== "rdq" || !x.d || !x.d.rid || !QK.includes(x.d.q)) return false;
+  const g = NEG[negKey(String(x.d.rid), f)]; if (!g) return true;
+  (g.q = g.q || []).push({by:"them", q:x.d.q, ts:Date.now()}); g.q = g.q.slice(-6); rdSave();
+  const s = "💬 " + g.n + ": " + T("qk_" + x.d.q); toast(s); notifyMsg(T("rdT"), s); if (view === "ride") rdRefresh();
+  return true;
+});
+/* formulir tawaran: pengemudi menyatakan batas antar & kembalian */
+(function(){ const o = rdOfferForm; rdOfferForm = function(r){ let h = o.apply(this, arguments); const t = tmOf(r.tm);
+  let add = `<details class="rdtm"><summary>📋 ${T("tmT")}</summary>${tmFull(r)}</details>`;
+  if (r.k === "need") add += `<label class="flab" for="rdobd">🚪 ${T("tmBd")}</label>${rdSel("rdobd", BDS.map(([v, ic]) => [v, ic + " " + T("bd_" + v)]), RB.rdBd || "pintu")}<p class="small">${T("tmBdD")}</p>` +
+    (t.pay.includes("cash") && t.kb ? `<label class="setchk"><input type="checkbox" id="rdokb"> <span>💵 ${T("tmKbHave").replace("{n}", fmtCur(t.kb, r.cu || "IDR"))}</span></label>` : "");
+  return h.replace(`<button class="b wide" type="submit">`, add + `<button class="b wide" type="submit">`); }; })();
+
+/* ---------- kartu iklan: layanan, detail titik, ketentuan ringkas, bahasa, kurs ---------- */
+(function(){ const o = rdCard; rdCard = function(r){ let h = o.apply(this, arguments); const mine = r.p === RB.me.id, cu = r.cu || curOfCC(rdCC(r.fr.la, r.fr.lo));
+  const sv = r.sv && r.sv !== "orang" ? `<div class="rdsvtag">${svIc(r.sv)} <b>${T("sv_" + r.sv)}</b>${r.it ? ` · ${esc(r.it.length > 70 ? r.it.slice(0, 70) + "…" : r.it)}` : ""}${r.ibuy ? ` · 🧾 ${fmtCur(r.ibuy, cu)}` : ""}</div>` : "";
+  const pd = (p, ic) => { const x = ptOf(p); return x.d || x.a || x.f.length ? `<span class="rdptd">${ic} ${esc(x.d)}${x.a ? ` <i>${(AKS.find(q => q[0] === x.a) || [])[1]} ${T("aks_" + x.a)}</i>` : ""}${x.f.map(f => ` ${(AKF.find(q => q[0] === f) || [])[1]}`).join("")}</span>` : ""; };
+  const pts = pd(r.fp, "🟢") + pd(r.tp, "🏁");
+  const n = priceNum(r.pr), fx = n ? fxNote(n, cu) : "";
+  const lgx = !mine && r.lg && r.lg !== trSrc() ? `<span class="rdlg">🗣️ ${esc(rdLgName(r.lg))}</span>` : "";
+  const nb = r.nb ? `<span class="rdnb">🧭 ${T("nbYes")} · +${String(r.nb.dk).replace(".", ",")} km</span>` : "";
+  const rk = !mine && r.k === "need" && n && r.km ? `<span class="small">≈ ${fmtCur(n / r.km, cu)}/km</span>` : "";
+  let tr = ""; if (!mine && r.note && r.lg && r.lg !== trSrc()){ const k = r.lg + ">" + trSrc() + ":" + r.note, v = trShow(k); tr = v ? `<p class="small rdtr">🌐 ${esc(v)}</p>` : `<button class="chip sm" data-act="rdtr" data-id="${esc(r.id)}">🌐 ${T("trBtn")}</button>`; }
+  h = h.replace(/(<span class="rdpr">💰 [\s\S]*?<\/span>)/, `$1${fx}`);
+  h = h.replace(`<div class="rdroute">`, sv + `<div class="rdroute">`).replace(/(<div class="rdroute">[\s\S]*?<\/div>)/, `$1${pts ? `<div class="rdpts">${pts}</div>` : ""}`);
+  const extra = `<div class="rdtmx">${nb}${rk}${lgx}${tmChips(r)}${r.bd ? `<span>${(BDS.find(q => q[0] === r.bd) || [])[1]} ${T("bd_" + r.bd)}</span>` : ""}</div>${tr}<details class="rdtmd"><summary>📋 ${T("tmT")}</summary>${tmFull(r)}</details>`;
+  return h.replace(`<div class="rdacts">`, extra + `<div class="rdacts">`); }; })();
+document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="rdtr"]'); if (!el) return; e.stopPropagation(); e.preventDefault();
+  const r = RIDES[el.dataset.id]; if (!r) return; el.textContent = "…"; el.disabled = true;
+  trAny(r.note, r.lg, trSrc(), () => { if (view === "ride") rdRefresh(); });
+  setTimeout(() => { if (view === "ride") rdRefresh(); }, 6000); }, true);
+/* kartu tawar & sepakat: kesepakatan lengkap + kalimat cepat */
+(function(){ const o = negCard; negCard = function(g){ let h = o.apply(this, arguments); if (g.st === "no") return h; const r = RIDES[g.rid]; if (!r) return h;
+  const k = negKey(g.rid, g.other), q = (g.q || []).slice(-3).map(x => `<li class="${x.by}"><small>${x.by === "me" ? T("rdYou") : esc(g.n)} · ${hm(x.ts)}</small> ${T("qk_" + x.q)}</li>`).join("");
+  const diff = g.lg && g.lg !== trSrc() ? `<p class="small rdlgtip">🗣️ ${T("lgDiff").replace("{l}", esc(rdLgName(g.lg)))}</p>` : "";
+  const box = `<details class="rdtm" ${g.st === "deal" ? "open" : ""}><summary>📋 ${T(g.st === "deal" ? "tmDealT" : "tmT")}</summary>${tmFull(r, g)}</details>` + diff +
+    `<div class="rdqk" role="group" aria-label="${esc(T("qkT"))}">${QK.map(c => `<button class="chip sm" data-act="rdqk" data-k="${esc(k)}" data-q="${c}">${T("qk_" + c)}</button>`).join("")}</div>` + (q ? `<ul class="rdqlog">${q}</ul>` : "");
+  return h.replace(/<\/div>$/, box + `</div>`); }; })();
+document.addEventListener("click", async e => { const el = e.target.closest && e.target.closest('[data-act="rdqk"]'); if (!el) return; e.stopPropagation(); e.preventDefault();
+  const g = NEG[el.dataset.k], q = el.dataset.q; if (!g || !QK.includes(q)) return;
+  const ok = await negSend(g.other, "rdq", {rid:g.rid, q}); if (ok === false){ toast(T("rdSendFail")); return; }
+  (g.q = g.q || []).push({by:"me", q, ts:Date.now()}); g.q = g.q.slice(-6); rdSave(); toast("✓ " + T("qk_" + q)); if (view === "ride") rdRefresh(); }, true);
+
+/* ---------- ⭐ tempat favorit ---------- */
+const FAVC = {home:"🏠", work:"🏢", star:"⭐", want:"📌"};
+function rdFavSave(c, n, pt){ RB.fav = (RB.fav || []).filter(f => !(c !== "star" && c !== "want" && f.c === c)); RB.fav.unshift({id:Math.random().toString(36).slice(2, 9), c, n:String(n || T("fav_" + c)).slice(0, 40), la:pt.la, lo:pt.lo, t:pt.t || "", d:pt.d || "", a:pt.a || "", f:pt.f || []}); RB.fav = RB.fav.slice(0, 30); saveRB(); }
+(function(){ const o = rpOpen; rpOpen = function(which){ o.apply(this, arguments); const box = $("#rdpick .rpbar"); if (!box) return;
+  const L = RB.fav || [];
+  box.insertAdjacentHTML("beforebegin", `<div class="rpfav">${L.slice(0, 10).map(f => `<button class="chip sm" data-act="rpfav" data-id="${esc(f.id)}">${FAVC[f.c] || "⭐"} ${esc(f.n)}</button>`).join("")}<button class="chip sm" data-act="rpfavadd">＋ ${T("favAdd")}</button></div>`); }; })();
+document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="rpfav"],[data-act="rpfavadd"],[data-act="rpfavsave"],[data-act="favuse"],[data-act="favdel"]'); if (!el) return; e.stopPropagation(); e.preventDefault();
+  const a = el.dataset.act, F = (RB.fav || []).find(f => f.id === el.dataset.id);
+  if (a === "rpfav" && F){ RP.lat = F.la; RP.lon = F.lo; RP.z = 17; rpDraw(); RP.label = F.t || F.n; const l = $("#rplab"); if (l) l.textContent = RP.label; RP.fav = F; return; }
+  if (a === "rpfavadd"){ const b = el.parentNode; if ($("#rpfavf")) return; b.insertAdjacentHTML("afterend", `<div id="rpfavf" class="rpfavf"><select id="rpfavc" class="tin1">${Object.keys(FAVC).map(c => `<option value="${c}">${FAVC[c]} ${T("fav_" + c)}</option>`).join("")}</select><input id="rpfavn" class="tin1" maxlength="40" placeholder="${esc(T("favNamePh"))}"><button class="b" data-act="rpfavsave">✓ ${T("rdFavSave")}</button></div>`); return; }
+  if (a === "rpfavsave"){ const c = $("#rpfavc").value; rdFavSave(c, $("#rpfavn").value.trim() || T("fav_" + c), {la:+RP.lat.toFixed(5), lo:+RP.lon.toFixed(5), t:RP.label}); const x = $("#rpfavf"); if (x) x.remove(); toast("⭐ " + T("favSaved")); rpClose(); rpOpen(RP.which); return; }
+  if (a === "favuse" && F){ const w = el.dataset.w; RDF[w] = {la:F.la, lo:F.lo, t:F.t || F.n}; const i = $(w === "fr" ? "#rdfr" : "#rdto"); if (i) i.value = F.n + (F.t && F.t !== F.n ? " — " + F.t : "");
+    const s = w === "fr" ? "f" : "t", d = $("#rd" + s + "d"), ak = $("#rd" + s + "a"); if (d && F.d) d.value = F.d; if (ak && F.a) ak.value = F.a;
+    document.querySelectorAll(`input[name="rd${s}x"]`).forEach(c => { c.checked = (F.f || []).includes(c.value); }); rdRoute(); return; }
+  if (a === "favdel"){ RB.fav = (RB.fav || []).filter(f => f.id !== el.dataset.id); saveRB(); try { render(); } catch(x){} }
+}, true);
+/* titik dipilih dari favorit → detail & akses ikut terisi; cc negara disimpan */
+(function(){ const o = rpClose; rpClose = function(){ const fav = RP.fav; RP.fav = null; const r = o.apply(this, arguments);
+  if (fav){ setTimeout(() => { const s = RP.which === "fr" ? "f" : "t", d = $("#rd" + s + "d"), ak = $("#rd" + s + "a"); if (d && fav.d && !d.value) d.value = fav.d; if (ak && fav.a) ak.value = fav.a; }, 0); }
+  return r; }; })();
+/* simpan detail titik ke favorit yang sama bila pengguna mengisinya (dibagi pakai berikutnya) */
+document.addEventListener("change", e => { const t = e.target; if (!t || !/^rd[ft][da]$/.test(t.id || "")) return; const w = t.id[2] === "f" ? "fr" : "to", P = RDF[w]; if (!P) return;
+  const F = (RB.fav || []).find(f => Math.abs(f.la - P.la) < 1e-4 && Math.abs(f.lo - P.lo) < 1e-4); if (!F) return;
+  if (t.id.endsWith("d")) F.d = t.value.trim().slice(0, 100); else F.a = t.value; saveRB(); });
+/* negara dari nama titik (untuk mata uang di luar Indonesia/Jepang) */
+(function(){ const o = window.fetch; window.fetch = function(u){ const p = o.apply(this, arguments);
+  if (typeof u === "string" && u.indexOf("/geo/balik?") > 0) p.then(r => r.clone().json()).then(j => { if (j && /^[A-Z]{2}$/.test(j.cc || "")){ RB.ccLast = j.cc; saveRB(); const c = $("#rdcu"); if (c && !c.dataset.touched){ const v = curOfCC(j.cc); if (![...c.options].some(x => x.value === v)) c.insertAdjacentHTML("afterbegin", `<option>${v}</option>`); c.value = v; rdPrFx(); } } }).catch(() => {});
+  return p; }; })();
+document.addEventListener("change", e => { if (e.target && e.target.id === "rdcu") e.target.dataset.touched = "1"; });
+/* daftar favorit di Profil saya (bisa dihapus) */
+(function(){ const o = setPageHTML; setPageHTML = function(k){ const h = o.apply(this, arguments); if (k !== "prof") return h; const L = RB.fav || [];
+  return h + `<h3>⭐ ${T("favT")}</h3>` + (L.length ? `<ul class="favlist">${L.map(f => `<li>${FAVC[f.c] || "⭐"} <b>${esc(f.n)}</b> <small>${esc(f.t || "")}${f.d ? " · " + esc(f.d) : ""}</small><button class="chip sm" data-act="favdel" data-id="${esc(f.id)}" aria-label="${esc(T("favDel"))}">✕</button></li>`).join("")}</ul>` : `<p class="small">${T("favNone")}</p>`); }; })();
+
+/* ---------- 🧭 nebeng searah + urut/saring untuk pengemudi ---------- */
+function rdNb(r){
+  const m = Object.values(RIDES).find(x => x.p === RB.me.id && x.st === "open" && x.k === "give");
+  r.nb = null; if (!m || r.k !== "need" || r.p === RB.me.id || m.fr.la == null || m.to.la == null || r.fr.la == null || r.to.la == null) return r.nb;
+  const A = m.fr, B = m.to, P = r.fr, Q = r.to, base = straightKm(A, B), via = straightKm(A, P) + straightKm(P, Q) + straightKm(Q, B), dk = Math.round((via - base) * 1.3 * 10) / 10;
+  if (dk <= Math.max(2, base * 1.3 * 0.2) && straightKm(A, P) < straightKm(A, Q) + 0.5) r.nb = {dk:Math.max(0, dk)};
+  return r.nb;
+}
+let NBQ = [], NBT = 0;
+(function(){ const o = rdIn; rdIn = function(x){ const fresh = x && !RIDES[x.id]; o.apply(this, arguments); const r = x && RIDES[x.id];
+  if (!r || !fresh || r.st !== "open" || !r.nb) return; NBQ.push(r.id);
+  if (Date.now() - NBT > 300000){ NBT = Date.now(); setTimeout(() => { const n = NBQ.length; NBQ = []; if (!n) return; const s = "🧭 " + T("nbNote").replace("{n}", n); toast(s); if (view !== "ride") notifyMsg(T("rdT"), s); }, 1500); } }; })();
+let RDSORT = RB.rdSort || "new", RDSVF = "";
+(function(){ const o = rdHTML; rdHTML = function(){ let h = o.apply(this, arguments);
+  const s = h.indexOf(`<div id="rdlist">`); if (s < 0) return h;
+  const ends = [`<div class="tip warn small">`, `<button class="b sec wide" data-act="rfgive">`, `<label class="setchk"><input type="checkbox" id="rdalert"`].map(x => h.indexOf(x, s)).filter(i => i > s), e = Math.min(...ends); if (!isFinite(e)) return h;
+  let L = Object.values(RIDES).filter(r => r.st === "open" && r.p !== RB.me.id && !(RB.blockP || {})[r.p] && r.k === RDTAB);
+  L.forEach(rdNb); if (RDSVF) L = L.filter(r => (r.sv || "orang") === RDSVF); if (RDSORT === "nb") L = L.filter(r => r.nb);
+  const rpk = r => { const n = priceNum(r.pr); return n && r.km ? fxConv(n / r.km, r.cu || "IDR", homeCur()) ?? n / r.km : -1; };
+  L.sort(RDSORT === "near" ? (a, c) => (rdDist(a) ?? 1e9) - (rdDist(c) ?? 1e9) : RDSORT === "rpk" ? (a, c) => rpk(c) - rpk(a) : RDSORT === "nb" ? (a, c) => a.nb.dk - c.nb.dk : (a, c) => (c.nb ? 1 : 0) - (a.nb ? 1 : 0) || (rdDist(a) ?? 1e9) - (rdDist(c) ?? 1e9) || c.ts - a.ts);
+  const mineGive = !!Object.values(RIDES).find(x => x.p === RB.me.id && x.st === "open" && x.k === "give");
+  const chips = `<div class="rdsort" role="group" aria-label="${esc(T("srtT"))}">` + [["new", "🕐 " + T("srtNew")], ["nb", "🧭 " + T("srtNb")], ["near", "📍 " + T("srtNear")], ["rpk", "💰 " + T("srtRpk")]]
+      .filter(([v]) => v !== "nb" || (RDTAB === "need" && mineGive)).map(([v, l]) => `<button class="chip sm ${RDSORT === v ? "on" : ""}" aria-pressed="${RDSORT === v}" data-act="rdsrt" data-v="${v}">${l}</button>`).join("") +
+    `<select id="rdsvf" class="tin1 sm" aria-label="${esc(T("tmSv"))}"><option value="">${T("svAll")}</option>${RSVC.map(([v, ic]) => `<option value="${v}" ${RDSVF === v ? "selected" : ""}>${ic} ${T("sv_" + v)}</option>`).join("")}</select></div>` +
+    (RDTAB === "need" && !mineGive ? `<p class="small">🧭 ${T("nbHow")}</p>` : "");
+  const list = `<div id="rdlist">${L.length ? L.map(rdCard).join("") : `<p class="small cempty">${T(RDSORT === "nb" ? "nbNone" : RDTAB === "need" ? "rdNoneNeed" : "rdNoneGive")}</p>`}</div>`;
+  return h.slice(0, s) + chips + list + h.slice(e); }; })();
+document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="rdsrt"]'); if (!el) return; e.stopPropagation(); e.preventDefault(); RDSORT = el.dataset.v; RB.rdSort = RDSORT; saveRB(); rdRefresh(); }, true);
+document.addEventListener("change", e => { if (e.target && e.target.id === "rdsvf"){ RDSVF = e.target.value; rdRefresh(); } });
+
+/* ---------- 🤝 kuota penyambung: pilihan batas & hanya Wi-Fi ---------- */
+const gwLimit = () => { const m = RB.gwMb == null ? 5 : +RB.gwMb; return m > 0 ? m * 1e6 : Infinity; };
+const onCell = () => { try { const c = navigator.connection; return !!c && (c.type === "cellular" || (c.type == null && c.saveData)); } catch(e){ return false; } };
+gwBudget = function(n){ if (RB.gwWifi && onCell()) return false; const d = new Date().toDateString(); if (!RB.gwQ || RB.gwQ.d !== d) RB.gwQ = {d, b:0, n:0};
+  if (RB.gwQ.b + n > gwLimit()) return false; RB.gwQ.b += n; RB.gwQ.n++; clearTimeout(gwBudget._t); gwBudget._t = setTimeout(saveRB, 2000); return true; };
+(function(){ const o = setPageHTML; setPageHTML = function(k){ const h = o.apply(this, arguments); if (k !== "net" || !MESH) return h;
+  const m = RB.gwMb == null ? 5 : +RB.gwMb, i = h.indexOf(`<label class="setchk"><input type="checkbox" id="gwon"`); if (i < 0) return h;
+  const j = h.indexOf("</p>", i) + 4;
+  const box = `<div class="gwq"><label class="flab" for="gwmb">📶 ${T("gwMbL")}</label>${rdSel("gwmb", [[5, "5 MB"], [20, "20 MB"], [100, "100 MB"], [500, "500 MB"], [0, T("gwMb0")]], m)}` +
+    `<label class="setchk"><input type="checkbox" id="gwwifi" ${RB.gwWifi ? "checked" : ""}> <span>📡 ${T("gwWifi")}</span></label><p class="small">${T("gwMbD")}</p></div>`;
+  return h.slice(0, j) + box + h.slice(j); }; })();
+document.addEventListener("change", e => { const t = e.target; if (!t) return;
+  if (t.id === "gwmb"){ RB.gwMb = +t.value; saveRB(); toast("✓ " + T("pfSaved")); try { standbyLast = ""; standbyCfg(); } catch(x){} }
+  if (t.id === "gwwifi"){ RB.gwWifi = t.checked; saveRB(); try { standbyLast = ""; standbyCfg(); } catch(x){} } });
+
+/* muat kurs saat papan tumpangan dibuka */
+(function(){ const o = render; render = function(){ const r = o.apply(this, arguments); if (view === "ride" && (!FX || Date.now() - FX.t > 12 * 3600e3)){ const old = FX; fxLoad().then(f => { if (f && f !== old && view === "ride") rdRefresh(); }); } return r; }; })();
+
+SUPKB.push({id:"tumpanganlintas", tp:"layanan", k:"beda bahasa mata uang kurs kirim barang titip beli makanan kalimat cepat terjemah ketentuan tol parkir bensin kembalian rokok ac fasilitas gang sempit batas antar favorit rumah kantor nebeng searah",
+  q:"Bagaimana Tumpangan membantu bila beda bahasa, beda mata uang, atau mau kirim barang / titip beli?",
+  a:"Di 🚗 Tumpangan satu formulir dipakai untuk 🧍 antar orang, 📦 kirim barang, 🛍️ titip beli barang, dan 🍜 beli makanan. Ketentuan (tol, parkir, bensin, cara bayar, kembalian, waktu tunggu, fasilitas seperti AC, boleh merokok, ingin tenang atau mengobrol, batas antar bila gang sempit) dipilih dari daftar, jadi otomatis tampil dalam bahasa masing-masing. Harga memakai mata uang setempat dan dikonversi ke mata uang asal Anda (kurs harian, perkiraan). Saat tawar & sepakat ada 💬 kalimat cepat (mis. \"Saya di depan gerbang\") yang muncul dalam bahasa lawan bicara, dan 🌐 untuk menerjemahkan catatan. Simpan ⭐ Rumah/Kantor di pemilih peta agar tidak mengetik ulang. Pengemudi yang memasang tawaran \"Saya menawarkan tumpangan\" melihat tanda 🧭 Searah pada order yang searah."});
+
+Object.assign(UI.id, {
+ fxSrc:"Perkiraan dengan kurs harian (Exchange Rate API). Harga resmi tetap mata uang setempat.", curL:"Mata uang",
+ trBtn:"Terjemahkan", lgDiff:"Bahasa lawan bicara: {l}. Pakai kalimat cepat di bawah — muncul dalam bahasanya — atau 🚗 Juru bahasa.",
+ qkT:"Kalimat cepat", qk_otw:"Saya sedang menuju ke sana", qk_here:"Saya sudah di titik jemput", qk_gate:"Saya di depan gerbang / pintu masuk", qk_wait5:"Tolong tunggu 5 menit", qk_late:"Saya sedikit terlambat",
+ qk_noenter:"Kendaraan tidak bisa masuk, saya tunggu di titik aman terdekat", qk_see:"Saya sudah melihat Anda", qk_call:"Tolong angkat telepon", qk_ok:"Baik, setuju", qk_thx:"Terima kasih",
+ sv_orang:"Antar orang", sv_barang:"Kirim barang", sv_beli:"Titip beli barang", sv_makan:"Beli makanan", svAll:"Semua layanan",
+ tmSv:"Layanan", tmItem:"Barang yang dikirim", tmList:"Daftar belanja", tmSize:"Ukuran barang", isz_s:"Kecil (muat di tas)", isz_m:"Sedang (kardus, muat di motor)", isz_l:"Besar (perlu mobil)",
+ itPhB:"mis. dokumen map biru, kue 1 kotak", itPhS:"mis. 2 galon air, 1 gas 3 kg di toko depan gang", itPhM:"mis. 2 nasi goreng pedas, 1 es teh — warung Bu Sri", itNeed:"Isi barang / daftar belanja dulu",
+ tmBuy:"Perkiraan harga barang", tmBuyPh:"mis. 50000", tmTalangQ:"Uang barang ditalangi pengemudi dulu, saya ganti saat diantar", tmTalang:"ditalangi pengemudi dulu", tmNoTalang:"uang barang dari pemesan di depan",
+ svBarangD:"Pengirim & penerima sebaiknya bisa dihubungi. Barang terlarang atau berbahaya tidak boleh dikirim.", svBeliD:"Minta foto struk/nota saat membeli. Uang barang dibayar terpisah dari ongkos.",
+ ptDPhF:"Detail alamat / patokan, mis. Blok C-12, pagar hijau", ptDPhT:"Detail alamat / patokan tujuan", aksAny:"Akses jalan: semua kendaraan", aks_motor:"Hanya motor (gang)", aks_kecil:"Mobil kecil muat", aks_besar:"Mobil besar muat",
+ akf_portal:"Ada portal / satpam", akf_satu:"Jalan satu arah", akf_curam:"Tanjakan curam",
+ tmFd:"Detail titik jemput", tmTd:"Detail tujuan", tmFa:"Akses titik jemput", tmTa:"Akses tujuan",
+ tmBd:"Batas antar", bd_pintu:"Sampai depan pintu", bd_gang:"Sampai mulut gang", bd_aman:"Titik aman terdekat", tmBdD:"Bila jalan masuk tidak muat, berhenti di batas yang disepakati — tidak bisa dituntut masuk.",
+ tmT:"Ketentuan", tmTap:"(ketuk untuk mengubah)", tmDealT:"Kesepakatan", tmD:"Dipilih dari daftar agar jelas dan tampil dalam bahasa masing-masing. Biaya di luar ketentuan ini tidak berlaku.",
+ tmTol:"Tol", tmPk:"Parkir", tmBb:"Bensin", c3_in:"Termasuk harga", c3_pax:"Ditanggung penumpang/pemesan", c3_no:"Tidak ada",
+ tmPay:"Cara bayar", tmPayD:"Pembayaran langsung antar pengguna, di luar aplikasi — TalkItNow tidak memotong apa pun.", pay_cash:"Tunai", pay_qr:"Kode QR (QRIS/PromptPay/PayNow/dll.)", pay_tf:"Transfer bank", pay_ew:"Dompet digital", pay_card:"Kartu / e-money",
+ tmKb:"Bayar tunai dengan uang", tmKbPh:"kosongkan bila uang pas, mis. 50000", tmKbExact:"Uang pas", tmKbWith:"Bayar dengan {n} (perlu kembalian)", tmKbHave:"Saya punya kembalian untuk {n}", tmKbOk:"pengemudi punya kembalian",
+ tmWt:"Waktu tunggu gratis", tmWtN:"{n} menit", tmWt0:"Tidak ada",
+ tmFacNeed:"Fasilitas yang dibutuhkan", tmFacGive:"Fasilitas kendaraan saya", tmFac:"Fasilitas", fac_ac:"AC", fac_bag:"Bagasi besar", fac_wc:"Muat kursi roda / kereta bayi", fac_pet:"Boleh bawa hewan", fac_kid:"Kursi anak", fac_chg:"Pengisi daya HP", fac_helm:"Helm cadangan", fac_jas:"Jas hujan",
+ tmMood:"Suasana", mood_:"Bebas", mood_q:"Ingin tenang", mood_t:"Bersedia mengobrol", tmSmk:"Rokok", smk_no:"Tidak merokok", smk_ok:"Boleh merokok",
+ tmStop:"Mampir (sholat / toilet)", tmStopOk:"Boleh mampir sebentar", tmStopNo:"Langsung tanpa mampir", tmRain:"Bila hujan (motor)", rain_:"Belum ditentukan", rain_teduh:"Berteduh dulu, tanpa biaya tambahan", rain_jalan:"Tetap jalan dengan jas hujan",
+ tmLug:"Barang bawaan", tmLugPh:"mis. 1 koper besar, 1 kardus", tmRule:"Tidak ada biaya di luar kesepakatan ini. Perubahan (mampir, ganti tujuan, tambah orang) harus disetujui kedua pihak.",
+ favT:"Tempat favorit", favAdd:"Simpan titik ini", rdFavSave:"Simpan", favSaved:"Tempat disimpan", favNamePh:"Nama, mis. Rumah", favNone:"Belum ada. Simpan dari pemilih peta (🗺️) di Tumpangan.", favDel:"Hapus",
+ fav_home:"Rumah", fav_work:"Kantor", fav_star:"Berbintang", fav_want:"Ingin dikunjungi",
+ nbYes:"Searah", nbNote:"{n} order searah dengan rute Anda", nbHow:"Pasang \"Saya menawarkan tumpangan\" dengan tujuan Anda — order yang searah akan ditandai 🧭.", nbNone:"Belum ada order yang searah dengan rute Anda.",
+ srtT:"Urutkan", srtNew:"Terbaru", srtNb:"Searah", srtNear:"Terdekat", srtRpk:"Rp/km tertinggi",
+ gwMbL:"Batas kuota penyambung per hari", gwMb0:"Tanpa batas", gwWifi:"Hanya saat tersambung Wi-Fi", gwMbD:"Kuota ini dipakai untuk meneruskan pesan pengguna TalkItNow di sekitar yang tidak punya internet. Isi pesan tetap terkunci."
+});
+Object.assign(UI.en, {
+ fxSrc:"Estimate using daily rates (Exchange Rate API). The actual price is in local currency.", curL:"Currency",
+ trBtn:"Translate", lgDiff:"The other person's language: {l}. Use the quick phrases below — they appear in their language — or 🚗 Car interpreter.",
+ qkT:"Quick phrases", qk_otw:"I'm on my way", qk_here:"I'm at the pickup point", qk_gate:"I'm in front of the gate / entrance", qk_wait5:"Please wait 5 minutes", qk_late:"I'm running a little late",
+ qk_noenter:"The vehicle can't get in, I'll wait at the nearest safe spot", qk_see:"I can see you", qk_call:"Please answer the phone", qk_ok:"OK, agreed", qk_thx:"Thank you",
+ sv_orang:"Ride", sv_barang:"Send a package", sv_beli:"Buy & deliver goods", sv_makan:"Buy food", svAll:"All services",
+ tmSv:"Service", tmItem:"Item to send", tmList:"Shopping list", tmSize:"Item size", isz_s:"Small (fits in a bag)", isz_m:"Medium (box, fits on a motorbike)", isz_l:"Large (needs a car)",
+ itPhB:"e.g. blue document folder, 1 cake box", itPhS:"e.g. 2 water gallons, 1 gas canister from the shop", itPhM:"e.g. 2 spicy fried rice, 1 iced tea — Bu Sri's stall", itNeed:"Fill in the item / shopping list first",
+ tmBuy:"Estimated cost of goods", tmBuyPh:"e.g. 50000", tmTalangQ:"Driver pays for the goods first; I repay on delivery", tmTalang:"driver pays first", tmNoTalang:"money for goods given upfront",
+ svBarangD:"Sender and recipient should be reachable. Prohibited or dangerous items may not be sent.", svBeliD:"Ask for a photo of the receipt. Goods are paid separately from the fare.",
+ ptDPhF:"Address details / landmark, e.g. Block C-12, green fence", ptDPhT:"Destination details / landmark", aksAny:"Road access: any vehicle", aks_motor:"Motorbike only (alley)", aks_kecil:"Small car fits", aks_besar:"Large car fits",
+ akf_portal:"Gate / security post", akf_satu:"One-way street", akf_curam:"Steep slope",
+ tmFd:"Pickup details", tmTd:"Destination details", tmFa:"Pickup access", tmTa:"Destination access",
+ tmBd:"Drop-off limit", bd_pintu:"To the door", bd_gang:"To the alley entrance", bd_aman:"Nearest safe spot", tmBdD:"If the road is too narrow, stop at the agreed limit — the driver can't be required to go in.",
+ tmT:"Terms", tmTap:"(tap to change)", tmDealT:"Agreement", tmD:"Chosen from a list so they're clear and shown in each person's language. Costs outside these terms don't apply.",
+ tmTol:"Tolls", tmPk:"Parking", tmBb:"Fuel", c3_in:"Included in price", c3_pax:"Paid by passenger/customer", c3_no:"None",
+ tmPay:"Payment", tmPayD:"Paid directly between users, outside the app — TalkItNow takes nothing.", pay_cash:"Cash", pay_qr:"QR code (QRIS/PromptPay/PayNow/etc.)", pay_tf:"Bank transfer", pay_ew:"E-wallet", pay_card:"Card / e-money",
+ tmKb:"Paying cash with", tmKbPh:"leave empty for exact money, e.g. 50000", tmKbExact:"Exact money", tmKbWith:"Paying with {n} (needs change)", tmKbHave:"I have change for {n}", tmKbOk:"driver has change",
+ tmWt:"Free waiting time", tmWtN:"{n} min", tmWt0:"None",
+ tmFacNeed:"Facilities needed", tmFacGive:"My vehicle's facilities", tmFac:"Facilities", fac_ac:"Air conditioning", fac_bag:"Large boot", fac_wc:"Fits wheelchair / stroller", fac_pet:"Pets allowed", fac_kid:"Child seat", fac_chg:"Phone charger", fac_helm:"Spare helmet", fac_jas:"Raincoat",
+ tmMood:"Atmosphere", mood_:"Either", mood_q:"Prefer quiet", mood_t:"Happy to chat", tmSmk:"Smoking", smk_no:"No smoking", smk_ok:"Smoking allowed",
+ tmStop:"Short stops (prayer / toilet)", tmStopOk:"Short stops OK", tmStopNo:"Straight there", tmRain:"If it rains (motorbike)", rain_:"Not decided", rain_teduh:"Shelter first, no extra charge", rain_jalan:"Keep going with raincoat",
+ tmLug:"Luggage", tmLugPh:"e.g. 1 large suitcase, 1 box", tmRule:"No costs outside this agreement. Changes (stops, new destination, more people) need both sides' consent.",
+ favT:"Favourite places", favAdd:"Save this point", rdFavSave:"Save", favSaved:"Place saved", favNamePh:"Name, e.g. Home", favNone:"None yet. Save from the map picker (🗺️) in Rides.", favDel:"Remove",
+ fav_home:"Home", fav_work:"Work", fav_star:"Starred", fav_want:"Want to visit",
+ nbYes:"On your way", nbNote:"{n} orders on your route", nbHow:"Post \"I'm offering a ride\" with your destination — orders on your way will be marked 🧭.", nbNone:"No orders on your route yet.",
+ srtT:"Sort", srtNew:"Newest", srtNb:"On my way", srtNear:"Nearest", srtRpk:"Highest per km",
+ gwMbL:"Daily relay data limit", gwMb0:"Unlimited", gwWifi:"Only on Wi-Fi", gwMbD:"This data is used to forward messages for nearby TalkItNow users without internet. Message contents stay locked."
 });
 
 

@@ -232,11 +232,14 @@ public class Siaga extends Service {
     final Map<String, WebSocket> gwSocks = new java.util.concurrent.ConcurrentHashMap<>();
     final Map<String, Long> gwTs = new java.util.concurrent.ConcurrentHashMap<>();
     static String roomOf(String s) { try { return b64u(java.security.MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8))).substring(0, 32); } catch (Exception e) { return ""; } }
-    /** batas gerbang 5 MB per hari (sama dengan halaman) */
+    /** batas gerbang per hari mengikuti pilihan pengguna (5/20/100/500 MB, 0 = tanpa batas) + pilihan hanya Wi-Fi — sama dengan halaman */
     boolean gwBudget(int n) {
+        JSONObject c = cfg(this);
+        if (c.optBoolean("gwWifi", false)) { try { android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE); if (cm == null || cm.isActiveNetworkMetered()) return false; } catch (Exception x) { return false; } }
+        long lim = c.has("gwMb") ? c.optLong("gwMb", 5) * 1_000_000L : 5_000_000L;
         String d = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(new java.util.Date());
         SharedPreferences s = sp(this); long b = d.equals(s.getString("gwD", "")) ? s.getLong("gwB", 0) : 0;
-        if (b + n > 5_000_000L) return false;
+        if (lim > 0 && b + n > lim) return false;
         s.edit().putString("gwD", d).putLong("gwB", b + n).putLong("gwN", (d.equals(s.getString("gwD", "")) ? s.getLong("gwN", 0) : 0) + 1).apply();
         return true;
     }
