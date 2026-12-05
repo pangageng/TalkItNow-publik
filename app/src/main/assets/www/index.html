@@ -1424,6 +1424,12 @@ html.dark .bgcard li.info{color:#aabcc4}
 
 html.dark .fuout.ok{color:#afe2b2}
 html.dark .fuout.bad{color:#eb7a7a}
+/* v73 */
+.mrbox{margin:10px 0}
+.mrbox .mracts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.mrbox .mracts .b{flex:1 1 140px;min-height:44px}
+
+
 </style>
 </head>
 <body>
@@ -3570,7 +3576,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "72";
+const APP_VER = "73";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -15301,6 +15307,81 @@ Object.assign(UI.en, {
  fuOther:"Sending failed (code {c}). Try again in a moment.",
  fuNotT:"Push service test succeeded", fuNotD:"This phone can be woken for new messages even when the app is closed.",
  jReady:"ready (connects when there's a chat)"
+});
+
+/* ============================================================
+   v73 — pesan galat "Sekitar tanpa internet" tidak membingungkan (laporan pemilik 5 Des 2026, 14:11)
+   Sebelumnya semua galat Bluetooth/Wi-Fi ditampilkan sebagai "Izinkan Perangkat sekitar, Lokasi dan Notifikasi",
+   termasuk 8007 STATUS_RADIO_ERROR (Bluetooth/Wi-Fi mati atau sedang dipakai) — padahal izinnya sudah ada.
+   Kini: penyebab dibedakan, kalimat biasa tanpa kode, muncul sekali per 30 menit per jenis, galat "sudah berjalan"
+   diabaikan, dan di Pengaturan → Sambungan & baterai ada kotak penjelasan + tombol langsung.
+   ============================================================ */
+let MESHERR = null;
+const meshErrKind = m => { m = String(m || "");
+  if (/ALREADY|\b800[12]\b/.test(m)) return "";
+  if (/PERMISSION|\b803[2-9]\b/.test(m)) return "perm";
+  if (/RADIO|BLUETOOTH|\b8007\b|\b801[23]\b/.test(m)) return "radio";
+  return "other"; };
+window.meshErr = m => {
+  const k = meshErrKind(m); if (!k) return;
+  const code = (String(m || "").match(/\b(8\d{3})\b/) || [])[1] || "";
+  const prev = MESHERR; MESHERR = {k, code, ts:Date.now()};
+  RB.meshErrT = RB.meshErrT || {};
+  if (Date.now() - (RB.meshErrT[k] || 0) > 30 * 60e3){ RB.meshErrT[k] = Date.now(); saveRB();
+    toast("📡 " + T(k === "radio" ? "mrRadio" : k === "perm" ? "mrPerm" : "mrOther").replace("{c}", code || "?") + " " + T("mrWhere")); }
+  if (!prev || prev.k !== k) try { jalurInfo(); } catch(e){}
+};
+(function(){ const o = window.meshPeers; if (typeof o !== "function") return; window.meshPeers = function(s){ if ((+String(s).split("|")[0] || 0) > 0) MESHERR = null; return o.apply(this, arguments); }; })();
+(function(){ const o = jalurInfo; jalurInfo = function(){ o.apply(this, arguments);
+  const b = $("#jnear"); if (b && RB.mesh && MESHERR && !meshPeerN) b.textContent = "⚠️ " + T(MESHERR.k === "radio" ? "mrShortRadio" : MESHERR.k === "perm" ? "mrShortPerm" : "mrShortOther"); }; })();
+function meshErrBoxHTML(){
+  if (!MESH || !RB.mesh || !MESHERR) return "";
+  const k = MESHERR.k, sys = !!(window.TINTools && TINTools.openSys);
+  const btn = k === "radio" ? (sys ? `<button class="b sec" data-act="mrsys" data-k="bt">🔵 ${T("mrBtBtn")}</button>` : "")
+    : k === "perm" ? (sys ? `<button class="b sec" data-act="mrsys" data-k="app">🔐 ${T("mrPermBtn")}</button>` : "") : "";
+  return `<div class="tip warn mrbox" role="status"><b>📡 ${T(k === "radio" ? "mrShortRadio" : k === "perm" ? "mrShortPerm" : "mrShortOther")}</b>` +
+    `<p class="small">${T(k === "radio" ? "mrRadioD" : k === "perm" ? "mrPermD" : "mrOtherD").replace("{c}", MESHERR.code || "?")}</p>` +
+    `<div class="mracts">${btn}<button class="b sec" data-act="mrretry">🔄 ${T("mrRetry")}</button><button class="b sec" data-act="meshoff">⏹ ${T("mrOff")}</button></div>` +
+    `<p class="small">${T("mrOk")}</p></div>`;
+}
+(function(){ const o = setPageHTML; setPageHTML = function(k){ const h = o.apply(this, arguments);
+  if (k !== "net") return h; const box = meshErrBoxHTML(); if (!box) return h;
+  const i = h.indexOf('<details class="steps">'); return i < 0 ? h + box : h.slice(0, i) + box + h.slice(i); }; })();
+document.addEventListener("click", e => {
+  const el = e.target.closest && e.target.closest('[data-act="mrsys"],[data-act="mrretry"]'); if (!el) return;
+  e.stopPropagation();
+  if (el.dataset.act === "mrsys"){ try { TINTools.openSys(el.dataset.k); } catch(x){} return; }
+  MESHERR = null; try { MESH.stop(); } catch(x){} setTimeout(() => { meshStart(); render(); }, 600); toast("🔄 " + T("mrTrying"));
+}, true);
+document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="meshoff"]'); if (el) MESHERR = null; }, true);
+/* kembali dari setelan HP → coba lagi otomatis */
+document.addEventListener("visibilitychange", () => { if (!document.hidden && MESHERR && RB.mesh && MESH) setTimeout(() => { if (!MESHERR) return; MESHERR = null; try { MESH.stop(); } catch(x){} setTimeout(() => { try { meshStart(); } catch(x){} try { render(); } catch(x){} }, 500); }, 800); });
+
+SUPKB.push({id:"radio8007", tp:"mulai", k:"8007 status radio error bluetooth wifi mati sedang dipakai sekitar tanpa internet galat peringatan izinkan perangkat sekitar", q:"Muncul peringatan Bluetooth/Wi-Fi atau kode 8007?", a:"Itu dari fitur 📡 Sekitar tanpa internet: Bluetooth atau Wi-Fi HP mati atau sedang dipakai (mis. tersambung ke mobil/hotspot). Obrolan lewat internet tetap jalan. Nyalakan Bluetooth lalu 🔄 Coba lagi, atau matikan fitur ini di Pengaturan → Sambungan & baterai.", go:["Sambungan & baterai", "set:net"]});
+
+Object.assign(UI.id, {
+ mrRadio:"Sambungan tanpa internet berhenti: Bluetooth/Wi-Fi HP mati atau sedang dipakai (mis. tersambung ke mobil). Obrolan lewat internet tetap jalan.",
+ mrPerm:"Sambungan tanpa internet butuh izin Perangkat sekitar & Lokasi. Obrolan lewat internet tetap jalan.",
+ mrOther:"Sambungan tanpa internet belum bisa dimulai (kode {c}). Obrolan lewat internet tetap jalan.",
+ mrWhere:"Atur di Pengaturan → Sambungan & baterai.",
+ mrShortRadio:"Bluetooth/Wi-Fi mati atau sedang dipakai", mrShortPerm:"Izin belum lengkap", mrShortOther:"Belum bisa dimulai",
+ mrRadioD:"HP tidak bisa memakai Bluetooth/Wi-Fi untuk menyambung ke HP lain di sekitar. Biasanya karena Bluetooth mati, mode pesawat, atau Bluetooth/Wi-Fi sedang dipakai (headset, mobil, hotspot). Nyalakan Bluetooth, lalu tekan Coba lagi.",
+ mrPermD:"Buka info aplikasi TalkItNow → Izin → izinkan Perangkat sekitar dan Lokasi, lalu tekan Coba lagi.",
+ mrOtherD:"Coba lagi beberapa saat lagi. Bila tetap gagal, mulai ulang Bluetooth atau HP. (kode {c})",
+ mrBtBtn:"Buka Bluetooth", mrPermBtn:"Buka izin aplikasi", mrRetry:"Coba lagi", mrOff:"Matikan tanpa internet",
+ mrOk:"Pesan & obrolan lewat internet tidak terpengaruh.", mrTrying:"Mencoba menyambung lagi…"
+});
+Object.assign(UI.en, {
+ mrRadio:"Offline connection stopped: the phone's Bluetooth/Wi-Fi is off or busy (e.g. connected to a car). Chats over the internet still work.",
+ mrPerm:"Offline connection needs the Nearby devices & Location permissions. Chats over the internet still work.",
+ mrOther:"Offline connection couldn't start (code {c}). Chats over the internet still work.",
+ mrWhere:"Fix it in Settings → Connection & battery.",
+ mrShortRadio:"Bluetooth/Wi-Fi off or busy", mrShortPerm:"Permissions incomplete", mrShortOther:"Couldn't start",
+ mrRadioD:"The phone can't use Bluetooth/Wi-Fi to connect to nearby phones. Usually Bluetooth is off, airplane mode is on, or Bluetooth/Wi-Fi is busy (headset, car, hotspot). Turn Bluetooth on, then tap Try again.",
+ mrPermD:"Open TalkItNow app info → Permissions → allow Nearby devices and Location, then tap Try again.",
+ mrOtherD:"Try again in a moment. If it keeps failing, restart Bluetooth or the phone. (code {c})",
+ mrBtBtn:"Open Bluetooth", mrPermBtn:"Open app permissions", mrRetry:"Try again", mrOff:"Turn off offline mode",
+ mrOk:"Messages & chats over the internet aren't affected.", mrTrying:"Trying to connect again…"
 });
 
 

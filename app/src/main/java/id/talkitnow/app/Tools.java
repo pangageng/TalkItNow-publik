@@ -313,6 +313,16 @@ public class Tools {
     }
 
     /** Buka pengaturan HP: "tts" = suara pembaca, "voice" = pengenal suara/masukan suara. */
+    /** v73: buka setelan HP yang tepat — bt (Bluetooth), loc (Lokasi), app (info aplikasi TalkItNow / izin) */
+    @JavascriptInterface public void openSys(String which) {
+        act.runOnUiThread(() -> {
+            Intent i = "bt".equals(which) ? new Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)
+                : "loc".equals(which) ? new Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)
+                : new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + act.getPackageName()));
+            try { act.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+            catch (Exception e) { try { act.startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception x) { } }
+        });
+    }
     @JavascriptInterface public void openSetting(String which) {
         act.runOnUiThread(() -> {
             String[] acts = "tts".equals(which) ? new String[]{"com.android.settings.TTS_SETTINGS"} : new String[]{android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS, "com.android.settings.TTS_SETTINGS"};
