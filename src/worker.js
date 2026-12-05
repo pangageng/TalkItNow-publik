@@ -161,6 +161,8 @@ export class Direktori extends DurableObject {
       }
       return new Response("tidak ada", { status: 404 });
     }
+    /* 🚗 Tumpangan (v76): data ongkos dari pengguna & penilaian setelah perjalanan */
+    if (u.pathname.startsWith("/tp/")) return this.tp(u.pathname.slice(4), b, sql, okS);
     /* 🛍️ Cari Layanan: usaha yang ditambahkan pengguna, ulasan, klaim pemilik */
     if (u.pathname.startsWith("/lay/")) return this.lay(u.pathname.slice(5), b, sql, okS);
     /* 📱 verifikasi nomor HP (opsional) — aktif hanya bila rahasia Twilio dipasang pemilik */
@@ -173,6 +175,76 @@ export class Direktori extends DurableObject {
         for (const x of sql.exec(`SELECT h, pid, n, pk FROM d WHERE h IN (${part.map(() => "?").join(",")})`, ...part)) r.push({ h: x.h, pid: x.pid, n: x.n, pk: x.pk });
       }
       return Response.json({ r });
+    }
+    return new Response("tidak ada", { status: 404 });
+  }
+  async tp(op, b, sql, okS) {
+    sql.exec("CREATE TABLE IF NOT EXISTS au (pid TEXT PRIMARY KEY, sh TEXT, ts INTEGER)");
+    sql.exec("CREATE TABLE IF NOT EXISTS ofr (id TEXT PRIMARY KEY, pid TEXT, k TEXT, vt TEXT, cc TEXT, c1 TEXT, la REAL, lo REAL, la2 REAL, lo2 REAL, km REAL, pr REAL, cur TEXT, note TEXT, ts INTEGER, rp INTEGER DEFAULT 0)");
+    sql.exec("CREATE TABLE IF NOT EXISTS ofv (id TEXT, pid TEXT, v INTEGER, PRIMARY KEY (id, pid))");
+    sql.exec("CREATE TABLE IF NOT EXISTS nl (to_ TEXT, fr TEXT, rid TEXT, st INTEGER, tx TEXT, ts INTEGER, PRIMARY KEY (to_, fr, rid))");
+    const one = (q, ...a) => { for (const x of sql.exec(q, ...a)) return x; return null; };
+    const str = (x, m) => String(x == null ? "" : x).trim().slice(0, m);
+    const num = (x, lo, hi) => typeof x === "number" && isFinite(x) && x >= lo && x <= hi ? x : null;
+    const VT = ["motor", "mobil", "mpv", "minibus", "bajaj", "pickup", "bus", "angkot", "kereta", "kapal", "lain"];
+    const cell = (la, lo) => Math.floor(la / 0.2) + ":" + Math.floor(lo / 0.2);
+    const near = (la, lo) => { const c = []; for (const a of [-1, 0, 1]) for (const o of [-1, 0, 1]) c.push((Math.floor(la / 0.2) + a) + ":" + (Math.floor(lo / 0.2) + o)); return c; };
+    const dkm = (a, c, d, e) => { const R = 6371, r = Math.PI / 180, dl = (d - a) * r, dn = (e - c) * r, h = Math.sin(dl / 2) ** 2 + Math.cos(a * r) * Math.cos(d * r) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+    const q = (arr, p) => { if (!arr.length) return null; const s2 = [...arr].sort((x, y) => x - y), i = (s2.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return s2[lo] + (s2[hi] - s2[lo]) * (i - lo); };
+    const now = Date.now(), HOLD = 86400000;
+    const votes = id => { const r = one("SELECT COALESCE(SUM(CASE WHEN v > 0 THEN 1 ELSE 0 END), 0) AS up, COALESCE(SUM(CASE WHEN v < 0 THEN 1 ELSE 0 END), 0) AS dn FROM ofv WHERE id = ?", id) || {}; return { up: r.up || 0, dn: r.dn || 0 }; };
+    const held = pid => { const a = one("SELECT ts FROM au WHERE pid = ?", pid); return !a || now - a.ts < HOLD; };
+    if (op === "ongkos") {
+      const la = num(b.la, -90, 90), lo = num(b.lo, -180, 180); if (la == null || lo == null) return Response.json({ km: [], rt: [] });
+      const cs = near(la, lo), since = now - 365 * HOLD, la2 = num(b.la2, -90, 90), lo2 = num(b.lo2, -180, 180), byVt = {}, rt = [];
+      for (const r of sql.exec(`SELECT * FROM ofr WHERE c1 IN (${cs.map(() => "?").join(",")}) AND ts > ? AND rp < 5`, ...cs, since)) {
+        if (held(r.pid)) continue;
+        const v = votes(r.id); if (v.dn >= 3 && v.dn > v.up) continue;
+        if (r.k === "km") { (byVt[r.vt] = byVt[r.vt] || []).push(r.pr); continue; }
+        if (la2 == null || r.la2 == null) continue;
+        if (dkm(la, lo, r.la, r.lo) <= 1.5 && dkm(la2, lo2, r.la2, r.lo2) <= 1.5) rt.push({ id: r.id, vt: r.vt, pr: r.pr, cur: r.cur, km: r.km, note: r.note, ts: r.ts, up: v.up, dn: v.dn, me: r.pid === b.pid ? 1 : 0 });
+      }
+      const km = Object.keys(byVt).map(vt => ({ vt, n: byVt[vt].length, med: q(byVt[vt], .5), p25: q(byVt[vt], .25), p75: q(byVt[vt], .75) }));
+      const g = {}; rt.forEach(r => { (g[r.vt] = g[r.vt] || []).push(r); });
+      return Response.json({ km, rt: Object.keys(g).map(vt => ({ vt, n: g[vt].length, med: q(g[vt].map(r => r.pr), .5), cur: g[vt][0].cur, list: g[vt].sort((x, y) => y.ts - x.ts).slice(0, 5) })) });
+    }
+    if (op === "nilai/lihat") {
+      const ps = Array.isArray(b.p) ? b.p.filter(x => okS(x, 40)).slice(0, 60) : [], out = {};
+      for (const p of ps) { let n = 0, s = 0; for (const r of sql.exec("SELECT fr, st, ts FROM nl WHERE to_ = ?", p)) { if (held(r.fr)) continue; n++; s += r.st; } if (n) out[p] = { n, av: Math.round(s / n * 10) / 10 }; }
+      return Response.json({ r: out });
+    }
+    /* yang mengubah data wajib membuktikan pemilik ID (sama dengan Cari Layanan) */
+    if (!okS(b.pid, 40) || !okS(b.s, 80)) return new Response("tidak sah", { status: 400 });
+    const sh = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("tin-au|" + b.s)))].map(v => v.toString(16).padStart(2, "0")).join("");
+    const au = one("SELECT sh FROM au WHERE pid = ?", b.pid);
+    if (!au) sql.exec("INSERT INTO au (pid, sh, ts) VALUES (?, ?, ?)", b.pid, sh, now);
+    else if (au.sh !== sh) return Response.json({ err: "bukan pemilik" }, { status: 403 });
+    if (op === "ongkos/tambah") {
+      const k = b.k === "km" ? "km" : "rt", vt = VT.includes(b.vt) ? b.vt : "", la = num(b.la, -90, 90), lo = num(b.lo, -180, 180), pr = num(b.pr, 0.01, 1e9);
+      if (!vt || la == null || lo == null || pr == null) return Response.json({ err: "data" }, { status: 400 });
+      const la2 = k === "rt" ? num(b.la2, -90, 90) : null, lo2 = k === "rt" ? num(b.lo2, -180, 180) : null;
+      if (k === "rt" && (la2 == null || lo2 == null)) return Response.json({ err: "rute" }, { status: 400 });
+      const n24 = (one("SELECT COUNT(*) AS n FROM ofr WHERE pid = ? AND ts > ?", b.pid, now - HOLD) || {}).n || 0;
+      if (n24 >= 20) return Response.json({ err: "batas" }, { status: 429 });
+      /* satu data per orang per jenis per petak/rute: data lama diganti */
+      const key = k === "km" ? [b.pid, k, vt, cell(la, lo)].join("|") : [b.pid, k, vt, cell(la, lo), Math.round(la2 * 100), Math.round(lo2 * 100), Math.round(la * 100), Math.round(lo * 100)].join("|");
+      const id = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key)))].slice(0, 9).map(v => v.toString(16).padStart(2, "0")).join("");
+      sql.exec("INSERT OR REPLACE INTO ofr (id, pid, k, vt, cc, c1, la, lo, la2, lo2, km, pr, cur, note, ts, rp) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)",
+        id, b.pid, k, vt, str(b.cc, 2), cell(la, lo), la, lo, la2, lo2, num(b.km, 0, 5000), pr, str(b.cur, 6), str(b.note, 120), now);
+      return Response.json({ ok: 1, id });
+    }
+    if (op === "ongkos/nilai") {
+      const id = str(b.id, 24), v = b.v > 0 ? 1 : b.v < 0 ? -1 : 0; if (!one("SELECT id FROM ofr WHERE id = ?", id)) return Response.json({ err: "tidak ada" }, { status: 404 });
+      if (v) sql.exec("INSERT OR REPLACE INTO ofv (id, pid, v) VALUES (?, ?, ?)", id, b.pid, v); else sql.exec("DELETE FROM ofv WHERE id = ? AND pid = ?", id, b.pid);
+      return Response.json(Object.assign({ ok: 1 }, votes(id)));
+    }
+    if (op === "nilai/tambah") {
+      const to = str(b.to, 40), st = [1, 2, 3, 4, 5].includes(+b.st) ? +b.st : 0, rid = str(b.rid, 20);
+      if (!okS(to, 40) || to === b.pid || !st || !rid) return Response.json({ err: "data" }, { status: 400 });
+      const last = one("SELECT ts FROM nl WHERE to_ = ? AND fr = ? AND rid != ? ORDER BY ts DESC LIMIT 1", to, b.pid, rid);
+      if (last && now - last.ts < HOLD) return Response.json({ err: "sehari" }, { status: 429 });
+      sql.exec("INSERT OR REPLACE INTO nl (to_, fr, rid, st, tx, ts) VALUES (?, ?, ?, ?, ?, ?)", to, b.pid, rid, st, str(b.tx, 200), now);
+      return Response.json({ ok: 1 });
     }
     return new Response("tidak ada", { status: 404 });
   }
@@ -491,6 +563,29 @@ export default {
       let x = {}; try { x = await req.json(); } catch (e) {}
       await env.DIREKTORI.get(env.DIREKTORI.idFromName("dir")).fetch(new Request("https://dir/otp/lunas", { method: "POST", body: JSON.stringify({ k: env.XENDIT_CB, ext: x.external_id, status: x.status }) }));
       return Response.json({ ok: 1 });
+    }
+    if (u.pathname === "/geo/cari" || u.pathname === "/geo/balik" || u.pathname === "/rute") {   // v76: peta tumpangan
+      const cache = caches.default, ck = new Request("https://cache.talkitnow" + u.pathname + u.search);
+      const hit = await cache.match(ck); if (hit) return new Response(hit.body, { headers: { ...CORS, "content-type": "application/json" } });
+      const f = x => Number.isFinite(+x) ? (+x).toFixed(5) : null; let url = "";
+      if (u.pathname === "/geo/cari") { const qq = (u.searchParams.get("q") || "").slice(0, 120); if (qq.length < 2) return Response.json([], { headers: CORS });
+        const la = f(u.searchParams.get("la")), lo = f(u.searchParams.get("lo"));
+        url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=" + encodeURIComponent((u.searchParams.get("hl") || "id").slice(0, 5)) + "&q=" + encodeURIComponent(qq) + (la && lo ? `&viewbox=${(+lo - .5).toFixed(3)},${(+la + .5).toFixed(3)},${(+lo + .5).toFixed(3)},${(+la - .5).toFixed(3)}` : ""); }
+      else if (u.pathname === "/geo/balik") { const la = f(u.searchParams.get("la")), lo = f(u.searchParams.get("lo")); if (!la || !lo) return Response.json({}, { headers: CORS });
+        url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&accept-language=${encodeURIComponent((u.searchParams.get("hl") || "id").slice(0, 5))}&lat=${la}&lon=${lo}`; }
+      else { const a1 = (u.searchParams.get("a") || "").split(",").map(f), b1 = (u.searchParams.get("b") || "").split(",").map(f), pf = u.searchParams.get("p") === "motor" ? "driving" : "driving";
+        if (a1.length !== 2 || b1.length !== 2 || a1.includes(null) || b1.includes(null)) return Response.json({}, { headers: CORS });
+        url = `https://router.project-osrm.org/route/v1/${pf}/${a1[1]},${a1[0]};${b1[1]},${b1[0]}?overview=simplified&geometries=geojson`; }
+      let out = u.pathname === "/geo/cari" ? [] : {};
+      try {
+        const r = await fetch(url, { headers: { "User-Agent": "TalkItNow/1.0 (+https://talkitnow.pangageng.workers.dev; pangageng@users.noreply.github.com)", "Referer": "https://talkitnow.pangageng.workers.dev/" } });
+        if (r.ok) { const j = await r.json();
+          if (u.pathname === "/geo/cari") out = (Array.isArray(j) ? j : []).map(x => ({ n: String(x.display_name || "").slice(0, 160), la: +x.lat, lo: +x.lon }));
+          else if (u.pathname === "/geo/balik") out = { n: String(j.display_name || "").slice(0, 160), s: String(((j.address || {}).road || (j.address || {}).pedestrian || j.name || "")).slice(0, 80) };
+          else { const rt = (j.routes || [])[0]; out = rt ? { km: Math.round(rt.distance / 100) / 10, mn: Math.round(rt.duration / 60), g: ((rt.geometry || {}).coordinates || []).filter((_, i, A) => i % Math.max(1, Math.ceil(A.length / 120)) === 0 || i === A.length - 1).map(c => [+c[1].toFixed(5), +c[0].toFixed(5)]) } : {}; }
+          const resp = Response.json(out, { headers: { ...CORS, "cache-control": "public, max-age=86400" } }); await cache.put(ck, resp.clone()); return resp; }
+      } catch (e) { }
+      return Response.json(out, { headers: CORS });
     }
     if (u.pathname.startsWith("/dir/")) {
       if (req.method === "OPTIONS") return new Response(null, { headers: CORS });

@@ -1464,6 +1464,54 @@ html.dark .rdmeta{color:#c8d4d2}
 html.dark .rdneg.deal{border-color:#27552d;background:#123016}
 html.dark .rdlegal{color:#a4b2b0}
 html.dark .rddeal{background:#183b1c;color:#bae8c3}
+/* v76 — tumpangan 2 */
+#rdpick{position:fixed;inset:0;z-index:45;background:#eef3f2;display:flex;flex-direction:column}
+#rdpick .lchead{padding-top:max(6px,env(safe-area-inset-top))}
+.rpq{padding:6px 10px;background:#fff}
+.rpres{max-height:40vh;overflow:auto;background:#fff;border-bottom:1px solid #dfe7e5}
+.rprow{display:block;width:100%;text-align:left;border:0;border-top:1px solid #eef2f1;background:#fff;padding:12px;font-size:15px;min-height:44px}
+.svmap.rpmap{flex:1;height:auto;border-radius:0;min-height:200px}
+.rppin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);font-size:34px;pointer-events:none;line-height:1;text-align:center}
+.rppin i{display:block;width:6px;height:6px;border-radius:50%;background:#14202b;margin:0 auto}
+.rpother{position:absolute;transform:translate(-50%,-100%);font-size:26px}
+.rpbar{background:#fff;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.rplab{font-size:15px;min-height:22px}
+.rpbtn{min-width:48px;min-height:44px}
+.rdfare{background:#f4f8f7;border:1px solid #dfe7e5;border-radius:12px;padding:10px;margin:10px 0}
+.rfhd{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.rfhd small{color:#5b6b69}
+.rftab{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}.rftab th,.rftab td{text-align:left;padding:6px 4px;border-bottom:1px solid #e3eae8;vertical-align:top}.rftab th{font-size:13px;color:#4a5a58}
+.rfpub{margin:4px 0 8px;padding-left:18px;font-size:14px}
+.rfverd{margin:6px 0}
+.rdv{display:inline-block;border-radius:10px;padding:2px 8px;font-size:13px;font-weight:600}
+.rdv.ok{background:#e6f5e8;color:#1f5e2b}.rdv.low{background:#e8f0fb;color:#1d4f91}.rdv.high{background:#fdecea;color:#9b1c1c}
+.rdx{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:6px;font-size:14px}
+.rdtrust{border-radius:10px;padding:2px 8px;font-size:13px;font-weight:600}.rdtrust.hi{background:#e6f5e8;color:#1f5e2b}.rdtrust.md{background:#fff4dc;color:#7a4b00}.rdtrust.lo{background:#f1f1f1;color:#4a4a4a}
+.rdstar{font-size:13px;color:#7a4b00}
+.rdwo{background:#fde7f1;color:#8a1752;border-radius:10px;padding:2px 8px;font-size:13px}
+.rdveh{margin:6px 0}
+.rtstars{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.rtst{display:flex;align-items:center;gap:8px;min-height:44px;font-size:20px;color:#e0a100}
+.pftrust{background:#f4f8f7;border-radius:12px;padding:10px;margin:12px 0}
+
+html.dark #rdpick{background:#202d2b}
+html.dark .rpq{background:#141c1f}
+html.dark .rpres{background:#141c1f;border-bottom:1px solid #2b3a36}
+html.dark .rprow{border-top:1px solid #222c2a;background:#141c1f}
+html.dark .rpbar{background:#141c1f}
+html.dark .rdfare{background:#1a2925;border:1px solid #2b3a36}
+html.dark .rfhd small{color:#a4b2b0}
+html.dark .rftab th,html.dark .rftab td{border-bottom:1px solid #293632}
+html.dark .rftab th{color:#b2c0be}
+html.dark .rdv.ok{background:#183b1c;color:#bae8c3}
+html.dark .rdv.low{background:#152337;color:#a1c2ec}
+html.dark .rdv.high{background:#341714;color:#ec9797}
+html.dark .rdtrust.hi{background:#183b1c;color:#bae8c3}
+html.dark .rdtrust.md{background:#3c3017;color:#ffdca3}
+html.dark .rdtrust.lo{background:#1e2a2e;color:#c0c0c0}
+html.dark .rdstar{color:#ffdca3}
+html.dark .rdwo{background:#361424;color:#f1abcf}
+html.dark .rtst{color:#ffd058}
+html.dark .pftrust{background:#1a2925}
 </style>
 </head>
 <body>
@@ -3610,7 +3658,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "75";
+const APP_VER = "76";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -15777,6 +15825,374 @@ Object.assign(UI.en, {
  rdSafeT:"Safety", rdS1:"Check their profile (👤) and talk via 💬 before leaving.", rdS2:"Once agreed, 📍 share your live location with family/friends during the trip.",
  rdS3:"The 🆘 button in the header is always ready.", rdS4:"If you speak different languages, use 🚗 Car interpreter.", rdS5:"Block (🚫) or don't continue if anything feels wrong.",
  rdLegal:"Price, payment and the trip are entirely an agreement between users. TalkItNow charges nothing and is not a transport provider. Follow local transport rules."
+});
+
+/* ============================================================
+   v76 — 🚗 Tumpangan 2 (arahan pemilik 5 Des 2026, 16:22; semua usulan §55 disetujui)
+   • Pilih titik jemput & tujuan di peta (pin di tengah, geser peta, cari nama tempat) → jarak rute jalan.
+   • Batas wajar ongkos dari tarif resmi (bersumber) + data sumbangan pengguna (median, tahan angka aneh),
+     perbandingan angkutan umum, penilaian harga tawaran (wajar / di bawah / di atas kisaran).
+   • Pengguna menyumbang ongkos per rute atau per km (termasuk angkot/bus/kereta) → pasar terbuka saling mereferensikan.
+   • Jenis kendaraan & kapasitas; info kendaraan di Profil saya (mode pengemudi); nilai kepercayaan dari kelengkapan
+     profil + penilaian bintang setelah perjalanan; pilihan "hanya dengan perempuan".
+   ============================================================ */
+/* ---------- tarif acuan resmi (data, bersumber; diperiksa 5 Des 2026) ---------- */
+const FARE_SRC = {
+  ojolID:"KM Perhubungan KP 667/2022 (ojek daring; tetap berlaku — Kemenhub, Juli 2026: tidak ada kenaikan tarif)",
+  taksiID:"Permenhub PM 118/2018 (angkutan sewa khusus / taksi daring)",
+  jabo:"Transjakarta Rp3.500 (tarif datar, naik mulai 1 Jan 2027) · KRL Rp3.000 ≤25 km + Rp1.000 tiap 10 km (Bisnis.com, Jan 2026)",
+  taxiJP:"Tarif taksi Tokyo 23 ku sejak 20 Apr 2026: ¥500 untuk 1 km pertama + ¥100 tiap 232 m; +20% pukul 22.00–05.00"
+};
+const inID = (la, lo) => la > -11.5 && la < 6.5 && lo > 94.5 && lo < 141.5;
+const inJP = (la, lo) => la > 24 && la < 46 && lo > 122 && lo < 146.5;
+const inJabo = (la, lo) => la > -6.75 && la < -5.95 && lo > 106.35 && lo < 107.25;
+function zoneID(la, lo){ if (inJabo(la, lo)) return 2; if (lo >= 115.7 || (lo >= 108.5 && la > -4.3)) return 3; return 1; }
+const rdCurOf = (la, lo) => la == null ? "" : inID(la, lo) ? "Rp" : inJP(la, lo) ? "¥" : "";
+const fmtMoney = (n, cur) => n == null || !isFinite(n) ? "?" : (cur === "¥" ? "¥" + Math.round(n).toLocaleString("ja-JP") : cur === "Rp" ? "Rp " + (Math.round(n / 500) * 500).toLocaleString("id-ID") : Math.round(n).toLocaleString());
+const fmtRange = (a, b, cur) => fmtMoney(a, cur) + "–" + fmtMoney(b, cur).replace(/^(Rp |¥)/, "");
+const priceNum = s => { const d = String(s || "").replace(/[^\d]/g, ""); return d ? +d : null; };
+/* jenis kendaraan */
+const VTY = [["motor", "🏍️", 1], ["mobil", "🚗", 4], ["mpv", "🚙", 6], ["minibus", "🚐", 10], ["bajaj", "🛺", 2], ["pickup", "🛻", 2]];
+const VTPUB = [["angkot", "🚐"], ["bus", "🚌"], ["kereta", "🚆"], ["kapal", "⛴️"]];
+const vtIc = v => ((VTY.find(x => x[0] === v) || VTPUB.find(x => x[0] === v) || [])[1]) || "🚘";
+const vtName = v => T("vt_" + v) || v;
+/* kisaran resmi untuk satu jenis kendaraan & jarak */
+function fareOfficial(vt, km, la, lo){
+  if (km == null || la == null) return null;
+  if (inID(la, lo)){
+    if (vt === "motor"){ const z = zoneID(la, lo), Z = {1:[2000, 2500, 8000, 10000], 2:[2550, 2800, 10200, 11200], 3:[2300, 2750, 9200, 11000]}[z];
+      const f = (r, m) => km <= 4 ? m : m + (km - 4) * r; return {lo:f(Z[0], Z[2]), hi:f(Z[1], Z[3]), cur:"Rp", src:FARE_SRC.ojolID + " · zona " + ["", "I", "II", "III"][z]}; }
+    if (["mobil", "mpv", "minibus"].includes(vt)){ const w = lo >= 115.7 || (lo >= 108.5 && la > -4.3) ? [3700, 6500] : [3500, 6000]; return {lo:km * w[0], hi:km * w[1], cur:"Rp", src:FARE_SRC.taksiID + " · wilayah " + (w[0] === 3500 ? "I" : "II")}; }
+  }
+  if (inJP(la, lo) && ["mobil", "mpv", "minibus"].includes(vt)){ const m = 500 + Math.max(0, Math.ceil((km - 1) * 1000 / 232)) * 100; return {lo:Math.round(m * 0.92), hi:m, cur:"¥", src:FARE_SRC.taxiJP}; }
+  return null;
+}
+function farePublicFormula(a, b, km){
+  if (!(inJabo(a.la, a.lo) && inJabo(b.la, b.lo))) return [];
+  const krl = 3000 + Math.max(0, Math.ceil((km - 25) / 10)) * 1000;
+  return [{vt:"kereta", t:"KRL Commuter Line", pr:krl, cur:"Rp", note:T("rfKrlNote")}, {vt:"bus", t:"Transjakarta", pr:3500, cur:"Rp", note:T("rfTjNote")}];
+}
+/* ---------- profil: jenis kelamin (opsional), kendaraan, nilai kepercayaan ---------- */
+RB.me.c0 = RB.me.c0 || Date.now(); saveRB();
+function myPf(){ const v = RB.me.veh || {};
+  return {nm:RB.me.name ? 1 : 0, ph:RB.me.av || RB.me.photo ? 1 : 0, ab:RB.me.ab || RB.me.note ? 1 : 0, at:RB.nm ? 1 : 0, tel:RB.me.phone ? 1 : 0, gd:RB.me.gd ? 1 : 0, c0:RB.me.c0,
+    veh:v.t ? {t:v.t, mk:String(v.mk || "").slice(0, 30), cl:String(v.cl || "").slice(0, 20), cap:+v.cap || 0, pl:v.pl ? 1 : 0} : null}; }
+function trustOf(pf, rt, driver){
+  pf = pf || {}; const parts = [["nm", 10], ["ph", 15], ["ab", 10], ["at", 10], ["tel", 10], ["gd", 5]];
+  let s = 0; const miss = []; parts.forEach(([k, w]) => { if (pf[k]) s += w; else miss.push(k); });
+  if ((Date.now() - (pf.c0 || Date.now())) > 7 * 86400e3) s += 5; else miss.push("age");
+  if (driver !== false){ const v = pf.veh; if (v && v.t && v.mk && v.cl && v.pl) s += 15; else if (driver) miss.push("veh"); else s += 0; }
+  if (rt && rt.n) s += Math.round(rt.av / 5 * Math.min(rt.n, 10) / 10 * 20); else miss.push("rt");
+  const max = driver ? 100 : 85; return {s:Math.min(100, Math.round(s * 100 / max)), miss};
+}
+const trustBadge = (pf, rt, driver) => { const t = trustOf(pf, rt, driver); return `<span class="rdtrust ${t.s >= 70 ? "hi" : t.s >= 40 ? "md" : "lo"}" title="${esc(T("rdTrustT"))}">🛡️ ${t.s}</span>` + (rt && rt.n ? `<span class="rdstar">★ ${rt.av.toFixed(1)} <small>(${rt.n})</small></span>` : ""); };
+/* nilai dari server (bintang) — disimpan sementara 10 menit */
+const RTC = {}; let RTQ = new Set(), RTT = null;
+function rtOf(pid){ const c = RTC[pid]; if (!c || Date.now() - c.t > 600000){ RTQ.add(pid); clearTimeout(RTT); RTT = setTimeout(rtFetch, 300); } return c && c.r; }
+async function rtFetch(){ const p = [...RTQ].slice(0, 60); RTQ = new Set(); if (!p.length || !navigator.onLine) return;
+  try { const r = await dirPost("tp/nilai/lihat", {p}); const m = (r.j || {}).r || {}; p.forEach(x => { RTC[x] = {t:Date.now(), r:m[x] || null}; }); if (view === "ride") rdRefresh(); } catch(e){} }
+/* Profil saya: jenis kelamin + kendaraan + nilai kepercayaan */
+(function(){ const o = setPageHTML; setPageHTML = function(k){ const h = o.apply(this, arguments); if (k !== "prof") return h;
+  const v = RB.me.veh || {}, t = trustOf(myPf(), RTC[RB.me.id] && RTC[RB.me.id].r, !!v.t); rtOf(RB.me.id);
+  const opt = (val, lab, cur) => `<option value="${val}" ${cur === val ? "selected" : ""}>${lab}</option>`;
+  return h + `<h3>${T("pfGdT")}</h3><select id="pfgd" class="tin1">${opt("", T("pfGdNone"), RB.me.gd || "")}${opt("p", T("pfGdP"), RB.me.gd)}${opt("l", T("pfGdL"), RB.me.gd)}</select><p class="small">${T("pfGdD")}</p>` +
+    `<h3>🚗 ${T("pfVehT")}</h3><p class="small">${T("pfVehD")}</p>` +
+    `<label class="flab" for="pfvt">${T("pfVehType")}</label><select id="pfvt" class="tin1">${opt("", T("pfVehNone"), v.t || "")}${VTY.map(([x, ic]) => opt(x, ic + " " + vtName(x), v.t)).join("")}</select>` +
+    `<label class="flab" for="pfmk">${T("pfVehMk")}</label><input id="pfmk" class="tin1" maxlength="30" value="${esc(v.mk || "")}" placeholder="${esc(T("pfVehMkPh"))}">` +
+    `<label class="flab" for="pfcl">${T("pfVehCl")}</label><input id="pfcl" class="tin1" maxlength="20" value="${esc(v.cl || "")}" placeholder="${esc(T("pfVehClPh"))}">` +
+    `<label class="flab" for="pfpl">${T("pfVehPl")}</label><input id="pfpl" class="tin1" maxlength="14" value="${esc(v.pl || "")}" placeholder="N 1234 AB">` +
+    `<p class="small">${T("pfVehPlD")}</p><label class="flab" for="pfcap">${T("pfVehCap")}</label><select id="pfcap" class="tin1">${[1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14].map(n => opt(String(n), String(n), String(v.cap || ""))).join("")}</select>` +
+    `<div class="pftrust"><b>🛡️ ${T("rdTrustT")}: ${t.s}/100</b>${t.miss.length ? `<p class="small">${T("pfTrustMiss")}</p><ul class="lnul">${t.miss.map(m => `<li>${T("tm_" + m)}</li>`).join("")}</ul>` : `<p class="small">✅ ${T("pfTrustFull")}</p>`}<p class="small">${T("pfTrustD")}</p></div>`;
+}; })();
+document.addEventListener("change", e => {
+  const id = e.target && e.target.id; if (!/^pf(gd|vt|mk|cl|pl|cap)$/.test(id || "")) return;
+  if (id === "pfgd") RB.me.gd = e.target.value; else { RB.me.veh = RB.me.veh || {}; const k = id.slice(2); RB.me.veh[k === "vt" ? "t" : k] = k === "cap" ? +e.target.value : e.target.value.trim();
+    if (id === "pfvt" && e.target.value){ const d = VTY.find(x => x[0] === e.target.value); if (d && !RB.me.veh.capSet){ RB.me.veh.cap = d[2]; const c = $("#pfcap"); if (c) c.value = String(d[2]); } } if (id === "pfcap") RB.me.veh.capSet = 1; }
+  saveRB(); toast("✓ " + T("pfSaved"));
+});
+/* ---------- pemilih titik di peta ---------- */
+const RP = {lat:0, lon:0, z:15, w:360, h:420, which:"", label:"", t:null, res:[]};
+let RDF = {fr:null, to:null, km:null, mn:null, g:null, src:""};
+function rpOpen(which){
+  RP.which = which; const cur = RDF[which] || (which === "to" ? RDF.fr : null);
+  const p = cur || (lastPos ? {la:lastPos.latitude, lo:lastPos.longitude} : null);
+  RP.lat = p ? p.la : -6.2; RP.lon = p ? p.lo : 106.82; RP.z = p ? 16 : 5; RP.label = cur ? cur.t : "";
+  document.body.insertAdjacentHTML("beforeend", `<div id="rdpick" role="dialog" aria-modal="true" aria-label="${esc(T(which === "fr" ? "rpFr" : "rpTo"))}">` +
+    `<div class="lchead"><button class="hic" data-act="rpx" aria-label="${esc(T("close"))}">←</button><b>${T(which === "fr" ? "rpFr" : "rpTo")}</b></div>` +
+    `<form class="rpq" data-rpq="1"><input id="rpq" class="tin1" type="search" placeholder="🔎 ${esc(T("rpFind"))}" autocomplete="off" enterkeyhint="search"></form><div id="rpres" class="rpres" hidden></div>` +
+    `<div class="svmap rpmap" id="rpmap"><div class="lctiles" id="rptiles"></div><div class="lcmk" id="rpmk"></div><div class="rppin" aria-hidden="true">${which === "fr" ? "🟢" : "🏁"}<i></i></div>` +
+    `<div class="lczoom"><button class="lcbtn" data-act="rpz" data-v="1" aria-label="${esc(T("smZin"))}">＋</button><button class="lcbtn" data-act="rpz" data-v="-1" aria-label="${esc(T("smZout"))}">−</button><button class="lcbtn" data-act="rpme" aria-label="${esc(T("rpMe"))}">◎</button></div><div class="lcattr" id="rpattr"></div></div>` +
+    `<div class="rpbar"><div id="rplab" class="rplab" aria-live="polite">${esc(RP.label || T("rpMove"))}</div><button class="b wide" data-act="rpok">✓ ${T("rpUse")}</button></div></div>`);
+  rpDragInit(); rpDraw(); rpName();
+}
+function rpClose(){ const p = $("#rdpick"); if (p) p.remove(); }
+function rpDraw(){
+  const m = $("#rpmap"); if (!m) return; RP.w = m.clientWidth || 360; RP.h = m.clientHeight || 420;
+  const bg = navigator.onLine && !RB.dataSave, z = RP.z, n = Math.pow(2, z), c = lmPx(RP.lat, RP.lon, z); let t = "";
+  if (bg){ const x0 = Math.floor((c.x - RP.w / 2) / 256), x1 = Math.floor((c.x + RP.w / 2) / 256), y0 = Math.floor((c.y - RP.h / 2) / 256), y1 = Math.floor((c.y + RP.h / 2) / 256);
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++){ if (y < 0 || y >= n) continue; t += `<img src="${TILE.map(z, ((x % n) + n) % n, y)}" style="left:${(x * 256 - c.x + RP.w / 2).toFixed(0)}px;top:${(y * 256 - c.y + RP.h / 2).toFixed(0)}px" alt="" draggable="false">`; } }
+  const T1 = $("#rptiles"); T1.innerHTML = t; T1.classList.toggle("grid", !bg); $("#rpattr").textContent = bg ? "© OpenStreetMap" : T("lcOffMap");
+  const scr = (la, lo) => { const q = lmPx(la, lo, z); return {x:q.x - c.x + RP.w / 2, y:q.y - c.y + RP.h / 2}; };
+  let k = ""; if (lastPos){ const q = scr(lastPos.latitude, lastPos.longitude); k += `<span class="lcmed" style="left:${q.x}px;top:${q.y}px"></span>`; }
+  const other = RP.which === "to" ? RDF.fr : RDF.to; if (other){ const q = scr(other.la, other.lo); k += `<span class="rpother" style="left:${q.x}px;top:${q.y}px">${RP.which === "to" ? "🟢" : "🏁"}</span>`; }
+  $("#rpmk").innerHTML = k;
+}
+function rpName(){ clearTimeout(RP.t); const l = $("#rplab"); if (l) l.textContent = "…"; RP.label = "";
+  RP.t = setTimeout(async () => { let n = ""; if (navigator.onLine){ try { const j = await (await fetch(`${SITE}/geo/balik?la=${RP.lat.toFixed(5)}&lo=${RP.lon.toFixed(5)}&hl=${uiId() ? "id" : "en"}`)).json(); n = j.s || (j.n || "").split(",").slice(0, 2).join(","); } catch(e){} }
+    RP.label = n || T("rpPoint").replace("{c}", RP.lat.toFixed(4) + ", " + RP.lon.toFixed(4)); const x = $("#rplab"); if (x) x.textContent = RP.label; }, 700); }
+function rpDragInit(){
+  const m = $("#rpmap"); if (!m) return; const P = {};
+  m.addEventListener("pointerdown", e => { if (e.target.closest(".lcbtn")) return; P[e.pointerId] = {x:e.clientX, y:e.clientY}; try { m.setPointerCapture(e.pointerId); } catch(x){} });
+  m.addEventListener("pointermove", e => { const p = P[e.pointerId]; if (!p) return; const ids = Object.keys(P);
+    if (ids.length === 2){ const [a, b] = ids.map(i => P[i]); const d0 = Math.hypot(a.x - b.x, a.y - b.y); p.x = e.clientX; p.y = e.clientY; const d1 = Math.hypot(a.x - b.x, a.y - b.y);
+      if (!RP.pd) RP.pd = d0; if (d1 / RP.pd > 1.5 && RP.z < 19){ RP.z++; RP.pd = d1; rpDraw(); } else if (d1 / RP.pd < 0.66 && RP.z > 3){ RP.z--; RP.pd = d1; rpDraw(); } return; }
+    const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+    const c = lmPx(RP.lat, RP.lon, RP.z), ll = lmLL(c.x - dx, c.y - dy, RP.z); RP.lat = ll.lat; RP.lon = ll.lon; RP.moved = true; rpDraw(); });
+  const up = e => { delete P[e.pointerId]; if (!Object.keys(P).length){ RP.pd = null; if (RP.moved){ RP.moved = false; rpName(); } } };
+  m.addEventListener("pointerup", up); m.addEventListener("pointercancel", up);
+  m.addEventListener("wheel", e => { e.preventDefault(); RP.z = Math.max(3, Math.min(19, RP.z + (e.deltaY < 0 ? 1 : -1))); rpDraw(); }, {passive:false});
+}
+document.addEventListener("submit", async e => { const f = e.target; if (!f || !f.dataset || !f.dataset.rpq) return; e.preventDefault();
+  const q = $("#rpq").value.trim(), box = $("#rpres"); if (!q || !box) return;
+  if (!navigator.onLine){ box.hidden = false; box.innerHTML = `<p class="small">${T("rpNoNet")}</p>`; return; }
+  box.hidden = false; box.innerHTML = `<p class="small">…</p>`;
+  let L = []; try { L = await (await fetch(`${SITE}/geo/cari?q=${encodeURIComponent(q)}&hl=${uiId() ? "id" : "en"}` + (lastPos ? `&la=${lastPos.latitude.toFixed(3)}&lo=${lastPos.longitude.toFixed(3)}` : ""))).json(); } catch(x){}
+  RP.res = Array.isArray(L) ? L : [];
+  box.innerHTML = RP.res.length ? RP.res.map((r, i) => `<button class="rprow" data-act="rpres" data-i="${i}">📍 ${esc(r.n)}</button>`).join("") : `<p class="small">${T("rpNone")}</p>`;
+}, true);
+document.addEventListener("click", e => {
+  const el = e.target.closest && e.target.closest('[data-act^="rp"]'); if (!el) return;
+  const a = el.dataset.act; if (!["rpx", "rpz", "rpme", "rpok", "rpres", "rpopen"].includes(a)) return; e.stopPropagation(); e.preventDefault();
+  if (a === "rpopen") return rpOpen(el.dataset.k);
+  if (a === "rpx") return rpClose();
+  if (a === "rpz"){ RP.z = Math.max(3, Math.min(19, RP.z + +el.dataset.v)); return rpDraw(); }
+  if (a === "rpme"){ if (lastPos){ RP.lat = lastPos.latitude; RP.lon = lastPos.longitude; RP.z = Math.max(RP.z, 16); rpDraw(); rpName(); } else ambilPos().then(p => { if (p){ RP.lat = p.latitude; RP.lon = p.longitude; RP.z = 16; rpDraw(); rpName(); } }); return; }
+  if (a === "rpres"){ const r = RP.res[+el.dataset.i]; if (!r) return; RP.lat = r.la; RP.lon = r.lo; RP.z = 17; $("#rpres").hidden = true; rpDraw(); RP.label = r.n.split(",").slice(0, 2).join(","); $("#rplab").textContent = RP.label; return; }
+  if (a === "rpok"){ const w = RP.which, pt = {la:+RP.lat.toFixed(5), lo:+RP.lon.toFixed(5), t:RP.label || T("rpPoint").replace("{c}", RP.lat.toFixed(4) + ", " + RP.lon.toFixed(4))};
+    RDF[w] = pt; const i = $(w === "fr" ? "#rdfr" : "#rdto"); if (i) i.value = pt.t; rpClose(); rdRoute(); }
+}, true);
+/* ---------- jarak rute & panel ongkos ---------- */
+const straightKm = (a, b) => distBear({lat:a.la, lon:a.lo}, {lat:b.la, lon:b.lo})[0] / 1000;
+async function rdRoute(){
+  if (!RDF.fr && lastPos) RDF.fr = {la:+lastPos.latitude.toFixed(5), lo:+lastPos.longitude.toFixed(5), t:""};
+  if (!RDF.fr || !RDF.to){ rdFarePanel(); return; }
+  RDF.km = Math.round(straightKm(RDF.fr, RDF.to) * 1.3 * 10) / 10; RDF.mn = null; RDF.g = null; RDF.src = "garis"; rdFarePanel();
+  if (navigator.onLine){ try { const j = await (await fetch(`${SITE}/rute?a=${RDF.fr.la},${RDF.fr.lo}&b=${RDF.to.la},${RDF.to.lo}`)).json(); if (j && j.km){ RDF.km = j.km; RDF.mn = j.mn; RDF.g = j.g; RDF.src = "rute"; } } catch(e){} }
+  RDF.comm = null; rdFarePanel();
+  if (navigator.onLine){ try { const r = await dirPost("tp/ongkos", {la:RDF.fr.la, lo:RDF.fr.lo, la2:RDF.to.la, lo2:RDF.to.lo, pid:RB.me.id}); RDF.comm = r.j || null; } catch(e){} }
+  rdFarePanel();
+}
+/* hitung semua acuan untuk satu perjalanan */
+function fareRefs(fr, to, km, comm){
+  const out = {vt:{}, pub:[], cur:rdCurOf(fr.la, fr.lo)};
+  VTY.forEach(([vt]) => { const o = fareOfficial(vt, km, fr.la, fr.lo), c = ((comm || {}).km || []).find(x => x.vt === vt), r = ((comm || {}).rt || []).find(x => x.vt === vt);
+    if (o || c || r) out.vt[vt] = {off:o, km:c ? {med:c.med * km, lo:c.p25 * km, hi:c.p75 * km, n:c.n} : null, rt:r ? {med:r.med, n:r.n, list:r.list} : null}; });
+  out.pub = farePublicFormula(fr, to, km).concat(((comm || {}).rt || []).filter(x => VTPUB.some(p => p[0] === x.vt)).map(x => ({vt:x.vt, t:vtName(x.vt), pr:x.med, cur:x.cur || out.cur, n:x.n, list:x.list})));
+  return out;
+}
+/* kisaran wajar gabungan untuk satu jenis: resmi bila ada, lalu data pengguna */
+function fairBand(R, vt){
+  const x = R.vt[vt]; if (!x) return null;
+  if (x.off) return {lo:x.off.lo, hi:x.off.hi, by:"off"};
+  if (x.rt && x.rt.n >= 2) return {lo:x.rt.med * 0.8, hi:x.rt.med * 1.25, by:"rt"};
+  if (x.km && x.km.n >= 3) return {lo:x.km.lo, hi:x.km.hi, by:"km"};
+  return null;
+}
+function priceVerdict(pr, band, cur){
+  if (pr == null || !band) return "";
+  if (pr < band.lo * 0.9) return `<span class="rdv low">⬇️ ${T("pvLow")}</span>`;
+  if (pr > band.hi * 1.1) return `<span class="rdv high">⚠️ ${T("pvHigh").replace("{p}", Math.round((pr / band.hi - 1) * 100))}</span>`;
+  return `<span class="rdv ok">✅ ${T("pvOk")}</span>`;
+}
+function rdFarePanel(){
+  const box = $("#rdfare"); if (!box) return;
+  if (!RDF.fr || !RDF.to || RDF.km == null){ box.innerHTML = `<p class="small">${T("rfNeedPts")}</p>`; return; }
+  const R = fareRefs(RDF.fr, RDF.to, RDF.km, RDF.comm), cur = R.cur, sel = ($("#rdvt") || {}).value || "", pr = priceNum(($("#rdpr") || {}).value);
+  let h = `<div class="rfhd"><b>📏 ± ${String(RDF.km).replace(".", ",")} km</b>${RDF.mn ? ` · ⏱️ ± ${RDF.mn} ${T("rfMin")}` : ""}<small>${T(RDF.src === "rute" ? "rfByRoad" : "rfByLine")}</small></div>`;
+  const rows = Object.keys(R.vt).filter(v => !sel || sel === "any" || v === sel);
+  if (rows.length){
+    h += `<table class="rftab"><thead><tr><th>${T("rfVeh")}</th><th>${T("rfFair")}</th><th>${T("rfUsers")}</th></tr></thead><tbody>` + rows.map(v => { const x = R.vt[v];
+      return `<tr><td>${vtIc(v)} ${esc(vtName(v))}</td><td>${x.off ? fmtRange(x.off.lo, x.off.hi, x.off.cur) : "—"}</td><td>${x.rt ? `${fmtMoney(x.rt.med, cur)} <small>(${x.rt.n})</small>` : x.km ? `± ${fmtMoney(x.km.med, cur)} <small>(${x.km.n})</small>` : "—"}</td></tr>`; }).join("") + `</tbody></table>`;
+  } else h += `<p class="small">${T("rfNoData")}</p>`;
+  if (R.pub.length) h += `<h4>🚌 ${T("rfPubT")}</h4><ul class="rfpub">` + R.pub.map(p => `<li>${vtIc(p.vt)} <b>${esc(p.t)}</b>: ${fmtMoney(p.pr, p.cur)}${p.n ? ` <small>(${p.n} ${T("rfUsersN")})</small>` : ""}${p.note ? ` <small>${esc(p.note)}</small>` : ""}</li>`).join("") + `</ul>`;
+  else h += `<p class="small">🚌 ${T("rfPubNone")}</p>`;
+  const vt = sel && sel !== "any" ? sel : Object.keys(R.vt)[0], band = vt && fairBand(R, vt);
+  if (pr != null && band) h += `<p class="rfverd">${priceVerdict(pr, band, cur)} <small>${T("rfBandFor").replace("{v}", vtName(vt)).replace("{a}–{b}", fmtRange(band.lo, band.hi, cur))}</small></p>`;
+  const srcs = [...new Set(rows.map(v => R.vt[v].off && R.vt[v].off.src).filter(Boolean))]; if (R.pub.some(p => p.note)) srcs.push(FARE_SRC.jabo);
+  h += `<details class="rfsrc"><summary>${T("rfSrcT")}</summary><ul class="lnul">${srcs.map(s => `<li>${esc(s)}</li>`).join("")}<li>${T("rfSrcUsers")}</li><li>${T("rfSrcRoute")}</li></ul></details>` +
+    `<button class="b sec wide" type="button" data-act="rfgive">📊 ${T("rfGiveBtn")}</button>`;
+  box.innerHTML = h;
+}
+document.addEventListener("input", e => { if (e.target && (e.target.id === "rdpr")) rdFarePanel(); });
+document.addEventListener("change", e => { if (e.target && e.target.id === "rdvt") rdFarePanel(); });
+/* ---------- formulir pasang iklan v2 ---------- */
+rdFormHTML = function(k){
+  RDF = {fr:lastPos ? {la:+lastPos.latitude.toFixed(5), lo:+lastPos.longitude.toFixed(5), t:""} : null, to:null, km:null, mn:null, g:null, src:""};
+  const veh = RB.me.veh || {}, gp = k === "give";
+  const vtOpts = (gp ? "" : `<option value="any">${T("vtAny")}</option>`) + VTY.map(([v, ic]) => `<option value="${v}" ${gp && veh.t === v ? "selected" : ""}>${ic} ${vtName(v)}</option>`).join("");
+  return `<h2>${k === "need" ? "🙋 " + T("rdNeedBtn") : "🚗 " + T("rdGiveBtn")}</h2><form data-rdform="${k}">` +
+    `<label class="flab" for="rdfr">${T("rdFrom")}</label><div class="rdrow"><input id="rdfr" class="tin1" maxlength="80" placeholder="${esc(T("rdHere"))}"><button class="b sec rpbtn" type="button" data-act="rpopen" data-k="fr" aria-label="${esc(T("rpFr"))}">🗺️</button></div>` +
+    `<label class="flab" for="rdto">${T("rdTo")} *</label><div class="rdrow"><input id="rdto" class="tin1" maxlength="80" required placeholder="${esc(T("rdToPh"))}"><button class="b sec rpbtn" type="button" data-act="rpopen" data-k="to" aria-label="${esc(T("rpTo"))}">🗺️</button></div>` +
+    `<p class="small">${T("rpHint")}</p>` +
+    `<label class="flab" for="rdvt">${T(gp ? "rdVehGive" : "rdVehNeed")}</label><select id="rdvt" class="tin1">${vtOpts}</select>` +
+    (gp && !veh.t ? `<p class="small">⚠️ ${T("rdVehMissing")} <button class="lnk" type="button" data-act="setgo" data-k="prof">${T("rdVehSet")}</button></p>` : "") +
+    `<label class="flab" for="rdat">${T("rdWhenL")}</label><div class="rdrow"><select id="rdwhen" class="tin1"><option value="0">${T("rdNow")}</option><option value="1">${T("rdLater")}</option></select><input id="rdat" class="tin1" type="time" hidden></div>` +
+    `<label class="flab" for="rdppl">${T(gp ? "rdPplGive" : "rdPplNeed")}</label><select id="rdppl" class="tin1">${[1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14].map(n => `<option ${gp && +veh.cap === n ? "selected" : ""}>${n}</option>`).join("")}</select>` +
+    `<div id="rdfare" class="rdfare" aria-live="polite"></div>` +
+    `<label class="flab" for="rdpr">${T("rdPriceL")}</label><input id="rdpr" class="tin1" maxlength="24" inputmode="text" placeholder="${esc(T("rdPricePh"))}">` +
+    `<p class="small">${T(gp ? "rdPriceGiveD" : "rdPriceNeedD")}</p>` +
+    (RB.me.gd === "p" ? `<label class="setchk"><input type="checkbox" id="rdwo"> <span>👩 ${T("rdWoOpt")}</span></label>` : `<p class="small">👩 ${T("rdWoNeedGd")}</p>`) +
+    `<label class="flab" for="rdnote">${T("rdNoteL")}</label><input id="rdnote" class="tin1" maxlength="120" placeholder="${esc(T("rdNotePh"))}">` +
+    `<button class="b wide" type="submit">📣 ${T("rdPostBtn")}</button><p class="small">${T("rdPostD")}</p></form>`;
+};
+(function(){ const o = ovPlain; ovPlain = function(h){ const r = o.apply(this, arguments); if (/data-rdform=/.test(h)) setTimeout(() => rdRoute(), 50); return r; }; })();
+rdSubmit = async function(f){
+  const k = f.dataset.rdform, to = $("#rdto").value.trim(); if (!to){ $("#rdto").focus(); return; }
+  const p = lastPos || await (typeof ambilPos === "function" ? ambilPos().catch(() => null) : null);
+  if (!RDF.fr && p) RDF.fr = {la:p.latitude, lo:p.longitude, t:""};
+  let at = 0; if ($("#rdwhen").value === "1" && $("#rdat").value){ const [H, Mi] = $("#rdat").value.split(":").map(Number), d = new Date(); d.setHours(H, Mi, 0, 0); if (d < Date.now() - 600000) d.setDate(d.getDate() + 1); at = +d; }
+  await dmKeys();
+  const rnd = v => v == null ? null : +(Math.round(v / .003) * .003).toFixed(4);
+  const vt = $("#rdvt").value || "any", wo = !!($("#rdwo") && $("#rdwo").checked && RB.me.gd === "p");
+  const r = {id:Math.random().toString(36).slice(2, 12), p:RB.me.id, n:RB.me.name || "", pk:(RB.me.dk || {}).pub || "", lg:trSrc(), k,
+    fr:{t:$("#rdfr").value.trim(), la:RDF.fr ? rnd(RDF.fr.la) : null, lo:RDF.fr ? rnd(RDF.fr.lo) : null},
+    to:{t:to, la:RDF.to ? +RDF.to.la.toFixed(4) : null, lo:RDF.to ? +RDF.to.lo.toFixed(4) : null}, km:RDF.km, mn:RDF.mn,
+    at, ppl:+$("#rdppl").value || 1, vt, pr:$("#rdpr").value.trim(), note:$("#rdnote").value.trim(), wo:wo ? 1 : 0, pf:myPf(), ts:Date.now(), st:"open"};
+  RB.rdLast = {fr:r.fr.t, to:r.to.t}; saveRB();
+  RIDES[r.id] = Object.assign({}, r, {seen:Date.now()}); rdSave();
+  NBSCAN = Date.now(); try { await cellSub(); } catch(e){} rdPost(r);
+  closeShow(); toast("📣 " + T("rdPosted")); if (view === "ride") render();
+};
+/* ---------- iklan masuk: simpan data tambahan & saring "hanya perempuan" ---------- */
+(function(){ const o = rdIn; rdIn = function(x, via){
+  if (x && x.wo && RB.me.gd !== "p" && x.p !== RB.me.id) return;   // iklan "hanya dengan perempuan" tidak tampil untuk yang lain
+  o.apply(this, arguments);
+  const r = x && RIDES[x.id]; if (!r) return;
+  r.vt = VTY.some(v => v[0] === x.vt) ? x.vt : "any"; r.km = typeof x.km === "number" && x.km > 0 && x.km < 3000 ? x.km : null; r.mn = +x.mn || null; r.wo = x.wo ? 1 : 0;
+  r.to.la = typeof (x.to || {}).la === "number" ? x.to.la : null; r.to.lo = typeof (x.to || {}).lo === "number" ? x.to.lo : null;
+  const pf = x.pf || {}; r.pf = {nm:pf.nm ? 1 : 0, ph:pf.ph ? 1 : 0, ab:pf.ab ? 1 : 0, at:pf.at ? 1 : 0, tel:pf.tel ? 1 : 0, gd:pf.gd ? 1 : 0, c0:+pf.c0 || Date.now(),
+    veh:pf.veh && pf.veh.t ? {t:String(pf.veh.t).slice(0, 10), mk:String(pf.veh.mk || "").slice(0, 30), cl:String(pf.veh.cl || "").slice(0, 20), cap:+pf.veh.cap || 0, pl:pf.veh.pl ? 1 : 0} : null};
+  rdSave(); if (view === "ride") rdRefresh();
+}; })();
+/* kartu iklan v2: kendaraan, jarak, penilaian harga, nilai kepercayaan */
+(function(){ const o = rdCard; rdCard = function(r){
+  let h = o.apply(this, arguments); const rt = r.p === RB.me.id ? null : rtOf(r.p), drv = r.k === "give";
+  const v = r.pf && r.pf.veh, vtx = r.vt && r.vt !== "any" ? `${vtIc(r.vt)} ${esc(vtName(r.vt))}` : (r.k === "need" ? `🚘 ${T("vtAny")}` : "");
+  let band = null, cur = rdCurOf(r.fr.la, r.fr.lo);
+  if (r.km && r.fr.la != null){ const R = fareRefs(r.fr, r.to.la != null ? r.to : r.fr, r.km, null), vt = r.vt && r.vt !== "any" ? r.vt : Object.keys(R.vt)[0]; band = vt && fairBand(R, vt); }
+  const extra = `<div class="rdx">${vtx ? `<span>${vtx}${drv && v ? ` · ${esc([v.mk, v.cl].filter(Boolean).join(" "))}` : ""}${drv && v && v.cap ? ` · 💺 ${v.cap}` : ""}</span>` : ""}` +
+    `${r.km ? `<span>📏 ± ${String(r.km).replace(".", ",")} km</span>` : ""}${band ? `<span class="small">${T("rfFairShort")}: ${fmtRange(band.lo, band.hi, cur)}</span>` : ""}` +
+    `${priceVerdict(priceNum(r.pr), band, cur)}${r.wo ? `<span class="rdwo">👩 ${T("rdWoTag")}</span>` : ""}${r.p !== RB.me.id ? trustBadge(r.pf, rt, drv) : ""}</div>`;
+  return h.replace(`<div class="rdacts">`, extra + `<div class="rdacts">`);
+}; })();
+/* kapasitas: tawaran tumpangan yang kursinya kurang diberi tanda */
+/* ---------- setelah sepakat: kendaraan pengemudi & beri nilai ---------- */
+(function(){ const o = negCard; negCard = function(g){
+  let h = o.apply(this, arguments); if (g.st !== "deal") return h;
+  const vv = g.veh ? `<p class="small rdveh">🚗 ${esc([vtName(g.veh.t), g.veh.mk, g.veh.cl].filter(Boolean).join(" · "))}${g.veh.pl ? ` · <b>${esc(g.veh.pl)}</b>` : ""}</p>` : "";
+  const rate = g.rated ? `<p class="small">⭐ ${T("rtDone").replace("{s}", g.rated)}</p>` : `<button class="b sec wide" data-act="rtopen" data-k="${esc(negKey(g.rid, g.other))}">⭐ ${T("rtBtn")}</button>`;
+  return h.replace(/<\/div>$/, vv + rate + `</div>`);
+}; })();
+/* kirim data kendaraan saat sepakat (pelat hanya ke lawan sepakat, tidak disiarkan) */
+const myVehDeal = () => { const v = RB.me.veh || {}; return v.t ? {t:v.t, mk:v.mk || "", cl:v.cl || "", pl:v.pl || "", cap:+v.cap || 0} : null; };
+(function(){ const o = negSend; negSend = function(other, t, d){
+  if (t === "rdo"){ const v = myVehDeal(); if (v) delete v.pl; d = Object.assign({}, d, {veh:v, gd:RB.me.gd || ""}); }   // saat menawar: tanpa pelat
+  return o.call(this, other, t, d); }; })();
+/* pengemudi = penawar pada iklan "butuh", atau pemasang pada iklan "menawarkan" */
+const amDriver = g => { const r = RIDES[g.rid]; return !!r && (r.k === "need" ? r.p !== RB.me.id : r.p === RB.me.id); };
+setInterval(() => { Object.values(NEG).forEach(g => { if (g.st === "deal" && !g.vehSent && amDriver(g) && myVehDeal()){ g.vehSent = 1; rdSave(); negSend(g.other, "rdv", {rid:g.rid, veh:myVehDeal()}); } }); }, 3000);
+PMX.unshift((f, env, x) => {
+  if (!["rdo", "rdc", "rda", "rdv"].includes(x.t) || !x.d || !x.d.rid) return false;
+  const r = RIDES[String(x.d.rid)];
+  const fromDriver = !!r && (r.k === "need" ? r.p !== f : r.p === f);
+  if (x.t === "rdv"){ const g = NEG[negKey(String(x.d.rid), f)]; if (g && fromDriver && x.d.veh && x.d.veh.t){ g.veh = {t:String(x.d.veh.t).slice(0, 10), mk:String(x.d.veh.mk || "").slice(0, 30), cl:String(x.d.veh.cl || "").slice(0, 20), pl:String(x.d.veh.pl || "").slice(0, 14)}; rdSave(); if (view === "ride") rdRefresh(); } return true; }
+  if (x.t === "rdo" && r && r.p === RB.me.id && r.wo && x.d.gd !== "p") return true;   // iklan "hanya perempuan": tawaran lain diabaikan
+  setTimeout(() => { const g = NEG[negKey(String(x.d.rid), f)]; if (g && fromDriver && x.d.veh && x.d.veh.t){ g.veh = {t:String(x.d.veh.t).slice(0, 10), mk:String(x.d.veh.mk || "").slice(0, 30), cl:String(x.d.veh.cl || "").slice(0, 20), pl:String(x.d.veh.pl || "").slice(0, 14)}; rdSave(); if (view === "ride") rdRefresh(); } }, 0);
+  return false;
+});
+function rtFormHTML(g){
+  return `<h2>⭐ ${T("rtT").replace("{p}", esc(g.n))}</h2><form data-rtform="${esc(negKey(g.rid, g.other))}"><div class="rtstars" role="radiogroup" aria-label="${esc(T("rtStars"))}">` +
+    [1, 2, 3, 4, 5].map(n => `<label class="rtst"><input type="radio" name="rtst" value="${n}" ${n === 5 ? "checked" : ""}><span>${"★".repeat(n)}</span></label>`).join("") + `</div>` +
+    `<label class="flab" for="rttx">${T("rtTx")}</label><input id="rttx" class="tin1" maxlength="200" placeholder="${esc(T("rtTxPh"))}"><button class="b wide" type="submit">${T("rtSend")}</button><p class="small">${T("rtD")}</p></form>`;
+}
+document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="rtopen"],[data-act="rfgive"]'); if (!el) return; e.stopPropagation(); e.preventDefault();
+  if (el.dataset.act === "rtopen"){ const g = NEG[el.dataset.k]; if (g) ovPlain(rtFormHTML(g)); return; }
+  rfGiveOpen(); }, true);
+document.addEventListener("submit", async e => { const f = e.target; if (!f || !f.dataset || !f.dataset.rtform) return; e.preventDefault();
+  const g = NEG[f.dataset.rtform]; if (!g) return closeShow(); const st = +((f.querySelector('input[name="rtst"]:checked') || {}).value || 0); if (!st) return;
+  let ok = false; try { const r = await dirPost("tp/nilai/tambah", Object.assign({to:g.other, rid:g.rid, st, tx:$("#rttx").value.trim()}, svAuth())); ok = r.ok; if (r.st === 429){ toast(T("rtDaily")); return; } } catch(x){}
+  if (!ok){ toast(T("rdSendFail")); return; }
+  g.rated = st; rdSave(); delete RTC[g.other]; closeShow(); toast("⭐ " + T("rtThanks")); if (view === "ride") render(); }, true);
+/* ---------- sumbang data ongkos ---------- */
+let RFG = null;
+function rfGiveOpen(){
+  RFG = {fr:RDF.fr, to:RDF.to, km:RDF.km};
+  const hasRt = !!(RFG.fr && RFG.to), cur = RFG.fr ? rdCurOf(RFG.fr.la, RFG.fr.lo) : "";
+  ovPlain(`<h2>📊 ${T("rfGiveT")}</h2><p class="small">${T("rfGiveD")}</p><form data-rfform="1">` +
+    `<div class="seg" role="radiogroup"><label class="chip"><input type="radio" name="rfk" value="rt" ${hasRt ? "checked" : "disabled"}> ${T("rfKRt")}</label><label class="chip"><input type="radio" name="rfk" value="km" ${hasRt ? "" : "checked"}> ${T("rfKKm")}</label></div>` +
+    (hasRt ? `<p class="small">🟢 ${esc(RFG.fr.t || T("rdHere"))} → 🏁 ${esc(RFG.to.t)} · ± ${String(RFG.km).replace(".", ",")} km</p>` : `<p class="small">${T("rfNoRt")}</p>`) +
+    `<label class="flab" for="rfvt">${T("rfVehOrPub")}</label><select id="rfvt" class="tin1">${VTY.map(([v, ic]) => `<option value="${v}">${ic} ${vtName(v)}</option>`).join("")}<optgroup label="${esc(T("rfPubT"))}">${VTPUB.map(([v, ic]) => `<option value="${v}">${ic} ${vtName(v)}</option>`).join("")}</optgroup></select>` +
+    `<label class="flab" for="rfpr">${T("rfPrice")} (${cur || T("rfCur")})</label><input id="rfpr" class="tin1" inputmode="numeric" required maxlength="12" placeholder="${esc(T("rfPricePh"))}">` +
+    `<label class="flab" for="rfnote">${T("rdNoteL")}</label><input id="rfnote" class="tin1" maxlength="120" placeholder="${esc(T("rfNotePh"))}">` +
+    `<button class="b wide" type="submit">${T("rfSend")}</button><p class="small">${T("rfPriv")}</p></form>`);
+}
+document.addEventListener("submit", async e => { const f = e.target; if (!f || !f.dataset || !f.dataset.rfform) return; e.preventDefault();
+  const k = (f.querySelector('input[name="rfk"]:checked') || {}).value || "km", pr = priceNum($("#rfpr").value); if (!pr){ $("#rfpr").focus(); return; }
+  let p = RFG.fr; if (!p && lastPos) p = {la:lastPos.latitude, lo:lastPos.longitude}; if (!p){ toast(T("nbPos")); return; }
+  const b = {k, vt:$("#rfvt").value, la:+p.la.toFixed(4), lo:+p.lo.toFixed(4), pr, cur:rdCurOf(p.la, p.lo), cc:inID(p.la, p.lo) ? "ID" : inJP(p.la, p.lo) ? "JP" : "", note:$("#rfnote").value.trim()};
+  if (k === "rt"){ if (!RFG.to) return; Object.assign(b, {la2:+RFG.to.la.toFixed(4), lo2:+RFG.to.lo.toFixed(4), km:RFG.km}); }
+  let r = null; try { r = await dirPost("tp/ongkos/tambah", Object.assign(b, svAuth())); } catch(x){}
+  if (!r || !r.ok){ toast(r && r.st === 429 ? T("rfLimit") : T("rdSendFail")); return; }
+  toast("📊 " + T("rfThanks")); closeShow();
+  if (RDF.fr && RDF.to){ try { const q = await dirPost("tp/ongkos", {la:RDF.fr.la, lo:RDF.fr.lo, la2:RDF.to.la, lo2:RDF.to.lo, pid:RB.me.id}); RDF.comm = q.j || null; } catch(x){} rdFarePanel(); } }, true);
+/* papan: tombol sumbang data ongkos (per km, tanpa rute) */
+(function(){ const o = rdHTML; rdHTML = function(){ const h = o.apply(this, arguments); return h.replace(`<label class="setchk"><input type="checkbox" id="rdalert"`, `<button class="b sec wide" data-act="rfgive">📊 ${T("rfGiveBtn")}</button><label class="setchk"><input type="checkbox" id="rdalert"`); }; })();
+
+SUPKB.push({id:"ongkoswajar", tp:"layanan", k:"ongkos wajar tarif harga tumpangan ojek taksi angkot mahal ditipu batas atas bawah per km perbandingan angkutan umum", q:"Berapa ongkos wajar untuk tumpangan?", a:"Saat memasang iklan di 🚗 Tumpangan, pilih titik jemput & tujuan di peta (🗺️). Aplikasi menghitung jarak, menampilkan batas wajar menurut tarif resmi (ojek & taksi daring Indonesia, taksi Tokyo), ongkos menurut pengguna lain, dan perbandingan angkutan umum. Harga tawaran diberi tanda ✅ wajar / ⬇️ di bawah / ⚠️ di atas kisaran. Anda juga bisa menyumbang data ongkos (📊).", go:["Tumpangan", "act:rdopen"]});
+
+Object.assign(UI.id, {
+ vt_motor:"Motor", vt_mobil:"Mobil (4 kursi)", vt_mpv:"Mobil keluarga (6–7)", vt_minibus:"Minibus (10+)", vt_bajaj:"Bajaj / tuk-tuk", vt_pickup:"Mobil bak", vt_angkot:"Angkot", vt_bus:"Bus", vt_kereta:"Kereta", vt_kapal:"Kapal / feri", vtAny:"Kendaraan apa saja",
+ rdVehNeed:"Kendaraan yang diinginkan", rdVehGive:"Kendaraan Anda", rdVehMissing:"Info kendaraan belum diisi — nilai kepercayaan lebih rendah.", rdVehSet:"Isi di Profil saya",
+ rpFr:"Titik jemput", rpTo:"Tujuan", rpFind:"Cari nama tempat", rpMe:"Lokasi saya", rpMove:"Geser peta sampai pin tepat di titiknya", rpUse:"Pakai titik ini", rpPoint:"Titik di peta ({c})", rpNone:"Tidak ditemukan. Coba nama lain atau geser peta.", rpNoNet:"Pencarian nama tempat perlu internet. Geser peta untuk memilih titik.",
+ rpHint:"🗺️ = pilih di peta. Jarak & ongkos wajar dihitung otomatis.",
+ rfNeedPts:"Pilih tujuan (🗺️) untuk melihat jarak, ongkos wajar, dan perbandingan angkutan umum.", rfMin:"menit", rfByRoad:"jarak jalan", rfByLine:"perkiraan (garis lurus × 1,3)",
+ rfVeh:"Kendaraan", rfFair:"Batas wajar resmi", rfUsers:"Menurut pengguna", rfUsersN:"pengguna", rfNoData:"Belum ada tarif resmi atau data pengguna untuk wilayah ini. Jadilah yang pertama menyumbang data ongkos.",
+ rfPubT:"Angkutan umum", rfPubNone:"Belum ada data angkutan umum untuk rute ini.", rfKrlNote:"≤25 km Rp3.000, lalu +Rp1.000 tiap 10 km", rfTjNote:"tarif datar; berubah mulai 1 Jan 2027",
+ rfBandFor:"kisaran {v}: {a}–{b}", rfFairShort:"Wajar", rfSrcT:"Sumber data", rfSrcUsers:"Data pengguna: nilai tengah (median) sumbangan pengguna, akun baru ditahan 24 jam, data yang dibantah ≥3 orang disembunyikan.", rfSrcRoute:"Jarak jalan: OpenStreetMap / OSRM; nama tempat: OpenStreetMap Nominatim.",
+ pvOk:"Harga wajar", pvLow:"Di bawah kisaran", pvHigh:"Di atas kisaran (+{p}%)",
+ rfGiveBtn:"Sumbang data ongkos", rfGiveT:"Sumbang data ongkos", rfGiveD:"Bantu pengguna lain tidak tertipu: isi ongkos yang benar-benar Anda bayar atau terima.", rfKRt:"Ongkos rute ini", rfKKm:"Tarif per km di sekitar sini",
+ rfNoRt:"Untuk ongkos per rute, pilih titik jemput & tujuan dulu di formulir tumpangan.", rfVehOrPub:"Kendaraan / angkutan umum", rfPrice:"Ongkos", rfCur:"mata uang setempat", rfPricePh:"mis. 15000", rfNotePh:"mis. angkot jalur AL, siang hari",
+ rfSend:"Kirim", rfPriv:"Yang disimpan: jenis, ongkos, titik (dibulatkan ± 10 m), catatan. Satu data per orang per rute — mengirim lagi akan mengganti.", rfThanks:"Terima kasih! Data ongkos tersimpan.", rfLimit:"Batas 20 data per hari tercapai.",
+ rdWoOpt:"Hanya dengan perempuan", rdWoTag:"Hanya perempuan", rdWoNeedGd:"Pilihan \"hanya dengan perempuan\" tersedia bila jenis kelamin diisi di Profil saya.",
+ rdTrustT:"Nilai kepercayaan",
+ pfGdT:"Jenis kelamin (opsional)", pfGdNone:"Tidak disebutkan", pfGdP:"Perempuan", pfGdL:"Laki-laki", pfGdD:"Dipakai untuk pilihan \"hanya dengan perempuan\" di Tumpangan. Diisi sendiri, tidak diverifikasi.",
+ pfVehT:"Kendaraan saya (mode pengemudi)", pfVehD:"Ditampilkan saat Anda menawarkan tumpangan. Pelat nomor hanya dikirim ke orang yang sudah sepakat dengan Anda.",
+ pfVehType:"Jenis", pfVehNone:"Tidak punya / tidak mengemudi", pfVehMk:"Merek & model", pfVehMkPh:"mis. Toyota Avanza", pfVehCl:"Warna", pfVehClPh:"mis. Putih", pfVehPl:"Pelat nomor", pfVehPlD:"Tidak disiarkan; hanya ke lawan sepakat.", pfVehCap:"Kursi penumpang maksimal", pfSaved:"Tersimpan",
+ pfTrustMiss:"Lengkapi agar nilai kepercayaan naik:", pfTrustFull:"Profil lengkap.", pfTrustD:"Nilai kepercayaan = kelengkapan profil (diisi sendiri) + penilaian bintang dari orang yang pernah sepakat dengan Anda. Bukan verifikasi identitas.",
+ tm_nm:"Nama", tm_ph:"Foto profil", tm_ab:"Tentang saya", tm_at:"@ID khusus (Pengaturan → Akun & perangkat)", tm_tel:"Nomor HP", tm_gd:"Jenis kelamin", tm_age:"Akun berumur 7 hari", tm_veh:"Kendaraan lengkap (jenis, merek, warna, pelat)", tm_rt:"Penilaian bintang setelah perjalanan",
+ rtBtn:"Selesai — beri nilai", rtT:"Beri nilai untuk {p}", rtStars:"Bintang", rtTx:"Komentar (boleh kosong)", rtTxPh:"mis. tepat waktu, ramah", rtSend:"Kirim nilai", rtD:"Nilai membantu orang lain memilih dengan aman. Satu nilai per perjalanan.", rtThanks:"Terima kasih atas penilaiannya", rtDone:"Anda memberi {s} bintang", rtDaily:"Anda sudah menilai orang ini dalam 24 jam terakhir."
+});
+Object.assign(UI.en, {
+ vt_motor:"Motorbike", vt_mobil:"Car (4 seats)", vt_mpv:"Family car (6–7)", vt_minibus:"Minibus (10+)", vt_bajaj:"Bajaj / tuk-tuk", vt_pickup:"Pickup", vt_angkot:"Minivan (angkot)", vt_bus:"Bus", vt_kereta:"Train", vt_kapal:"Boat / ferry", vtAny:"Any vehicle",
+ rdVehNeed:"Preferred vehicle", rdVehGive:"Your vehicle", rdVehMissing:"Vehicle info not filled in — lower trust score.", rdVehSet:"Fill in My profile",
+ rpFr:"Pickup point", rpTo:"Destination", rpFind:"Search a place", rpMe:"My location", rpMove:"Move the map until the pin is on the spot", rpUse:"Use this point", rpPoint:"Point on map ({c})", rpNone:"Not found. Try another name or move the map.", rpNoNet:"Place search needs internet. Move the map to pick a point.",
+ rpHint:"🗺️ = pick on map. Distance & fair fare are calculated automatically.",
+ rfNeedPts:"Pick a destination (🗺️) to see distance, fair fare and public transport comparison.", rfMin:"min", rfByRoad:"road distance", rfByLine:"estimate (straight line × 1.3)",
+ rfVeh:"Vehicle", rfFair:"Official fair range", rfUsers:"According to users", rfUsersN:"users", rfNoData:"No official fare or user data for this area yet. Be the first to share fare data.",
+ rfPubT:"Public transport", rfPubNone:"No public transport data for this route yet.", rfKrlNote:"≤25 km Rp3,000, then +Rp1,000 per 10 km", rfTjNote:"flat fare; changes from 1 Jan 2027",
+ rfBandFor:"{v} range: {a}–{b}", rfFairShort:"Fair", rfSrcT:"Data sources", rfSrcUsers:"User data: median of users' contributions; new accounts held 24 h; data disputed by ≥3 people hidden.", rfSrcRoute:"Road distance: OpenStreetMap / OSRM; place names: OpenStreetMap Nominatim.",
+ pvOk:"Fair price", pvLow:"Below range", pvHigh:"Above range (+{p}%)",
+ rfGiveBtn:"Share fare data", rfGiveT:"Share fare data", rfGiveD:"Help others avoid being overcharged: enter the fare you actually paid or received.", rfKRt:"Fare for this route", rfKKm:"Rate per km around here",
+ rfNoRt:"For a route fare, first pick the pickup point & destination in the ride form.", rfVehOrPub:"Vehicle / public transport", rfPrice:"Fare", rfCur:"local currency", rfPricePh:"e.g. 15000", rfNotePh:"e.g. angkot line AL, daytime",
+ rfSend:"Send", rfPriv:"Stored: type, fare, points (rounded ± 10 m), note. One entry per person per route — sending again replaces it.", rfThanks:"Thank you! Fare data saved.", rfLimit:"Limit of 20 entries per day reached.",
+ rdWoOpt:"Women only", rdWoTag:"Women only", rdWoNeedGd:"\"Women only\" is available once gender is filled in My profile.",
+ rdTrustT:"Trust score",
+ pfGdT:"Gender (optional)", pfGdNone:"Not stated", pfGdP:"Female", pfGdL:"Male", pfGdD:"Used for the \"women only\" option in Rides. Self-declared, not verified.",
+ pfVehT:"My vehicle (driver mode)", pfVehD:"Shown when you offer a ride. The plate number is only sent to the person you've agreed with.",
+ pfVehType:"Type", pfVehNone:"None / I don't drive", pfVehMk:"Make & model", pfVehMkPh:"e.g. Toyota Avanza", pfVehCl:"Colour", pfVehClPh:"e.g. White", pfVehPl:"Plate number", pfVehPlD:"Not broadcast; only to the person you agreed with.", pfVehCap:"Max passenger seats", pfSaved:"Saved",
+ pfTrustMiss:"Complete these to raise your trust score:", pfTrustFull:"Profile complete.", pfTrustD:"Trust score = profile completeness (self-declared) + star ratings from people who agreed a ride with you. Not identity verification.",
+ tm_nm:"Name", tm_ph:"Profile photo", tm_ab:"About me", tm_at:"Custom @ID (Settings → Account & devices)", tm_tel:"Phone number", tm_gd:"Gender", tm_age:"Account 7 days old", tm_veh:"Complete vehicle (type, make, colour, plate)", tm_rt:"Star ratings after trips",
+ rtBtn:"Done — rate", rtT:"Rate {p}", rtStars:"Stars", rtTx:"Comment (optional)", rtTxPh:"e.g. on time, friendly", rtSend:"Send rating", rtD:"Ratings help others choose safely. One rating per trip.", rtThanks:"Thanks for rating", rtDone:"You gave {s} stars", rtDaily:"You've already rated this person in the last 24 hours."
 });
 
 
