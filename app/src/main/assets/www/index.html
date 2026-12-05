@@ -1438,6 +1438,32 @@ body.wide #tnote{left:calc(50% + 146px)}
 @media (prefers-reduced-motion:reduce){#tnote{transition:none}}
 
 
+/* v75 — tumpangan */
+.rdcard,.rdneg{background:#fff;border:1px solid #dfe7e5;border-radius:14px;padding:10px 12px;margin:8px 0}
+.rdcard.need{border-left:4px solid #e08a1e}.rdcard.give{border-left:4px solid #2f9e8f}
+.rdhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.rdhd small{color:#5b6b69}
+.rdroute{display:flex;flex-direction:column;gap:2px;margin:6px 0;font-size:15px}
+.rdmeta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:#33413f}
+.rdpr{font-weight:600}
+.rdacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.rdacts .b{flex:1 1 auto;min-height:44px}
+.rdacts .chip{min-width:44px;min-height:44px}
+.rdnew{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.rdseg{display:flex;gap:8px;margin:14px 0 6px}.rdseg .chip{flex:1;min-height:44px}
+.rdneg ul{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.rdneg li{font-size:14px}.rdneg li.me{text-align:right}
+.rdneg.deal{border-color:#9fd3a6;background:#f2fbf3}
+.rdrow{display:flex;gap:8px}.rdrow .tin1{flex:1}
+.rdlegal{color:#5b6b69;margin-top:12px}
+.rddeal{background:#e6f5e8;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px;color:#1f5e2b}
+
+html.dark .rdcard,html.dark .rdneg{background:#141c1f;border:1px solid #2b3a36}
+html.dark .rdhd small{color:#a4b2b0}
+html.dark .rdmeta{color:#c8d4d2}
+html.dark .rdneg.deal{border-color:#27552d;background:#123016}
+html.dark .rdlegal{color:#a4b2b0}
+html.dark .rddeal{background:#183b1c;color:#bae8c3}
 </style>
 </head>
 <body>
@@ -3584,7 +3610,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "74";
+const APP_VER = "75";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -15502,6 +15528,255 @@ Object.assign(UI.en, {
  gwOpt:"Help relay nearby users' messages over my internet",
  gwD:"TalkItNow users near you without data can pass their messages through your phone. The content is locked — you can't read it. At most 5 MB per day.",
  gwToday:"Today: {n} messages relayed ({m} MB)."
+});
+
+/* ============================================================
+   v75 — 🚗 Tumpangan: papan terbuka di sekitar (arahan pemilik 5 Des 2026, 15:22; contoh inDriver)
+   • Siapa pun bisa jadi penumpang atau pengemudi, tergantung keadaannya saat itu:
+     🙋 "Saya butuh tumpangan" atau 🚗 "Saya menawarkan tumpangan" — dari, ke, kapan, jumlah orang, harga tawaran (boleh kosong).
+   • Tampil terbuka ke pengguna TalkItNow di sekitar, sama seperti obrolan umum sekitar: lewat internet (petak ±20 km)
+     dan Bluetooth/Wi-Fi (estafet). Diulang tiap 45 dtk selama aktif; hilang sendiri setelah 40 menit / dibatalkan / sepakat.
+   • Tawar-menawar seperti inDriver: Tawarkan harga / Minta ikut → pemasang: Terima · Tawar balik · Tolak. Pesan tawar
+     dikunci berdua (pesan pribadi). Harga murni dari pengguna; transaksi di luar aplikasi, tanpa potongan.
+   • Setelah sepakat: 💬 Pesan · 📞 Telepon · 📍 Bagikan lokasi terkini · 🚗 Juru bahasa mobil (bila bahasa berbeda) · 🆘.
+   • Pemberitahuan "ada yang butuh tumpangan ≤ 5 km" bawaan MATI (tidak mengganggu); pemberitahuan tawaran untuk iklan
+     sendiri selalu ada.
+   ============================================================ */
+let RIDES = {}; try { RIDES = JSON.parse(localStorage.getItem("bt_rides") || "{}"); } catch(e){}
+let NEG = {}; try { NEG = JSON.parse(localStorage.getItem("bt_neg") || "{}"); } catch(e){}
+let RDTAB = "need";
+const RD_TTL = 40 * 60e3;
+function rdSave(){
+  const now = Date.now();
+  Object.keys(RIDES).forEach(k => { const r = RIDES[k]; if (now - (r.seen || r.ts) > RD_TTL || (r.st !== "open" && now - r.ts > 6 * 3600e3)) delete RIDES[k]; });
+  Object.keys(NEG).forEach(k => { if (now - NEG[k].ts > 12 * 3600e3) delete NEG[k]; });
+  try { localStorage.setItem("bt_rides", JSON.stringify(RIDES)); localStorage.setItem("bt_neg", JSON.stringify(NEG)); } catch(e){}
+}
+const rdMine = () => Object.values(RIDES).find(r => r.p === RB.me.id && r.st === "open");
+const rdDist = r => (lastPos && r.fr && r.fr.la != null) ? distBear({lat:lastPos.latitude, lon:lastPos.longitude}, {lat:r.fr.la, lon:r.fr.lo})[0] : null;
+const rdWhen = r => !r.at ? T("rdNow") : T("rdAt").replace("{t}", hm(r.at));
+const rdPr = p => p ? esc(p) : `<i>${T("rdNoPrice")}</i>`;
+/* tetap berlangganan petak sekitar selama papan dibuka / ada iklan aktif / pemberitahuan menyala */
+const rdLive = () => view === "ride" || !!rdMine() || !!RB.rdAlert || Object.values(NEG).some(n => n.st === "open");
+setInterval(() => { if (rdLive()){ NBSCAN = Date.now(); try { cellSub(); } catch(e){} } }, 30000);
+function rdPost(r){ const x = Object.assign({}, r); delete x.seen; delete x.mine; try { pubPost("rd", x); } catch(e){} }
+setInterval(() => { const m = rdMine(); if (m){ if (Date.now() - m.ts > RD_TTL){ m.st = "x"; rdPost(m); rdSave(); if (view === "ride") render(); } else rdPost(m); } }, 45000);
+/* jembatan internet ⇄ Bluetooth/Wi-Fi untuk iklan tumpangan */
+(function(){ const o = cellLine; cellLine = function(l){ const p = String(l).split("|"); if (p[0] === "rd" && p.length >= 3 && !SEEN.has(p[1]) && MESH && RB.mesh) try { MESH.send(`${p[1]}|pub|rd.${p[2]}`); } catch(e){} return o.apply(this, arguments); }; })();
+(function(){ const o = pubIn; pubIn = function(line, src){ const p = String(line).split("|"); if (p.length >= 3 && !SEEN.has(p[0]) && String(p[2]).startsWith("rd.")) nbCells.forEach(c => auxSend("cell:" + c, `rd|${p[0]}|${p[2].slice(3)}`)); return o.apply(this, arguments); }; })();
+(function(){ const o = pubHandle; pubHandle = function(type, b, via){
+  if (type !== "rd") return o.apply(this, arguments);
+  let x; try { x = JSON.parse(new TextDecoder().decode(ub64u(b))); } catch(e){ return; }
+  rdIn(x, via);
+}; })();
+function rdIn(x, via){
+  if (!x || !x.id || !x.p || x.p === RB.me.id || (RB.blockP || {})[x.p] || !["need", "give"].includes(x.k) || Date.now() - (x.ts || 0) > RD_TTL) return;
+  const old = RIDES[x.id], fresh = !old;
+  RIDES[x.id] = {id:String(x.id).slice(0, 14), p:x.p, n:String(x.n || "").slice(0, 40), pk:x.pk || "", lg:x.lg || "", k:x.k,
+    fr:{t:String((x.fr || {}).t || "").slice(0, 80), la:(x.fr || {}).la, lo:(x.fr || {}).lo}, to:{t:String((x.to || {}).t || "").slice(0, 80)},
+    at:+x.at || 0, ppl:Math.min(8, Math.max(1, +x.ppl || 1)), pr:String(x.pr || "").slice(0, 24), note:String(x.note || "").slice(0, 120),
+    ts:x.ts, st:["open", "done", "x"].includes(x.st) ? x.st : "open", seen:Date.now(), via};
+  if (x.pk){ NB[x.p] = Object.assign(NB[x.p] || {}, {n:x.n || "", pk:x.pk, ts:Date.now(), via:via || "net"}); }
+  rdSave();
+  if (view === "ride") rdRefresh();
+  else if (fresh && x.k === "need" && x.st === "open" && RB.rdAlert){ const d = rdDist(RIDES[x.id]); if (d == null || d <= 5000){ toast("🚗 " + T("rdAlertT").replace("{p}", x.n || T("unnamed")).replace("{to}", RIDES[x.id].to.t)); notifyMsg(T("rdT"), T("rdAlertT").replace("{p}", x.n || "").replace("{to}", RIDES[x.id].to.t)); } }
+}
+/* ---------- tawar-menawar (pesan pribadi terkunci berdua) ---------- */
+const negKey = (rid, other) => rid + ":" + other;
+function negPush(rid, other, by, pr, note, n){
+  const k = negKey(rid, other), g = NEG[k] = NEG[k] || {rid, other, n:n || nameOfP(other), hist:[], st:"open", ts:Date.now()};
+  g.hist.push({by, pr:String(pr || "").slice(0, 24), note:String(note || "").slice(0, 120), ts:Date.now()}); g.ts = Date.now(); if (n) g.n = n;
+  rdSave(); return g;
+}
+async function negSend(other, t, d){ return pmSend(other, {t, d, mid:Math.random().toString(36).slice(2, 12)}, true); }
+PMX.push((f, env, x) => {
+  if (!["rdo", "rdc", "rda", "rdr"].includes(x.t) || !x.d || !x.d.rid) return false;
+  const rid = String(x.d.rid), r = RIDES[rid], k = negKey(rid, f);
+  if (env.pk){ NB[f] = Object.assign(NB[f] || {}, {n:env.n || (NB[f] || {}).n || "", pk:env.pk, ts:Date.now(), via:(NB[f] || {}).via || "ct"}); }
+  if (x.t === "rdo" || x.t === "rdc"){
+    if (x.d.post && !r) rdIn(Object.assign({}, x.d.post, {pk:env.pk}), "ct");
+    const g = negPush(rid, f, "them", x.d.pr, x.d.note, env.n || ""); if (x.d.lg) g.lg = String(x.d.lg).slice(0, 8);
+    toast("🚗 " + T(x.t === "rdo" ? "rdGotOffer" : "rdGotCounter").replace("{p}", g.n).replace("{pr}", x.d.pr || T("rdNoPrice")));
+    notifyMsg(T("rdT"), T(x.t === "rdo" ? "rdGotOffer" : "rdGotCounter").replace("{p}", g.n).replace("{pr}", x.d.pr || T("rdNoPrice")));
+  } else if (x.t === "rda"){
+    const g = NEG[k] || negPush(rid, f, "them", x.d.pr, "", env.n || ""); g.st = "deal"; g.pr = x.d.pr || (g.hist[g.hist.length - 1] || {}).pr || ""; g.ts = Date.now();
+    if (r && r.p === RB.me.id){ r.st = "done"; rdPost(r); Object.values(NEG).filter(y => y.rid === r.id && y !== g && y.st === "open").forEach(y => { negSend(y.other, "rdr", {rid:r.id}); y.st = "no"; }); }
+    rdSave(); toast("✅ " + T("rdDealT").replace("{p}", g.n)); notifyMsg(T("rdT"), T("rdDealT").replace("{p}", g.n));
+  } else if (x.t === "rdr"){ const g = NEG[k]; if (g){ g.st = "no"; g.ts = Date.now(); rdSave(); toast(T("rdRejected").replace("{p}", g.n)); } }
+  if (view === "ride") rdRefresh();
+  return true;
+});
+/* ---------- tampilan ---------- */
+function rdCard(r){
+  const d = rdDist(r), mine = r.p === RB.me.id, g = NEG[negKey(r.id, r.p)];
+  const act = mine ? "" : g && g.st === "open" ? `<span class="small">⏳ ${T("rdWaiting")}</span>` : g && g.st === "deal" ? `<span class="small">✅ ${T("rdDealShort")}</span>` :
+    `<button class="b" data-act="rdoffer" data-id="${esc(r.id)}">${r.k === "need" ? "🚗 " + T("rdOfferBtn") : "🙋 " + T("rdJoinBtn")}</button>`;
+  return `<div class="rdcard ${r.k}" data-id="${esc(r.id)}"><div class="rdhd"><b>${r.k === "need" ? "🙋" : "🚗"} ${esc(r.n || T("unnamed"))}</b><small>${d != null ? "± " + fmtDist(d) + " · " : ""}${hm(r.ts)}</small></div>` +
+    `<div class="rdroute"><span>📍 ${esc(r.fr.t || T("rdHere"))}</span><span>🏁 ${esc(r.to.t)}</span></div>` +
+    `<div class="rdmeta"><span>🕐 ${rdWhen(r)}</span><span>👥 ${r.ppl}</span><span class="rdpr">💰 ${rdPr(r.pr)}</span></div>` + (r.note ? `<p class="small">${esc(r.note)}</p>` : "") +
+    `<div class="rdacts">${act}${mine ? "" : `<button class="chip" data-act="rdmsg" data-p="${esc(r.p)}" aria-label="${esc(T("rdMsg"))}">💬</button><button class="chip" data-act="mprof" data-p="${esc(r.p)}" aria-label="${esc(T("rdProf"))}">👤</button><button class="chip" data-act="rdblock" data-p="${esc(r.p)}" aria-label="${esc(T("pcBlock"))}">🚫</button>`}</div></div>`;
+}
+function negCard(g){
+  const last = g.hist[g.hist.length - 1] || {}, r = RIDES[g.rid] || {}, myTurn = g.st === "open" && last.by === "them";
+  const lines = g.hist.slice(-4).map(h => `<li class="${h.by}"><small>${h.by === "me" ? T("rdYou") : esc(g.n)} · ${hm(h.ts)}</small> 💰 ${rdPr(h.pr)}${h.note ? ` · ${esc(h.note)}` : ""}</li>`).join("");
+  const deal = g.st === "deal";
+  return `<div class="rdneg ${g.st}" data-k="${esc(negKey(g.rid, g.other))}"><div class="rdhd"><b>${esc(g.n)}</b><small>${r.to ? "🏁 " + esc(r.to.t) : ""}</small></div><ul>${lines}</ul>` +
+    (deal ? `<div class="rddeal">✅ ${T("rdDealT").replace("{p}", esc(g.n))} · 💰 ${rdPr(g.pr || last.pr)}</div><div class="rdacts"><button class="b sec" data-act="rdmsg" data-p="${esc(g.other)}">💬 ${T("rdMsg")}</button><button class="b sec" data-act="rdcall" data-p="${esc(g.other)}">📞 ${T("rdCall")}</button><button class="b sec" data-act="locopen">📍 ${T("rdShareLoc")}</button>${g.lg && g.lg !== trSrc() ? `<button class="b sec" data-act="rdjuru" data-l="${esc(g.lg)}">🚗 ${T("jmMenu")}</button>` : ""}</div>`
+      : g.st === "no" ? `<p class="small">${T("rdClosed")}</p>`
+      : myTurn ? `<div class="rdacts"><button class="b" data-act="rdacc" data-k="${esc(negKey(g.rid, g.other))}">✅ ${T("rdAccept")}</button><button class="b sec" data-act="rdcnt" data-k="${esc(negKey(g.rid, g.other))}">↔️ ${T("rdCounter")}</button><button class="b no" data-act="rdrej" data-k="${esc(negKey(g.rid, g.other))}">✕ ${T("rdReject")}</button></div>`
+      : `<p class="small">⏳ ${T("rdWaiting")}</p>`) + `</div>`;
+}
+function rdHTML(){
+  rdSave();
+  const mine = rdMine(), all = Object.values(RIDES).filter(r => r.st === "open" && r.p !== RB.me.id && !(RB.blockP || {})[r.p]);
+  const by = k => all.filter(r => r.k === k).sort((a, c) => (rdDist(a) ?? 1e9) - (rdDist(c) ?? 1e9) || c.ts - a.ts);
+  const needs = by("need"), gives = by("give"), negs = Object.values(NEG).sort((a, c) => c.ts - a.ts);
+  let h = `<div id="rdbox"><p class="small">${T("rdIntro")}</p>`;
+  if (mine){ const og = negs.filter(g => g.rid === mine.id);
+    h += `<h3>${T("rdMineT")}</h3>${rdCard(mine)}<button class="b no wide" data-act="rdcancel">✕ ${T("rdCancel")}</button>` + (og.length ? `<h4>${T("rdOffersT")} (${og.length})</h4>` + og.map(negCard).join("") : `<p class="small">⏳ ${T("rdNoOffers")}</p>`); }
+  else h += `<div class="rdnew"><button class="b wide" data-act="rdform" data-k="need">🙋 ${T("rdNeedBtn")}</button><button class="b sec wide" data-act="rdform" data-k="give">🚗 ${T("rdGiveBtn")}</button></div>`;
+  const other = negs.filter(g => !mine || g.rid !== mine.id);
+  if (other.length) h += `<h3>${T("rdMyNegT")}</h3>` + other.map(negCard).join("");
+  h += `<div class="seg rdseg" role="tablist"><button class="chip ${RDTAB === "need" ? "on" : ""}" role="tab" aria-selected="${RDTAB === "need"}" data-act="rdtab" data-k="need">🙋 ${T("rdTabNeed")} (${needs.length})</button><button class="chip ${RDTAB === "give" ? "on" : ""}" role="tab" aria-selected="${RDTAB === "give"}" data-act="rdtab" data-k="give">🚗 ${T("rdTabGive")} (${gives.length})</button></div>`;
+  const L = RDTAB === "need" ? needs : gives;
+  h += `<div id="rdlist">${L.length ? L.map(rdCard).join("") : `<p class="small cempty">${T(RDTAB === "need" ? "rdNoneNeed" : "rdNoneGive")}</p>`}</div>`;
+  if (!navigator.onLine && !(MESH && RB.mesh)) h += `<div class="tip warn small">${T("rdOffline")}</div>`;
+  h += `<label class="setchk"><input type="checkbox" id="rdalert" ${RB.rdAlert ? "checked" : ""}> <span>${T("rdAlertOpt")}</span></label>` +
+    `<details class="prstuck"><summary>🛡️ ${T("rdSafeT")}</summary><ul class="lnul"><li>${T("rdS1")}</li><li>${T("rdS2")}</li><li>${T("rdS3")}</li><li>${T("rdS4")}</li><li>${T("rdS5")}</li></ul></details>` +
+    `<p class="small rdlegal">${T("rdLegal")}</p></div>`;
+  return h;
+}
+function rdRefresh(){ const b = $("#rdbox"); if (b && view === "ride"){ const y = window.scrollY; b.outerHTML = rdHTML(); window.scrollTo(0, y); } }
+function rdFormHTML(k){
+  const pr = RB.rdLast || {};
+  return `<h2>${k === "need" ? "🙋 " + T("rdNeedBtn") : "🚗 " + T("rdGiveBtn")}</h2><form data-rdform="${k}">` +
+    `<label class="flab" for="rdfr">${T("rdFrom")}</label><input id="rdfr" class="tin1" maxlength="80" placeholder="${esc(T("rdHere"))}" value="${esc(pr.fr || "")}">` +
+    `<label class="flab" for="rdto">${T("rdTo")} *</label><input id="rdto" class="tin1" maxlength="80" required placeholder="${esc(T("rdToPh"))}" value="${esc(pr.to || "")}">` +
+    `<label class="flab" for="rdat">${T("rdWhenL")}</label><div class="rdrow"><select id="rdwhen" class="tin1"><option value="0">${T("rdNow")}</option><option value="1">${T("rdLater")}</option></select><input id="rdat" class="tin1" type="time" hidden></div>` +
+    `<label class="flab" for="rdppl">${T(k === "need" ? "rdPplNeed" : "rdPplGive")}</label><select id="rdppl" class="tin1">${[1, 2, 3, 4, 5, 6].map(n => `<option>${n}</option>`).join("")}</select>` +
+    `<label class="flab" for="rdpr">${T("rdPriceL")}</label><input id="rdpr" class="tin1" maxlength="24" placeholder="${esc(T("rdPricePh"))}">` +
+    `<p class="small">${T(k === "need" ? "rdPriceNeedD" : "rdPriceGiveD")}</p>` +
+    `<label class="flab" for="rdnote">${T("rdNoteL")}</label><input id="rdnote" class="tin1" maxlength="120" placeholder="${esc(T("rdNotePh"))}">` +
+    `<button class="b wide" type="submit">📣 ${T("rdPostBtn")}</button><p class="small">${T("rdPostD")}</p></form>`;
+}
+async function rdSubmit(f){
+  const k = f.dataset.rdform, to = $("#rdto").value.trim(); if (!to){ $("#rdto").focus(); return; }
+  const p = lastPos || await (typeof ambilPos === "function" ? ambilPos().catch(() => null) : null);
+  let at = 0; if ($("#rdwhen").value === "1" && $("#rdat").value){ const [H, Mi] = $("#rdat").value.split(":").map(Number), d = new Date(); d.setHours(H, Mi, 0, 0); if (d < Date.now() - 600000) d.setDate(d.getDate() + 1); at = +d; }
+  await dmKeys();
+  const r = {id:Math.random().toString(36).slice(2, 12), p:RB.me.id, n:RB.me.name || "", pk:(RB.me.dk || {}).pub || "", lg:trSrc(), k,
+    fr:{t:$("#rdfr").value.trim(), la:p ? +(Math.round(p.latitude / .003) * .003).toFixed(4) : null, lo:p ? +(Math.round(p.longitude / .003) * .003).toFixed(4) : null},
+    to:{t:to}, at, ppl:+$("#rdppl").value || 1, pr:$("#rdpr").value.trim(), note:$("#rdnote").value.trim(), ts:Date.now(), st:"open"};
+  RB.rdLast = {fr:r.fr.t, to:r.to.t}; saveRB();
+  RIDES[r.id] = Object.assign({}, r, {seen:Date.now()}); rdSave();
+  NBSCAN = Date.now(); try { await cellSub(); } catch(e){} rdPost(r);
+  closeShow(); toast("📣 " + T("rdPosted")); if (view === "ride") render();
+}
+function rdOfferForm(r){
+  return `<h2>${r.k === "need" ? "🚗 " + T("rdOfferBtn") : "🙋 " + T("rdJoinBtn")}</h2>${rdCard(Object.assign({}, r, {p:RB.me.id}))}` +
+    `<form data-rdoffer="${esc(r.id)}"><label class="flab" for="rdopr">${T("rdYourPrice")}</label><input id="rdopr" class="tin1" maxlength="24" value="${esc(r.pr || "")}" placeholder="${esc(T("rdPricePh"))}">` +
+    `<p class="small">${T(r.pr ? "rdSameOrOwn" : "rdNameIt")}</p><label class="flab" for="rdonote">${T("rdNoteL")}</label><input id="rdonote" class="tin1" maxlength="120" placeholder="${esc(T(r.k === "need" ? "rdONotePhG" : "rdONotePhN"))}">` +
+    `<button class="b wide" type="submit">➤ ${T("rdSendOffer")}</button></form>`;
+}
+function rdCounterForm(g){
+  const last = g.hist[g.hist.length - 1] || {};
+  return `<h2>↔️ ${T("rdCounter")}</h2><p>${esc(g.n)}: 💰 ${rdPr(last.pr)}</p><form data-rdcnt="${esc(negKey(g.rid, g.other))}"><label class="flab" for="rdcpr">${T("rdYourPrice")}</label><input id="rdcpr" class="tin1" maxlength="24" required placeholder="${esc(T("rdPricePh"))}">` +
+    `<label class="flab" for="rdcnote">${T("rdNoteL")}</label><input id="rdcnote" class="tin1" maxlength="120"><button class="b wide" type="submit">➤ ${T("rdSendOffer")}</button></form>`;
+}
+document.addEventListener("submit", async e => {
+  const f = e.target; if (!f || !f.dataset) return;
+  if (f.dataset.rdform){ e.preventDefault(); return rdSubmit(f); }
+  if (f.dataset.rdoffer){ e.preventDefault(); const r = RIDES[f.dataset.rdoffer]; if (!r) return closeShow();
+    const pr = $("#rdopr").value.trim(), note = $("#rdonote").value.trim();
+    const post = Object.assign({}, r); delete post.seen; delete post.via;
+    const ok = await negSend(r.p, "rdo", {rid:r.id, pr, note, lg:trSrc(), post:{id:r.id, p:r.p, n:r.n, k:r.k, fr:r.fr, to:r.to, at:r.at, ppl:r.ppl, pr:r.pr, ts:r.ts, st:r.st}});
+    if (ok === false){ toast(T("rdSendFail")); return; }
+    const g = negPush(r.id, r.p, "me", pr, note, r.n); g.lg = r.lg || ""; rdSave(); closeShow(); toast("➤ " + T("rdOfferSent")); if (view === "ride") render(); return; }
+  if (f.dataset.rdcnt){ e.preventDefault(); const g = NEG[f.dataset.rdcnt]; if (!g) return closeShow();
+    const pr = $("#rdcpr").value.trim(), note = $("#rdcnote").value.trim(); if (!pr) return;
+    await negSend(g.other, "rdc", {rid:g.rid, pr, note}); negPush(g.rid, g.other, "me", pr, note); closeShow(); if (view === "ride") render(); }
+}, true);
+document.addEventListener("change", e => {
+  if (e.target && e.target.id === "rdwhen"){ const t = $("#rdat"); if (t){ t.hidden = e.target.value !== "1"; if (!t.hidden) t.focus(); } }
+  if (e.target && e.target.id === "rdalert"){ RB.rdAlert = e.target.checked; saveRB(); }
+});
+document.addEventListener("click", async e => {
+  const el = e.target.closest && e.target.closest('[data-act^="rd"]'); if (!el) return;
+  const a = el.dataset.act; if (!["rdform", "rdtab", "rdoffer", "rdmsg", "rdcall", "rdblock", "rdcancel", "rdacc", "rdcnt", "rdrej", "rdjuru", "rdopen"].includes(a)) return;
+  e.stopPropagation(); e.preventDefault();
+  if (a === "rdopen"){ try { closeShow(); } catch(x){} view = "ride"; render(); window.scrollTo(0, 0); return; }
+  if (a === "rdform"){ ovPlain(rdFormHTML(el.dataset.k)); setTimeout(() => { const i = $("#rdto"); if (i) i.focus(); }, 80); return; }
+  if (a === "rdtab"){ RDTAB = el.dataset.k; rdRefresh(); return; }
+  if (a === "rdoffer"){ const r = RIDES[el.dataset.id]; if (r) ovPlain(rdOfferForm(r)); return; }
+  if (a === "rdmsg"){ openDM(el.dataset.p); return; }
+  if (a === "rdcall"){ try { ctCall(el.dataset.p); } catch(x){ openDM(el.dataset.p); } return; }
+  if (a === "rdblock"){ RB.blockP = RB.blockP || {}; RB.blockP[el.dataset.p] = 1; saveRB(); toast(T("rdBlocked")); rdRefresh(); return; }
+  if (a === "rdcancel"){ const m = rdMine(); if (!m) return; if (el.dataset.sure !== "1"){ el.dataset.sure = "1"; el.textContent = T("rdCancelSure"); return; }
+    m.st = "x"; m.ts = Date.now(); rdPost(m); Object.values(NEG).filter(g => g.rid === m.id && g.st === "open").forEach(g => { negSend(g.other, "rdr", {rid:m.id}); g.st = "no"; }); rdSave(); render(); return; }
+  if (a === "rdjuru"){ try { JM = JM || null; jmOpen(); JM.them = el.dataset.l; jmDraw(); } catch(x){} return; }
+  const g = NEG[el.dataset.k]; if (!g) return;
+  if (a === "rdcnt"){ ovPlain(rdCounterForm(g)); return; }
+  if (a === "rdacc"){ const last = g.hist[g.hist.length - 1] || {}; await negSend(g.other, "rda", {rid:g.rid, pr:last.pr}); g.st = "deal"; g.pr = last.pr; g.ts = Date.now();
+    const r = RIDES[g.rid]; if (r && r.p === RB.me.id){ r.st = "done"; rdPost(r); Object.values(NEG).filter(x => x.rid === r.id && x !== g && x.st === "open").forEach(x => { negSend(x.other, "rdr", {rid:r.id}); x.st = "no"; }); }
+    rdSave(); toast("✅ " + T("rdDealT").replace("{p}", g.n)); render(); return; }
+  if (a === "rdrej"){ await negSend(g.other, "rdr", {rid:g.rid}); g.st = "no"; rdSave(); render(); }
+}, true);
+/* ---------- pintu masuk: Beranda (Alat), tab Sekitar, Support ---------- */
+CATS.push({k:"ride", ic:"🚗", id:"Tumpangan", en:"Rides"});
+(function(){ const o = catVisible; catVisible = function(c){ return c.k === "ride" || o.apply(this, arguments); }; })();
+REEL_OFF.push("ride"); BAR_OFF.push("ride"); HOME_TOOL.push("ride");
+(function(){ const o = render; render = function(){ const r = o.apply(this, arguments);
+  if (view === "ride"){ const app = $("#app"); if (app && !$("#rdbox")){ const lb = app.querySelector(".lbar"); if (lb) lb.remove(); app.querySelectorAll(".tip").forEach(t => { if (t.querySelector('[data-act="usul"]')) t.remove(); }); app.insertAdjacentHTML("beforeend", rdHTML()); NBSCAN = Date.now(); try { cellSub(); } catch(e){} } }
+  return r; }; })();
+(function(){ const o = nbTabHTML; nbTabHTML = function(){ const n = Object.values(RIDES).filter(r => r.st === "open" && r.p !== RB.me.id).length;
+  return `<button class="tuentry rdentry" data-act="rdopen"><span class="tuic" aria-hidden="true">🚗</span><span class="hrt"><b>${T("rdT")}</b><small>${n ? T("rdNearN").replace("{n}", n) : T("rdShort")}</small></span><span class="setgo">›</span></button>` + o.apply(this, arguments); }; })();
+SUPKB.push({id:"tumpangan", tp:"layanan", k:"tumpangan nebeng numpang ojek taksi mobil motor antar jemput tawar harga indriver sopir pengemudi penumpang perlu tumpangan", q:"Bagaimana mencari atau memberi tumpangan?", a:"Beranda → Alat → 🚗 Tumpangan (juga di Obrolan → Sekitar). Tekan 🙋 Saya butuh tumpangan atau 🚗 Saya menawarkan tumpangan, isi tujuan & harga tawaran (boleh kosong). Pengguna TalkItNow di sekitar melihatnya dan bisa menawar. Anda memilih: Terima, Tawar balik, atau Tolak. Harga & pembayaran langsung antar pengguna.", go:["Tumpangan", "act:rdopen"]});
+
+Object.assign(UI.id, {
+ rdT:"Tumpangan", rdShort:"Butuh tumpangan atau punya kursi kosong? Tawar langsung", rdNearN:"{n} iklan tumpangan di sekitar",
+ rdIntro:"Semua pengguna bisa jadi penumpang atau pengemudi. Pasang kebutuhan atau tawaran Anda — pengguna TalkItNow di sekitar melihatnya dan bisa menawar harga.",
+ rdNeedBtn:"Saya butuh tumpangan", rdGiveBtn:"Saya menawarkan tumpangan", rdTabNeed:"Butuh tumpangan", rdTabGive:"Menawarkan",
+ rdNoneNeed:"Belum ada yang butuh tumpangan di sekitar.", rdNoneGive:"Belum ada tawaran tumpangan di sekitar.",
+ rdMineT:"Iklan saya", rdOffersT:"Tawaran masuk", rdNoOffers:"Menunggu tawaran dari pengguna sekitar… (iklan aktif 40 menit)", rdMyNegT:"Tawar-menawar saya",
+ rdCancel:"Batalkan iklan", rdCancelSure:"Ketuk lagi untuk membatalkan",
+ rdNow:"Sekarang", rdLater:"Jam tertentu", rdAt:"Pukul {t}", rdNoPrice:"tanpa harga — silakan tawar", rdHere:"Lokasi saya sekarang",
+ rdFrom:"Dari", rdTo:"Ke", rdToPh:"mis. Stasiun Malang Kota Baru", rdWhenL:"Kapan", rdPplNeed:"Jumlah orang", rdPplGive:"Kursi kosong",
+ rdPriceL:"Harga tawaran (boleh kosong)", rdPricePh:"mis. Rp 25.000", rdPriceNeedD:"Kosongkan bila ingin menunggu tawaran pengemudi.", rdPriceGiveD:"Kosongkan bila ingin menunggu tawaran penumpang.",
+ rdNoteL:"Catatan (boleh kosong)", rdNotePh:"mis. bawa 1 koper, motor atau mobil", rdPostBtn:"Pasang di sekitar", rdPostD:"Terlihat oleh pengguna TalkItNow di sekitar (lewat internet ± 20 km, dan Bluetooth/Wi-Fi). Titik jemput dibulatkan ± 300 m.",
+ rdPosted:"Iklan tumpangan dipasang di sekitar", rdOfferBtn:"Tawarkan harga", rdJoinBtn:"Minta ikut", rdYourPrice:"Harga Anda",
+ rdSameOrOwn:"Biarkan bila setuju dengan harganya, atau ubah untuk menawar.", rdNameIt:"Sebutkan harga Anda.", rdONotePhG:"mis. saya pakai mobil, 5 menit sampai", rdONotePhN:"mis. 2 orang, tunggu di depan gerbang",
+ rdSendOffer:"Kirim", rdOfferSent:"Tawaran terkirim — menunggu jawaban", rdSendFail:"Belum bisa terkirim. Coba lagi saat tersambung.",
+ rdGotOffer:"{p} menawar: {pr}", rdGotCounter:"{p} menawar balik: {pr}", rdDealT:"Sepakat dengan {p}", rdDealShort:"Sepakat", rdRejected:"{p} menolak tawaran", rdClosed:"Tawar-menawar selesai.",
+ rdAccept:"Terima", rdCounter:"Tawar balik", rdReject:"Tolak", rdWaiting:"Menunggu jawaban", rdYou:"Anda",
+ rdMsg:"Pesan", rdCall:"Telepon", rdProf:"Profil", rdShareLoc:"Bagikan lokasi terkini", rdBlocked:"Diblokir — iklannya tidak tampil lagi",
+ rdAlertOpt:"Beri tahu saya bila ada yang butuh tumpangan ≤ 5 km (bawaan mati)", rdAlertT:"{p} butuh tumpangan ke {to}",
+ rdOffline:"Tanpa internet: iklan hanya sampai ke HP TalkItNow di dekat Anda (Bluetooth/Wi-Fi).",
+ rdSafeT:"Keamanan", rdS1:"Lihat profilnya dulu (👤) dan bicarakan lewat 💬 sebelum berangkat.", rdS2:"Setelah sepakat, 📍 bagikan lokasi terkini ke keluarga/teman selama perjalanan.",
+ rdS3:"Tombol 🆘 di kepala layar selalu siap.", rdS4:"Bila bahasa berbeda, pakai 🚗 Juru bahasa mobil.", rdS5:"Blokir (🚫) atau jangan lanjutkan bila ada yang mencurigakan.",
+ rdLegal:"Harga, pembayaran, dan perjalanan sepenuhnya kesepakatan antar pengguna. TalkItNow tidak memungut biaya dan tidak menjadi penyedia angkutan. Ikuti aturan angkutan setempat."
+});
+Object.assign(UI.en, {
+ rdT:"Rides", rdShort:"Need a ride or have a free seat? Negotiate directly", rdNearN:"{n} ride posts nearby",
+ rdIntro:"Anyone can be a passenger or a driver. Post what you need or offer — TalkItNow users nearby see it and can make an offer.",
+ rdNeedBtn:"I need a ride", rdGiveBtn:"I'm offering a ride", rdTabNeed:"Need a ride", rdTabGive:"Offering",
+ rdNoneNeed:"No one nearby needs a ride yet.", rdNoneGive:"No ride offers nearby yet.",
+ rdMineT:"My post", rdOffersT:"Offers received", rdNoOffers:"Waiting for offers from nearby users… (post active 40 min)", rdMyNegT:"My negotiations",
+ rdCancel:"Cancel post", rdCancelSure:"Tap again to cancel",
+ rdNow:"Now", rdLater:"At a set time", rdAt:"At {t}", rdNoPrice:"no price — make an offer", rdHere:"My current location",
+ rdFrom:"From", rdTo:"To", rdToPh:"e.g. Malang Kota Baru Station", rdWhenL:"When", rdPplNeed:"Number of people", rdPplGive:"Free seats",
+ rdPriceL:"Offered price (optional)", rdPricePh:"e.g. Rp 25,000", rdPriceNeedD:"Leave empty to wait for drivers' offers.", rdPriceGiveD:"Leave empty to wait for passengers' offers.",
+ rdNoteL:"Note (optional)", rdNotePh:"e.g. 1 suitcase, motorbike or car", rdPostBtn:"Post nearby", rdPostD:"Visible to TalkItNow users nearby (internet ± 20 km, and Bluetooth/Wi-Fi). Pickup point rounded to ± 300 m.",
+ rdPosted:"Ride post published nearby", rdOfferBtn:"Make an offer", rdJoinBtn:"Ask to join", rdYourPrice:"Your price",
+ rdSameOrOwn:"Keep it if you agree, or change it to negotiate.", rdNameIt:"Name your price.", rdONotePhG:"e.g. I have a car, 5 minutes away", rdONotePhN:"e.g. 2 people, waiting at the gate",
+ rdSendOffer:"Send", rdOfferSent:"Offer sent — waiting for a reply", rdSendFail:"Couldn't send yet. Try again when connected.",
+ rdGotOffer:"{p} offers: {pr}", rdGotCounter:"{p} counters: {pr}", rdDealT:"Agreed with {p}", rdDealShort:"Agreed", rdRejected:"{p} declined the offer", rdClosed:"Negotiation closed.",
+ rdAccept:"Accept", rdCounter:"Counter-offer", rdReject:"Decline", rdWaiting:"Waiting for a reply", rdYou:"You",
+ rdMsg:"Message", rdCall:"Call", rdProf:"Profile", rdShareLoc:"Share live location", rdBlocked:"Blocked — their posts won't show",
+ rdAlertOpt:"Notify me when someone ≤ 5 km needs a ride (off by default)", rdAlertT:"{p} needs a ride to {to}",
+ rdOffline:"No internet: posts only reach TalkItNow phones near you (Bluetooth/Wi-Fi).",
+ rdSafeT:"Safety", rdS1:"Check their profile (👤) and talk via 💬 before leaving.", rdS2:"Once agreed, 📍 share your live location with family/friends during the trip.",
+ rdS3:"The 🆘 button in the header is always ready.", rdS4:"If you speak different languages, use 🚗 Car interpreter.", rdS5:"Block (🚫) or don't continue if anything feels wrong.",
+ rdLegal:"Price, payment and the trip are entirely an agreement between users. TalkItNow charges nothing and is not a transport provider. Follow local transport rules."
 });
 
 
