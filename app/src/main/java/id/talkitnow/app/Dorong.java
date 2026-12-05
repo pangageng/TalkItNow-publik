@@ -19,7 +19,24 @@ import org.json.JSONObject;
  * Pengaturan proyek Firebase diambil dari server (/fcm/cfg); selama pemilik belum memasangnya, bagian ini diam.
  */
 public class Dorong extends FirebaseMessagingService {
-    @Override public void onMessageReceived(RemoteMessage m) { bangunkan(this); }
+    @Override public void onMessageReceived(RemoteMessage m) {
+        Siaga.sp(this).edit().putLong("fcmGot", System.currentTimeMillis()).apply();
+        if ("1".equals(m.getData().get("u"))) { uji(this); return; }   // v72: uji layanan dorong dari Pengaturan
+        bangunkan(this);
+    }
+    /** v72: tanda bahwa uji layanan dorong sampai ke HP (walau aplikasi ditutup) */
+    static void uji(Context c) {
+        try {
+            android.app.NotificationManager nm = (android.app.NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(new android.app.NotificationChannel("chat", "Obrolan rombongan", android.app.NotificationManager.IMPORTANCE_DEFAULT));
+            String t = Siaga.sp(c).getString("fcmUjiT", "📶 Uji layanan dorong berhasil");
+            String d = Siaga.sp(c).getString("fcmUjiD", "HP ini bisa dibangunkan saat ada pesan baru, walau aplikasi ditutup.");
+            androidx.core.app.NotificationCompat.Builder b = new androidx.core.app.NotificationCompat.Builder(c, "chat")
+                .setSmallIcon(R.drawable.ic_stat).setContentTitle(t).setContentText(d).setAutoCancel(true)
+                .setStyle(new androidx.core.app.NotificationCompat.BigTextStyle().bigText(d));
+            nm.notify(7272, b.build());
+        } catch (Exception e) { }
+    }
     @Override public void onNewToken(String t) { simpan(this, t); }
 
     static void bangunkan(Context c) {

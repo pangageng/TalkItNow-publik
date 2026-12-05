@@ -217,6 +217,10 @@ public class Tools {
     /** v71: pasang layanan dorong Google dengan pengaturan dari server */
     @JavascriptInterface public boolean fcmInit(String json) { return Dorong.init(act.getApplicationContext(), json); }
     @JavascriptInterface public boolean fcmReady() { return !Siaga.sp(act).getString("fcmTok", "").isEmpty(); }
+    /** v72: token dorong HP ini (hanya untuk uji dari Pengaturan; tidak pernah ditampilkan) + kapan tanda terakhir diterima */
+    @JavascriptInterface public String fcmTok() { return Siaga.sp(act).getString("fcmTok", ""); }
+    @JavascriptInterface public long fcmGot() { return Siaga.sp(act).getLong("fcmGot", 0); }
+    @JavascriptInterface public void fcmLbl(String t, String d) { Siaga.sp(act).edit().putString("fcmUjiT", t).putString("fcmUjiD", d).apply(); }
     /** v71: apakah penerima latar sedang berjalan */
     @JavascriptInterface public boolean siagaRunning() { return Siaga.inst != null; }
     @JavascriptInterface public String juruLog() { return Siaga.sp(act).getString("juruLog", "[]"); }

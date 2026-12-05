@@ -452,6 +452,19 @@ export default {
       let c = {}; try { c = env.FCM_CFG && env.FCM_SA ? JSON.parse(env.FCM_CFG) : {}; } catch (e) { }
       return Response.json(c, { headers: CORS });
     }
+    if (u.pathname === "/fcm/uji" && (req.method === "POST" || req.method === "OPTIONS")) {   // v72: uji layanan dorong ke HP sendiri — hanya status, tanpa rahasia
+      if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+      let b = {}; try { b = await req.json(); } catch (e) { }
+      const t = String(b.t || ""); if (t.length < 20 || t.length > 400) return Response.json({ ok: 0, step: "token" }, { headers: CORS });
+      if (!env.FCM_SA || !env.FCM_CFG) return Response.json({ ok: 0, step: "cfg" }, { headers: CORS });
+      let at; try { at = await fcmAccess(env); } catch (e) { return Response.json({ ok: 0, step: "auth" }, { headers: CORS }); }
+      try {
+        const pid = JSON.parse(env.FCM_SA).project_id;
+        const r = await fetch("https://fcm.googleapis.com/v1/projects/" + pid + "/messages:send", { method: "POST", headers: { authorization: "Bearer " + at, "content-type": "application/json" },
+          body: JSON.stringify({ message: { token: t, data: { w: "1", u: "1" }, android: { priority: "HIGH", ttl: "120s" } } }) });
+        return Response.json({ ok: r.ok ? 1 : 0, step: "send", code: r.status }, { headers: CORS });
+      } catch (e) { return Response.json({ ok: 0, step: "send", code: 0 }, { headers: CORS }); }
+    }
     if (u.pathname === "/fcm/daftar" && req.method === "POST") {
       let b = {}; try { b = await req.json(); } catch (e) { }
       const t = String(b.t || ""), rooms = Array.isArray(b.rooms) ? b.rooms.slice(0, 40) : [];

@@ -1415,6 +1415,15 @@ html.dark .lkcode{color:#b4eeea}
 html.dark .bgcard{background:#393016;border:1px solid #574921}
 html.dark .bgcard.good{background:#183218;border-color:#284d28}
 html.dark .bgcard li.info{color:#aabcc4}
+/* v72 */
+.bgcard.bgset{margin:0 0 14px}
+.fuout{margin:6px 2px 0}
+.fuout.ok{color:#2e7d32;font-weight:600}
+.fuout.bad{color:#b71c1c}
+.jmxchg{display:block;margin:2px auto;min-width:48px;min-height:40px;font-size:1.15rem}
+
+html.dark .fuout.ok{color:#afe2b2}
+html.dark .fuout.bad{color:#eb7a7a}
 </style>
 </head>
 <body>
@@ -3561,7 +3570,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "71";
+const APP_VER = "72";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -14835,13 +14844,13 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
    dan diucapkan ke penumpang. Suara tidak direkam atau disimpan. */
 let JM = null;
 const jmOK = () => !!(window.TINTools && window.TINTools.juru);
-const jmLangs = () => Object.keys(LANGS).filter(l => l !== trSrc());
+const jmLangs = () => jmAll().filter(l => l !== jmMeL());
 function jmLbl(){
-  return {title:T("jmT"), them:T("jmThem") + " · " + (M(LANGS[JM.them] || {}) || JM.them), me:T("jmMe"), noTr:T("jmNoTr"), noTrSay:T("jmNoTrSay"), paused:T("jmPausedAA"),
+  return {title:T("jmT"), them:T("jmThem") + " · " + (M(jmInfo(JM.them)) || JM.them), me:T("jmMe"), noTr:T("jmNoTr"), noTrSay:T("jmNoTrSay"), paused:T("jmPausedAA"),
     pause:"⏸ " + T("jmPause"), resume:"▶️ " + T("jmResume"), stop:"⏹ " + T("jmStop"), sys:"TalkItNow"};
 }
 function jmOpen(){
-  JM = JM || {them:tl, first:1, run:false, st:"off", log:[], timer:null};
+  JM = JM || {them:RB.jmThem || tl, me:RB.jmMe || "", first:1, run:false, st:"off", log:[], timer:null};
   if (!document.getElementById("jmw")) document.body.insertAdjacentHTML("beforeend", `<div id="jmw" role="dialog" aria-modal="true" aria-label="${esc(T("jmT"))}"></div>`);
   jmDraw();
   if (JM.run && !JM.timer) JM.timer = setInterval(jmPoll, 800);
@@ -14849,29 +14858,29 @@ function jmOpen(){
 function jmClose(){ const w = document.getElementById("jmw"); if (w) w.remove(); if (JM && JM.timer){ clearInterval(JM.timer); JM.timer = null; } }
 function jmDraw(){
   const w = document.getElementById("jmw"); if (!w || !JM) return;
-  const L = LANGS[JM.them] || {}, me = MYINFO(trSrc());
+  const L = jmInfo(JM.them), me = jmMeInfo();
   const stTxt = JM.st === "them" ? `🎤 ${T("jmHearThem")}` : JM.st === "me" ? `🎤 ${T("jmHearMe")}` : JM.st === "pause" ? `⏸ ${T("jmPaused")}` : JM.run ? `⏳ ${T("jmStarting")}` : "";
   const log = (JM.log || []).filter(x => x.w === "them" || x.w === "me").slice(-12).reverse();
   w.innerHTML = `<div class="jmhd"><button class="hbtn" data-act="jmx" aria-label="${esc(T("close"))}">←</button><b>${T("jmT")}</b></div><div class="jmbody">` +
     (!JM.run ? `<p class="small">${T("jmD")}</p>` +
-      `<label class="jmrow"><span>${T("jmThem")}</span><select id="jmthem">${jmLangs().map(l => `<option value="${l}" ${l === JM.them ? "selected" : ""}>${LANGS[l].flag} ${esc(M(LANGS[l]))}</option>`).join("")}</select></label>` +
-      `<div class="jmrow"><span>${T("jmMe")}</span><b>${me.flag || ""} ${esc(M(me) || trSrc())}</b></div>` +
+      `<label class="jmrow"><span>${T("jmThem")}</span><select id="jmthem">${jmLangs().map(l => `<option value="${l}" ${l === JM.them ? "selected" : ""}>${jmInfo(l).flag || ""} ${esc(M(jmInfo(l)))}</option>`).join("")}</select></label>` +
+      `<button class="chip jmxchg" data-act="jmxchg" aria-label="${esc(T("jmXchg"))}" title="${esc(T("jmXchg"))}">⇅</button>` + `<label class="jmrow"><span>${T("jmMe")}</span><select id="jmme">${jmAll().filter(l => l !== JM.them).map(l => `<option value="${l}" ${l === jmMeL() ? "selected" : ""}>${jmInfo(l).flag || ""} ${esc(M(jmInfo(l)))}</option>`).join("")}</select></label>` +
       `<div class="jmrow"><span>${T("jmFirst")}</span><div class="jmseg"><button class="chip ${JM.first === 1 ? "on" : ""}" data-act="jmfirst" data-v="1" aria-pressed="${JM.first === 1}">${T("jmThem")}</button><button class="chip ${JM.first === 0 ? "on" : ""}" data-act="jmfirst" data-v="0" aria-pressed="${JM.first === 0}">${T("jmMe")}</button></div></div>` +
       (jmOK() ? `<button class="b wide jmgo" data-act="jmstart">▶️ ${T("jmStart")}</button>` : `<div class="tip warn">${T("jmNeedApp")}</div><a class="b wide" href="${typeof PASANG !== "undefined" ? PASANG : SITE + "/pasang"}">📲 ${T("jmGetApp")}</a>`)
     : `<div class="jmst ${JM.st}" aria-live="polite">${stTxt}</div><div class="jmlang">${L.flag || ""} ${esc(M(L))} ⇄ ${me.flag || ""} ${esc(M(me) || "")}</div>` +
       `<div class="jmwho"><button class="b ${JM.st === "them" ? "on" : "sec"}" data-act="jmwho" data-v="them" aria-pressed="${JM.st === "them"}">🎤 ${T("jmWhoThem")}</button><button class="b ${JM.st === "me" ? "on" : "sec"}" data-act="jmwho" data-v="me" aria-pressed="${JM.st === "me"}">🎤 ${T("jmWhoMe")}</button></div>` +
       `<div class="jmacts"><button class="b sec" data-act="jmpause">${JM.st === "pause" ? "▶️ " + T("jmResume") : "⏸ " + T("jmPause")}</button><button class="b no" data-act="jmstop">⏹ ${T("jmStop")}</button></div>` +
-      `<div class="jmlog">${log.length ? log.map(x => `<div class="jmit ${x.w}"><small>${x.w === "them" ? T("jmThem") : T("jmMe")} · ${hm(x.ts)}</small><div class="jmo" lang="${x.w === "them" ? JM.them : trSrc()}">${esc(x.t)}</div><div class="jmt" lang="${x.w === "them" ? trSrc() : JM.them}">→ ${esc(x.tr || T("jmNoTr"))}</div></div>`).join("") : `<p class="small">${T("jmEmpty")}</p>`}</div>`) +
+      `<div class="jmlog">${log.length ? log.map(x => `<div class="jmit ${x.w}"><small>${x.w === "them" ? T("jmThem") : T("jmMe")} · ${hm(x.ts)}</small><div class="jmo" lang="${x.w === "them" ? JM.them : jmMeL()}">${esc(x.t)}</div><div class="jmt" lang="${x.w === "them" ? jmMeL() : JM.them}">→ ${esc(x.tr || T("jmNoTr"))}</div></div>`).join("") : `<p class="small">${T("jmEmpty")}</p>`}</div>`) +
     `<details class="prstuck"><summary>🚘 ${T("jmAAT")}</summary><ul class="lnul"><li>${T("jmAA1")}</li><li>${T("jmAA2")}</li><li>${T("jmAA3")}</li><li>${T("jmAA4")}</li></ul></details>` +
     `<details class="prstuck"><summary>${T("shStuckT")}</summary><ol><li>${T("jmS1")} <button class="chip" data-act="setgo" data-k="pack">📦</button></li><li>${T("jmS2")}</li><li>${T("jmS3")}</li><li>${T("jmS4")}</li></ol></details></div>`;
 }
 function jmCmd(o){ try { return window.TINTools.juru(JSON.stringify(o)); } catch(e){ return false; } }
 function jmStart(){
   if (!jmOK()) return;
-  const s = $("#jmthem"); if (s) JM.them = s.value;
+  const s = $("#jmthem"); if (s) JM.them = s.value; const s2 = $("#jmme"); if (s2) JM.me = s2.value;
   JM.run = true; JM.st = "on"; JM.log = [];
-  jmCmd({cmd:"on", me:srLang(trSrc()), them:srLang(JM.them), first:JM.first, lbl:jmLbl()});
-  try { RB.jmThem = JM.them; saveRB(); } catch(e){}
+  jmCmd({cmd:"on", me:srLang(jmMeL()), them:srLang(JM.them), first:JM.first, lbl:jmLbl()});
+  try { RB.jmThem = JM.them; RB.jmMe = jmMeL(); saveRB(); } catch(e){}
   jmDraw(); if (!JM.timer) JM.timer = setInterval(jmPoll, 800);
 }
 function jmPoll(){
@@ -14887,7 +14896,7 @@ document.addEventListener("click", e => {
   e.stopPropagation();
   if (a === "jmopen"){ try { closeShow(); } catch(x){} try { dropClose(); } catch(x){} jmOpen(); }
   else if (a === "jmx") jmClose();
-  else if (a === "jmfirst"){ const s = $("#jmthem"); if (s) JM.them = s.value; JM.first = +el.dataset.v; jmDraw(); }
+  else if (a === "jmfirst"){ const s = $("#jmthem"); if (s) JM.them = s.value; const s2 = $("#jmme"); if (s2) JM.me = s2.value; JM.first = +el.dataset.v; jmDraw(); }
   else if (a === "jmstart") jmStart();
   else if (a === "jmpause"){ jmCmd({cmd:JM.st === "pause" ? "resume" : "pause"}); JM.st = JM.st === "pause" ? "them" : "pause"; jmDraw(); }
   else if (a === "jmswap") jmCmd({cmd:"swap"});
@@ -15050,7 +15059,7 @@ document.addEventListener("click", e => {
   jmCmd({cmd:v}); JM.st = v; JM.err = ""; jmDraw();
 }, true);
 (function(){ const o = jmPoll; jmPoll = function(){ o.apply(this, arguments);
-  try { const L = JM && JM.log || [], e = L.length && L[L.length - 1].w === "err" ? L[L.length - 1] : null; const msg = e ? T("jmNoSr").replace("{l}", e.t === "them" ? (M(LANGS[JM.them] || {}) || JM.them) : (M(MYINFO(trSrc())) || trSrc())) : "";
+  try { const L = JM && JM.log || [], e = L.length && L[L.length - 1].w === "err" ? L[L.length - 1] : null; const msg = e ? T("jmNoSr").replace("{l}", e.t === "them" ? (M(jmInfo(JM.them)) || JM.them) : (M(jmMeInfo()) || jmMeL())) : "";
     if (msg !== (JM.err || "")){ JM.err = msg; jmDraw(); } } catch(x){} }; })();
 (function(){ const o = jmDraw; jmDraw = function(){ o.apply(this, arguments);
   const w = document.getElementById("jmw"); if (!w || !JM || !JM.run) return;
@@ -15178,6 +15187,120 @@ Object.assign(UI.en, {
  bgS2:"Vivo/iQOO: i Manager → App manager → Autostart → TalkItNow; Battery → High background power use → TalkItNow.",
  bgS3:"Oppo/Realme: Settings → Battery → TalkItNow → Allow background activity; App settings → Auto launch.",
  bgS4:"Samsung: Settings → Apps → TalkItNow → Battery → Unrestricted. Don't swipe TalkItNow away from recent apps (you can lock it 🔒)."
+});
+
+/* ============================================================
+   v72 — lanjutan "selalu tersambung" + juru bahasa global
+   • Kartu 📶 juga tampil di Pengaturan → Sambungan & baterai (pemilik tidak menemukannya di Obrolan).
+   • Tombol "Uji layanan dorong": server mengirim tanda ke HP ini, lalu aplikasi memeriksa tanda itu sampai.
+   • Status "Internet:" & "Sekitar tanpa internet:" di Pengaturan kini terisi (sebelumnya kosong).
+   • Juru bahasa mobil: bahasa saya bisa dipilih (untuk pengguna di seluruh dunia) + tombol ⇅ tukar + pasangan diingat.
+   ============================================================ */
+/* ---------- juru bahasa: bahasa saya bisa dipilih ---------- */
+const JMID = {flag:"🇮🇩", native:"Bahasa Indonesia", id:"Indonesia", en:"Indonesian"};
+function jmInfo(l){ return l === "id" ? JMID : LANGS[l] || MYINFO(l); }
+function jmAll(){ const a = ["id"].concat(Object.keys(LANGS).filter(l => l !== "id" && !LANGS[l].region)); const m = trSrc(); if (!a.includes(m)) a.unshift(m); return a; }
+function jmMeL(){ return (JM && JM.me) || RB.jmMe || trSrc(); }
+function jmMeInfo(){ return jmInfo(jmMeL()); }
+document.addEventListener("click", e => {
+  const el = e.target.closest && e.target.closest('[data-act="jmxchg"]'); if (!el || !JM) return;
+  e.stopPropagation();
+  const a = $("#jmthem"), b = $("#jmme"), them = a ? a.value : JM.them, me = b ? b.value : jmMeL();
+  JM.them = me; JM.me = them; RB.jmThem = JM.them; RB.jmMe = JM.me; saveRB(); jmDraw();
+  const f = $("#jmme"); if (f) f.focus();
+}, true);
+document.addEventListener("change", e => {
+  const id = e.target && e.target.id; if (!JM || (id !== "jmme" && id !== "jmthem")) return;
+  if (id === "jmme") JM.me = e.target.value; else JM.them = e.target.value;
+  RB.jmMe = jmMeL(); RB.jmThem = JM.them; saveRB();
+  setTimeout(() => { jmDraw(); const f = $("#" + id); if (f) f.focus(); }, 0);
+});
+
+/* ---------- Pengaturan → Sambungan & baterai: kartu 📶 + uji layanan dorong ---------- */
+const fcmUjiOK = () => !!(window.TINTools && TINTools.fcmTok && TINTools.fcmGot);
+function bgSetHTML(){
+  const s = bgState(); if (!s) return "";
+  if (!s.want) return `<div class="tip small">📶 ${T("bgNoWant")}</div>`;
+  const x = RB.bgCardX; RB.bgCardX = 0; let h = bgCardHTML(); RB.bgCardX = x;
+  h = h.replace(/<button class="chip" data-act="bgcardx"[^>]*>✕<\/button>/, "").replace('class="bgcard', 'class="bgcard bgset');
+  if (fcmUjiOK()) h = h.replace(/<details class="prstuck">/, `<button class="b sec wide" data-act="fcmuji">📶 ${T("fuBtn")}</button><p class="small fuout" id="fuout" aria-live="polite"></p><details class="prstuck">`);
+  return h;
+}
+(function(){ const o = setPageHTML; setPageHTML = function(k){ const h = o.apply(this, arguments);
+  if (k !== "net") return h; setTimeout(() => { try { jalurInfo(); } catch(e){} }, 0);
+  const c = bgSetHTML(); if (!c) return h;
+  /* tombol baterai & mulai otomatis sudah ada di kartu 📶 → tidak diulang di bagian bawah */
+  return c + h.replace(/<button class="b sec wide" data-act="bgbat">[^<]*<\/button><button class="b sec wide" data-act="bgauto">[^<]*<\/button>/, ""); }; })();
+let FU_BUSY = false;
+async function fcmUji(){
+  const out = () => $("#fuout"), say = (t, cls) => { const o = out(); if (o){ o.textContent = t; o.className = "small fuout " + (cls || ""); } };
+  if (FU_BUSY) return; if (!navigator.onLine){ say("⚠️ " + T("fuNoNet"), "bad"); return; }
+  let t = ""; try { t = TINTools.fcmTok() || ""; } catch(e){}
+  if (!t){ say("⏳ " + T("fuPrep"), ""); fcmSetup(true); return; }
+  FU_BUSY = true; say("⏳ " + T("fuSend"), "");
+  try { TINTools.fcmLbl("📶 " + T("fuNotT"), T("fuNotD")); } catch(e){}
+  const t0 = Date.now(); let r = {};
+  try { r = await (await fetch(SITE + "/fcm/uji", {method:"POST", headers:{"content-type":"text/plain"}, body:JSON.stringify({t})})).json(); } catch(e){ r = {ok:0, step:"net"}; }
+  if (!r.ok){
+    FU_BUSY = false;
+    const why = r.step === "cfg" ? T("fuCfg") : r.step === "auth" ? T("fuAuth") : r.step === "net" ? T("fuNoNet") : r.step === "token" || r.code === 404 || r.code === 400 ? T("fuTok") : r.code === 403 ? T("fuDeny") : T("fuOther").replace("{c}", r.code || "?");
+    if (r.step === "token" || r.code === 404 || r.code === 400) fcmSetup(true);
+    say("⚠️ " + why, "bad"); return;
+  }
+  say("⏳ " + T("fuWait"), "");
+  for (let i = 0; i < 40; i++){
+    await new Promise(z => setTimeout(z, 500));
+    let g = 0; try { g = +TINTools.fcmGot() || 0; } catch(e){}
+    if (g >= t0){ FU_BUSY = false; say("✅ " + T("fuOk").replace("{s}", Math.max(1, Math.round((g - t0) / 1000))), "ok"); return; }
+  }
+  FU_BUSY = false; say("⚠️ " + T("fuLate"), "bad");
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest && e.target.closest('[data-act="fcmuji"]'); if (!el) return;
+  e.stopPropagation(); fcmUji();
+}, true);
+
+/* ---------- status Internet & Sekitar di Pengaturan selalu terisi ---------- */
+(function(){ const o = jalurInfo; jalurInfo = function(){ o.apply(this, arguments);
+  const a = $("#jnet"); if (!a || !netWanted() || wsOK) return;
+  const aux = Object.values(AUX).some(x => x && x.ws && x.ws.readyState === 1);
+  if (aux) a.textContent = T("jOn"); else if (navigator.onLine && !hasGrpKey()) a.textContent = T("jReady");
+}; })();
+setInterval(() => { if (document.getElementById("jnet")) try { jalurInfo(); } catch(e){} }, 2000);
+
+SUPKB.push({id:"ujidorong", tp:"mulai", k:"uji layanan dorong notifikasi tidak masuk pesan telat aplikasi ditutup push fcm bangunkan", q:"Bagaimana memastikan pesan tetap masuk walau aplikasi ditutup?", a:"Pengaturan → Sambungan & baterai → 📶 Uji layanan dorong. Bila muncul ✅, HP ini bisa dibangunkan saat ada pesan baru. Pastikan juga baterai tanpa batasan dan mulai otomatis menyala.", go:["Sambungan & baterai", "set:net"]});
+
+Object.assign(UI.id, {
+ jmXchg:"Tukar bahasa penumpang dan bahasa saya",
+ bgNoWant:"Penerima pesan di latar menyala otomatis setelah Anda punya kontak atau grup.",
+ fuBtn:"Uji layanan dorong", fuPrep:"Menyiapkan layanan dorong… coba lagi 10 detik lagi.", fuSend:"Meminta server mengirim tanda uji…",
+ fuWait:"Server sudah mengirim. Menunggu tanda sampai di HP ini…",
+ fuOk:"Berhasil: tanda sampai di HP ini dalam {s} detik. Pesan baru akan membangunkan HP walau aplikasi ditutup.",
+ fuLate:"Server sudah mengirim, tetapi tanda belum sampai dalam 20 detik. Periksa: baterai tanpa batasan, mulai otomatis, dan internet. Lalu uji lagi.",
+ fuNoNet:"Tidak ada internet. Sambungkan internet lalu uji lagi.",
+ fuCfg:"Layanan dorong belum dipasang di server. Pemilik aplikasi perlu mengisi pengaturan Firebase.",
+ fuAuth:"Kunci server ditolak Google. Pemilik aplikasi perlu memeriksa kunci akun layanan Firebase.",
+ fuTok:"Tanda pengenal HP ini kedaluwarsa. Sedang diperbarui — uji lagi 10 detik lagi.",
+ fuDeny:"Google menolak pengiriman (izin). Pemilik aplikasi perlu memeriksa Firebase Cloud Messaging API.",
+ fuOther:"Pengiriman gagal (kode {c}). Coba lagi beberapa saat lagi.",
+ fuNotT:"Uji layanan dorong berhasil", fuNotD:"HP ini bisa dibangunkan saat ada pesan baru, walau aplikasi ditutup.",
+ jReady:"siap (tersambung saat ada obrolan)"
+});
+Object.assign(UI.en, {
+ jmXchg:"Swap passenger language and my language",
+ bgNoWant:"The background message receiver turns on automatically once you have a contact or a group.",
+ fuBtn:"Test push service", fuPrep:"Preparing the push service… try again in 10 seconds.", fuSend:"Asking the server to send a test signal…",
+ fuWait:"The server has sent it. Waiting for the signal to reach this phone…",
+ fuOk:"Success: the signal reached this phone in {s} s. New messages will wake the phone even when the app is closed.",
+ fuLate:"The server sent it, but the signal didn't arrive within 20 seconds. Check: unrestricted battery, autostart and internet. Then test again.",
+ fuNoNet:"No internet. Connect to the internet and test again.",
+ fuCfg:"The push service isn't set up on the server yet. The app owner needs to add the Firebase settings.",
+ fuAuth:"Google rejected the server key. The app owner needs to check the Firebase service account key.",
+ fuTok:"This phone's push ID has expired. It's being renewed — test again in 10 seconds.",
+ fuDeny:"Google refused to send (permission). The app owner needs to check the Firebase Cloud Messaging API.",
+ fuOther:"Sending failed (code {c}). Try again in a moment.",
+ fuNotT:"Push service test succeeded", fuNotD:"This phone can be woken for new messages even when the app is closed.",
+ jReady:"ready (connects when there's a chat)"
 });
 
 

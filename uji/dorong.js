@@ -53,6 +53,15 @@ const fs = require("fs"), path = require("path"), crypto = require("crypto");
   /* 6. tanpa pengaturan pemilik: tidak ada panggilan ke Google */
   sent.length = 0; const r0 = new W.Room({ storage: rooms[RA].ctx.storage, getWebSockets: () => [], waitUntil: () => {} }, {}); await r0.wake();
   ok("6_belumDipasang_diam", sent.length === 0);
+  /* 7. v72: uji layanan dorong dari Pengaturan — hanya status, tanpa rahasia */
+  sent.length = 0; const u1 = await (await post("/fcm/uji", { t: "tok-hp-andi-xxxxxxxxxxxxxxxx" })).json();
+  ok("7_uji_terkirimKeHPSendiri", u1.ok === 1 && u1.code === 200 && sent.length === 1 && sent[0].token === "tok-hp-andi-xxxxxxxxxxxxxxxx" && sent[0].data.u === "1");
+  ok("7_uji_tanpaRahasiaDiJawaban", !/PRIVATE|access|Bearer/i.test(JSON.stringify(u1)));
+  const u2 = await (await post("/fcm/uji", { t: "tok-mati-xxxxxxxxxxxxxxxxxxxx" })).json();
+  ok("7_uji_tokenMati_kode404", u2.ok === 0 && u2.code === 404);
+  const u3 = await (await W.default.fetch(new Request("https://x/fcm/uji", { method: "POST", body: JSON.stringify({ t: "tok-hp-andi-xxxxxxxxxxxxxxxx" }) }), { ROOM })).json();
+  ok("7_uji_belumDipasang", u3.ok === 0 && u3.step === "cfg");
+  ok("7_uji_tokenPendek", (await (await post("/fcm/uji", { t: "x" })).json()).step === "token");
   console.log(JSON.stringify(R, null, 1));
   const bad = Object.keys(R).filter(k => R[k] !== true);
   console.log(bad.length ? "GAGAL: " + bad.join(", ") : "LULUS semua " + Object.keys(R).length);
