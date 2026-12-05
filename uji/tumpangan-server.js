@@ -38,11 +38,12 @@ const fs = require("fs"), path = require("path");
   ok("3_ruteLainTidakTercampur", far.j.rt.length === 0 && far.j.km.length >= 1);
   /* v78: sumber harga — orang yang sama boleh mencatat harga aplikasi berbeda untuk rute sama */
   await post("tp/ongkos/tambah", Object.assign({k:"rt", vt:"motor", cc:"ID", cur:"Rp", pr:13000, km:7.5, src:"app:maxim", note:"Maxim"}, pa, pb, A));
-  await post("tp/ongkos/tambah", Object.assign({k:"rt", vt:"motor", cc:"ID", cur:"Rp", pr:16000, km:7.5, src:"app:gojek"}, pa, pb, A));
+  await post("tp/ongkos/tambah", Object.assign({k:"rt", vt:"motor", cc:"ID", cur:"Rp", pr:16000, km:7.5, src:"app:gojek", ph:"0123456789abcdef0123456789abcdef"}, pa, pb, A));
   await post("tp/ongkos/tambah", Object.assign({k:"rt", vt:"motor", cc:"ID", cur:"Rp", pr:999, src:"palsu"}, pa, pb, C));
   q = await post("tp/ongkos", Object.assign({}, pa, pb));
   const mo = q.j.rt.find(g => g.vt === "motor");
   ok("3b_sumberHarga_tersimpan", mo.list.some(x => x.src === "app:maxim" && x.pr === 13000) && mo.list.some(x => x.src === "app:gojek" && x.pr === 16000));
+  ok("3c_fotoBukti_tersimpan", mo.list.some(x => x.src === "app:gojek" && x.ph === "0123456789abcdef0123456789abcdef") && mo.list.find(x => x.src === "app:maxim").ph === "");
   ok("3b_sumberTidakDikenal_jadiSendiri", mo.list.some(x => x.pr === 999 && x.src === "self"));
   /* bantahan */
   const angId = q.j.rt.find(g => g.vt === "angkot").list[0].id;

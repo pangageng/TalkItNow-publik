@@ -183,6 +183,7 @@ export class Direktori extends DurableObject {
     sql.exec("CREATE TABLE IF NOT EXISTS ofr (id TEXT PRIMARY KEY, pid TEXT, k TEXT, vt TEXT, cc TEXT, c1 TEXT, la REAL, lo REAL, la2 REAL, lo2 REAL, km REAL, pr REAL, cur TEXT, note TEXT, ts INTEGER, rp INTEGER DEFAULT 0)");
     sql.exec("CREATE TABLE IF NOT EXISTS ofv (id TEXT, pid TEXT, v INTEGER, PRIMARY KEY (id, pid))");
     try { sql.exec("ALTER TABLE ofr ADD COLUMN src TEXT"); } catch (e) {}
+    try { sql.exec("ALTER TABLE ofr ADD COLUMN ph TEXT"); } catch (e) {}   /* v79: foto layar bukti harga (id berkas) */
     /* v78: sumber harga */
     const SRC = ["self", "app:maxim", "app:gojek", "app:grab", "app:indrive", "app:lain", "driver", "warga", "papan"];
     sql.exec("CREATE TABLE IF NOT EXISTS nl (to_ TEXT, fr TEXT, rid TEXT, st INTEGER, tx TEXT, ts INTEGER, PRIMARY KEY (to_, fr, rid))");
@@ -205,7 +206,7 @@ export class Direktori extends DurableObject {
         const v = votes(r.id); if (v.dn >= 3 && v.dn > v.up) continue;
         if (r.k === "km") { (byVt[r.vt] = byVt[r.vt] || []).push(r.pr); continue; }
         if (la2 == null || r.la2 == null) continue;
-        if (dkm(la, lo, r.la, r.lo) <= 1.5 && dkm(la2, lo2, r.la2, r.lo2) <= 1.5) rt.push({ id: r.id, vt: r.vt, pr: r.pr, cur: r.cur, km: r.km, note: r.note, src: r.src || "self", ts: r.ts, up: v.up, dn: v.dn, me: r.pid === b.pid ? 1 : 0 });
+        if (dkm(la, lo, r.la, r.lo) <= 1.5 && dkm(la2, lo2, r.la2, r.lo2) <= 1.5) rt.push({ id: r.id, vt: r.vt, pr: r.pr, cur: r.cur, km: r.km, note: r.note, src: r.src || "self", ph: r.ph || "", ts: r.ts, up: v.up, dn: v.dn, me: r.pid === b.pid ? 1 : 0 });
       }
       const km = Object.keys(byVt).map(vt => ({ vt, n: byVt[vt].length, med: q(byVt[vt], .5), p25: q(byVt[vt], .25), p75: q(byVt[vt], .75) }));
       const g = {}; rt.forEach(r => { (g[r.vt] = g[r.vt] || []).push(r); });
@@ -232,8 +233,8 @@ export class Direktori extends DurableObject {
       /* satu data per orang per jenis per petak/rute: data lama diganti */
       const key = k === "km" ? [b.pid, k, vt, cell(la, lo)].join("|") : [b.pid, k, vt, cell(la, lo), Math.round(la2 * 100), Math.round(lo2 * 100), Math.round(la * 100), Math.round(lo * 100), SRC.includes(b.src) && b.src !== "self" ? b.src : ""].join("|");
       const id = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key)))].slice(0, 9).map(v => v.toString(16).padStart(2, "0")).join("");
-      sql.exec("INSERT OR REPLACE INTO ofr (id, pid, k, vt, cc, c1, la, lo, la2, lo2, km, pr, cur, note, ts, rp, src) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)",
-        id, b.pid, k, vt, str(b.cc, 2), cell(la, lo), la, lo, la2, lo2, num(b.km, 0, 5000), pr, str(b.cur, 6), str(b.note, 120), now, SRC.includes(b.src) ? b.src : "self");
+      sql.exec("INSERT OR REPLACE INTO ofr (id, pid, k, vt, cc, c1, la, lo, la2, lo2, km, pr, cur, note, ts, rp, src, ph) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)",
+        id, b.pid, k, vt, str(b.cc, 2), cell(la, lo), la, lo, la2, lo2, num(b.km, 0, 5000), pr, str(b.cur, 6), str(b.note, 120), now, SRC.includes(b.src) ? b.src : "self", /^[0-9a-f]{32}$/.test(String(b.ph || "")) ? b.ph : "");
       return Response.json({ ok: 1, id });
     }
     if (op === "ongkos/nilai") {

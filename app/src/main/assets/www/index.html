@@ -1522,6 +1522,25 @@ html.dark .pftrust{background:#1a2925}
 
 html.dark .rflist li{border-bottom:1px solid #293632}
 html.dark .rfsbox{background:#141c1f}
+/* v79 — foto */
+#phview{position:fixed;inset:0;z-index:52;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:12px}
+.phvbox{background:#fff;border-radius:14px;max-width:min(96vw,720px);max-height:94vh;overflow:auto;padding:10px}
+.phvhd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.phvbox img{display:block;max-width:100%;height:auto;border-radius:8px}
+#redact{position:fixed;inset:0;z-index:53;background:#111;color:#fff;display:flex;flex-direction:column}
+.rdchd{padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top));display:flex;flex-direction:column;gap:4px}
+.rdchd small{color:#d6dedc}
+.rdcwrap{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:6px}
+#rdccv{max-width:100%;max-height:100%;touch-action:none;border-radius:6px;background:#000}
+.rdcbar{display:flex;gap:8px;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom))}.rdcbar .b{flex:1;min-height:48px}
+.phrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+.phrow2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.phslot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.phslot .b{width:100%;min-height:44px}
+.phthumb{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #dfe7e5}
+.rdphs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+
+html.dark .phvbox{background:#141c1f}
+html.dark .phthumb{border:1px solid #2b3a36}
 </style>
 </head>
 <body>
@@ -3668,7 +3687,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "78";
+const APP_VER = "79";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -16067,7 +16086,7 @@ rdSubmit = async function(f){
   const r = {id:Math.random().toString(36).slice(2, 12), p:RB.me.id, n:RB.me.name || "", pk:(RB.me.dk || {}).pub || "", lg:trSrc(), k,
     fr:{t:$("#rdfr").value.trim(), la:RDF.fr ? rnd(RDF.fr.la) : null, lo:RDF.fr ? rnd(RDF.fr.lo) : null},
     to:{t:to, la:RDF.to ? +RDF.to.la.toFixed(4) : null, lo:RDF.to ? +RDF.to.lo.toFixed(4) : null}, km:RDF.km, mn:RDF.mn,
-    at, ppl:+$("#rdppl").value || 1, vt, pr:$("#rdpr").value.trim(), note:$("#rdnote").value.trim(), wo:wo ? 1 : 0, pf:myPf(), ts:Date.now(), st:"open"};
+    at, ppl:+$("#rdppl").value || 1, vt, pr:$("#rdpr").value.trim(), note:$("#rdnote").value.trim(), wo:wo ? 1 : 0, fph:(window.RDPH || {}).f || "", tph:(window.RDPH || {}).t || "", pf:myPf(), ts:Date.now(), st:"open"};
   RB.rdLast = {fr:r.fr.t, to:r.to.t}; saveRB();
   RIDES[r.id] = Object.assign({}, r, {seen:Date.now()}); rdSave();
   NBSCAN = Date.now(); try { await cellSub(); } catch(e){} rdPost(r);
@@ -16308,6 +16327,124 @@ Object.assign(UI.en, {
  arGojekGrab:"Gojek & Grab: follow the Ministry's official limits in the table above; since 1 July 2026 GoRide/GrabBike app commission max 8%.", arInDrive:"inDrive: price negotiated by passenger & driver, no fixed rate.",
  arSrc:"App references: Maxim published rates (kurirdekat.com 2024, Tempo 2023); 8% GoRide/GrabBike commission (Kompas, 1 Jul 2026). In-app prices vary with promos, peak hours and region — record real prices via 📊.",
  satBtn:"Satellite map", satOn:"Satellite map", satOff:"Standard map"
+});
+
+/* ============================================================
+   v79 — usulan §58 disetujui pemilik (5 Des 2026, 18:00) + tambahan
+   • 📸 Foto layar harga aplikasi sebagai bukti saat menyumbang data ongkos; bagian pribadi (nama, nomor, wajah)
+     bisa ditutup kotak hitam sebelum dikirim.
+   • 📷 Foto titik jemput & 📷 foto tujuan di iklan tumpangan (opsional) — dilihat saat diketuk (hemat kuota).
+   Foto disimpan di penyimpanan berkas TalkItNow: bukti harga ± 4 bulan, foto titik ± 3 hari.
+   ============================================================ */
+/* ---------- ambil foto, perkecil, unggah ---------- */
+function phPick(cam){
+  return new Promise(res => {
+    const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; if (cam) i.setAttribute("capture", "environment");
+    i.onchange = () => res(i.files && i.files[0] || null); i.click();
+  });
+}
+async function phCanvas(file, maxW){
+  const url = URL.createObjectURL(file);
+  try { const im = await new Promise((ok, no) => { const x = new Image(); x.onload = () => ok(x); x.onerror = no; x.src = url; });
+    const k = Math.min(1, maxW / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); return c;
+  } finally { URL.revokeObjectURL(url); }
+}
+const phBlob = (c, q) => new Promise(r => c.toBlob(b => r(b), "image/jpeg", q || 0.72));
+async function phUp(blob, hari){
+  if (!navigator.onLine) throw new Error("net");
+  const r = await fetch(SITE + "/berkas?hari=" + (hari || 3), {method:"POST", body:blob}); if (!r.ok) throw new Error("up");
+  const j = await r.json(); if (!/^[0-9a-f]{32}$/.test(j.id || "")) throw new Error("id"); return j.id;
+}
+const phURL = id => SITE + "/berkas/" + id;
+/* lihat foto (lembar di atas, formulir di bawah tidak tertutup) */
+function phView(id, cap){
+  const o = $("#phview"); if (o) o.remove();
+  document.body.insertAdjacentHTML("beforeend", `<div id="phview" role="dialog" aria-modal="true" aria-label="${esc(cap || T("phT"))}"><div class="phvbox"><div class="phvhd"><b>${esc(cap || "")}</b><button class="b sec" data-act="phx">${T("close")}</button></div>` +
+    (navigator.onLine ? `<img src="${phURL(id)}" alt="${esc(cap || "")}">` : `<p class="small">${T("phNoNet")}</p>`) + `</div></div>`);
+  const im = $("#phview img"); if (im) im.addEventListener("error", () => { const q = document.createElement("p"); q.className = "small"; q.textContent = T("phGone"); im.replaceWith(q); });
+}
+document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="phx"],[data-act="phv"]'); if (!el) return; e.stopPropagation(); e.preventDefault();
+  if (el.dataset.act === "phx"){ const o = $("#phview"); if (o) o.remove(); return; }
+  if (/^[0-9a-f]{32}$/.test(el.dataset.id || "")) phView(el.dataset.id, el.dataset.cap || ""); }, true);
+(function(){ const o = window.tinBack; if (typeof o !== "function") return; window.tinBack = tinBack = function(){ if ($("#phview")){ $("#phview").remove(); return 1; } if ($("#redact")){ $("#redact").remove(); return 1; } return o.apply(this, arguments); }; })();
+/* ---------- penutup bagian pribadi (geser jari untuk menutup kotak hitam) ---------- */
+function redactOpen(canvas){
+  return new Promise(res => {
+    const W = canvas.width, H = canvas.height, base = document.createElement("canvas"); base.width = W; base.height = H; base.getContext("2d").drawImage(canvas, 0, 0);
+    const boxes = []; let cur = null;
+    document.body.insertAdjacentHTML("beforeend", `<div id="redact" role="dialog" aria-modal="true" aria-label="${esc(T("rdcT"))}"><div class="rdchd"><b>${T("rdcT")}</b><small>${T("rdcD")}</small></div><div class="rdcwrap"><canvas id="rdccv"></canvas></div>` +
+      `<div class="rdcbar"><button class="b sec" data-r="undo">↶ ${T("rdcUndo")}</button><button class="b sec" data-r="cancel">✕ ${T("rdcCancel")}</button><button class="b" data-r="ok">✓ ${T("rdcOk")}</button></div></div>`);
+    const box = $("#redact"), cv = $("#rdccv"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
+    const draw = () => { g.drawImage(base, 0, 0); g.fillStyle = "#000"; boxes.concat(cur ? [cur] : []).forEach(b => g.fillRect(Math.min(b.x0, b.x1), Math.min(b.y0, b.y1), Math.abs(b.x1 - b.x0), Math.abs(b.y1 - b.y0))); };
+    const pt = e => { const r = cv.getBoundingClientRect(); return {x:(e.clientX - r.left) * W / r.width, y:(e.clientY - r.top) * H / r.height}; };
+    cv.addEventListener("pointerdown", e => { const p = pt(e); cur = {x0:p.x, y0:p.y, x1:p.x, y1:p.y}; try { cv.setPointerCapture(e.pointerId); } catch(x){} e.preventDefault(); });
+    cv.addEventListener("pointermove", e => { if (!cur) return; const p = pt(e); cur.x1 = p.x; cur.y1 = p.y; draw(); });
+    const up = () => { if (cur && Math.abs(cur.x1 - cur.x0) > 6 && Math.abs(cur.y1 - cur.y0) > 6) boxes.push(cur); cur = null; draw(); };
+    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+    box.addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (!b) return; e.stopPropagation();
+      if (b.dataset.r === "undo"){ boxes.pop(); draw(); return; }
+      box.remove(); if (b.dataset.r === "cancel") return res(null); draw(); res(cv); });
+    draw(); box.__boxes = boxes;
+  });
+}
+/* ---------- 📸 bukti harga di formulir sumbang data ongkos ---------- */
+let RFPH = "";
+(function(){ const o = rfGiveOpen; rfGiveOpen = function(){ RFPH = ""; const r = o.apply(this, arguments);
+  const btn = document.querySelector('form[data-rfform] button[type="submit"]');
+  if (btn && !$("#rfph")) btn.insertAdjacentHTML("beforebegin", `<div class="phrow" id="rfph"><button class="b sec" type="button" data-act="rfphadd">📸 ${T("rfPhBtn")}</button><span class="small">${T("rfPhD")}</span></div>`);
+  return r; }; })();
+(function(){ const o = dirPost; dirPost = function(path, body){ if (path === "tp/ongkos/tambah" && body && RFPH && !body.ph) body = Object.assign({}, body, {ph:RFPH}); return o.call(this, path, body); }; })();
+document.addEventListener("click", async e => { const el = e.target.closest && e.target.closest('[data-act="rfphadd"],[data-act="rfphdel"]'); if (!el) return; e.stopPropagation(); e.preventDefault();
+  const row = $("#rfph"); if (!row) return;
+  if (el.dataset.act === "rfphdel"){ RFPH = ""; row.innerHTML = `<button class="b sec" type="button" data-act="rfphadd">📸 ${T("rfPhBtn")}</button><span class="small">${T("rfPhD")}</span>`; return; }
+  const f = await phPick(false); if (!f) return;
+  let c; try { c = await phCanvas(f, 1280); } catch(x){ toast(T("phBad")); return; }
+  const red = await redactOpen(c); if (!red) return;
+  row.innerHTML = `<span class="small">⏳ ${T("phUping")}</span>`;
+  try { RFPH = await phUp(await phBlob(red, 0.7), 120); row.innerHTML = `<img class="phthumb" src="${red.toDataURL("image/jpeg", 0.5)}" alt=""><span class="small">✓ ${T("rfPhOk")}</span><button class="chip" type="button" data-act="rfphdel" aria-label="${esc(T("phDel"))}">✕</button>`; }
+  catch(x){ RFPH = ""; row.innerHTML = `<button class="b sec" type="button" data-act="rfphadd">📸 ${T("rfPhBtn")}</button><span class="small">⚠️ ${T(navigator.onLine ? "phUpFail" : "phNoNet")}</span>`; }
+}, true);
+/* tombol 📸 di daftar data rute */
+(function(){ const o = rdFarePanel; rdFarePanel = function(){ o.apply(this, arguments);
+  const L = ((RDF.comm || {}).rt || []).flatMap(g => g.list || []), by = {}; L.forEach(x => { if (x.ph) by[x.id] = x.ph; });
+  document.querySelectorAll('#rdfare .rflist [data-act="ofv"][data-v="1"]').forEach(b => { const ph = by[b.dataset.id]; if (ph && !b.parentNode.querySelector('[data-act="phv"]')) b.insertAdjacentHTML("beforebegin", `<button class="chip sm" data-act="phv" data-id="${ph}" data-cap="${esc(T("rfPhCap"))}" aria-label="${esc(T("rfPhCap"))}">📸</button>`); });
+  /* data sendiri juga bisa melihat buktinya */
+  const mine = L.filter(x => x.me && x.ph); if (mine.length){ const li = [...document.querySelectorAll("#rdfare .rflist li")].filter(l => /data Anda|yours/.test(l.textContent)); li.forEach((l, i) => { const x = mine[i]; if (x && !l.querySelector('[data-act="phv"]')) l.insertAdjacentHTML("beforeend", `<button class="chip sm" data-act="phv" data-id="${x.ph}" data-cap="${esc(T("rfPhCap"))}">📸</button>`); }); }
+}; })();
+/* ---------- 📷 foto titik jemput & tujuan di iklan ---------- */
+window.RDPH = {f:"", t:""};
+(function(){ const o = rdFormHTML; rdFormHTML = function(k){ window.RDPH = {f:"", t:""}; return o.apply(this, arguments).replace(`<label class="flab" for="rdvt">`,
+  `<div class="phrow2"><div class="phslot" id="rdphf"><button class="b sec" type="button" data-act="rdph" data-k="f">📷 ${T("rdPhF")}</button></div><div class="phslot" id="rdpht"><button class="b sec" type="button" data-act="rdph" data-k="t">📷 ${T("rdPhT")}</button></div></div><p class="small">${T("rdPhD")}</p><label class="flab" for="rdvt">`); }; })();
+document.addEventListener("click", async e => { const el = e.target.closest && e.target.closest('[data-act="rdph"],[data-act="rdphdel"]'); if (!el) return; e.stopPropagation(); e.preventDefault();
+  const k = el.dataset.k, slot = $(k === "f" ? "#rdphf" : "#rdpht"); if (!slot) return;
+  const empty = () => `<button class="b sec" type="button" data-act="rdph" data-k="${k}">📷 ${T(k === "f" ? "rdPhF" : "rdPhT")}</button>`;
+  if (el.dataset.act === "rdphdel"){ window.RDPH[k] = ""; slot.innerHTML = empty(); return; }
+  const f = await phPick(true); if (!f) return;
+  let c; try { c = await phCanvas(f, 960); } catch(x){ toast(T("phBad")); return; }
+  slot.innerHTML = `<span class="small">⏳ ${T("phUping")}</span>`;
+  try { window.RDPH[k] = await phUp(await phBlob(c, 0.68), 3); slot.innerHTML = `<img class="phthumb" src="${c.toDataURL("image/jpeg", 0.5)}" alt="${esc(T(k === "f" ? "rdPhF" : "rdPhT"))}"><button class="chip" type="button" data-act="rdphdel" data-k="${k}" aria-label="${esc(T("phDel"))}">✕</button>`; }
+  catch(x){ window.RDPH[k] = ""; slot.innerHTML = empty() + `<small>⚠️ ${T(navigator.onLine ? "phUpFail" : "phNoNet")}</small>`; }
+}, true);
+/* simpan id foto pada iklan yang masuk & tampilkan tombolnya di kartu */
+const phOk = x => /^[0-9a-f]{32}$/.test(String(x || "")) ? x : "";
+(function(){ const o = rdIn; rdIn = function(x){ o.apply(this, arguments); const r = x && RIDES[x.id]; if (r){ r.fph = phOk(x.fph); r.tph = phOk(x.tph); rdSave(); if (view === "ride") rdRefresh(); } }; })();
+const phBtns = r => (r.fph ? `<button class="chip sm" data-act="phv" data-id="${r.fph}" data-cap="${esc(T("rdPhF") + " · " + (r.fr.t || T("rdHere")))}">📷 ${T("rdPhFS")}</button>` : "") +
+  (r.tph ? `<button class="chip sm" data-act="phv" data-id="${r.tph}" data-cap="${esc(T("rdPhT") + " · " + r.to.t)}">📷 ${T("rdPhTS")}</button>` : "");
+(function(){ const o = rdCard; rdCard = function(r){ const h = o.apply(this, arguments), b = phBtns(r); return b ? h.replace(`<div class="rdacts">`, `<div class="rdphs">${b}</div><div class="rdacts">`) : h; }; })();
+(function(){ const o = negCard; negCard = function(g){ const h = o.apply(this, arguments), r = RIDES[g.rid], b = r && g.st !== "no" ? phBtns(r) : ""; return b ? h.replace(/<\/div>$/, `<div class="rdphs">${b}</div></div>`) : h; }; })();
+
+Object.assign(UI.id, {
+ phT:"Foto", phGone:"Foto sudah tidak tersedia (kedaluwarsa).", phNoNet:"Perlu internet untuk melihat/mengunggah foto.", phBad:"Foto tidak bisa dibuka.", phUping:"Mengunggah foto…", phUpFail:"Gagal mengunggah. Coba lagi.", phDel:"Hapus foto",
+ rdcT:"Tutup bagian pribadi", rdcD:"Geser jari di atas nama, nomor HP, atau wajah untuk menutupnya dengan kotak hitam.", rdcUndo:"Urungkan", rdcCancel:"Batal", rdcOk:"Pakai foto ini",
+ rfPhBtn:"Foto layar harga (bukti)", rfPhD:"Opsional — membuat data lebih dipercaya. Bagian pribadi bisa ditutup dulu.", rfPhOk:"Bukti terlampir", rfPhCap:"Bukti harga",
+ rdPhF:"Foto titik jemput", rdPhT:"Foto tujuan", rdPhFS:"Jemput", rdPhTS:"Tujuan", rdPhD:"Opsional — memudahkan bertemu (mis. gerbang, toko, patokan). Hindari wajah orang. Disimpan ± 3 hari."
+});
+Object.assign(UI.en, {
+ phT:"Photo", phGone:"Photo no longer available (expired).", phNoNet:"Internet needed to view/upload photos.", phBad:"Couldn't open the photo.", phUping:"Uploading photo…", phUpFail:"Upload failed. Try again.", phDel:"Remove photo",
+ rdcT:"Cover private details", rdcD:"Drag your finger over names, phone numbers or faces to cover them with a black box.", rdcUndo:"Undo", rdcCancel:"Cancel", rdcOk:"Use this photo",
+ rfPhBtn:"Screenshot of the price (proof)", rfPhD:"Optional — makes the data more trustworthy. Cover private details first.", rfPhOk:"Proof attached", rfPhCap:"Price proof",
+ rdPhF:"Pickup point photo", rdPhT:"Destination photo", rdPhFS:"Pickup", rdPhTS:"Destination", rdPhD:"Optional — helps you meet (e.g. gate, shop, landmark). Avoid people's faces. Kept ± 3 days."
 });
 
 
