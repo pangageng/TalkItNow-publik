@@ -121,7 +121,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await A.evaluate(() => { document.querySelector("#setpage details.steps").open = true; });
   await A.click('input[name="mbauto"][value="ask"]'); await sl(150);
   const ask = await A.evaluate(() => { __tl.calls = []; const r1 = trText("halo", "id", "ko"), n1 = __tl.calls.length; const r2 = trText("halo lagi", "id", "ja"); return {r1, n1, n2:__tl.calls.length}; });
-  ok("2_modeUnduhSendiri_tidakDiamDiam", ask.r1 === "" && ask.n1 === 0 && ask.n2 === 0 && await A.evaluate(() => /belum diunduh/.test(($("#toast") || {}).textContent || "")));
+  ok("2_modeUnduhSendiri_tidakDiamDiam", ask.r1 === "" && ask.n1 === 0 && ask.n2 === 0 && await A.evaluate(() => /belum diunduh/.test((($("#tnote") || $("#toast")) || {}).textContent || "")));
   await A.evaluate(() => { RB.trAuto = "all"; saveRB(); __tl.have.push("id"); PKM.push("id"); __tl.calls = []; trText("selamat", "id", "ja"); });
   ok("2_modeSelalu_menerjemahkan", await A.evaluate(() => __tl.calls.length === 1));
   await A.screenshot({path:__dirname + "/hasil-v48-modul.png"});

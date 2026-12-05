@@ -1430,6 +1430,14 @@ html.dark .fuout.bad{color:#eb7a7a}
 .mrbox .mracts .b{flex:1 1 140px;min-height:44px}
 
 
+/* v74 — pemberitahuan kecil di atas, tidak menutupi kolom ketik */
+#tnote{position:fixed;left:50%;top:calc(max(10px, env(safe-area-inset-top)) + 64px);transform:translate(-50%,-14px);opacity:0;pointer-events:none;z-index:60;max-width:min(92vw,520px);width:max-content;background:rgba(27,27,27,.92);color:#fff;border-radius:20px;padding:8px 14px;font-size:14px;line-height:1.35;box-shadow:0 3px 12px rgba(0,0,0,.25);transition:opacity .2s,transform .2s;text-align:center}
+#tnote.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+body.incall #tnote{z-index:10002}
+body.wide #tnote{left:calc(50% + 146px)}
+@media (prefers-reduced-motion:reduce){#tnote{transition:none}}
+
+
 </style>
 </head>
 <body>
@@ -3576,7 +3584,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "73";
+const APP_VER = "74";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -15382,6 +15390,118 @@ Object.assign(UI.en, {
  mrOtherD:"Try again in a moment. If it keeps failing, restart Bluetooth or the phone. (code {c})",
  mrBtBtn:"Open Bluetooth", mrPermBtn:"Open app permissions", mrRetry:"Try again", mrOff:"Turn off offline mode",
  mrOk:"Messages & chats over the internet aren't affected.", mrTrying:"Trying to connect again…"
+});
+
+/* ============================================================
+   v74 — arahan pemilik 5 Des 2026, 15:22
+   A. Pemberitahuan di layar tidak mengganggu: pil kecil di atas (di bawah kepala layar), tidak menutupi kolom ketik
+      & tombol bawah, lama tampil menyesuaikan panjang kalimat (± 2–4,5 dtk), ketuk untuk menutup, kalimat sama
+      tidak diulang dalam 8 dtk.
+   B. Pesan jarak jauh tanpa kuota: HP TalkItNow di sekitar yang ada internet menjadi penyambung (gerbang).
+      Naik  : HP tanpa internet → Bluetooth/Wi-Fi → HP gerbang → perantara internet (kotak masuk / ruang grup tujuan).
+      Turun : HP tanpa internet meminta "tolong dengarkan ruang saya" → HP gerbang membuka ruang itu di perantara
+              lalu meneruskan pesan yang datang lewat Bluetooth/Wi-Fi.
+      Isi tetap terkunci (gerbang tidak bisa membaca). Gerbang dibatasi 5 MB/hari & bisa dimatikan di Pengaturan.
+   ============================================================ */
+/* ---------- A. pemberitahuan ---------- */
+let TOAST_LAST = "", TOAST_LT = 0;
+toast = function(msg){
+  msg = String(msg == null ? "" : msg); if (!msg) return;
+  const now = Date.now(); if (msg === TOAST_LAST && now - TOAST_LT < 8000) return; TOAST_LAST = msg; TOAST_LT = now;
+  let t = document.getElementById("tnote");
+  if (!t){ t = document.createElement("div"); t.id = "tnote"; t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite");
+    t.addEventListener("click", () => { t.className = ""; clearTimeout(t._h); }); document.body.appendChild(t); }
+  t.textContent = msg; t.className = "show";
+  clearTimeout(t._h); t._h = setTimeout(() => { t.className = ""; }, Math.max(2000, Math.min(4500, 1400 + msg.length * 35)));
+};
+
+/* ---------- B. penyambung lewat HP sekitar ---------- */
+let NET_OKT = Date.now();
+const netReach = () => !!(wsOK || Object.values(AUX).some(x => x && x.ws && x.ws.readyState === 1));
+setInterval(() => { if (netReach()) NET_OKT = Date.now(); }, 3000);
+const netDown = () => !navigator.onLine || (!netReach() && Date.now() - NET_OKT > 30000);
+const gwOn = () => RB.gwOff !== true;
+const GWROOM = {};
+async function gwRoomOf(g){ if (!g || !g.k) return ""; if (!GWROOM[g.gid]) GWROOM[g.gid] = await roomFor(g); return GWROOM[g.gid]; }
+setTimeout(() => { allGroups().forEach(g => gwRoomOf(g)); }, 3000);
+function gwPub(type, obj){ const L = pubLine(type, obj); if (MESH && RB.mesh) try { MESH.send(L.mesh); } catch(e){} return L; }
+/* kuota gerbang: 5 MB per hari */
+function gwBudget(n){ const d = new Date().toDateString(); if (!RB.gwQ || RB.gwQ.d !== d) RB.gwQ = {d, b:0, n:0}; if (RB.gwQ.b + n > 5e6) return false; RB.gwQ.b += n; RB.gwQ.n++; clearTimeout(gwBudget._t); gwBudget._t = setTimeout(saveRB, 2000); return true; }
+/* naik — pengirim tanpa internet: baris grup juga dititipkan ke gerbang */
+(function(){ const o = pushLine; pushLine = function(line){ o.apply(this, arguments);
+  try { if (nearOn() && !wsOK && meshPeerN > 0 && RB.grp){ const r = GWROOM[RB.grp.gid]; if (r && line.length < 22000) gwPub("gw", {r, l:line, ts:Date.now()}); } } catch(e){}
+}; })();
+/* gerbang: terima titipan dari Bluetooth/Wi-Fi */
+const GWT = {}, GWSEEN = new Set();
+function gwSend(room, line){
+  const k = "gwo:" + room;
+  auxOpen(k, room, () => {}).then(() => { auxSend(k, line); clearTimeout(GWT[k]); GWT[k] = setTimeout(() => auxClose(k), 15000); });
+}
+(function(){ const o = pubIn; pubIn = function(line, src){
+  try {
+    const p = String(line).split("|"), dot = (p[2] || "").indexOf(".");
+    if (p.length >= 3 && dot > 0 && !SEEN.has(p[0]) && !GWSEEN.has(p[0])){
+      const type = p[2].slice(0, dot), b = p[2].slice(dot + 1);
+      if (["pm", "gw", "gws", "gwl"].includes(type)){ GWSEEN.add(p[0]); let x = null; try { x = JSON.parse(new TextDecoder().decode(ub64u(b))); } catch(e){}
+        if (x) gwHandle(type, x, p[0], b); }
+    }
+  } catch(e){}
+  return o.apply(this, arguments);
+}; })();
+function gwHandle(type, x, rid, b){
+  const fresh = Date.now() - (x.ts || 0) < (type === "pm" ? 86400000 : 600000);
+  if (!fresh) return;
+  if (type === "gwl"){ if (x.l && netDown() && typeof meshIn === "function") meshIn(String(x.l), "gw"); return; }
+  const gate = gwOn() && navigator.onLine && netReach();
+  if (type === "pm"){ if (gate && x.to && x.to !== RB.me.id && gwBudget(b.length)) inboxSend(x.to, `pm|${rid}|${b}`); return; }
+  if (type === "gw"){ const mine = Object.values(GWROOM).includes(x.r); /* anggota grup itu sudah meneruskan lewat jembatan biasa */
+    if (gate && !mine && /^[A-Za-z0-9_-]{16,64}$/.test(String(x.r || "")) && x.l && gwBudget(String(x.l).length)) gwSend(x.r, String(x.l)); return; }
+  if (type === "gws" && gate && x.p && x.p !== RB.me.id) gwListen(x);
+}
+/* turun — HP tanpa internet meminta gerbang mendengarkan ruangnya */
+const GWL = {};
+function gwListen(x){
+  const rooms = (Array.isArray(x.r) ? x.r : []).filter(r => /^[A-Za-z0-9_-]{16,64}$/.test(String(r))).slice(0, 8);
+  rooms.forEach(r => {
+    if (!GWL[r] && Object.keys(GWL).length >= 24) return;
+    const k = "gwl:" + r, inbox = r === x.ib; let burst = 0;
+    GWL[r] = Date.now();
+    auxOpen(k, r, l => {
+      if (!RB.mesh || !MESH || !gwOn() || !l) return;
+      if (inbox){ const q = l.split("|"); if (q[0] === "pm" && q.length >= 3 && !SEEN.has(q[1]) && gwBudget(l.length)){ SEEN.add(q[1]); try { MESH.send(`${q[1]}|pub|pm.${q[2]}`); } catch(e){} } return; }
+      if (l.length > 4000 || ++burst > 80 || !gwBudget(l.length)) return;
+      gwPub("gwl", {l, ts:Date.now()});
+    });
+  });
+}
+setInterval(() => { const now = Date.now(); Object.keys(GWL).forEach(r => { if (now - GWL[r] > 180000){ delete GWL[r]; auxClose("gwl:" + r); } }); }, 30000);
+/* HP tanpa internet: minta tiap 60 dtk selama ada HP di sekitar */
+async function gwAsk(){
+  if (!nearOn() || !meshPeerN || !netDown() || !RB.me.id) return;
+  const ib = await roomOf("user|" + RB.me.id), r = [ib];
+  for (const g of allGroups()) { const x = await gwRoomOf(g); if (x) r.push(x); }
+  gwPub("gws", {p:RB.me.id, ib, r:r.slice(0, 8), ts:Date.now()});
+}
+setInterval(() => { gwAsk(); }, 60000);
+(function(){ const o = window.meshPeers; window.meshPeers = function(s){ const before = meshPeerN; const r = o.apply(this, arguments); if (!before && meshPeerN) setTimeout(gwAsk, 1500); return r; }; })();
+/* pengaturan */
+(function(){ const o = setPageHTML; setPageHTML = function(k){ const h = o.apply(this, arguments); if (k !== "net" || !MESH) return h;
+  const q = RB.gwQ && RB.gwQ.d === new Date().toDateString() ? RB.gwQ : {b:0, n:0};
+  const box = `<label class="setchk"><input type="checkbox" id="gwon" ${gwOn() ? "checked" : ""}> <span>🤝 ${T("gwOpt")}</span></label><p class="small">${T("gwD")} ${q.n ? T("gwToday").replace("{n}", q.n).replace("{m}", (q.b / 1e6).toFixed(1)) : ""}</p>`;
+  const i = h.indexOf('<details class="steps">'); return i < 0 ? h + box : h.slice(0, i) + box + h.slice(i); }; })();
+document.addEventListener("change", e => { if (e.target && e.target.id === "gwon"){ RB.gwOff = !e.target.checked; saveRB(); } });
+
+SUPKB.push({id:"gerbang", tp:"obrolan", k:"tanpa kuota tanpa internet pesan jarak jauh teruskan penyambung gerbang orang sekitar internet relay", q:"Bisakah mengirim pesan jarak jauh tanpa kuota?", a:"Bisa, bila ada pengguna TalkItNow lain di sekitar Anda yang tersambung internet (dan aplikasinya terbuka). Pesan dikirim lewat Bluetooth/Wi-Fi ke HP itu, lalu diteruskan lewat internet. Penerima tanpa kuota juga bisa menerima lewat pengguna TalkItNow di sekitarnya. Isi pesan tetap terkunci — HP penyambung tidak bisa membacanya. Atur di Pengaturan → Sambungan & baterai.", go:["Sambungan & baterai", "set:net"]});
+
+Object.assign(UI.id, {
+ gwOpt:"Bantu teruskan pesan pengguna sekitar lewat internet saya",
+ gwD:"Pengguna TalkItNow di dekat Anda yang tanpa kuota bisa menitipkan pesannya. Isinya terkunci — Anda tidak bisa membacanya. Paling banyak 5 MB per hari.",
+ gwToday:"Hari ini: {n} pesan diteruskan ({m} MB)."
+});
+Object.assign(UI.en, {
+ gwOpt:"Help relay nearby users' messages over my internet",
+ gwD:"TalkItNow users near you without data can pass their messages through your phone. The content is locked — you can't read it. At most 5 MB per day.",
+ gwToday:"Today: {n} messages relayed ({m} MB)."
 });
 
 
