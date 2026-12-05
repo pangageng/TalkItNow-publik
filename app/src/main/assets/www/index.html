@@ -1677,6 +1677,26 @@ html.dark .rdfuel small{color:#a4b2b0}
 html.dark .rdfuel.low{background:#341714;color:#f2b0b0}
 html.dark .rdnet{color:#bae8c3}
 html.dark .rdnet.low{color:#ec9797}
+/* v82 — komunikasi tumpangan */
+#ringov{position:fixed;inset:0;z-index:80;background:rgba(15,109,99,.96);display:flex;align-items:center;justify-content:center;padding:24px}
+.ringbox{background:#fff;border-radius:20px;padding:24px;max-width:360px;width:100%;text-align:center;display:flex;flex-direction:column;gap:14px;font-size:18px}
+.ringic{font-size:72px;animation:ringw .5s ease-in-out infinite alternate}
+@keyframes ringw{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+@media (prefers-reduced-motion:reduce){.ringic{animation:none}}
+.rdcomm{margin:4px 0 8px}
+.rdshr{background:#eef6ff;border:1px solid #cfe0f5;border-radius:12px;padding:10px;margin:8px 0}
+.rddir{background:#fff4dc;color:#7a4b00;border-radius:8px;padding:2px 8px;font-size:13px;font-weight:600;display:inline-block;margin-bottom:4px}
+.shlist{display:flex;flex-direction:column;gap:4px;margin:8px 0;max-height:50vh;overflow:auto}
+.prride{border-top:1px solid #dfe7e5;margin-top:10px;padding-top:6px}
+.admit{border:1px solid #dfe7e5;border-radius:12px;padding:10px;margin:8px 0}.admit.rs{background:#fdecea}
+.admln{margin-top:18px;text-align:center}
+
+html.dark .ringbox{background:#141c1f}
+html.dark .rdshr{background:#122030;border:1px solid #1c314b}
+html.dark .rddir{background:#3c3017;color:#ffdca3}
+html.dark .prride{border-top:1px solid #2b3a36}
+html.dark .admit{border:1px solid #2b3a36}
+html.dark .admit.rs{background:#341714}
 </style>
 </head>
 <body>
@@ -3823,7 +3843,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "81";
+const APP_VER = "82";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -7002,7 +7022,7 @@ async function standbyCfg(){
   const N = window.TINTools; if (!N || !N.standby) return;
   const on = (!!(RB.grp && RB.grp.k) || allGroups().length > 0 || Object.keys(RB.ct || {}).length > 0) && RB.bgOn !== false;
   const c = on ? {on:true, room:RB.grp && RB.grp.k ? await roomId() : "", k:(RB.grp || {}).k || "", gid:(RB.grp || {}).gid || "", me:RB.me.id, name:RB.me.name || "", site:SITE, grp:(RB.grp || {}).name || "TalkItNow",
-    mute:!!(RB.grp || {}).mute, rooms:await bgRooms(), inbox:await roomOf("user|" + RB.me.id), gw:RB.gwOff !== true, meshBg:RB.meshBg !== false, gwMb:RB.gwMb == null ? 5 : +RB.gwMb, gwWifi:!!RB.gwWifi, dmT:T("dmLock"), spk:RB.readAloud || "off", dk:((RB.readAloud && RB.readAloud !== "off") || pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.priv : null, dkp:(pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.pub : null, car:RB.carOn === false ? 0 : 1, bo:allGroups().filter(g => isBossIn(g, RB.me.id)).map(g => g.gid), gfn:Object.fromEntries([].concat(...allGroups().map(g => (g.gf || []).map(f => [f.id, f.n])))), pend:pendCfg(), lbl:{file:T("nFile"), video:T("nVid"), img:T("nImg"), voice:T("nVoice"), loc:T("nLoc"), lost:T("nLost"), dm:T("nDm"), call:T("nCall"), missed:T("nMissed"), spkDm:T("spkDm"), reply:T("nReply"), read:T("nRead"), gfOut:T("gfAlertOut"), gfIn:T("gfAlertIn"), lreq:T("lcReqIn"), monDid:T("monDid"), wLoc:T("wLoc"), wPhoto:T("wPhoto"), wAud:T("wAud"), locSent:T("drLocSent"), locFail:T("drLocFail")}} : {on:false};
+    mute:!!(RB.grp || {}).mute, rooms:await bgRooms(), inbox:await roomOf("user|" + RB.me.id), gw:RB.gwOff !== true, meshBg:RB.meshBg !== false, gwMb:RB.gwMb == null ? 5 : +RB.gwMb, gwWifi:!!RB.gwWifi, ringOk:ringAllow(), dmT:T("dmLock"), spk:RB.readAloud || "off", dk:((RB.readAloud && RB.readAloud !== "off") || pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.priv : null, dkp:(pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.pub : null, car:RB.carOn === false ? 0 : 1, bo:allGroups().filter(g => isBossIn(g, RB.me.id)).map(g => g.gid), gfn:Object.fromEntries([].concat(...allGroups().map(g => (g.gf || []).map(f => [f.id, f.n])))), pend:pendCfg(), lbl:{ringIn:T("ringIn"), file:T("nFile"), video:T("nVid"), img:T("nImg"), voice:T("nVoice"), loc:T("nLoc"), lost:T("nLost"), dm:T("nDm"), call:T("nCall"), missed:T("nMissed"), spkDm:T("spkDm"), reply:T("nReply"), read:T("nRead"), gfOut:T("gfAlertOut"), gfIn:T("gfAlertIn"), lreq:T("lcReqIn"), monDid:T("monDid"), wLoc:T("wLoc"), wPhoto:T("wPhoto"), wAud:T("wAud"), locSent:T("drLocSent"), locFail:T("drLocFail")}} : {on:false};
   if (on){ const g = allGroups().find(x => x.gid === RB.monOK && x.mon); c.mo = g ? [g.gid] : []; c.mb = g ? {[g.gid]:[g.lid].concat(g.adm || []).filter(Boolean)} : {}; c.mq = RB.monQuiet ? 1 : 0; }
   const s = JSON.stringify(c); if (s === standbyLast) return; standbyLast = s;
   try { N.standby(s); } catch(e){}
@@ -8103,7 +8123,7 @@ async function pmIn(env){
   if (!env || env.to !== RB.me.id || !env.f || env.f === RB.me.id || (RB.blockP || {})[env.f]) return;
   const k = env.f + ":" + env.iv; if (PMSEEN.has(k)) return; PMSEEN.add(k);
   let x; try { const key = await pmKey(env.pk); x = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM", iv:ub64u(env.iv)}, key, ub64u(env.c)))); } catch(e){ return; }
-  const f = env.f, known = !!RB.ct[f] || !!memAny(f);
+  const f = env.f, known = !!RB.ct[f] || !!memAny(f) || rdChatOk(f);
   if (RB.ct[f] && !RB.ct[f].pk) RB.ct[f].pk = env.pk;
   if (x.t === "pa"){ const c = RB.ct[f]; if (c){ Object.assign(c, {n:x.d.n || c.n, pk:env.pk, av:x.d.av || c.av || "", ab:x.d.ab || c.ab || "", bt:String(x.d.bt || "").slice(0, 8)}); saveRB(); if (view === "hub") render(); } return; }
   if (x.t === "edit" || x.t === "del"){ chMod(f, x.t, x.d || {}); return; }
@@ -17414,6 +17434,232 @@ Object.assign(UI.en, {
  log_deal:"Agreed", log_rute:"Route chosen", log_uji:"Rp1,000 test payment sent", log_ujiok:"Test payment arrived", log_ujino:"Test payment not arrived", log_paid:"Other side marked as paid", log_recv:"Other side marked payment received", log_paidme:"I marked as paid", log_recvme:"I marked payment received",
  log_dev:"Route differs from the agreed one", log_re:"Negotiating again", log_codeok:"Pickup code matched", log_codebad:"Wrong pickup code", log_far:"Finished far from destination", log_note:"Note", log_lap:"Report sent", log_ph_batal:"Cancelled", logT:"Trip log",
  phS_batal:"Cancelled"
+});
+
+/* ============================================================
+   v82 — Tumpangan: komunikasi (usulan §63–§64 disetujui pemilik, 6 Des 2026 00:37)
+   • 💬 Obrolan dengan lawan tawar/sepakat langsung terbuka (tanpa permintaan kontak) sampai 24 jam setelah selesai.
+   • 👤 Simpan sebagai kontak (dua pihak), 🚗 pesan langsung ke kontak (order tidak disiarkan), 📝 catat perjalanan di luar
+     aplikasi (dikonfirmasi dua pihak → masuk riwayat & bisa dinilai).
+   • 🔔 Bunyikan paksa: HP penerima berdering keras + getar + layar penuh walau senyap — hanya dari lawan perjalanan aktif
+     atau kontak yang diizinkan penerima; maks. 1×/2 menit & 5×/perjalanan; "Saya lihat" menghentikan.
+   • 🛡️ Bagikan perjalanan ke kontak tepercaya (posisi, kendaraan & pelat, status) — berhenti sendiri saat selesai/batal.
+   • 🛠️ Peninjau saran blokir khusus pemilik (kunci ADMIN_KEY di Cloudflare) → "Batasi akun" / "Abaikan" / "Pulihkan".
+   ============================================================ */
+const rdActive = g => g && (g.st === "open" || (g.st === "deal" && (!g.ph || ["tinjau", "jemput", "tiba", "jalan", "rekam"].includes(g.ph) || Date.now() - (g.phTs || g.ts) < 24 * 3600e3)));
+function rdChatOk(pid){ return Object.values(NEG).some(g => g.other === pid && rdActive(g)); }
+const tripLive = g => g && g.st === "deal" && ["tinjau", "jemput", "tiba", "jalan"].includes(g.ph);
+function ringAllow(){ const s = new Set(Object.keys(RB.ringOk || {}).filter(p => RB.ringOk[p])); Object.values(NEG).forEach(g => { if (tripLive(g)) s.add(g.other); }); return [...s].slice(0, 200); }
+let RINGLAST = ""; setInterval(() => { const k = ringAllow().sort().join(","); if (k !== RINGLAST){ RINGLAST = k; try { standbyLast = ""; standbyCfg(); } catch(e){} } }, 5000);
+
+/* ---------- 🔔 bunyikan paksa ---------- */
+async function ringSend(pid, g){
+  RB.ringT = RB.ringT || {}; const last = RB.ringT[pid] || 0;
+  if (Date.now() - last < 120000){ toast("⏳ " + T("ringWait").replace("{s}", Math.ceil((120000 - (Date.now() - last)) / 1000))); return; }
+  if (g && (g.ringN || 0) >= 5){ toast(T("ringMax")); return; }
+  const ok = await negSend(pid, "ring", {rid:g ? g.rid : ""}); if (ok === false){ toast(T("rdSendFail")); return; }
+  RB.ringT[pid] = Date.now(); saveRB(); if (g){ g.ringN = (g.ringN || 0) + 1; glog(g, "ring"); rdSave(); }
+  toast("🔔 " + T("ringSent").replace("{p}", nameOfP(pid)));
+}
+let RINGA = null;
+function ringOverlay(pid, name){
+  ringStop(); document.body.insertAdjacentHTML("beforeend", `<div id="ringov" role="alertdialog" aria-modal="true" aria-label="${esc(T("ringInT"))}"><div class="ringbox"><div class="ringic" aria-hidden="true">🔔</div><b>${esc(T("ringIn").replace("{p}", name))}</b><button class="b wide" data-act="ringseen" data-p="${esc(pid)}">👀 ${T("ringSeen")}</button></div></div>`);
+  try { const C = new (window.AudioContext || window.webkitAudioContext)(), g = C.createGain(); g.gain.value = 0.9; g.connect(C.destination);
+    let t = C.currentTime; for (let i = 0; i < 40; i++){ const o = C.createOscillator(); o.type = "square"; o.frequency.value = i % 2 ? 880 : 1320; o.connect(g); o.start(t); o.stop(t + 0.35); t += 0.55; }
+    RINGA = C; } catch(e){}
+  try { navigator.vibrate && navigator.vibrate(Array(30).fill(0).map((_, i) => i % 2 ? 400 : 900)); } catch(e){}
+  clearTimeout(ringOverlay.t); ringOverlay.t = setTimeout(ringStop, 45000);
+}
+function ringStop(){ const o = $("#ringov"); if (o) o.remove(); if (RINGA){ try { RINGA.close(); } catch(e){} RINGA = null; } try { navigator.vibrate && navigator.vibrate(0); } catch(e){} }
+const RINGIN = {};
+PMX.unshift((f, env, x) => {
+  if (x.t === "ring"){ if (!ringAllow().includes(f)) return true; if (Date.now() - (RINGIN[f] || 0) < 110000) return true; RINGIN[f] = Date.now();
+    const g = x.d && x.d.rid ? NEG[negKey(String(x.d.rid), f)] : null; if (g){ glog(g, "ringin"); rdSave(); }
+    ringOverlay(f, env.n || nameOfP(f)); notifyMsg(T("ringInT"), T("ringIn").replace("{p}", env.n || nameOfP(f))); return true; }
+  if (x.t === "ringok"){ toast("👀 " + T("ringSeenThem").replace("{p}", env.n || nameOfP(f))); return true; }
+  return false;
+});
+document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="ringseen"]'); if (!el) return; e.stopPropagation(); e.preventDefault(); ringStop(); negSend(el.dataset.p, "ringok", {}); }, true);
+(function(){ const o = window.tinBack; if (typeof o !== "function") return; window.tinBack = tinBack = function(){ if ($("#ringov")){ ringStop(); return 1; } return o.apply(this, arguments); }; })();
+
+/* ---------- 💬 obrolan & 👤 kontak dari kartu sepakat ---------- */
+(function(){ const o = phPanel; phPanel = function(g){ let h = o.apply(this, arguments);
+  if (g.manual && !g.conf) return `<div class="tjbox"><p class="small">⏳ ${T("manWait").replace("{p}", esc(g.n))}</p></div>`;
+  const k = esc(negKey(g.rid, g.other)), live = tripLive(g);
+  const row = `<div class="rdacts rdcomm">${!RB.ct[g.other] ? `<button class="chip" data-act="rdct" data-k="${k}">👤 ${T("ctSave")}</button>` : `<span class="small">👤 ${T("ctIs")}</span>`}` +
+    (live || rdActive(g) ? `<button class="chip" data-act="rdring" data-k="${k}">🔔 ${T("ringBtn")}</button>` : "") +
+    (["jemput", "tiba", "jalan"].includes(g.ph) ? `<button class="chip" data-act="rdshare" data-k="${k}">🛡️ ${T(g.shareTo && g.shareTo.length ? "shareOn" : "shareBtn").replace("{n}", (g.shareTo || []).length)}</button>` : "") + `</div>` +
+    (g.ctAsk && !RB.ct[g.other] ? `<div class="tip small">👤 ${T("ctAsk").replace("{p}", esc(g.n))} <button class="chip sm" data-act="rdct" data-k="${k}">${T("ctSaveToo")}</button></div>` : "");
+  return h.replace("</ol>", "</ol>" + row); }; })();
+document.addEventListener("click", async e => { const el = e.target.closest && e.target.closest('[data-act="rdct"],[data-act="rdring"],[data-act="rdshare"]'); if (!el) return; e.stopPropagation(); e.preventDefault();
+  const g = NEG[el.dataset.k]; if (!g) return; const a = el.dataset.act;
+  if (a === "rdct"){ if (ctAdd(g.other, g.n, pkOfP(g.other))){ glog(g, "ct"); await rx(g, "ctreq"); rdSave(); if (view === "ride") rdRefresh(); } return; }
+  if (a === "rdring") return ringSend(g.other, g);
+  if (a === "rdshare") return shareOpen(g);
+}, true);
+PMX.unshift((f, env, x) => { if (x.t !== "rdx" || !x.d || x.d.a !== "ctreq") return false; const g = NEG[negKey(String(x.d.rid), f)]; if (g){ g.ctAsk = 1; glog(g, "ctask"); rdSave(); toast("👤 " + T("ctAsk").replace("{p}", g.n)); if (view === "ride") rdRefresh(); } return true; });
+
+/* ---------- 🛡️ bagikan perjalanan ke kontak tepercaya ---------- */
+function shareOpen(g){
+  const C = Object.keys(RB.ct || {}).filter(p => p !== g.other); if (!C.length){ toast(T("shareNoCt")); return; }
+  ovPlain(`<h2>🛡️ ${T("shareT")}</h2><p class="small">${T("shareD")}</p><form data-rdshare="${esc(negKey(g.rid, g.other))}"><div class="shlist">${C.map(p => `<label class="setchk"><input type="checkbox" name="shto" value="${esc(p)}" ${(g.shareTo || []).includes(p) ? "checked" : ""}> <span>${esc(nameOfP(p))}</span></label>`).join("")}</div><button class="b wide" type="submit">🛡️ ${T("shareGo")}</button></form>`);
+}
+function shareBody(g){ const r = RIDES[g.rid] || {}, p = posNow(), v = !amDriver(g) ? g.veh : null;
+  return {sid:g.rid, w:g.n, me:amDriver(g) ? "drv" : "pax", veh:v ? {t:v.t, mk:v.mk, cl:v.cl, pl:v.pl} : null, fr:(r.fr || {}).t || "", to:(r.to || {}).t || "", ph:g.ph, la:p ? +p.la.toFixed(5) : null, lo:p ? +p.lo.toFixed(5) : null}; }
+document.addEventListener("submit", async e => { const f = e.target; if (!f || !f.dataset || !f.dataset.rdshare) return; e.preventDefault();
+  const g = NEG[f.dataset.rdshare]; if (!g) return closeShow(); const to = [...f.querySelectorAll('input[name="shto"]:checked')].map(i => i.value);
+  const old = g.shareTo || []; old.filter(p => !to.includes(p)).forEach(p => negSend(p, "rdshe", {sid:g.rid}));
+  g.shareTo = to; await ambilPos().catch(() => null); const b = shareBody(g); to.forEach(p => negSend(p, "rdsh", b));
+  glog(g, "share", to.map(nameOfP).join(", ")); rdSave(); closeShow(); toast("🛡️ " + T("shareDone").replace("{n}", to.length)); if (view === "ride") render(); }, true);
+async function shareTick(){ const L = Object.values(NEG).filter(g => (g.shareTo || []).length); if (!L.length) return;
+  for (const g of L){ if (!tripLive(g)){ g.shareTo.forEach(p => negSend(p, "rdshe", {sid:g.rid, ph:g.ph})); g.shareTo = []; rdSave(); continue; } }
+  const live = L.filter(g => tripLive(g) && g.shareTo.length); if (!live.length) return; await ambilPos().catch(() => null);
+  live.forEach(g => { const b = shareBody(g); g.shareTo.forEach(p => negSend(p, "rdshl", {sid:b.sid, ph:b.ph, la:b.la, lo:b.lo})); }); }
+setInterval(shareTick, 30000);
+let SHR = {}; try { SHR = JSON.parse(localStorage.getItem("bt_shr") || "{}"); } catch(e){}
+const shrSave = () => { Object.keys(SHR).forEach(k => { if (Date.now() - SHR[k].ts > (SHR[k].end ? 2 : 12) * 3600e3) delete SHR[k]; }); try { localStorage.setItem("bt_shr", JSON.stringify(SHR)); } catch(e){} };
+PMX.unshift((f, env, x) => { if (!["rdsh", "rdshl", "rdshe"].includes(x.t) || !x.d || !x.d.sid || !RB.ct[f]) return ["rdsh", "rdshl", "rdshe"].includes(x.t);
+  const k = f + ":" + String(x.d.sid).slice(0, 14), d = x.d, S = (v, n) => String(v || "").slice(0, n), num = v => typeof v === "number" && isFinite(v) ? v : null;
+  if (x.t === "rdsh"){ const fresh = !SHR[k]; SHR[k] = {f, w:S(d.w, 40), me:d.me === "drv" ? "drv" : "pax", veh:d.veh && typeof d.veh === "object" ? {t:S(d.veh.t, 10), mk:S(d.veh.mk, 30), cl:S(d.veh.cl, 20), pl:S(d.veh.pl, 14)} : null, fr:S(d.fr, 80), to:S(d.to, 80), ph:S(d.ph, 10), la:num(d.la), lo:num(d.lo), ts:Date.now()};
+    if (fresh){ const s = "🛡️ " + T("shareIn").replace("{p}", env.n || nameOfP(f)); toast(s); notifyMsg(T("rdT"), s); } }
+  else if (x.t === "rdshl" && SHR[k]){ Object.assign(SHR[k], {ph:S(d.ph, 10), la:num(d.la) ?? SHR[k].la, lo:num(d.lo) ?? SHR[k].lo, ts:Date.now()}); }
+  else if (x.t === "rdshe" && SHR[k]){ SHR[k].end = 1; SHR[k].ph = S(d.ph, 10) || SHR[k].ph; SHR[k].ts = Date.now(); toast("🛡️ " + T("shareEnd").replace("{p}", nameOfP(f))); }
+  shrSave(); if (view === "ride") rdRefresh(); return true; });
+(function(){ const o = rdHTML; rdHTML = function(){ let h = o.apply(this, arguments); shrSave(); const L = Object.values(SHR); if (!L.length) return h;
+  const card = s => `<div class="rdshr"><div class="rdhd"><b>🛡️ ${esc(nameOfP(s.f))}</b><small>${T("shareAt").replace("{m}", hm(s.ts))}</small></div>` +
+    `<p class="small">${T(s.me === "drv" ? "shareRoleDrv" : "shareRolePax").replace("{w}", esc(s.w))} · ${esc(s.fr || T("rdHere"))} → ${esc(s.to)} · <b>${s.end ? (s.ph === "batal" ? T("phS_batal") : T("shareFin")) : T("phS_" + s.ph) || s.ph}</b></p>` +
+    (s.veh ? `<p class="small">🚗 ${esc([vtName(s.veh.t), s.veh.mk, s.veh.cl].filter(Boolean).join(" · "))}${s.veh.pl ? ` · <b>${esc(s.veh.pl)}</b>` : ""}</p>` : "") +
+    (!s.end && s.la != null ? tjMap([{la:s.la, lo:s.lo, ic:"📍", t:nameOfP(s.f)}], [], 0) : "") +
+    `<div class="rdacts"><button class="chip" data-act="rdmsg" data-p="${esc(s.f)}">💬 ${T("rdMsg")}</button><button class="chip" data-act="rdcall" data-p="${esc(s.f)}">📞 ${T("rdCall")}</button></div></div>`;
+  return h.replace(`<div id="rdbox"><p class="small">${T("rdIntro")}</p>`, `<div id="rdbox"><p class="small">${T("rdIntro")}</p><h3>🛡️ ${T("shareInT")}</h3>${L.sort((a, b) => b.ts - a.ts).map(card).join("")}`); }; })();
+
+/* ---------- 🚗 order langsung ke kontak (tidak disiarkan) ---------- */
+(function(){ const o = rdExtra; rdExtra = function(k){ const x = o.apply(this, arguments); if (window.RDDIR){ x.dir = window.RDDIR; } return x; }; })();
+(function(){ const o = rdFormHTML; rdFormHTML = function(k){ let h = o.apply(this, arguments); const d = window.RDDIR;
+  return d ? h.replace(/<h2>([^<]*)<\/h2>/, `<h2>$1</h2><div class="tip">📩 ${T("dirForm").replace("{p}", esc(nameOfP(d)))}</div>`) : h; }; })();
+const DIRSENT = new Set();
+(function(){ const o = pubPost; pubPost = function(type, obj){
+  if (type === "rd" && obj && obj.dir){ if (obj.p === RB.me.id && !DIRSENT.has(obj.id + obj.st)){ DIRSENT.add(obj.id + obj.st); const post = Object.assign({}, obj); delete post.dir; negSend(obj.dir, "rdd", {post}); } return; }
+  return o.apply(this, arguments); }; })();
+(function(){ const o = closeShow; closeShow = function(){ if (!$("#rdpick")) window.RDDIR = null; return o.apply(this, arguments); }; })();
+(function(){ const o = rdSubmit; rdSubmit = async function(){ const d = window.RDDIR; const r = await o.apply(this, arguments); if (d){ const m = rdMine(); if (m && !m.dir){ m.dir = d; rdSave(); } toast("📩 " + T("dirSent").replace("{p}", nameOfP(d))); } window.RDDIR = null; return r; }; })();
+PMX.unshift((f, env, x) => { if (x.t !== "rdd" || !x.d || !x.d.post) return false; const p = x.d.post; if (p.p !== f) return true;
+  rdIn(Object.assign({}, p, {pk:env.pk}), "ct"); const r = RIDES[p.id]; if (r){ r.dirMe = 1; rdSave(); const s = "📩 " + T("dirIn").replace("{p}", env.n || nameOfP(f)); toast(s); notifyMsg(T("rdT"), s); if (view === "ride") rdRefresh(); }
+  return true; });
+(function(){ const o = rdCard; rdCard = function(r){ let h = o.apply(this, arguments);
+  const rt = r.p !== RB.me.id && RTC[r.p] && RTC[r.p].r; if (rt && rt.rs) h = h.replace(/<button class="b" data-act="rdoffer"[^>]*>[^<]*<\/button>/, `<span class="rdwarn">⛔ ${T("rsTag")}</span>`);
+  if (r.dirMe) h = h.replace(`<div class="rdhd">`, `<div class="rddir">📩 ${T("dirTag")}</div><div class="rdhd">`);
+  if (r.dir && r.p === RB.me.id) h = h.replace(`<div class="rdhd">`, `<div class="rddir">📩 ${T("dirMine").replace("{p}", esc(nameOfP(r.dir)))}</div><div class="rdhd">`);
+  return h; }; })();
+
+/* ---------- 📝 catat perjalanan di luar aplikasi ---------- */
+function manForm(pid){
+  ovPlain(`<h2>📝 ${T("manT").replace("{p}", esc(nameOfP(pid)))}</h2><p class="small">${T("manD")}</p><form data-rdman="${esc(pid)}">` +
+    `<label class="flab" for="mnrole">${T("manRole")}</label><select id="mnrole" class="tin1"><option value="pax">🙋 ${T("manPax")}</option><option value="drv">🚗 ${T("manDrv")}</option></select>` +
+    `<label class="flab" for="mnfr">${T("rdFrom")}</label><input id="mnfr" class="tin1" maxlength="80"><label class="flab" for="mnto">${T("rdTo")} *</label><input id="mnto" class="tin1" maxlength="80" required>` +
+    `<label class="flab" for="mnpr">${T("rdPriceL")}</label><input id="mnpr" class="tin1" maxlength="24"><button class="b wide" type="submit">${T("manSend")}</button></form>`);
+}
+function manMake(rid, pid, n, role, fr, to, pr, conf){
+  RIDES[rid] = {id:rid, p:role === "pax" ? RB.me.id : pid, n:role === "pax" ? (RB.me.name || "") : n, k:"need", fr:{t:fr, la:null, lo:null}, to:{t:to, la:null, lo:null}, at:0, ppl:1, pr, note:"", ts:Date.now(), st:"done", seen:Date.now(), manual:1};
+  const g = NEG[negKey(rid, pid)] = {rid, other:pid, n, hist:[{by:"me", pr, note:"", ts:Date.now()}], st:"deal", pr, ts:Date.now(), ph:"rekam", manual:1, conf:conf ? 1 : 0};
+  glog(g, "man"); return g;
+}
+document.addEventListener("submit", async e => { const f = e.target; if (!f || !f.dataset || !f.dataset.rdman) return; e.preventDefault();
+  const pid = f.dataset.rdman, to = $("#mnto").value.trim(); if (!to){ $("#mnto").focus(); return; }
+  const rid = "m" + Math.random().toString(36).slice(2, 11), role = $("#mnrole").value, fr = $("#mnfr").value.trim(), pr = $("#mnpr").value.trim();
+  const ok = await negSend(pid, "rdm", {rid, role:role === "pax" ? "drv" : "pax", fr, to, pr}); if (ok === false){ toast(T("rdSendFail")); return; }
+  manMake(rid, pid, nameOfP(pid), role, fr, to, pr, 0); rdSave(); closeShow(); toast("📝 " + T("manSent")); view = "ride"; render(); }, true);
+PMX.unshift((f, env, x) => {
+  if (x.t === "rdm" && x.d && /^m[a-z0-9]{6,12}$/.test(x.d.rid || "")){ const S = (v, n) => String(v || "").slice(0, n); RB.manQ = RB.manQ || {};
+    RB.manQ[x.d.rid] = {f, n:env.n || nameOfP(f), role:x.d.role === "drv" ? "drv" : "pax", fr:S(x.d.fr, 80), to:S(x.d.to, 80), pr:S(x.d.pr, 24), ts:Date.now()}; saveRB();
+    const s = "📝 " + T("manIn").replace("{p}", env.n || nameOfP(f)); toast(s); notifyMsg(T("rdT"), s); if (view === "ride") rdRefresh(); return true; }
+  if (x.t === "rdmok" && x.d){ const g = NEG[negKey(String(x.d.rid), f)]; if (g && g.manual){ if (x.d.ok){ g.conf = 1; phSet(g, "selesai"); } else { g.ph = "batal"; glog(g, "manno"); } rdSave(); if (view === "ride") rdRefresh(); } return true; }
+  return false; });
+(function(){ const o = rdHTML; rdHTML = function(){ let h = o.apply(this, arguments); const Q = RB.manQ || {}, ks = Object.keys(Q).filter(k => Date.now() - Q[k].ts < 7 * 86400e3); if (!ks.length) return h;
+  const box = `<h3>📝 ${T("manQT")}</h3>` + ks.map(k => { const q = Q[k]; return `<div class="rdshr"><p>${esc(T("manQ").replace("{p}", q.n))}</p><p class="small">${T(q.role === "drv" ? "manYouDrv" : "manYouPax")} · ${esc(q.fr || "—")} → ${esc(q.to)}${q.pr ? " · 💰 " + esc(q.pr) : ""}</p><div class="rdacts"><button class="b" data-act="manok" data-id="${esc(k)}">✅ ${T("manOk")}</button><button class="b no" data-act="manno" data-id="${esc(k)}">✕ ${T("manNo")}</button></div></div>`; }).join("");
+  return h.replace(`<p class="small">${T("rdIntro")}</p>`, `<p class="small">${T("rdIntro")}</p>${box}`); }; })();
+document.addEventListener("click", async e => { const el = e.target.closest && e.target.closest('[data-act="manok"],[data-act="manno"],[data-act="mancat"],[data-act="dirorder"]'); if (!el) return; e.stopPropagation(); e.preventDefault();
+  const a = el.dataset.act;
+  if (a === "mancat"){ try { closeShow(); } catch(x){} manForm(el.dataset.p); return; }
+  if (a === "dirorder"){ const p = el.dataset.p; try { closeShow(); } catch(x){} view = "ride"; render(); window.RDDIR = p; ovPlain(rdFormHTML("need")); return; }
+  const id = el.dataset.id, q = (RB.manQ || {})[id]; if (!q) return; delete RB.manQ[id]; saveRB();
+  if (a === "manok"){ const g = manMake(id, q.f, q.n, q.role, q.fr, q.to, q.pr, 1); phSet(g, "selesai"); await negSend(q.f, "rdmok", {rid:id, ok:1}); }
+  else await negSend(q.f, "rdmok", {rid:id, ok:0});
+  rdSave(); if (view === "ride") render(); }, true);
+
+/* ---------- profil kontak: pesan langsung, catat perjalanan, izin bunyikan ---------- */
+(function(){ const o = openProfile; openProfile = function(pid){ const r = o.apply(this, arguments); const p = document.querySelector("#ov .prof"); if (!p || !RB.ct[pid] || p.querySelector(".prride")) return r;
+  const n = esc(nameOfP(pid)), on = !!(RB.ringOk || {})[pid];
+  p.insertAdjacentHTML("beforeend", `<div class="prride"><h3>🚗 ${T("rdT")}</h3><div class="rdacts"><button class="b sec" data-act="dirorder" data-p="${esc(pid)}">📩 ${T("dirBtn")}</button><button class="b sec" data-act="mancat" data-p="${esc(pid)}">📝 ${T("manBtn")}</button><button class="b sec" data-act="prring" data-p="${esc(pid)}">🔔 ${T("ringBtn")}</button></div>` +
+    `<label class="setchk"><input type="checkbox" data-ringok="${esc(pid)}" ${on ? "checked" : ""}> <span>🔔 ${T("ringAllow").replace("{p}", n)}</span></label><p class="small">${T("ringAllowD")}</p></div>`);
+  return r; }; })();
+document.addEventListener("change", e => { const t = e.target; if (!t || !t.dataset || !t.dataset.ringok) return; RB.ringOk = RB.ringOk || {}; if (t.checked) RB.ringOk[t.dataset.ringok] = 1; else delete RB.ringOk[t.dataset.ringok]; saveRB(); toast("✓ " + T("pfSaved")); });
+document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="prring"],[data-act="dndopen"]'); if (!el) return; e.stopPropagation(); e.preventDefault();
+  if (el.dataset.act === "dndopen"){ try { TINTools.openSys("dnd"); } catch(x){} return; }
+  ringSend(el.dataset.p, null); }, true);
+/* papan tumpangan: izin menembus Jangan Ganggu (aplikasi Android) */
+(function(){ const o = rdHTML; rdHTML = function(){ const h = o.apply(this, arguments); let need = false; try { need = !!(window.TINTools && TINTools.dndOk && !TINTools.dndOk()); } catch(e){}
+  return need ? h.replace(`<p class="small rdlegal">`, `<div class="tip small">🔕 ${T("dndAsk")} <button class="chip sm" data-act="dndopen">${T("dndBtn")}</button></div><p class="small rdlegal">`) : h; }; })();
+
+/* ---------- 🛠️ peninjau saran blokir (khusus pemilik) ---------- */
+async function admLoad(all){
+  const box = $("#admbox"); if (!box) return; box.innerHTML = `<p class="small">…</p>`;
+  let r = null; try { r = await dirPost("tp/admin/lapor", {k:RB.adminK || "", all:all ? 1 : 0}); } catch(e){}
+  if (!r || r.st === 403){ box.innerHTML = `<p class="small">⚠️ ${T("admBadKey")}</p>`; return; }
+  if (r.st === 503){ box.innerHTML = `<p class="small">⚠️ ${T("admNoKey")}</p>`; return; }
+  const L = (r.j || {}).r || []; if (!L.length){ box.innerHTML = `<p class="small">✅ ${T("admNone")}</p>`; return; }
+  box.innerHTML = L.map(x => `<div class="admit ${x.rs ? "rs" : ""}"><div class="rdhd"><b>${esc(nameOfP(x.pid))} <small>${esc(x.pid)}</small></b><small>${x.open ? "🆕 " + x.open : ""}</small></div>` +
+    `<p class="small">📊 ${x.n} ${T("admRep")} · 🚩 ${x.sb} ${T("admSb")} · ${Object.keys(x.why).map(w => T("why_" + w) + " (" + x.why[w] + ")").join(", ")}</p>` +
+    `<ul class="lnul">${x.L.map(l => `<li><small>${new Date(l.ts).toLocaleString()}${l.baru ? " · " + T("admNew") : ""}${l.sb ? " · 🚩" : ""}</small> ${esc(T("why_" + l.why))}${l.tx ? ": " + esc(l.tx) : ""}${l.ph ? ` <button class="chip sm" data-act="phv" data-id="${l.ph}">📸</button>` : ""}</li>`).join("")}</ul>` +
+    (x.t ? `<p class="small">💬 ${T("warnResp")}: ${esc(x.t)}</p>` : "") +
+    `<div class="rdacts">${x.rs ? `<button class="b sec" data-act="admput" data-p="${esc(x.pid)}" data-v="pulihkan">↩️ ${T("admRestore")}</button>` : `<button class="b no" data-act="admput" data-p="${esc(x.pid)}" data-v="batasi">⛔ ${T("admLimit")}</button>`}<button class="b sec" data-act="admput" data-p="${esc(x.pid)}" data-v="abaikan">✓ ${T("admIgnore")}</button></div></div>`).join("");
+}
+function admOpen(){ ovPlain(`<h2>🛠️ ${T("admT")}</h2><p class="small">${T("admD")}</p><label class="flab" for="admk">${T("admKey")}</label><div class="rdrow"><input id="admk" class="tin1" type="password" autocomplete="off" value="${esc(RB.adminK || "")}"><button class="b" data-act="admgo">${T("admOpen")}</button></div>` +
+  `<label class="setchk"><input type="checkbox" id="admall"> <span>${T("admAll")}</span></label><div id="admbox"></div>`); if (RB.adminK) admLoad(false); }
+document.addEventListener("click", async e => { const el = e.target.closest && e.target.closest('[data-act="admopen"],[data-act="admgo"],[data-act="admput"]'); if (!el) return; e.stopPropagation(); e.preventDefault();
+  const a = el.dataset.act;
+  if (a === "admopen") return admOpen();
+  if (a === "admgo"){ RB.adminK = $("#admk").value.trim(); saveRB(); return admLoad(($("#admall") || {}).checked); }
+  if (a === "admput"){ const v = el.dataset.v; if (v === "batasi" && el.dataset.sure !== "1"){ el.dataset.sure = "1"; el.textContent = "⛔ " + T("admSure"); return; }
+    let r = null; try { r = await dirPost("tp/admin/putus", {k:RB.adminK || "", pid:el.dataset.p, act:v}); } catch(x){}
+    toast(r && r.ok ? "✓ " + T("pfSaved") : T("rdSendFail")); delete RTC[el.dataset.p]; return admLoad(($("#admall") || {}).checked); }
+}, true);
+(function(){ const o = setPageHTML; setPageHTML = function(k){ const h = o.apply(this, arguments); if (k !== "prof") return h;
+  return h + `<p class="small admln"><button class="lnk" data-act="admopen">🛠️ ${T("admT")}</button></p>`; }; })();
+
+SUPKB.push({id:"tumpangankomunikasi", tp:"layanan", k:"bunyikan paksa dering senyap jangan ganggu kontak pesan langsung order langsung catat perjalanan luar aplikasi bagikan perjalanan kontak tepercaya keluarga aman lapor pengembang batasi",
+  q:"Bagaimana menghubungi pengemudi/penumpang, membunyikan HP-nya, atau membagikan perjalanan ke keluarga?",
+  a:"Setelah tawar atau sepakat di 🚗 Tumpangan, obrolan dengan orang itu langsung terbuka (tidak perlu permintaan kontak) sampai 24 jam setelah selesai. Di kartu sepakat ada 👤 Simpan sebagai kontak, 🔔 Bunyikan HP-nya (HP penerima berdering keras walau senyap — hanya selama perjalanan aktif atau bila penerima mengizinkan Anda di profil kontak; maks. 1× tiap 2 menit), dan 🛡️ Bagikan perjalanan ke kontak tepercaya (mereka melihat posisi, kendaraan & pelat, dan status; berhenti sendiri saat selesai). Dari profil kontak: 📩 order langsung (tidak disiarkan ke orang lain) dan 📝 catat perjalanan di luar aplikasi (dikonfirmasi berdua agar masuk riwayat dan bisa dinilai). Di Android, izinkan \"Jangan Ganggu\" agar dering tetap terdengar saat mode senyap."});
+
+Object.assign(UI.id, {
+ ringBtn:"Bunyikan HP-nya", ringSent:"HP {p} dibunyikan", ringWait:"Tunggu {s} detik sebelum membunyikan lagi", ringMax:"Batas 5 kali per perjalanan tercapai", ringInT:"Bunyikan paksa", ringIn:"🔔 {p} membunyikan HP Anda", ringSeen:"Saya lihat", ringSeenThem:"{p} sudah melihat",
+ ringAllow:"Izinkan {p} membunyikan HP saya (walau senyap)", ringAllowD:"Selama perjalanan aktif, lawan perjalanan selalu boleh. Di luar itu hanya kontak yang Anda izinkan. Maks. 1× tiap 2 menit.",
+ dndAsk:"Agar 🔔 bunyikan paksa tetap terdengar saat mode Jangan Ganggu, izinkan TalkItNow di pengaturan Android.", dndBtn:"Buka pengaturan",
+ ctSave:"Simpan sebagai kontak", ctIs:"Sudah jadi kontak", ctAsk:"{p} menyimpan Anda sebagai kontak.", ctSaveToo:"Simpan juga",
+ shareBtn:"Bagikan perjalanan", shareOn:"Dibagikan ke {n} kontak", shareT:"Bagikan perjalanan ke kontak tepercaya", shareD:"Kontak yang dipilih melihat posisi Anda, kendaraan & pelat, dan status perjalanan sampai selesai/batal (berhenti sendiri).", shareGo:"Bagikan", shareDone:"Dibagikan ke {n} kontak", shareNoCt:"Belum ada kontak. Tambahkan keluarga/teman sebagai kontak dulu.",
+ shareIn:"{p} membagikan perjalanannya ke Anda", shareInT:"Perjalanan yang dibagikan ke Anda", shareAt:"diperbarui {m}", shareRoleDrv:"Mengemudi untuk {w}", shareRolePax:"Menumpang dengan {w}", shareFin:"Selesai", shareEnd:"Perjalanan {p} sudah berakhir",
+ dirBtn:"Pesan tumpangan langsung", dirForm:"Order langsung ke {p} — tidak disiarkan ke orang lain.", dirSent:"Order langsung terkirim ke {p}", dirIn:"{p} mengirim order langsung untuk Anda", dirTag:"Order langsung untuk Anda", dirMine:"Order langsung ke {p}",
+ manBtn:"Catat perjalanan di luar aplikasi", manT:"Catat perjalanan dengan {p}", manD:"Untuk perjalanan yang disepakati di luar aplikasi. Setelah lawan perjalanan mengonfirmasi, perjalanan masuk riwayat dan bisa diberi nilai.", manRole:"Saya sebagai", manPax:"Penumpang", manDrv:"Pengemudi", manSend:"Kirim untuk dikonfirmasi",
+ manSent:"Menunggu konfirmasi", manWait:"Menunggu {p} mengonfirmasi perjalanan ini.", manIn:"{p} mencatat perjalanan bersama Anda — mohon konfirmasi", manQT:"Konfirmasi perjalanan", manQ:"{p} mencatat perjalanan bersama Anda di luar aplikasi.", manYouDrv:"Anda sebagai pengemudi", manYouPax:"Anda sebagai penumpang", manOk:"Benar", manNo:"Bukan",
+ rsTag:"Dibatasi pengembang",
+ admT:"Peninjau laporan (khusus pemilik)", admD:"Daftar akun yang disarankan diblokir. Keputusan diambil manusia, bukan otomatis. Akun yang dibatasi tidak bisa mengambil order di papan Tumpangan.", admKey:"Kunci pemilik (ADMIN_KEY)", admOpen:"Buka", admAll:"Tampilkan semua laporan (bukan hanya saran blokir)",
+ admBadKey:"Kunci salah.", admNoKey:"Kunci pemilik belum dipasang di Cloudflare (Secret ADMIN_KEY).", admNone:"Tidak ada saran blokir.", admRep:"laporan", admSb:"saran blokir", admNew:"akun pelapor baru", admLimit:"Batasi akun", admSure:"Yakin batasi?", admRestore:"Pulihkan", admIgnore:"Abaikan",
+ log_ring:"Membunyikan HP lawan", log_ringin:"HP saya dibunyikan", log_ct:"Disimpan sebagai kontak", log_ctask:"Lawan menyimpan saya sebagai kontak", log_share:"Perjalanan dibagikan", log_man:"Dicatat (di luar aplikasi)", log_manno:"Catatan ditolak lawan"
+});
+Object.assign(UI.en, {
+ ringBtn:"Ring their phone", ringSent:"{p}'s phone is ringing", ringWait:"Wait {s} s before ringing again", ringMax:"Limit of 5 per trip reached", ringInT:"Forced ring", ringIn:"🔔 {p} is ringing your phone", ringSeen:"I've seen it", ringSeenThem:"{p} has seen it",
+ ringAllow:"Allow {p} to ring my phone (even on silent)", ringAllowD:"During an active trip, the other person may always ring. Otherwise only contacts you allow. Max once every 2 minutes.",
+ dndAsk:"To hear 🔔 forced rings in Do Not Disturb mode, allow TalkItNow in Android settings.", dndBtn:"Open settings",
+ ctSave:"Save as contact", ctIs:"Already a contact", ctAsk:"{p} saved you as a contact.", ctSaveToo:"Save too",
+ shareBtn:"Share trip", shareOn:"Shared with {n} contacts", shareT:"Share the trip with trusted contacts", shareD:"Selected contacts see your position, the vehicle & plate, and the trip status until done/cancelled (stops automatically).", shareGo:"Share", shareDone:"Shared with {n} contacts", shareNoCt:"No contacts yet. Add family/friends as contacts first.",
+ shareIn:"{p} is sharing their trip with you", shareInT:"Trips shared with you", shareAt:"updated {m}", shareRoleDrv:"Driving for {w}", shareRolePax:"Riding with {w}", shareFin:"Finished", shareEnd:"{p}'s trip has ended",
+ dirBtn:"Order a ride directly", dirForm:"Direct order to {p} — not broadcast to anyone else.", dirSent:"Direct order sent to {p}", dirIn:"{p} sent you a direct order", dirTag:"Direct order for you", dirMine:"Direct order to {p}",
+ manBtn:"Record a trip made outside the app", manT:"Record a trip with {p}", manD:"For trips agreed outside the app. Once the other person confirms, it's added to the history and can be rated.", manRole:"I was the", manPax:"Passenger", manDrv:"Driver", manSend:"Send for confirmation",
+ manSent:"Waiting for confirmation", manWait:"Waiting for {p} to confirm this trip.", manIn:"{p} recorded a trip with you — please confirm", manQT:"Confirm trips", manQ:"{p} recorded a trip with you outside the app.", manYouDrv:"You as driver", manYouPax:"You as passenger", manOk:"Correct", manNo:"Not me",
+ rsTag:"Restricted by the developers",
+ admT:"Report reviewer (owner only)", admD:"Accounts suggested for blocking. Decisions are made by a person, not automatically. Restricted accounts can't take orders on the Rides board.", admKey:"Owner key (ADMIN_KEY)", admOpen:"Open", admAll:"Show all reports (not only block suggestions)",
+ admBadKey:"Wrong key.", admNoKey:"The owner key isn't set in Cloudflare yet (Secret ADMIN_KEY).", admNone:"No block suggestions.", admRep:"reports", admSb:"block suggestions", admNew:"new reporter account", admLimit:"Restrict account", admSure:"Sure?", admRestore:"Restore", admIgnore:"Dismiss",
+ log_ring:"Rang the other phone", log_ringin:"My phone was rung", log_ct:"Saved as contact", log_ctask:"The other person saved me as a contact", log_share:"Trip shared", log_man:"Recorded (outside the app)", log_manno:"Record declined"
 });
 
 

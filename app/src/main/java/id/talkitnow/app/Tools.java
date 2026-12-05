@@ -318,10 +318,15 @@ public class Tools {
         act.runOnUiThread(() -> {
             Intent i = "bt".equals(which) ? new Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)
                 : "loc".equals(which) ? new Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)
+                : "dnd".equals(which) ? new Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
                 : new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + act.getPackageName()));
             try { act.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
             catch (Exception e) { try { act.startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception x) { } }
         });
+    }
+    /** v82: apakah aplikasi sudah diizinkan menembus mode Jangan Ganggu (untuk 🔔 bunyikan paksa) */
+    @JavascriptInterface public boolean dndOk() {
+        try { android.app.NotificationManager nm = (android.app.NotificationManager) act.getSystemService(android.content.Context.NOTIFICATION_SERVICE); return android.os.Build.VERSION.SDK_INT < 23 || nm.isNotificationPolicyAccessGranted(); } catch (Exception e) { return false; }
     }
     @JavascriptInterface public void openSetting(String which) {
         act.runOnUiThread(() -> {

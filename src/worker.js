@@ -192,6 +192,9 @@ export class Direktori extends DurableObject {
     sql.exec("CREATE TABLE IF NOT EXISTS lr (to_ TEXT, fr TEXT, rid TEXT, why TEXT, tx TEXT, ph TEXT, sb INTEGER, ts INTEGER, PRIMARY KEY (to_, fr, rid))");
     sql.exec("CREATE TABLE IF NOT EXISTS lt (to_ TEXT PRIMARY KEY, tx TEXT, ts INTEGER)");
     const WHY = ["veh", "plat", "orang", "jumlah", "harga", "aman", "bayar", "telat", "lain"];
+    /* v82: keputusan pengembang atas saran blokir (ditinjau manusia) */
+    sql.exec("CREATE TABLE IF NOT EXISTS rs (pid TEXT PRIMARY KEY, why TEXT, ts INTEGER)");
+    try { sql.exec("ALTER TABLE lr ADD COLUMN rv INTEGER DEFAULT 0"); } catch (e) {}
     const one = (q, ...a) => { for (const x of sql.exec(q, ...a)) return x; return null; };
     const str = (x, m) => String(x == null ? "" : x).trim().slice(0, m);
     const num = (x, lo, hi) => typeof x === "number" && isFinite(x) && x >= lo && x <= hi ? x : null;
@@ -226,8 +229,26 @@ export class Direktori extends DurableObject {
         const W = {}, frs = new Set(); for (const r of sql.exec("SELECT fr, why FROM lr WHERE to_ = ?", p)) { if (held(r.fr)) continue; frs.add(r.fr); W[r.why] = (W[r.why] || 0) + 1; }
         const o = {}; if (n) { o.n = n; o.av = Math.round(s / n * 10) / 10; } if (c) o.c = c; if (b.full && L.length) o.L = L;
         if (frs.size >= 2) { o.w = W; o.wn = frs.size; const t = one("SELECT tx FROM lt WHERE to_ = ?", p); if (t) o.tg = t.tx; }
+        if (one("SELECT pid FROM rs WHERE pid = ?", p)) o.rs = 1;
         if (Object.keys(o).length) out[p] = o; }
       return Response.json({ r: out });
+    }
+    /* v82: halaman peninjau khusus pemilik — kunci ADMIN_KEY dipasang sebagai Secret di Cloudflare (tidak pernah di kode) */
+    if (op === "admin/lapor" || op === "admin/putus") {
+      const K = (this.env || {}).ADMIN_KEY || "";
+      if (!K) return Response.json({ err: "belum" }, { status: 503 });
+      const a = new TextEncoder().encode(String(b.k || "")), c = new TextEncoder().encode(K); let d = a.length ^ c.length; for (let i = 0; i < Math.min(a.length, c.length); i++) d |= a[i] ^ c[i];
+      if (d) { await new Promise(r => setTimeout(r, 800)); return Response.json({ err: "kunci" }, { status: 403 }); }
+      if (op === "admin/putus") { const pid = str(b.pid, 40); if (!okS(pid, 40)) return Response.json({ err: "data" }, { status: 400 });
+        if (b.act === "batasi") sql.exec("INSERT OR REPLACE INTO rs (pid, why, ts) VALUES (?, ?, ?)", pid, str(b.why, 200), now);
+        else if (b.act === "pulihkan") sql.exec("DELETE FROM rs WHERE pid = ?", pid);
+        sql.exec("UPDATE lr SET rv = 1 WHERE to_ = ?", pid); return Response.json({ ok: 1 }); }
+      const g = {};
+      for (const r of sql.exec("SELECT to_, fr, rid, why, tx, ph, sb, ts, rv FROM lr ORDER BY ts DESC LIMIT 500")) {
+        const x = g[r.to_] = g[r.to_] || { pid: r.to_, n: 0, sb: 0, open: 0, why: {}, L: [] }; x.n++; if (r.sb) x.sb++; if (!r.rv) x.open++; x.why[r.why] = (x.why[r.why] || 0) + 1;
+        if (x.L.length < 8) x.L.push({ why: r.why, tx: r.tx || "", ph: r.ph || "", sb: r.sb, ts: r.ts, baru: held(r.fr) ? 1 : 0 }); }
+      const out = Object.values(g).filter(x => x.sb > 0 || b.all).map(x => Object.assign(x, { rs: one("SELECT pid FROM rs WHERE pid = ?", x.pid) ? 1 : 0, t: (one("SELECT tx FROM lt WHERE to_ = ?", x.pid) || {}).tx || "" }));
+      out.sort((p1, p2) => p2.open - p1.open || p2.sb - p1.sb); return Response.json({ r: out.slice(0, 100) });
     }
     /* yang mengubah data wajib membuktikan pemilik ID (sama dengan Cari Layanan) */
     if (!okS(b.pid, 40) || !okS(b.s, 80)) return new Response("tidak sah", { status: 400 });

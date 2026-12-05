@@ -71,7 +71,7 @@ public class Siaga extends Service {
     String ringCid = "";
     android.speech.tts.TextToSpeech tts; boolean ttsOk = false;
     String ringName = "";
-    final Runnable ringTimeout = () -> { if (!ringCid.isEmpty()) { String n = ringName; stopRinging(); missed(n); } };
+    final Runnable ringTimeout = () -> { if (!ringCid.isEmpty()) { String n = ringName; boolean b = ringCid.equals("bunyi"); stopRinging(); if (!b) missed(n); } };
 
     static SharedPreferences sp(Context c) { return c.getSharedPreferences("siaga", MODE_PRIVATE); }
 
@@ -514,6 +514,45 @@ public class Siaga extends Service {
         if (Build.VERSION.SDK_INT < 26) b.setPriority(alert ? Notification.PRIORITY_MAX : Notification.PRIORITY_DEFAULT).setDefaults(Notification.DEFAULT_ALL);
         int nid = (int) (System.currentTimeMillis() % 1000000);
         try { nm.notify("tin", nid, b.build()); synchronized (posted) { posted.add(nid); } } catch (SecurityException e) { }
+    }
+
+    // ---------------- v82: 🔔 bunyikan paksa (hanya dari lawan perjalanan aktif / kontak yang diizinkan) ----------------
+    final Map<String, Long> bunyiTs = new java.util.concurrent.ConcurrentHashMap<>();
+    void bunyiMasuk(JSONObject c, String f, String name) {
+        org.json.JSONArray ok = c.optJSONArray("ringOk"); boolean boleh = false;
+        if (ok != null) for (int i = 0; i < ok.length(); i++) if (ok.optString(i).equals(f)) boleh = true;
+        if (!boleh || f.isEmpty()) return;
+        Long last = bunyiTs.get(f); long now = System.currentTimeMillis(); if (last != null && now - last < 110000) return; bunyiTs.put(f, now);
+        String text = lbl1(c, "ringIn", "🔔 {p} membunyikan HP Anda").replace("{p}", name);
+        h.post(() -> bunyiPaksa(name, text));
+    }
+    void bunyiPaksa(String name, String text) {
+        stopRinging();
+        ringCid = "bunyi"; ringName = name;
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel ch = new NotificationChannel("bunyi", "Bunyikan paksa (tumpangan & kontak)", NotificationManager.IMPORTANCE_HIGH);
+            ch.setSound(null, null); try { ch.setBypassDnd(true); } catch (Exception e) { }
+            nm.createNotificationChannel(ch);
+        }
+        Intent o = new Intent(this, MainActivity.class).setData(Uri.parse("talkitnow://buka/ride")).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+        PendingIntent pi = PendingIntent.getActivity(this, 11, o, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, "bunyi") : new Notification.Builder(this);
+        b.setSmallIcon(R.drawable.ic_stat).setContentTitle(text).setContentText(name)
+         .setCategory(Notification.CATEGORY_ALARM).setAutoCancel(true).setContentIntent(pi).setFullScreenIntent(pi, true);
+        if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_MAX);
+        try { nm.notify(9, b.build()); } catch (SecurityException e) { }
+        try {
+            ring = RingtoneManager.getRingtone(this, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM));
+            if (ring == null) ring = RingtoneManager.getRingtone(this, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE));
+            if (ring != null) {
+                if (Build.VERSION.SDK_INT >= 21) ring.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
+                if (Build.VERSION.SDK_INT >= 28) ring.setLooping(true);
+                ring.play();
+            }
+        } catch (Exception e) { }
+        try { Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE); if (v != null) { if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createWaveform(new long[]{0, 900, 500}, 0)); else v.vibrate(new long[]{0, 900, 500}, 0); } } catch (Exception e) { }
+        h.postDelayed(ringTimeout, 45000);
     }
 
     // ---------------- panggilan masuk saat aplikasi tertutup ----------------
@@ -1179,7 +1218,9 @@ public class Siaga extends Service {
     }
     void notifyPm(JSONObject c, JSONObject env) {
         String name = env.optString("n", "TalkItNow"), body = c.optString("dmT", "🔒");
-        try { JSONObject in = new JSONObject(dmOpen(c.optJSONObject("dk"), env.optString("pk"), env.optString("iv"), env.optString("c"))); if (silentT(in.optString("t"))) return; body = innerText(c, in); } catch (Exception x) { }
+        try { JSONObject in = new JSONObject(dmOpen(c.optJSONObject("dk"), env.optString("pk"), env.optString("iv"), env.optString("c")));
+            if (in.optString("t").equals("ring")) { bunyiMasuk(c, env.optString("f"), name); return; }
+            if (silentT(in.optString("t"))) return; body = innerText(c, in); } catch (Exception x) { }
         if (c.optInt("car", 1) != 1) { post(name, body, false, "TalkItNow"); return; }
         Conv cv = conv("p:" + env.optString("f"), name, false);
         cv.to.kind = "pm"; cv.to.to = env.optString("f"); cv.to.pk = env.optString("pk");
