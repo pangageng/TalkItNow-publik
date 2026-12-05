@@ -18,7 +18,7 @@ const b64u = b => btoa(typeof b === "string" ? b : String.fromCharCode(...b)).re
 async function fcmAccess(env) {
   if (FCM_TOK && Date.now() < FCM_EXP) return FCM_TOK;
   let sa; try { sa = JSON.parse(env.FCM_SA); } catch (e) { throw new Error("parse"); }
-  if (!sa.client_email || !sa.private_key) throw new Error("field");
+  if (!sa || !sa.client_email || !sa.private_key) throw new Error("field:" + (sa && typeof sa === "object" ? Object.keys(sa).slice(0, 8).join(",").replace(/[^\w,]/g, "").slice(0, 120) : typeof sa));
   const now = Math.floor(Date.now() / 1000);
   const head = b64u(JSON.stringify({ alg: "RS256", typ: "JWT" })), claim = b64u(JSON.stringify({ iss: sa.client_email, scope: "https://www.googleapis.com/auth/firebase.messaging", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }));
   let der; try { der = Uint8Array.from(atob(String(sa.private_key).replace(/\\n/g, "\n").replace(/-----[^-]+-----/g, "").replace(/\s+/g, "")), c => c.charCodeAt(0)); } catch (e) { throw new Error("key"); }
