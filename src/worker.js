@@ -194,6 +194,12 @@ export class Direktori extends DurableObject {
     const WHY = ["veh", "plat", "orang", "jumlah", "harga", "aman", "bayar", "telat", "lain"];
     /* v82: keputusan pengembang atas saran blokir (ditinjau manusia) */
     sql.exec("CREATE TABLE IF NOT EXISTS rs (pid TEXT PRIMARY KEY, why TEXT, ts INTEGER)");
+    /* v84: nama tempat tambahan pengguna (dibagi ke semua), dengan 👍/👎/🚩 */
+    sql.exec("CREATE TABLE IF NOT EXISTS tpt (id TEXT PRIMARY KEY, pid TEXT, n TEXT, nl TEXT, c TEXT, la REAL, lo REAL, d TEXT, a TEXT, ph TEXT, ts INTEGER, up INTEGER DEFAULT 0, dn INTEGER DEFAULT 0, rp INTEGER DEFAULT 0)");
+    sql.exec("CREATE TABLE IF NOT EXISTS tptv (id TEXT, pid TEXT, v INTEGER, PRIMARY KEY (id, pid))");
+    const TPC = ["rumah", "perum", "toko", "makan", "kantor", "sekolah", "ibadah", "sehat", "umum", "wisata", "lain"];
+    const tptHide = r => (r.dn + r.rp * 2) >= 3 && (r.dn + r.rp * 2) > r.up * 2;
+    const tptOut = r => ({ id: r.id, n: r.n, c: r.c, la: r.la, lo: r.lo, d: r.d || "", a: r.a || "", ph: r.ph || "", up: r.up, dn: r.dn, ts: r.ts });
     try { sql.exec("ALTER TABLE lr ADD COLUMN rv INTEGER DEFAULT 0"); } catch (e) {}
     const one = (q, ...a) => { for (const x of sql.exec(q, ...a)) return x; return null; };
     const str = (x, m) => String(x == null ? "" : x).trim().slice(0, m);
@@ -232,6 +238,18 @@ export class Direktori extends DurableObject {
         if (one("SELECT pid FROM rs WHERE pid = ?", p)) o.rs = 1;
         if (Object.keys(o).length) out[p] = o; }
       return Response.json({ r: out });
+    }
+    if (op === "tempat/cari") {
+      const q = String(b.q || "").toLowerCase().trim().slice(0, 60), la = +b.la, lo = +b.lo; if (q.length < 2) return Response.json({ r: [] });
+      const near = Number.isFinite(la) && Number.isFinite(lo), L = [];
+      for (const r of near ? sql.exec("SELECT * FROM tpt WHERE nl LIKE ? AND la BETWEEN ? AND ? AND lo BETWEEN ? AND ? LIMIT 80", "%" + q + "%", la - .5, la + .5, lo - .5, lo + .5) : sql.exec("SELECT * FROM tpt WHERE nl LIKE ? LIMIT 80", "%" + q + "%")) if (!tptHide(r)) L.push(r);
+      if (near) L.sort((x, y) => ((x.la - la) ** 2 + (x.lo - lo) ** 2) - ((y.la - la) ** 2 + (y.lo - lo) ** 2));
+      return Response.json({ r: L.slice(0, 12).map(tptOut) });
+    }
+    if (op === "tempat/dekat") {
+      const la = +b.la, lo = +b.lo; if (!Number.isFinite(la) || !Number.isFinite(lo)) return Response.json({});
+      let best = null; for (const r of sql.exec("SELECT * FROM tpt WHERE la BETWEEN ? AND ? AND lo BETWEEN ? AND ?", la - .0006, la + .0006, lo - .0006, lo + .0006)) { if (tptHide(r)) continue; if (!best || r.up - r.dn > best.up - best.dn) best = r; }
+      return Response.json(best ? { r: tptOut(best) } : {});
     }
     /* v82: halaman peninjau khusus pemilik — kunci ADMIN_KEY dipasang sebagai Secret di Cloudflare (tidak pernah di kode) */
     if (op === "admin/lapor" || op === "admin/putus") {
@@ -281,6 +299,23 @@ export class Direktori extends DurableObject {
     if (op === "jalan/selesai") {
       const rid = str(b.rid, 20), other = str(b.other, 40); if (!rid || !okS(other, 40) || other === b.pid) return Response.json({ err: "data" }, { status: 400 });
       sql.exec("INSERT OR REPLACE INTO tj (rid, pid, other, ts) VALUES (?, ?, ?, ?)", rid, b.pid, other, now); return Response.json({ ok: 1 });
+    }
+    if (op === "tempat/tambah") {
+      const n = str(b.n, 80).trim(), la = +b.la, lo = +b.lo, c = TPC.includes(b.c) ? b.c : "lain";
+      if (n.length < 3 || !Number.isFinite(la) || !Number.isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) return Response.json({ err: "data" }, { status: 400 });
+      const nl = n.toLowerCase(), dup = one("SELECT id FROM tpt WHERE nl = ? AND la BETWEEN ? AND ? AND lo BETWEEN ? AND ?", nl, la - .0008, la + .0008, lo - .0008, lo + .0008);
+      if (dup) return Response.json({ ok: 1, id: dup.id, dup: 1 });
+      const today = (one("SELECT COUNT(*) AS c FROM tpt WHERE pid = ? AND ts > ?", b.pid, now - HOLD) || {}).c || 0; if (today >= 20) return Response.json({ err: "batas" }, { status: 429 });
+      const id = crypto.randomUUID().replace(/-/g, "").slice(0, 12);
+      sql.exec("INSERT INTO tpt (id, pid, n, nl, c, la, lo, d, a, ph, ts) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", id, b.pid, n, nl, c, +la.toFixed(6), +lo.toFixed(6), str(b.d, 100), ["motor", "kecil", "besar"].includes(b.a) ? b.a : "", /^[0-9a-f]{32}$/.test(b.ph || "") ? b.ph : "", now);
+      return Response.json({ ok: 1, id });
+    }
+    if (op === "tempat/nilai") {
+      const id = str(b.id, 20), v = [1, -1, -2].includes(+b.v) ? +b.v : 0; const r = id && one("SELECT * FROM tpt WHERE id = ?", id); if (!r || !v) return Response.json({ err: "data" }, { status: 400 });
+      if (r.pid === b.pid) return Response.json({ err: "sendiri" }, { status: 400 });
+      sql.exec("INSERT OR REPLACE INTO tptv (id, pid, v) VALUES (?, ?, ?)", id, b.pid, v);
+      let up = 0, dn = 0, rp = 0; for (const x of sql.exec("SELECT pid, v FROM tptv WHERE id = ?", id)) { if (held(x.pid)) continue; if (x.v === 1) up++; else if (x.v === -1) dn++; else rp++; }
+      sql.exec("UPDATE tpt SET up = ?, dn = ?, rp = ? WHERE id = ?", up, dn, rp, id); return Response.json({ ok: 1, up, dn });
     }
     if (op === "lapor/tambah") {
       const to = str(b.to, 40), rid = str(b.rid, 20), why = WHY.includes(b.why) ? b.why : "";
@@ -632,7 +667,15 @@ export default {
       try {
         const r = await fetch(url, { headers: { "User-Agent": "TalkItNow/1.0 (+https://talkitnow.pangageng.workers.dev; pangageng@users.noreply.github.com)", "Referer": "https://talkitnow.pangageng.workers.dev/" } });
         if (r.ok) { const j = await r.json();
-          if (u.pathname === "/geo/cari") out = (Array.isArray(j) ? j : []).map(x => ({ n: String(x.display_name || "").slice(0, 160), la: +x.lat, lo: +x.lon }));
+          if (u.pathname === "/geo/cari") { out = (Array.isArray(j) ? j : []).map(x => ({ n: String(x.display_name || "").slice(0, 160), la: +x.lat, lo: +x.lon }));
+            /* v84: Photon (OpenStreetMap, toleran salah ketik & pencarian sebagian) digabung — gratis, dipakai wajar, hasil disimpan 1 hari */
+            try { const qq = (u.searchParams.get("q") || "").slice(0, 120), la = f(u.searchParams.get("la")), lo = f(u.searchParams.get("lo"));
+              const pr = await fetch("https://photon.komoot.io/api/?limit=8&q=" + encodeURIComponent(qq) + (la && lo ? `&lat=${la}&lon=${lo}` : ""), { headers: { "User-Agent": "TalkItNow/1.0 (+https://talkitnow.pangageng.workers.dev)" } });
+              if (pr.ok) { const pj = await pr.json();
+                for (const ft of (pj.features || [])) { const P = ft.properties || {}, c = (ft.geometry || {}).coordinates || []; if (c.length !== 2) continue;
+                  const n = [P.name, [P.street, P.housenumber].filter(Boolean).join(" "), P.district || P.locality, P.city || P.county, P.state].filter(Boolean).filter((v, i, A) => A.indexOf(v) === i).join(", ").slice(0, 160);
+                  if (!n || out.some(o => Math.abs(o.la - c[1]) < .0008 && Math.abs(o.lo - c[0]) < .0008)) continue; out.push({ n, la: +c[1], lo: +c[0] }); } } } catch (e) { }
+            out = out.slice(0, 12); }
           else if (u.pathname === "/geo/balik") out = { n: String(j.display_name || "").slice(0, 160), s: String(((j.address || {}).road || (j.address || {}).pedestrian || j.name || "")).slice(0, 80), cc: String((j.address || {}).country_code || "").toUpperCase().slice(0, 2) };
           else { const one1 = rt => ({ km: Math.round(rt.distance / 100) / 10, mn: Math.round(rt.duration / 60), g: ((rt.geometry || {}).coordinates || []).filter((_, i, A) => i % Math.max(1, Math.ceil(A.length / 120)) === 0 || i === A.length - 1).map(c => [+c[1].toFixed(5), +c[0].toFixed(5)]) });
             const R0 = j.routes || []; out = R0[0] ? one1(R0[0]) : {}; if (R0.length > 1 && u.searchParams.get("alt") === "1") out.alt = R0.slice(1, 3).map(one1); }

@@ -1726,6 +1726,16 @@ html.dark .rdchainrun li.done{color:#b0f2d6}
 html.dark .rdcard.rdhelp{border-color:#552420;background:#2b1310}
 html.dark .rdhelpbtn{border-color:#552420}
 html.dark .rdrutin,html.dark .rdrecs{background:#162721;border:1px solid #2b3a36}
+/* v84 — nama tempat tambahan */
+.rpusr{display:flex;align-items:stretch;gap:4px;padding:0}
+.rprowb{flex:1;text-align:left;background:none;border:0;padding:10px 12px;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+.rprowb small{display:block;color:#5b6b69}
+.rpvote{display:flex;align-items:center;gap:2px;padding-right:6px}
+.rpaddtip{padding:8px 12px}
+.tpform{background:#fff;border-top:1px solid #dfe7e5;padding:10px 12px;max-height:55vh;overflow:auto}
+
+html.dark .rprowb small{color:#a4b2b0}
+html.dark .tpform{background:#141c1f;border-top:1px solid #2b3a36}
 </style>
 </head>
 <body>
@@ -3872,7 +3882,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "83";
+const APP_VER = "84";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -17948,6 +17958,101 @@ Object.assign(UI.en, {
  rutNeedFav:"Save at least 2 favourite places (e.g. Home & Work) in the map picker first.", rutSame:"Choose two different places.", rutDays:"Choose at least one day.", nbRut:"On your regular route",
  wd1:"Mon", wd2:"Tue", wd3:"Wed", wd4:"Thu", wd5:"Fri", wd6:"Sat", wd7:"Sun",
  admNoneAll:"No reports yet.", admFail:"{n} wrong-key attempts in the last 24 hours. If that wasn't you, change ADMIN_KEY in Cloudflare."
+});
+
+/* ============================================================
+   v84 — Nama tempat lebih lengkap & gratis (usulan §60 #3–4 disetujui pemilik, 6 Des 2026 12:02: "selama gratis gas")
+   • Pencarian di pemilih peta menggabungkan: ⭐ favorit saya, 👥 nama tempat tambahan pengguna TalkItNow, lalu
+     OpenStreetMap (Nominatim + Photon yang toleran salah ketik). Semuanya gratis — layanan berbayar tidak dipakai.
+   • ＋ Tambah nama tempat (perumahan, toko, warung, kantor, sekolah, tempat ibadah, dll.) langsung bisa dicari pengguna lain;
+     👍 / 👎 / 🚩 agar nama palsu tersaring (tersembunyi otomatis bila banyak 👎/🚩).
+   • Saat peta digeser, nama tempat tambahan terdekat (≤ ±60 m) dipakai sebagai label titik.
+   ============================================================ */
+const TPC = [["rumah", "🏠"], ["perum", "🏘️"], ["toko", "🏪"], ["makan", "🍜"], ["kantor", "🏢"], ["sekolah", "🏫"], ["ibadah", "🕌"], ["sehat", "🏥"], ["umum", "🏛️"], ["wisata", "🏞️"], ["lain", "📍"]];
+const tpcIc = c => (TPC.find(x => x[0] === c) || TPC[TPC.length - 1])[1];
+let TPTC = {}; try { TPTC = JSON.parse(localStorage.getItem("bt_tpt") || "{}"); } catch(e){}
+const tptSave = () => { const ks = Object.keys(TPTC); if (ks.length > 400) ks.sort((a, b) => (TPTC[a].seen || 0) - (TPTC[b].seen || 0)).slice(0, ks.length - 400).forEach(k => delete TPTC[k]); try { localStorage.setItem("bt_tpt", JSON.stringify(TPTC)); } catch(e){} };
+const tptKeep = L => { (L || []).forEach(p => { if (p && p.id) TPTC[p.id] = Object.assign({}, p, {seen:Date.now()}); }); tptSave(); };
+/* pencarian gabungan (menggantikan pencarian lama di pemilih peta) */
+window.addEventListener("submit", async e => { const f = e.target; if (!f || !f.dataset || !f.dataset.rpq) return; e.preventDefault(); e.stopImmediatePropagation();
+  const q = $("#rpq").value.trim(), box = $("#rpres"); if (!q || !box) return; const ql = q.toLowerCase();
+  box.hidden = false; box.innerHTML = `<p class="small">…</p>`;
+  const near = lastPos ? {la:lastPos.latitude, lo:lastPos.longitude} : {la:RP.lat, lo:RP.lon};
+  const fav = (RB.fav || []).filter(x => (x.n + " " + (x.t || "")).toLowerCase().includes(ql)).map(x => ({n:x.n + (x.t && x.t !== x.n ? ", " + x.t : ""), la:x.la, lo:x.lo, k:"fav", c:x.c}));
+  let usr = Object.values(TPTC).filter(p => p.n.toLowerCase().includes(ql)), osm = [];
+  if (navigator.onLine){
+    const [a, b] = await Promise.all([dirPost("tp/tempat/cari", {q, la:+near.la.toFixed(3), lo:+near.lo.toFixed(3)}).catch(() => null),
+      fetch(`${SITE}/geo/cari?q=${encodeURIComponent(q)}&hl=${uiId() ? "id" : "en"}&la=${near.la.toFixed(3)}&lo=${near.lo.toFixed(3)}`).then(r => r.json()).catch(() => [])]);
+    const L = (a && a.j && a.j.r) || []; tptKeep(L); usr = L.length ? L : usr; osm = Array.isArray(b) ? b : [];
+  }
+  RP.res = fav.concat(usr.map(p => Object.assign({k:"usr"}, p)), osm.map(o => Object.assign({k:"osm"}, o)));
+  const row = (r, i) => r.k === "usr"
+    ? `<div class="rprow rpusr"><button class="rprowb" data-act="rpres" data-i="${i}">${tpcIc(r.c)} <b>${esc(r.n)}</b><small>👥 ${T("tpBy")}${r.d ? " · " + esc(r.d) : ""} · 👍 ${r.up || 0}${r.dn ? " · 👎 " + r.dn : ""}</small></button>` +
+      `<span class="rpvote"><button class="chip sm" data-act="tpv" data-id="${esc(r.id)}" data-v="1" aria-label="${esc(T("tpUp"))}">👍</button><button class="chip sm" data-act="tpv" data-id="${esc(r.id)}" data-v="-1" aria-label="${esc(T("tpDn"))}">👎</button><button class="chip sm" data-act="tpv" data-id="${esc(r.id)}" data-v="-2" aria-label="${esc(T("tpRep"))}">🚩</button></span></div>`
+    : `<button class="rprow" data-act="rpres" data-i="${i}">${r.k === "fav" ? (FAVC[r.c] || "⭐") : "📍"} ${esc(r.n)}</button>`;
+  box.innerHTML = (RP.res.length ? RP.res.map(row).join("") : `<p class="small">${T(navigator.onLine ? "rpNone" : "rpNoNet")}</p>`) +
+    `<p class="small rpaddtip">${T("tpMiss")} <button class="chip sm" data-act="tpadd">＋ ${T("tpAdd")}</button></p>`;
+}, true);
+document.addEventListener("click", async e => { const el = e.target.closest && e.target.closest('[data-act="tpv"],[data-act="tpadd"],[data-act="tpaddph"]'); if (!el) return; e.stopPropagation(); e.preventDefault();
+  const a = el.dataset.act;
+  if (a === "tpv"){ let r = null; try { r = await dirPost("tp/tempat/nilai", Object.assign({id:el.dataset.id, v:+el.dataset.v}, svAuth())); } catch(x){}
+    if (r && r.ok){ const p = TPTC[el.dataset.id]; if (p){ p.up = r.j.up; p.dn = r.j.dn; tptSave(); } toast(el.dataset.v === "-2" ? "🚩 " + T("tpRepDone") : "✓ " + T("tpVoted")); el.parentNode.querySelectorAll("button").forEach(b => b.disabled = true); }
+    else toast(r && r.j && r.j.err === "sendiri" ? T("tpOwn") : T("rdSendFail")); return; }
+  if (a === "tpaddph"){ const f = await phPick(false); if (!f) return; let c; try { c = await phCanvas(f, 1280); } catch(x){ toast(T("phBad")); return; }
+    try { window.TPPH = await phUp(await phBlob(c, 0.72), 120); el.textContent = "📸 ✓"; } catch(x){ toast(T(navigator.onLine ? "phUpFail" : "phNoNet")); } return; }
+  /* formulir tambah tempat di titik tengah peta */
+  const r = $("#rpres"); if (r) r.hidden = true; if ($("#tpform")) return; window.TPPH = "";
+  const bar = $("#rdpick .rpbar"); if (!bar) return;
+  bar.insertAdjacentHTML("beforebegin", `<form id="tpform" class="tpform" data-tpform="1"><b>＋ ${T("tpAddT")}</b><p class="small">${T("tpAddD")}</p>` +
+    `<label class="flab" for="tpn">${T("tpName")} *</label><input id="tpn" class="tin1" maxlength="80" required placeholder="${esc(T("tpNamePh"))}" value="${esc(($("#rpq") || {}).value || "")}">` +
+    `<div class="rdgrid"><label class="flab" for="tpc">${T("tpCat")}</label>${rdSel("tpc", TPC.map(([v, ic]) => [v, ic + " " + T("tpc_" + v)]), "perum")}<label class="flab" for="tpa">${T("aksAny").split(":")[0]}</label>${rdSel("tpa", [["", T("aksAny")]].concat(AKS.map(([v, ic]) => [v, ic + " " + T("aks_" + v)])), "")}</div>` +
+    `<label class="flab" for="tpd">${T("tpDet")}</label><input id="tpd" class="tin1" maxlength="100" placeholder="${esc(T("tpDetPh"))}">` +
+    `<div class="rdacts"><button class="chip" type="button" data-act="tpaddph">📸 ${T("tpPh")}</button><button class="b" type="submit">✓ ${T("tpSave")}</button><button class="b sec" type="button" data-act="tpcancel">${T("tpCancel")}</button></div><p class="small">${T("tpHonest")}</p></form>`);
+  const n = $("#tpn"); if (n) n.focus();
+}, true);
+document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="tpcancel"]'); if (!el) return; e.stopPropagation(); e.preventDefault(); const f = $("#tpform"); if (f) f.remove(); }, true);
+document.addEventListener("submit", async e => { const f = e.target; if (!f || !f.dataset || !f.dataset.tpform) return; e.preventDefault();
+  const n = $("#tpn").value.trim(); if (n.length < 3){ $("#tpn").focus(); toast(T("tpShort")); return; }
+  const body = {n, c:$("#tpc").value, a:$("#tpa").value, d:$("#tpd").value.trim(), la:+RP.lat.toFixed(6), lo:+RP.lon.toFixed(6), ph:window.TPPH || ""};
+  if (!navigator.onLine){ toast(T("rpNoNet")); return; }
+  let r = null; try { r = await dirPost("tp/tempat/tambah", Object.assign({}, body, svAuth())); } catch(x){}
+  if (!r || !r.ok){ toast(r && r.st === 429 ? T("tpLimit") : T("rdSendFail")); return; }
+  tptKeep([Object.assign({id:r.j.id, up:0, dn:0, ts:Date.now()}, body)]);
+  f.remove(); RP.label = n; const l = $("#rplab"); if (l) l.textContent = n;
+  toast(r.j.dup ? "✓ " + T("tpDup") : "🎉 " + T("tpSaved")); }, true);
+/* tombol tambah nama tempat juga langsung ada di pemilih peta (tanpa harus mencari dulu) */
+(function(){ const o = rpOpen; rpOpen = function(){ const r = o.apply(this, arguments); const row = $("#rdpick .rpfav"); if (row && !row.querySelector('[data-act="tpadd"]')) row.insertAdjacentHTML("beforeend", `<button class="chip sm" data-act="tpadd">🏷️ ${T("tpAddS")}</button>`); return r; }; })();
+/* label titik: pakai nama tempat tambahan terdekat bila ada */
+(function(){ const o = rpName; rpName = function(){ o.apply(this, arguments); clearTimeout(rpName.t2);
+  rpName.t2 = setTimeout(async () => { if (!$("#rdpick")) return; const la = RP.lat, lo = RP.lon;
+    let best = Object.values(TPTC).filter(p => Math.abs(p.la - la) < .0006 && Math.abs(p.lo - lo) < .0006).sort((a, b) => (b.up - b.dn) - (a.up - a.dn))[0] || null;
+    if (!best && navigator.onLine){ try { const r = await dirPost("tp/tempat/dekat", {la:+la.toFixed(6), lo:+lo.toFixed(6)}); best = r && r.j && r.j.r; if (best) tptKeep([best]); } catch(x){} }
+    if (best && $("#rdpick") && Math.abs(RP.lat - la) < 1e-7){ RP.label = best.n; const l = $("#rplab"); if (l) l.textContent = tpcIc(best.c) + " " + best.n; RP.tpt = best; } }, 900); }; })();
+/* tempat tambahan ikut mengisi detail & akses di formulir bila dipilih */
+(function(){ const o = rpClose; rpClose = function(){ const t = RP.tpt, w = RP.which; RP.tpt = null; const r = o.apply(this, arguments);
+  if (t && (w === "fr" || w === "to")) setTimeout(() => { const s = w === "fr" ? "f" : "t", d = $("#rd" + s + "d"), ak = $("#rd" + s + "a"); if (d && t.d && !d.value) d.value = t.d; if (ak && t.a && !ak.value) ak.value = t.a; }, 0);
+  return r; }; })();
+document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="rpres"]'); if (!el) return; const r = (RP.res || [])[+el.dataset.i]; RP.tpt = r && r.k === "usr" ? r : null; }, true);
+
+SUPKB.push({id:"tempattambahan", tp:"layanan", k:"nama tempat tidak ketemu perumahan toko kantor warung tambah tempat peta cari alamat salah ketik",
+  q:"Nama perumahan/toko/kantor tidak ketemu di peta. Bagaimana?",
+  a:"Di pemilih peta (🗺️) pencarian menggabungkan ⭐ tempat favorit Anda, 👥 nama tempat yang ditambahkan pengguna TalkItNow, dan peta OpenStreetMap (toleran salah ketik). Bila tetap tidak ketemu: geser peta sampai pin tepat di lokasinya, ketik namanya, lalu tekan ＋ Tambah nama tempat — pilih jenis (perumahan, toko, warung, kantor, sekolah, tempat ibadah…), isi patokan & akses jalan, foto opsional. Tempat itu langsung bisa dicari pengguna lain. Beri 👍 untuk nama yang benar, 👎 atau 🚩 untuk yang salah/palsu — yang banyak ditolak otomatis disembunyikan."});
+
+Object.assign(UI.id, {
+ tpCancel:"Batal", tpAddS:"Tambah nama tempat", tpBy:"ditambahkan pengguna", tpUp:"Benar", tpDn:"Salah", tpRep:"Laporkan palsu", tpVoted:"Terima kasih", tpRepDone:"Dilaporkan", tpOwn:"Tempat tambahan Anda sendiri tidak bisa dinilai",
+ tpMiss:"Tidak ketemu? Geser peta ke lokasinya, lalu", tpAdd:"Tambah nama tempat", tpAddT:"Tambah nama tempat di titik pin", tpAddD:"Pastikan pin tepat di lokasinya. Nama ini langsung bisa dicari pengguna lain.",
+ tpName:"Nama tempat", tpNamePh:"mis. Perum Griya Asri Blok C, Toko Sumber Rejeki", tpCat:"Jenis", tpDet:"Patokan / detail", tpDetPh:"mis. gerbang utama, sebelah masjid", tpPh:"Foto (opsional)", tpSave:"Simpan",
+ tpHonest:"Ditambahkan oleh pengguna, tidak diperiksa TalkItNow. Nama yang banyak dinilai salah/dilaporkan otomatis disembunyikan.", tpShort:"Nama minimal 3 huruf", tpLimit:"Batas 20 tempat per hari tercapai",
+ tpSaved:"Tempat ditambahkan — kini bisa dicari pengguna lain", tpDup:"Tempat ini sudah ada, dipakai yang sudah ada",
+ tpc_rumah:"Rumah", tpc_perum:"Perumahan / kompleks", tpc_toko:"Toko", tpc_makan:"Warung / rumah makan", tpc_kantor:"Kantor", tpc_sekolah:"Sekolah / kampus", tpc_ibadah:"Tempat ibadah", tpc_sehat:"Klinik / apotek / RS", tpc_umum:"Fasilitas umum", tpc_wisata:"Wisata / taman", tpc_lain:"Lainnya"
+});
+Object.assign(UI.en, {
+ tpCancel:"Cancel", tpAddS:"Add place name", tpBy:"added by users", tpUp:"Correct", tpDn:"Wrong", tpRep:"Report as fake", tpVoted:"Thank you", tpRepDone:"Reported", tpOwn:"You can't rate a place you added",
+ tpMiss:"Not found? Move the map to the spot, then", tpAdd:"Add place name", tpAddT:"Add a place name at the pin", tpAddD:"Make sure the pin is exactly on the spot. Other users can search this name right away.",
+ tpName:"Place name", tpNamePh:"e.g. Griya Asri housing Block C, Sumber Rejeki shop", tpCat:"Type", tpDet:"Landmark / details", tpDetPh:"e.g. main gate, next to the mosque", tpPh:"Photo (optional)", tpSave:"Save",
+ tpHonest:"Added by users, not checked by TalkItNow. Names rated wrong/reported by many are hidden automatically.", tpShort:"Name needs at least 3 letters", tpLimit:"Limit of 20 places per day reached",
+ tpSaved:"Place added — others can now find it", tpDup:"This place already exists; using it",
+ tpc_rumah:"House", tpc_perum:"Housing estate", tpc_toko:"Shop", tpc_makan:"Food stall / restaurant", tpc_kantor:"Office", tpc_sekolah:"School / campus", tpc_ibadah:"Place of worship", tpc_sehat:"Clinic / pharmacy / hospital", tpc_umum:"Public facility", tpc_wisata:"Attraction / park", tpc_lain:"Other"
 });
 
 
