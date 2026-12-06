@@ -70,7 +70,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   /* 1. profil pengemudi: QRIS dibaca & dicek, rekening, foto kendaraan/STNK/bersama */
   const qi = await C.evaluate(() => { const tlv = (id, v) => id + String(v.length).padStart(2, "0") + v;
     let q = tlv("00", "01") + tlv("01", "11") + tlv("51", tlv("00", "ID.CO.QRIS.WWW") + tlv("02", "ID1020000000001")) + tlv("52", "4121") + tlv("53", "360") + tlv("58", "ID") + tlv("59", "CHIYO MOTOR") + tlv("60", "MALANG") + "6304"; q += crc16(q);
-    RB.me.veh = {t:"motor", mk:"Honda Beat", cl:"Hitam", pl:"N 1234 AB", cap:1, fac:["helm"]}; RB.pay = {m:["cash", "qr", "tf"], qr:q, bn:"BRI", ac:"0123456789", an:"Chiyo"}; saveRB();
+    RB.me.veh = {t:"motor", mk:"Honda Beat", cl:"Hitam", pl:"N 1234 AB", cap:1, fac:["helm"], ft:"bensin"}; RB.pay = {m:["cash", "qr", "tf"], qr:q, bn:"BRI", ac:"0123456789", an:"Chiyo"}; saveRB();
     const bad = qrInfo(q.slice(0, -1) + (q.slice(-1) === "0" ? "1" : "0")); return {i:qrInfo(q), bad:bad && bad.ok}; });
   ok("1_qrisTerbaca", qi.i && qi.i.scheme === "QRIS" && qi.i.n === "CHIYO MOTOR" && qi.i.c === "MALANG" && qi.i.ok === true && qi.i.nmid === "ID1020000000001");
   ok("1_qrisRusakTerdeteksi", qi.bad === false);
@@ -79,7 +79,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   ok("1_profilBayarFoto", /data-act="pfphadd" data-k="v"/.test(prof) && /data-act="pfphadd" data-k="s"/.test(prof) && /pfpay/.test(prof) && /CHIYO MOTOR/.test(prof) && /id="pfkml"/.test(prof));
   await C.evaluate(() => { document.body.insertAdjacentHTML("beforeend", `<div id="__p">${setPageHTML("prof")}</div>`); });
   await C.click('#__p [data-act="pfphadd"][data-k="v"]'); await sl(900);
-  await C.click('#__p [data-act="pfphadd"][data-k="s"]'); await sl(600);
+  await C.evaluate(() => document.querySelector('#__p [data-act="pfphadd"][data-k="s"]').click()); await sl(600);
   ok("1_stnkDitutupDulu", await C.evaluate(() => !!$("#redact")));
   await C.click('#redact [data-r="ok"]'); await sl(900);
   await C.evaluate(() => { const x = $("#__p"); if (x) x.remove(); });

@@ -1736,6 +1736,39 @@ html.dark .rdrutin,html.dark .rdrecs{background:#162721;border:1px solid #2b3a36
 
 html.dark .rprowb small{color:#a4b2b0}
 html.dark .tpform{background:#141c1f;border-top:1px solid #2b3a36}
+/* v86 — profil kendaraan */
+.vhcols .vhcol{display:inline-flex;align-items:center;gap:6px}
+.vhcol .sw{width:18px;height:18px;border-radius:50%;border:1px solid #8a9694;display:inline-block}
+.chip.on{background:#0b6e63;color:#fff;border-color:#0b6e63}
+.vhrows{display:flex;flex-direction:column;gap:6px;margin:4px 0}
+.vhrow{display:grid;grid-template-columns:1fr 70px 1.2fr;gap:6px;align-items:center}
+.vhrow span{font-size:14px}
+.vhphs{display:flex;flex-direction:column;gap:8px}
+.vhph{display:flex;gap:10px;align-items:flex-start;border:1px solid #dfe7e5;border-radius:12px;padding:8px;background:#fff}
+.vhguide{width:56px;height:56px;flex:none;border:2px dashed #8a9694;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:28px}
+.vhphb{flex:1;min-width:0}
+.vhphb p{margin:2px 0}
+.vhphbt{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.vhok{color:#1b6e2a;font-size:13px}
+.vhbad{color:#a4400b;font-size:13px}
+.vhmeter{border:1px solid #dfe7e5;border-radius:12px;padding:10px;margin:10px 0;background:#f6faf9}
+.vhbar{height:10px;border-radius:6px;background:#dfe7e5;overflow:hidden;margin:6px 0}
+.vhbar span{display:block;height:100%;background:#0b6e63}
+.vhunit{display:flex;align-items:center;gap:6px}
+.vhunit::before{content:attr(data-pre);font-weight:600}
+.vhunit::after{content:attr(data-suf);font-weight:600}
+.vhunit input{flex:1}
+.vhwarn{color:#a4400b}
+.vhkat{background:#eef6f4;border-radius:8px;padding:6px 8px}
+.vhev{margin:4px 0}
+
+html.dark .vhph{border:1px solid #2b3a36;background:#141c1f}
+html.dark .vhok{color:#b5edbf}
+html.dark .vhbad{color:#f8b795}
+html.dark .vhmeter{border:1px solid #2b3a36;background:#172924}
+html.dark .vhbar{background:#2b3a36}
+html.dark .vhwarn{color:#f8b795}
+html.dark .vhkat{background:#1a312b}
 </style>
 </head>
 <body>
@@ -3882,7 +3915,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "85";
+const APP_VER = "86";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -16304,7 +16337,7 @@ rdSubmit = async function(f){
   const v = r.pf && r.pf.veh, vtx = r.vt && r.vt !== "any" ? `${vtIc(r.vt)} ${esc(vtName(r.vt))}` : (r.k === "need" ? `🚘 ${T("vtAny")}` : "");
   let band = null, cur = rdCurOf(r.fr.la, r.fr.lo);
   if (r.km && r.fr.la != null){ const R = fareRefs(r.fr, r.to.la != null ? r.to : r.fr, r.km, null), vt = r.vt && r.vt !== "any" ? r.vt : Object.keys(R.vt)[0]; band = vt && fairBand(R, vt); }
-  const extra = `<div class="rdx">${vtx ? `<span>${vtx}${drv && v ? ` · ${esc([v.mk, v.cl].filter(Boolean).join(" "))}` : ""}${drv && v && v.cap ? ` · 💺 ${v.cap}` : ""}</span>` : ""}` +
+  const extra = `<div class="rdx">${vtx ? `<span>${vtx}${drv && v ? ` · ${vehTxt(v)}` : ""}${drv && v && v.cap ? ` · 💺 ${v.cap}` : ""}</span>` : ""}` +
     `${r.km ? `<span>📏 ± ${String(r.km).replace(".", ",")} km</span>` : ""}${band ? `<span class="small">${T("rfFairShort")}: ${fmtRange(band.lo, band.hi, cur)}</span>` : ""}` +
     `${priceVerdict(priceNum(r.pr), band, cur)}${r.wo ? `<span class="rdwo">👩 ${T("rdWoTag")}</span>` : ""}${r.p !== RB.me.id ? trustBadge(r.pf, rt, drv) : ""}</div>`;
   return h.replace(`<div class="rdacts">`, extra + `<div class="rdacts">`);
@@ -16313,14 +16346,14 @@ rdSubmit = async function(f){
 /* ---------- setelah sepakat: kendaraan pengemudi & beri nilai ---------- */
 (function(){ const o = negCard; negCard = function(g){
   let h = o.apply(this, arguments); if (g.st !== "deal") return h;
-  const vv = g.veh ? `<p class="small rdveh">🚗 ${esc([vtName(g.veh.t), g.veh.mk, g.veh.cl].filter(Boolean).join(" · "))}${g.veh.pl ? ` · <b>${esc(g.veh.pl)}</b>` : ""}</p>` : "";
+  const vv = g.veh ? `<p class="small rdveh">🚗 ${esc(vtName(g.veh.t)) + " · " + vehTxt(g.veh)}${g.veh.pl ? ` · <b>${esc(g.veh.pl)}</b>` : ""}</p>` : "";
   const rate = g.rated ? `<p class="small">⭐ ${T("rtDone").replace("{s}", g.rated)}</p>` : `<button class="b sec wide" data-act="rtopen" data-k="${esc(negKey(g.rid, g.other))}">⭐ ${T("rtBtn")}</button>`;
   return h.replace(/<\/div>$/, vv + rate + `</div>`);
 }; })();
 /* kirim data kendaraan saat sepakat (pelat hanya ke lawan sepakat, tidak disiarkan) */
-const myVehDeal = () => { const v = RB.me.veh || {}; return v.t ? {t:v.t, mk:v.mk || "", cl:v.cl || "", pl:v.pl || "", cap:+v.cap || 0, fac:(v.fac || []).slice(0, 8), ph:v.ph || null} : null; };
+const myVehDeal = () => { const v = RB.me.veh || {}; return v.t ? {t:v.t, mk:v.mk || "", cl:v.cl || "", pl:v.pl || "", cap:+v.cap || 0, fac:(v.fac || []).slice(0, 8), ph:v.ph || null, x:vhX(v, true)} : null; };
 (function(){ const o = negSend; negSend = function(other, t, d){
-  if (t === "rdo"){ const v = myVehDeal(); if (v) delete v.pl; d = Object.assign({}, d, {veh:v, gd:RB.me.gd || ""}); }   // saat menawar: tanpa pelat
+  if (t === "rdo"){ const v = myVehDeal(); if (v){ delete v.pl; if (v.x){ delete v.x.an; delete v.x.ar; delete v.x.stk; } } d = Object.assign({}, d, {veh:v, gd:RB.me.gd || ""}); }   // saat menawar: tanpa pelat
   return o.call(this, other, t, d); }; })();
 /* pengemudi = penawar pada iklan "butuh", atau pemasang pada iklan "menawarkan" */
 const amDriver = g => { const r = RIDES[g.rid]; return !!r && (r.k === "need" ? r.p !== RB.me.id : r.p === RB.me.id); };
@@ -17080,7 +17113,7 @@ function fuelCost(km, vt, cc){
   const vt = (($("#rdvt") || {}).value) || "motor", cc = rdCC(RDF.fr.la, RDF.fr.lo), f = fuelCost(RDF.km, vt === "any" ? "motor" : vt, cc); if (!f) return;
   const cu = ($("#rdcu") || {}).value || f.cur, pr = priceNum(($("#rdpr") || {}).value), prC = pr != null ? (cu === f.cur ? pr : fxConv(pr, cu, f.cur)) : null;
   const low = prC != null && prC < f.c;
-  box.insertAdjacentHTML("beforeend", `<p class="rdfuel ${low ? "low" : ""}">⛽ ${T("fuelEst").replace("{v}", vtName(vt === "any" ? "motor" : vt)).replace("{n}", fmtCur(f.c, f.cur))}${low ? `<br><b>⚠️ ${T("fuelLow")}</b>` : ""}<small>${esc(T("fuelBasis").replace("{k}", f.kml).replace("{p}", fmtCur(f.p, f.cur)))} · ${esc(f.src)}</small></p>`); }; })();
+  box.insertAdjacentHTML("beforeend", `<p class="rdfuel ${low ? "low" : ""}">⛽ ${T("fuelEst").replace("{v}", vtName(vt === "any" ? "motor" : vt)).replace("{n}", fmtCur(f.c, f.cur))}${low ? `<br><b>⚠️ ${T("fuelLow")}</b>` : ""}<small>${esc(f.bas || T("fuelBasis").replace("{k}", f.kml).replace("{p}", fmtCur(f.p, f.cur)))} · ${esc(f.src)}</small></p>`); }; })();
 /* kartu untuk pengemudi: bensin & pendapatan bersih (termasuk jarak jemput) */
 (function(){ const o = rdCard; rdCard = function(r){ let h = o.apply(this, arguments); const v = RB.me.veh || {};
   if (r.p === RB.me.id || r.k !== "need" || !v.t || !r.km) return h;
@@ -17145,10 +17178,7 @@ function paySan(m){ if (!m || typeof m !== "object") return null; const S = (x, 
 (function(){ const o = setPageHTML; setPageHTML = function(k){ const h = o.apply(this, arguments); if (k !== "prof") return h; const P = RB.pay || {}, v = RB.me.veh || {}, ph = v.ph || {};
   const qi = P.qr ? qrInfo(P.qr) : null;
   const slot = (key, ic) => `<div class="phslot pfph" id="pfph${key}">${ph[key] ? `<button class="chip" data-act="phv" data-id="${ph[key]}" data-cap="${esc(T("vph_" + key))}">${ic} ${T("vph_" + key)} ✓</button><button class="chip sm" data-act="pfphdel" data-k="${key}" aria-label="${esc(T("phDel"))}">✕</button>` : `<button class="b sec" data-act="pfphadd" data-k="${key}">${ic} ${T("vph_" + key)}</button>`}</div>`;
-  return h + `<h3>📸 ${T("vphT")}</h3><p class="small">${T("vphD")}</p><div class="pfphs">${slot("v", "🚗")}${slot("s", "📄")}${slot("me", "🤳")}</div>` +
-    `<div class="rdgrid"><label class="flab" for="pfkml">⛽ ${T("pfKml")}</label><input id="pfkml" class="tin1" inputmode="decimal" maxlength="5" value="${esc(v.kml || "")}" placeholder="${KML[v.t] || 12}">` +
-    `<label class="flab" for="pffuel">⛽ ${T("pfFuelP")}</label><input id="pffuel" class="tin1" inputmode="numeric" maxlength="8" value="${esc(RB.fuelP || "")}" placeholder="${esc(T("pfFuelPh"))}"></div>` +
-    `<h3>💳 ${T("payT")}</h3><p class="small">${T("payD")}</p><div class="rdcks">${PAYM.map(m => rdChk("pfpay", m, (P.m || []).includes(m), (PAYS.find(q => q[0] === m) || [])[1] + " " + T("pay_" + m))).join("")}</div>` +
+  return h + `<h3>💳 ${T("payT")}</h3><p class="small">${T("payD")}</p><div class="rdcks">${PAYM.map(m => rdChk("pfpay", m, (P.m || []).includes(m), (PAYS.find(q => q[0] === m) || [])[1] + " " + T("pay_" + m))).join("")}</div>` +
     `<div class="pfqr" id="pfqr">${P.qr || P.qrimg ? `${qi ? `<p class="small">🔳 ${esc(qi.scheme)} · <b>${esc(qi.n || "?")}</b>${qi.c ? " · " + esc(qi.c) : ""}${qi.nmid ? " · " + esc(qi.nmid) : ""} · ${qi.ok ? "✅ " + T("qrOk") : "⚠️ " + T("qrBad")}${qi.dyn ? " · ⚠️ " + T("qrDyn") : ""}</p>` : `<p class="small">🔳 ${T("qrImgOnly")}</p>`}<button class="chip sm" data-act="pfqrdel">✕ ${T("qrDel")}</button>` : `<button class="b sec" data-act="pfqradd">🔳 ${T("qrAdd")}</button><p class="small">${T("qrAddD")}</p>`}</div>` +
     `<div class="rdgrid"><label class="flab" for="pfbn">🏦 ${T("pfBn")}</label><input id="pfbn" class="tin1" maxlength="40" value="${esc(P.bn || "")}" placeholder="${esc(T("pfBnPh"))}">` +
     `<label class="flab" for="pfac">${T("pfAc")}</label><input id="pfac" class="tin1" maxlength="40" inputmode="numeric" value="${esc(P.ac || "")}">` +
@@ -17175,10 +17205,10 @@ document.addEventListener("click", async e => { const el = e.target.closest && e
     return; }
   const k = el.dataset.k; let c; try { c = await phCanvas(f, 1280); } catch(x){ toast(T("phBad")); return; }
   if (k === "s"){ const red = await redactOpen(c); if (!red) return; c = red; }
-  try { const id = await phUp(await phBlob(c, 0.72), 120); const v = RB.me.veh = RB.me.veh || {}; v.ph = Object.assign({}, v.ph || {}, {[k]:id, ts:Date.now()}); saveRB(); toast("✓ " + T("pfSaved")); render(); } catch(x){ toast(T(navigator.onLine ? "phUpFail" : "phNoNet")); }
+  const chk = vphCheck(k, c); try { const id = await phUp(await phBlob(c, 0.72), 120); const v = RB.me.veh = RB.me.veh || {}; v.ph = Object.assign({}, v.ph || {}, {[k]:id, ts:Date.now()}); v.phc = Object.assign({}, v.phc || {}, {[k]:chk}); vhSync(); saveRB(); toast(chk.ok ? "✓ " + T("chkOk") : "⚠️ " + chk.w.map(w => T("chk_" + w)).join(", ")); vphOcr(k, c); render(); } catch(x){ toast(T(navigator.onLine ? "phUpFail" : "phNoNet")); }
 }, true);
 /* foto kendaraan ikut data kendaraan yang dikirim saat sepakat (bukan disiarkan) */
-PMX.unshift((f, env, x) => { if (x.t === "rdv" && x.d && x.d.veh && x.d.veh.ph){ setTimeout(() => { const g = NEG[negKey(String(x.d.rid), f)]; if (g && g.veh){ const p = x.d.veh.ph, o = {}; ["v", "s", "me"].forEach(k => { if (/^[0-9a-f]{32}$/.test(p[k] || "")) o[k] = p[k]; }); g.veh.ph = o; rdSave(); if (view === "ride") rdRefresh(); } }, 40); } return false; });
+PMX.unshift((f, env, x) => { if (x.t === "rdv" && x.d && x.d.veh && x.d.veh.ph){ setTimeout(() => { const g = NEG[negKey(String(x.d.rid), f)]; if (g && g.veh){ const p = x.d.veh.ph, o = {}; VPHK.forEach(k => { if (/^[0-9a-f]{32}$/.test(p[k] || "")) o[k] = p[k]; }); g.veh.ph = o; rdSave(); if (view === "ride") rdRefresh(); } }, 40); } return false; });
 
 /* ---------- ⚠️ peringatan & tanggapan ---------- */
 function warnHTML(rt){ if (!rt || !rt.w) return "";
@@ -17278,8 +17308,7 @@ function profBox(g){
     `<span class="small">🚗 ${T("tripsN").replace("{n}", (rt && rt.c) || 0)}</span>${rt && rt.w ? warnHTML(rt) : ""}` +
     `<button class="chip sm" data-act="mprof" data-p="${esc(g.other)}">${T("tjProf")}</button></div>`;
   if (rt && rt.L && rt.L.length) h += `<details class="tjrev"><summary>⭐ ${T("revT")} (${rt.L.length})</summary><ul>${rt.L.map(x => `<li>${"★".repeat(x.st)}${"☆".repeat(5 - x.st)} <small>${new Date(x.ts).toLocaleDateString()}</small>${x.tx ? `<br>${esc(x.tx)}` : ""}</li>`).join("")}</ul></details>`;
-  if (!amDriver(g) && g.veh){ const p = g.veh.ph || {};
-    h += `<div class="tjveh">🚗 ${esc([vtName(g.veh.t), g.veh.mk, g.veh.cl].filter(Boolean).join(" · "))}${g.veh.pl ? ` · <b>${esc(g.veh.pl)}</b>` : ""}<div class="rdphs">${["v", "s", "me"].map(k => p[k] ? `<button class="chip sm" data-act="phv" data-id="${p[k]}" data-cap="${esc(T("vph_" + k))}">${{v:"🚗", s:"📄", me:"🤳"}[k]} ${T("vph_" + k)}</button>` : `<span class="small tjmiss">${T("vph_" + k)}: —</span>`).join("")}</div><p class="small">${T("vphSelf")}</p></div>`; }
+  if (!amDriver(g) && g.veh) h += vehTinjau(g);
   return h;
 }
 function payBox(g){
@@ -17567,7 +17596,7 @@ PMX.unshift((f, env, x) => { if (!["rdsh", "rdshl", "rdshe"].includes(x.t) || !x
 (function(){ const o = rdHTML; rdHTML = function(){ let h = o.apply(this, arguments); shrSave(); const L = Object.values(SHR); if (!L.length) return h;
   const card = s => `<div class="rdshr"><div class="rdhd"><b>🛡️ ${esc(nameOfP(s.f))}</b><small>${T("shareAt").replace("{m}", hm(s.ts))}</small></div>` +
     `<p class="small">${T(s.me === "drv" ? "shareRoleDrv" : "shareRolePax").replace("{w}", esc(s.w))} · ${esc(s.fr || T("rdHere"))} → ${esc(s.to)} · <b>${s.end ? (s.ph === "batal" ? T("phS_batal") : T("shareFin")) : T("phS_" + s.ph) || s.ph}</b></p>` +
-    (s.veh ? `<p class="small">🚗 ${esc([vtName(s.veh.t), s.veh.mk, s.veh.cl].filter(Boolean).join(" · "))}${s.veh.pl ? ` · <b>${esc(s.veh.pl)}</b>` : ""}</p>` : "") +
+    (s.veh ? `<p class="small">🚗 ${esc(vtName(s.veh.t)) + " · " + vehTxt(s.veh)}${s.veh.pl ? ` · <b>${esc(s.veh.pl)}</b>` : ""}</p>` : "") +
     (!s.end && s.la != null ? tjMap([{la:s.la, lo:s.lo, ic:"📍", t:nameOfP(s.f)}], [], 0) : "") +
     `<div class="rdacts"><button class="chip" data-act="rdmsg" data-p="${esc(s.f)}">💬 ${T("rdMsg")}</button><button class="chip" data-act="rdcall" data-p="${esc(s.f)}">📞 ${T("rdCall")}</button></div></div>`;
   return h.replace(`<div id="rdbox"><p class="small">${T("rdIntro")}</p>`, `<div id="rdbox"><p class="small">${T("rdIntro")}</p><h3>🛡️ ${T("shareInT")}</h3>${L.sort((a, b) => b.ts - a.ts).map(card).join("")}`); }; })();
@@ -18140,6 +18169,401 @@ Object.assign(UI.en, {
  rdPrOpen:"Open price", carOrdersN:"orders nearby", carStale:"open the phone to refresh", carGone:"Order no longer available", carOfferAt:"Offer at their price", carOfferSent:"Offer sent", carOffered:"Offer sent — waiting for a reply",
  carNavPick:"Directions to pickup", carNoNav:"No navigation app available", carTripEnd:"Trip finished / cancelled", carCodeHint:"4-digit pickup code from the passenger", carOpenPhone:"Open TalkItNow on the phone once so the command runs",
  carLocAsk:"approve location sharing on the phone", carToPick:"± {d} to pickup", carToDest:"± {d} to destination", carStop:"Stop {n}: {t}", carCode:"Enter code", carNav:"Navigate", carFar:"Still more than 150 m from the destination — choose a reason on the phone"
+});
+
+/* ===== v86 (§73–§75 + usulan a–g): profil kendaraan lengkap, energi, kursi per baris, foto berpanduan + cek otomatis,
+   tanggal lahir → umur, kolom uang & persen, halaman Pengaturan tidak melompat ke atas ===== */
+/* --- 1. gulir tidak melompat: halaman Pengaturan yang sama digambar ulang → posisi gulir dipertahankan --- */
+(function(){ const o = render; let last = ""; render = function(){ const k = view + "|" + (view === "lang" ? setPg : ""), y = window.scrollY, same = k === last && view === "lang" && !!setPg; last = k;
+  const r = o.apply(this, arguments); if (same && y > 0) window.scrollTo(0, y); vhDecor(); return r; }; })();
+
+/* --- 2. data dasar --- */
+const VCOL = [["hitam", "#111111"], ["putih", "#ffffff"], ["silver", "#c3c7cb"], ["abu", "#7b8084"], ["merah", "#c62828"], ["biru", "#1565c0"], ["hijau", "#2e7d32"], ["kuning", "#f9c400"], ["oranye", "#ef6c00"], ["coklat", "#6d4c41"], ["ungu", "#6a1b9a"], ["krem", "#d8c08a"]];
+const clName = c => String(c || "").split("+").filter(Boolean).map(x => VCOL.some(q => q[0] === x) ? T("cl_" + x) : x).join(" / ");
+const FTY = [["bensin", "⛽"], ["solar", "⛽"], ["bbg", "🟢"], ["ev", "⚡"], ["hev", "🔋"], ["phev", "🔌"], ["reev", "🔌"]];
+const ftIc = f => (FTY.find(x => x[0] === f) || [0, ""])[1];
+const ELEC = ["ev", "hev", "phev", "reev"];
+/* harga energi resmi (dicek 7 Des 2026) — pengemudi selalu bisa mengganti */
+const EPR = {ID:{solar:[6800, "Biosolar Rp6.800/liter (Pertamina, berlaku sejak Sep 2026, dicek 7 Des 2026)"],
+  bbg:[4500, "BBG Rp4.500 per liter setara Pertalite/lsp (PGN, 2026)"],
+  rumah:[1444.7, "Listrik rumah R-1 1.300–2.200 VA Rp1.444,70/kWh (tarif PLN Okt–Des 2026)"],
+  spklu:[2475, "SPKLU maks. Rp2.475/kWh (ESDM), belum termasuk biaya layanan fast/ultra fast charging Rp25.000–57.000/sesi"]}};
+const VPHK = ["v", "sd", "rr", "i1", "i2", "bg", "s", "me"];
+const VPHI = {v:"🚗", sd:"🚙", rr:"🔙", i1:"💺", i2:"🛋️", bg:"🧳", s:"📄", me:"🤳"};
+const vphNeed = t => t === "motor" ? ["v", "sd", "rr", "s", "me"] : t === "bajaj" ? ["v", "sd", "rr", "i1", "s", "me"] : VPHK;
+const RWC = ["n", "s", "f"];     // nyaman / sempit / dilipat jadi bagasi
+const ROWT = t => !["motor", "bajaj"].includes(t);
+const YNOW = new Date().getFullYear();
+/* merek & model umum (nama saja — data teknis tiap seri/varian dari katalog bersama pengguna) */
+const VBR = {
+  mobil:{Toyota:["Agya", "Avanza", "Veloz", "Calya", "Rush", "Raize", "Kijang Innova", "Innova Zenix", "Fortuner", "Yaris", "Vios", "Corolla Cross", "Alphard", "Hiace"],
+    Daihatsu:["Ayla", "Sigra", "Xenia", "Terios", "Rocky", "Luxio", "Gran Max"], Honda:["Brio", "Jazz", "City", "Mobilio", "BR-V", "HR-V", "WR-V", "CR-V"],
+    Suzuki:["Karimun Wagon R", "Ignis", "Baleno", "Ertiga", "XL7", "APV", "Carry"], Mitsubishi:["Xpander", "Xpander Cross", "Xforce", "Pajero Sport", "L300"],
+    Nissan:["Grand Livina", "Livina", "Serena", "Magnite"], Datsun:["GO", "GO+"], Renault:["Triber", "Kiger"],
+    Wuling:["Air ev", "Binguo EV", "Cloud EV", "Confero", "Cortez", "Almaz", "Alvez", "Formo"], Hyundai:["Stargazer", "Creta", "Ioniq 5", "Kona Electric"],
+    Kia:["Sonet", "Carens"], BYD:["Atto 1", "Atto 3", "Dolphin", "Seal", "M6", "Sealion 7"], Geely:["EX5"], Chery:["Omoda 5", "Tiggo 7"], MG:["ZS", "4 EV"],
+    Isuzu:["Panther", "Elf", "Traga"], DFSK:["Glory", "Gelora"], smart:["fortwo", "#1"], Mazda:["CX-3", "CX-5", "Mazda2"], VinFast:["VF 3", "VF 5"]},
+  motor:{Honda:["BeAT", "Scoopy", "Genio", "Vario 125", "Vario 160", "PCX 160", "ADV 160", "Supra X 125", "Revo", "CB150R", "CRF150L"],
+    Yamaha:["Mio", "Fazzio", "Gear 125", "Lexi", "NMAX", "Aerox", "Jupiter Z1", "Vixion", "R15", "XSR 155"], Suzuki:["Nex II", "Address", "Satria F150"],
+    Kawasaki:["Ninja 250", "KLX 150", "W175"], TVS:["Apache", "Ntorq"], Vespa:["Primavera", "Sprint", "LX"], Gesits:["G1"], Alva:["One"], Polytron:["Fox-R"], Volta:["401"]}};
+const vbrOf = t => VBR[t === "motor" ? "motor" : "mobil"];
+/* data teknis yang diberikan pemilik (6 Des 2026) — sumber "pemilik"; sisanya dari katalog bersama */
+const VSEED = [{t:"mobil", br:"Wuling", md:"Air ev", dr:2, rw:[[1, "n"], [2, "n"], [0, "n"]], src:"own"},
+  {t:"mobil", br:"smart", md:"fortwo", dr:2, rw:[[1, "n"], [0, "n"], [0, "n"]], src:"own"},
+  {t:"mobil", br:"Geely", md:"EX5", vr:"Max", fac:["sun"], ft:"ev", src:"own"}, {t:"mobil", br:"Geely", md:"EX5", vr:"Pro", ft:"ev", src:"own"},
+  {t:"mobil", br:"BYD", md:"Atto 1", vr:"CBU", ft:"ev", src:"own"}, {t:"mobil", br:"BYD", md:"Atto 1", vr:"CKD", ft:"ev", src:"own"},
+  {t:"mobil", br:"Mitsubishi", md:"Pajero Sport", sr:"Pajero Sport", src:"own"}, {t:"mobil", br:"Mitsubishi", md:"Pajero Sport", sr:"All New Pajero Sport", src:"own"}];
+if (!FACS.some(f => f[0] === "sun")) FACS.push(["sun", "🌤️"]);
+
+/* --- 3. kendaraan: banyak kendaraan, satu yang aktif --- */
+const vhNorm = s => String(s || "").toLowerCase().replace(/[^a-z0-9+#]/g, "");
+function vhSync(){ const m = RB.me; if (!Array.isArray(m.vehs)) m.vehs = []; if (!m.vehs.length && m.veh && m.veh.t) { m.vehs = [m.veh]; m.vi = 0; }
+  if (m.vehs.length){ m.vi = Math.max(0, Math.min(m.vehs.length - 1, +m.vi || 0)); m.vehs[m.vi] = m.veh || {}; } }
+const vhName = v => v && v.t ? [vtIc(v.t), v.br || "", v.md || "", v.yr || ""].join(" ").replace(/\s+/g, " ").trim() || vtName(v.t) : T("vhNew");
+function vhMk(v){ v.mk = [v.br, v.md, v.sr && v.sr !== v.md ? v.sr : "", v.vr].filter(Boolean).join(" ").slice(0, 30); }
+function vhCap(v){ if (!ROWT(v.t) || !Array.isArray(v.rw)) return; let c = 0, n = 0; v.rw.forEach(([k, q]) => { if (q !== "f"){ c += +k || 0; if (q === "n") n += +k || 0; } }); if (c){ v.cap = c; v.capN = n; v.capSet = 1; } }
+/* pelat: rapi otomatis (pola Indonesia: N 1234 AB) */
+function plFmt(p){ const s = String(p || "").toUpperCase().replace(/[^A-Z0-9]/g, ""), m = s.match(/^([A-Z]{1,2})(\d{1,4})([A-Z]{0,3})$/); return m ? [m[1], m[2], m[3]].filter(Boolean).join(" ") : String(p || "").toUpperCase().replace(/\s+/g, " ").trim(); }
+const plOk = p => /^[A-Z]{1,2} \d{1,4}( [A-Z]{1,3})?$/.test(p || "");
+
+/* --- 4. katalog kendaraan (contoh pemilik + data bersama pengguna dengan 👍/👎) --- */
+let VKC = []; try { VKC = JSON.parse(localStorage.getItem("bt_vkat") || "[]"); } catch(e){}
+const vkSave = () => { try { localStorage.setItem("bt_vkat", JSON.stringify(VKC.slice(-400))); } catch(e){} };
+const vkAll = () => VSEED.concat(VKC);
+function vkMatch(v){ if (!v || !v.br || !v.md) return null; const b = vhNorm(v.br), m = vhNorm(v.md), s = vhNorm(v.sr), r = vhNorm(v.vr);
+  let best = null, bs = -1; vkAll().forEach(e => { if (vhNorm(e.br) !== b || vhNorm(e.md) !== m) return; if (e.sr && s && vhNorm(e.sr) !== s) return; if (e.vr && r && vhNorm(e.vr) !== r) return;
+    if (e.yf && v.yr && (+v.yr < e.yf || (e.yt && +v.yr > e.yt))) return;
+    const sc = (e.sr && s ? 4 : 0) + (e.vr && r ? 4 : 0) + (e.rw ? 2 : 0) + (e.dr ? 1 : 0) + (e.src === "own" ? 1 : 0) + Math.max(-3, Math.min(3, (e.up || 0) - (e.dn || 0)));
+    if (sc > bs){ bs = sc; best = e; } }); return best; }
+const vkList = (t, br, md, key) => [...new Set(vkAll().filter(e => (!t || (e.t || "mobil") === (t === "motor" ? "motor" : "mobil")) && vhNorm(e.br) === vhNorm(br) && vhNorm(e.md) === vhNorm(md) && e[key]).map(e => e[key]))];
+let VKT = null, VKQ = "";
+function vkFetch(b){ const k = JSON.stringify(b); if (k === VKQ || !navigator.onLine) return; VKQ = k; clearTimeout(VKT);
+  VKT = setTimeout(async () => { try { const r = await dirPost("tp/kendaraan/cari", b); const L = ((r.j || {}).r || []).filter(e => e && e.br && e.md);
+    if (L.length){ const ids = new Set(L.map(e => e.id)); VKC = VKC.filter(e => !ids.has(e.id)).concat(L); vkSave(); if (b.q) vkResults(); else if (view === "lang" && setPg === "prof" && document.activeElement !== $("#pfvq")) render(); } } catch(e){} }, 350); }
+/* terapkan data katalog ke kendaraan (isian yang sudah diubah sendiri tidak ditimpa) */
+function vkApply(v, force){ const e = vkMatch(v); if (!e) return null; v.man = v.man || {};
+  [["dr", "dr"], ["ft", "ft"], ["ac", "acr"]].forEach(([a, b]) => { if (e[a] != null && (force || !v.man[b])) v[b] = e[a]; });
+  if (e.rw && (force || !v.man.rw)) { v.rw = e.rw.map(x => [+x[0] || 0, RWC.includes(x[1]) ? x[1] : "n"]); vhCap(v); }
+  if (Array.isArray(e.fac) && e.fac.length && (force || !v.man.fac)) v.fac = [...new Set((v.fac || []).concat(e.fac))].slice(0, 10);
+  if (v.acr > 0 && !(v.fac || []).includes("ac")) v.fac = (v.fac || []).concat("ac");
+  return e; }
+
+/* --- 5. kelengkapan profil kendaraan (foto dihitung hanya bila lolos cek arahan / dikonfirmasi penumpang) --- */
+function vehQ(v){ v = v || {}; if (!v.t) return {q:0, miss:[], it:[]};
+  const ph = v.ph || {}, pc = v.phc || {}, it = [["md", !!(v.br && v.md)], ["yr", !!v.yr], ["cl", !!v.cl], ["pl", !!v.pl], ["ft", !!v.ft], ["an", !!v.an], ["stk", !!v.stk]];
+  if (ROWT(v.t)) it.push(["rw", Array.isArray(v.rw) && v.rw.some(x => +x[0] > 0)], ["dr", !!v.dr]);
+  vphNeed(v.t).forEach(k => it.push(["ph_" + k, !!(ph[k] && pc[k] && pc[k].ok)]));
+  const done = it.filter(x => x[1]).length; return {q:Math.round(done * 100 / it.length), miss:it.filter(x => !x[1]).map(x => x[0]), it}; }
+/* nilai kepercayaan: bagian kendaraan kini proporsional dengan kelengkapan (dulu: semua atau tidak sama sekali) */
+trustOf = function(pf, rt, driver){
+  pf = pf || {}; const parts = [["nm", 10], ["ph", 15], ["ab", 10], ["at", 10], ["tel", 10], ["gd", 5]];
+  let s = 0; const miss = []; parts.forEach(([k, w]) => { if (pf[k]) s += w; else miss.push(k); });
+  if ((Date.now() - (pf.c0 || Date.now())) > 7 * 86400e3) s += 5; else miss.push("age");
+  if (driver !== false){ const v = pf.veh, x = v && v.x;
+    if (x && x.q != null){ s += Math.round(15 * Math.max(0, Math.min(100, +x.q || 0)) / 100); if (x.q < 100 && driver) miss.push("veh"); }
+    else if (v && v.t && v.mk && v.cl && v.pl) s += 15; else if (driver) miss.push("veh"); }
+  if (rt && rt.n) s += Math.round(rt.av / 5 * Math.min(rt.n, 10) / 10 * 20); else miss.push("rt");
+  const max = driver ? 100 : 85; return {s:Math.min(100, Math.round(s * 100 / max)), miss};
+};
+
+/* --- 6. data kendaraan yang dikirim: iklan (tanpa nama pemilik), saat menawar, dan setelah sepakat (lengkap) --- */
+function vhX(v, full){ v = v || {}; const x = {br:v.br || "", md:v.md || "", sr:v.sr || "", vr:v.vr || "", yr:+v.yr || 0, ft:v.ft || "", dr:+v.dr || 0, ac:+v.acr || 0, q:vehQ(v).q};
+  if (ROWT(v.t) && Array.isArray(v.rw)) x.rw = v.rw.map(r => [+r[0] || 0, r[1]]);
+  if (v.ft === "ev" && +v.rng > 0) x.rng = +v.rng;
+  const pc = v.phc || {}, pq = {}; VPHK.forEach(k => { if ((v.ph || {})[k] && pc[k]) pq[k] = pc[k].ok ? 1 : 0; }); x.pq = pq;
+  if (full){ x.an = v.an || ""; x.ar = v.ar || ""; x.stk = v.stk || ""; x.cf = +v.cf || 0; }
+  return x; }
+const S2 = (s, n) => String(s == null ? "" : s).slice(0, n);
+function sanVX(x, full){ if (!x || typeof x !== "object") return null; const o = {br:S2(x.br, 24), md:S2(x.md, 30), sr:S2(x.sr, 30), vr:S2(x.vr, 24), yr:+x.yr >= 1950 && +x.yr <= YNOW + 1 ? +x.yr : 0,
+    ft:FTY.some(f => f[0] === x.ft) ? x.ft : "", dr:+x.dr >= 1 && +x.dr <= 6 ? +x.dr : 0, ac:[0, 1, 2, 3].includes(+x.ac) ? +x.ac : 0, q:Math.max(0, Math.min(100, +x.q || 0))};
+  if (Array.isArray(x.rw)) o.rw = x.rw.slice(0, 3).map(r => [Math.max(0, Math.min(5, +(r || [])[0] || 0)), RWC.includes((r || [])[1]) ? r[1] : "n"]);
+  if (+x.rng > 0) o.rng = Math.min(2000, +x.rng);
+  o.pq = {}; if (x.pq && typeof x.pq === "object") VPHK.forEach(k => { if (k in x.pq) o.pq[k] = x.pq[k] ? 1 : 0; });
+  if (full){ o.an = S2(x.an, 60); o.ar = ["self", "fam", "rent", "office", "other"].includes(x.ar) ? x.ar : ""; o.stk = /^\d{4}-\d{2}$/.test(x.stk || "") ? x.stk : ""; o.cf = Math.max(0, Math.min(9999, +x.cf || 0)); }
+  return o; }
+const ageOf = b => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(b || ""); if (!m) return 0; const d = new Date(), a = d.getFullYear() - +m[1] - ((d.getMonth() + 1 < +m[2] || (d.getMonth() + 1 === +m[2] && d.getDate() < +m[3])) ? 1 : 0); return a > 0 && a < 120 ? a : 0; };
+(function(){ const o = myPf; myPf = function(){ const p = o.apply(this, arguments); const a = ageOf(ID.born); if (a) p.ag = a; if (p.veh) p.veh.x = vhX(RB.me.veh, false); return p; }; })();
+(function(){ const o = rdIn; rdIn = function(x){ o.apply(this, arguments); const r = x && RIDES[x.id]; if (!r || !r.pf) return; const pf = x.pf || {};
+  r.pf.ag = +pf.ag > 0 && +pf.ag < 120 ? +pf.ag : 0; if (r.pf.veh) r.pf.veh.x = sanVX((pf.veh || {}).x, false); rdSave(); }; })();
+/* rdo (tawaran, tanpa nama pemilik) & rdv (setelah sepakat, lengkap) membawa data tambahan */
+/* (data tambahan ditempel di myVehDeal; saat menawar nama pemilik/STNK dibuang) */
+PMX.unshift((f, env, x) => { if ((x.t === "rdo" || x.t === "rdv") && x.d && x.d.veh && x.d.veh.x){ setTimeout(() => { const g = NEG[negKey(String(x.d.rid), f)]; if (g && g.veh){ g.veh.x = sanVX(x.d.veh.x, x.t === "rdv"); rdSave(); if (view === "ride") rdRefresh(); } }, 50); } return false; });
+
+/* --- 7. tampilan kendaraan untuk orang lain --- */
+function vehTxt(v){ v = v || {}; const x = v.x || {};
+  const nm = x.br ? [x.br, x.md, x.sr && x.sr !== x.md ? x.sr : "", x.vr].filter(Boolean).join(" ") : (v.mk || "");
+  const bits = [(x.ft ? ftIc(x.ft) + " " : "") + nm + (x.yr ? " " + x.yr : ""), clName(v.cl)];
+  if (x.dr) bits.push("🚪 " + x.dr); if (x.ac > 1) bits.push("❄️ " + T("acRows").replace("{n}", x.ac));
+  return esc(bits.filter(Boolean).join(" · ")); }
+const rwTxt = x => { if (!x || !Array.isArray(x.rw)) return ""; let n = 0, s = 0, f = 0; x.rw.forEach(([k, q]) => { if (q === "n") n += k; else if (q === "s") s += k; else f += k; });
+  return [n ? T("rwN").replace("{n}", n) : "", s ? T("rwS").replace("{n}", s) : "", f ? T("rwF") : ""].filter(Boolean).join(" · "); };
+function vehTinjau(g){ const v = g.veh || {}, x = v.x || {}, p = v.ph || {}, pq = x.pq || {};
+  const need = vphNeed(v.t), keys = VPHK.filter(k => p[k] || need.includes(k));
+  const st = k => pq[k] === 1 ? ` <span class="vhok">✓</span>` : pq[k] === 0 ? ` <span class="vhbad">⚠️</span>` : "";
+  let h = `<div class="tjveh">🚗 ${esc(vtName(v.t))} · ${vehTxt(v)}${v.pl ? ` · <b>${esc(v.pl)}</b>` : ""}`;
+  const rt = rwTxt(x); if (rt) h += `<p class="small">👥 ${esc(rt)}${x.dr === 2 && ROWT(v.t) && x.rw && x.rw[1] && x.rw[1][0] ? " · " + esc(T("dr2Note")) : ""}</p>`;
+  if (x.ft === "ev" && x.rng) h += `<p class="small">⚡ ${esc(T("rngShow").replace("{n}", x.rng))}</p>`;
+  if (x.an) h += `<p class="small">🪪 ${esc(T("anShow"))}: <b>${esc(x.an)}</b>${x.ar ? " · " + esc(T("ar_" + x.ar)) : ""}</p>`;
+  if (x.stk) h += `<p class="small">📄 ${esc(T("stkShow").replace("{d}", x.stk))}</p>`;
+  if (x.q) h += `<p class="small">📋 ${esc(T("vqShow").replace("{n}", x.q))}${x.cf ? " · " + esc(T("cfShow").replace("{n}", x.cf)) : ""}</p>`;
+  h += `<div class="rdphs">${keys.map(k => p[k] ? `<button class="chip sm" data-act="phv" data-id="${esc(p[k])}" data-cap="${esc(T("vph_" + k))}">${VPHI[k]} ${T("vph_" + k)}${st(k)}</button>` : `<span class="small tjmiss">${T("vph_" + k)}: —</span>`).join("")}</div>`;
+  return h + `<p class="small">${T("vphSelf")}</p><p class="small">ℹ️ ${T("vhDisc")}</p></div>`; }
+(function(){ const o = profBox; profBox = function(g){ let h = o.apply(this, arguments); const r = RIDES[g.rid] || {}, pf = r.p === g.other ? r.pf : null;
+  if (pf && pf.ag) h = h.replace(`<b>👤 ${esc(g.n)}</b>`, `<b>👤 ${esc(g.n)}</b> <span class="small">🎂 ${esc(T("ageShow").replace("{n}", pf.ag))}</span>`); return h; }; })();
+
+/* --- 8. biaya energi sesuai bahan bakar / tenaga (bensin & hibrida tetap memakai perhitungan lama) --- */
+const ePr = (k, cc) => { const o = (RB.eP || {})[k]; if (+o > 0) return {p:+o, src:T("fuelOwn")}; const e = (EPR[cc] || {})[k]; return e ? {p:e[0], src:e[1]} : null; };
+(function(){ const o = fuelCost; fuelCost = function(km, vt, cc){ const v = RB.me.veh || {}; if (km == null || !v.t || v.t !== vt || !v.ft || ["bensin", "hev"].includes(v.ft)) return o.apply(this, arguments);
+  const cur = +RB.fuelP > 0 && RB.fuelCur ? RB.fuelCur : curOfCC(cc), kml = +v.kml > 0 ? +v.kml : 0, kwh = +v.kwh > 0 ? +v.kwh : 0;
+  if (v.ft === "solar" || v.ft === "bbg"){ const p = ePr(v.ft, cc), e = kml || (v.ft === "solar" ? KML[vt] : 0); if (!p || !e) return null;
+    return {c:km / e * p.p, cur, kml:e, p:p.p, src:p.src, bas:T("basL").replace("{k}", e).replace("{u}", T(v.ft === "bbg" ? "uLsp" : "uL")).replace("{p}", fmtCur(p.p, cur))}; }
+  const src = v.chg === "spklu" ? "spklu" : "rumah", pe = ePr(src, cc); if (!pe || !kwh) return null;
+  if (v.ft === "ev") return {c:km / kwh * pe.p, cur, kml:kwh, p:pe.p, src:pe.src, bas:T("basL").replace("{k}", kwh).replace("{u}", "kWh").replace("{p}", fmtCur(pe.p, cur))};
+  const sh = Math.max(0, Math.min(100, +v.ep >= 0 && v.ep !== "" && v.ep != null ? +v.ep : 50)) / 100, f = o.call(this, km * (1 - sh), vt, cc);
+  if (!f && sh < 1) return null; const ce = km * sh / kwh * pe.p;
+  return {c:ce + (f ? f.c : 0), cur, kml:kwh, p:pe.p, src:pe.src + (f ? " · " + f.src : ""), bas:T("basMix").replace("{e}", Math.round(sh * 100)).replace("{k}", kwh).replace("{l}", f ? f.kml : "-")}; }; })();
+
+/* --- 9. halaman Profil saya: bagian kendaraan baru --- */
+const vhSel = (id, opts, cur, attr) => `<select id="${id}" class="tin1" ${attr || ""}>${opts.map(([v, l]) => `<option value="${esc(String(v))}" ${String(cur) === String(v) ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+const vhDl = (id, list) => `<datalist id="${id}">${list.map(x => `<option value="${esc(x)}">`).join("")}</datalist>`;
+function vhPhotosHTML(v){ const ph = v.ph || {}, pc = v.phc || {}, need = vphNeed(v.t);
+  return `<h3>📸 ${T("vphT")}</h3><p class="small">${T("vphD2")}</p><div class="vhphs">` + VPHK.filter(k => need.includes(k) || ph[k]).map(k => { const c = pc[k];
+    const stat = ph[k] ? (c ? (c.ok ? `<span class="vhok">✓ ${T("chkOk")}</span>` : `<span class="vhbad">⚠️ ${esc((c.w || []).map(w => T("chk_" + w)).join(", ") || T("chkBad"))}</span>`) : `<span class="small">${T("chkNone")}</span>`) +
+      (c && c.pl === 1 ? ` <span class="vhok">🔤 ${T("chkPl")}</span>` : c && c.pl === 0 ? ` <span class="vhbad">🔤 ${T("chkPlNo")}</span>` : "") + (c && c.an === 1 ? ` <span class="vhok">🪪 ${T("chkAn")}</span>` : "") : "";
+    return `<div class="vhph"><div class="vhguide" aria-hidden="true">${VPHI[k]}</div><div class="vhphb"><b>${T("vph_" + k)}</b><p class="small">${T("vphG_" + k)}</p>${stat}<div class="vhphbt">` +
+      (ph[k] ? `<button class="chip sm" data-act="phv" data-id="${esc(ph[k])}" data-cap="${esc(T("vph_" + k))}">👁️ ${T("phSee")}</button><button class="chip sm" data-act="pfphadd" data-k="${k}">🔄 ${T("phRe")}</button><button class="chip sm" data-act="pfphdel" data-k="${k}" aria-label="${esc(T("phDel"))}">✕</button>`
+        : `<button class="b sec" data-act="pfphadd" data-k="${k}">📷 ${T("phAdd")}</button>`) + `</div></div></div>`; }).join("") +
+    `</div><p class="small">ℹ️ ${T("vphAuto")}${window.TINLens ? "" : " " + T("vphNoOcr")}</p>`; }
+function vhSectionHTML(){ vhSync(); const v = RB.me.veh || {}, t = v.t || "", opt = (val, lab, cur) => `<option value="${val}" ${cur === val ? "selected" : ""}>${lab}</option>`;
+  const vs = RB.me.vehs || [], cc = homeC || "ID", cur = homeCur(), Q = vehQ(v);
+  let h = `<h3>🚗 ${T("pfVehT")}</h3><p class="small">${T("pfVehD")}</p>`;
+  if (vs.length > 1 || v.t) h += `<div class="rdcks vhlist">${vs.map((x, i) => `<button class="chip ${i === RB.me.vi ? "on" : ""}" data-act="pfvsw" data-i="${i}" aria-pressed="${i === RB.me.vi}">${esc(vhName(x))}</button>`).join("")}<button class="chip" data-act="pfvadd">＋ ${T("vhAdd")}</button>${vs.length > 1 ? `<button class="chip sm" data-act="pfvdel">🗑️ ${T("vhDel")}</button>` : ""}</div>${vs.length > 1 ? `<p class="small">${T("vhActive")}</p>` : ""}`;
+  h += `<label class="flab" for="pfvt">${T("pfVehType")}</label><select id="pfvt" class="tin1">${opt("", T("pfVehNone"), t)}${VTY.map(([x, ic]) => opt(x, ic + " " + vtName(x), t)).join("")}</select>`;
+  if (!t) return h;
+  const brs = Object.keys(vbrOf(t)), mds = v.br ? [...new Set(((vbrOf(t)[Object.keys(vbrOf(t)).find(b => vhNorm(b) === vhNorm(v.br))] || [])).concat(vkAll().filter(e => vhNorm(e.br) === vhNorm(v.br)).map(e => e.md)))] : [];
+  if (v.br) vkFetch({br:v.br, md:v.md || ""});
+  h += `<label class="flab" for="pfvq">🔎 ${T("vqSearch")}</label><input id="pfvq" class="tin1" type="search" autocomplete="off" placeholder="${esc(T("vqPh"))}"><div id="vhres" class="rdcks"></div>` +
+    `<div class="rdgrid"><label class="flab" for="pfbr">${T("vBr")}</label><input id="pfbr" class="tin1" list="dlbr" maxlength="24" value="${esc(v.br || "")}" autocomplete="off">${vhDl("dlbr", brs)}` +
+    `<label class="flab" for="pfmd">${T("vMd")}</label><input id="pfmd" class="tin1" list="dlmd" maxlength="30" value="${esc(v.md || "")}" autocomplete="off" ${v.br ? "" : "disabled"}>${vhDl("dlmd", mds)}` +
+    `<label class="flab" for="pfsr">${T("vSr")}</label><input id="pfsr" class="tin1" list="dlsr" maxlength="30" value="${esc(v.sr || "")}" autocomplete="off" placeholder="${esc(T("vSrPh"))}" ${v.md ? "" : "disabled"}>${vhDl("dlsr", vkList(t, v.br, v.md, "sr"))}` +
+    `<label class="flab" for="pfvr">${T("vVr")}</label><input id="pfvr" class="tin1" list="dlvr" maxlength="24" value="${esc(v.vr || "")}" autocomplete="off" placeholder="${esc(T("vVrPh"))}" ${v.md ? "" : "disabled"}>${vhDl("dlvr", vkList(t, v.br, v.md, "vr"))}` +
+    `<label class="flab" for="pfyr">${T("vYr")}</label>${vhSel("pfyr", [["", "—"]].concat(Array.from({length:YNOW + 2 - 1975}, (_, i) => YNOW + 1 - i).map(y => [y, String(y)])), v.yr || "")}</div>`;
+  const e = vkMatch(v);
+  if (e) h += `<p class="small vhkat">📚 ${T(e.src === "own" ? "vkOwn" : "vkUsr")}${e.id ? ` · 👍 ${e.up || 0} 👎 ${e.dn || 0} <button class="chip sm" data-act="pfvkv" data-id="${esc(e.id)}" data-v="1">👍</button><button class="chip sm" data-act="pfvkv" data-id="${esc(e.id)}" data-v="-1">👎</button>` : ""} · <button class="lnk" data-act="pfvkap">${T("vkApply")}</button></p>`;
+  if (v.br && v.md) h += `<details class="vhshare"><summary>📤 ${T("vkShare")}</summary><p class="small">${T("vkShareD")}</p><label class="flab" for="pfval">${T("vkAl")}</label><input id="pfval" class="tin1" maxlength="60" placeholder="${esc(T("vkAlPh"))}"><button class="b sec" data-act="pfvkshare">📤 ${T("vkSend")}</button></details>`;
+  /* warna baku */
+  const cl = String(v.cl || "").split("+").filter(Boolean);
+  h += `<p class="flab">🎨 ${T("vCl")}</p><div class="rdcks vhcols" role="group" aria-label="${esc(T("vCl"))}">${VCOL.map(([c, hex]) => `<button class="chip vhcol ${cl.includes(c) ? "on" : ""}" data-act="pfcol" data-c="${c}" aria-pressed="${cl.includes(c)}"><span class="sw" style="background:${hex}"></span>${T("cl_" + c)}</button>`).join("")}</div><p class="small">${T("vClD")}${cl.length && !VCOL.some(q => q[0] === cl[0]) ? " · " + esc(T("vClOld").replace("{c}", v.cl)) : ""}</p>`;
+  /* pelat & atas nama */
+  h += `<div class="rdgrid"><label class="flab" for="pfpl">${T("pfVehPl")}</label><input id="pfpl" class="tin1" maxlength="14" value="${esc(v.pl || "")}" placeholder="N 1234 AB" autocapitalize="characters">` +
+    `<label class="flab" for="pfvan">🪪 ${T("vAn")}</label><input id="pfvan" class="tin1" maxlength="60" value="${esc(v.an || "")}" placeholder="${esc(T("vAnPh"))}">` +
+    `<label class="flab" for="pfar">${T("vAr")}</label>${vhSel("pfar", [["", "—"]].concat(["self", "fam", "rent", "office", "other"].map(a => [a, T("ar_" + a)])), v.ar || "")}` +
+    `<label class="flab" for="pfstk">📄 ${T("vStk")}</label><input id="pfstk" class="tin1" type="month" value="${esc(v.stk || "")}"></div>` +
+    `<p class="small">${T("pfVehPlD")}${v.pl && cc === "ID" && !plOk(v.pl) ? " · ⚠️ " + T("plWarn") : ""} · ${T("vAnD")}</p>`;
+  /* tenaga & energi */
+  h += `<p class="flab">⚡ ${T("vFt")}</p><div class="rdcks" role="radiogroup" aria-label="${esc(T("vFt"))}">${FTY.map(([f, ic]) => `<button class="chip ${v.ft === f ? "on" : ""}" data-act="pfft" data-f="${f}" role="radio" aria-checked="${v.ft === f}">${ic} ${T("ft_" + f)}</button>`).join("")}</div>`;
+  if (v.ft){ const liq = ["bensin", "solar", "bbg", "hev", "phev", "reev"].includes(v.ft), el = ["ev", "phev", "reev"].includes(v.ft), P = RB.eP || {};
+    h += `<div class="rdgrid">`;
+    if (liq) h += `<label class="flab" for="pfkml">${T(v.ft === "bbg" ? "effLsp" : "effL")}</label><input id="pfkml" class="tin1" inputmode="decimal" maxlength="5" value="${esc(v.kml || "")}" placeholder="${KML[t] && ["bensin", "solar", "hev"].includes(v.ft) ? KML[t] : esc(T("effNeed"))}">`;
+    if (el) h += `<label class="flab" for="pfkwh">${T("effK")}</label><input id="pfkwh" class="tin1" inputmode="decimal" maxlength="5" value="${esc(v.kwh || "")}" placeholder="${esc(T("effNeed"))}">` +
+      `<label class="flab" for="pfchg">${T("vChg")}</label>${vhSel("pfchg", [["rumah", T("chg_rumah")], ["spklu", T("chg_spklu")]], v.chg || "rumah")}`;
+    if (v.ft === "phev" || v.ft === "reev") h += `<label class="flab" for="pfep">${T("vEp")}</label><input id="pfep" class="tin1" data-pct="100" inputmode="numeric" maxlength="3" value="${esc(v.ep != null ? v.ep : "")}" placeholder="50">`;
+    if (v.ft === "ev") h += `<label class="flab" for="pfrng">${T("vRng")}</label><input id="pfrng" class="tin1" inputmode="numeric" maxlength="4" value="${esc(v.rng || "")}" placeholder="km">`;
+    const pin = (id, k, lab) => { const d = ePr(k, cc); return `<label class="flab" for="${id}">${lab}</label><input id="${id}" class="tin1" data-money="1" inputmode="numeric" maxlength="12" value="${esc(k === "bensin" ? (RB.fuelP || "") : (P[k] || ""))}" placeholder="${esc(d && !(k === "bensin" ? +RB.fuelP : +P[k]) ? String(d.p) : k === "bensin" && FUEL[cc] ? String(FUEL[cc].p) : T("pfFuelPh"))}">`; };
+    if (["bensin", "hev", "phev", "reev"].includes(v.ft)) h += pin("pffuel", "bensin", "⛽ " + T("prL").replace("{u}", T("uL")) + ` (${cur})`);
+    if (v.ft === "solar") h += pin("pfeps", "solar", "⛽ " + T("prL").replace("{u}", T("uL")) + ` (${cur})`);
+    if (v.ft === "bbg") h += pin("pfepg", "bbg", "🟢 " + T("prL").replace("{u}", T("uLsp")) + ` (${cur})`);
+    if (el) h += pin(v.chg === "spklu" ? "pfepk" : "pfepr", v.chg === "spklu" ? "spklu" : "rumah", "⚡ " + T("prL").replace("{u}", "kWh") + ` (${cur})`);
+    h += `</div>`; const src = v.ft === "solar" ? ePr("solar", cc) : v.ft === "bbg" ? ePr("bbg", cc) : el ? ePr(v.chg === "spklu" ? "spklu" : "rumah", cc) : FUEL[cc] ? {src:FUEL[cc].src} : null;
+    if (src) h += `<p class="small">📌 ${esc(src.src)}</p>`; h += `<p class="small">${T("effD")}</p>`; }
+  /* kursi per baris, pintu, AC */
+  if (ROWT(t)){ const rw = Array.isArray(v.rw) ? v.rw : [[0, "n"], [0, "n"], [0, "n"]];
+    h += `<p class="flab">💺 ${T("rwT")}</p><div class="vhrows">${[0, 1, 2].map(i => `<div class="vhrow"><span>${T("rw" + (i + 1))}</span>${vhSel("pfrwn" + i, Array.from({length:i ? 6 : 3}, (_, n) => [n, String(n)]), (rw[i] || [0])[0])}${vhSel("pfrwq" + i, RWC.map(q => [q, T("rwq_" + q)]), (rw[i] || [0, "n"])[1])}</div>`).join("")}</div>` +
+      `<p class="small">${esc(rwTxt({rw}) || T("rwNone"))}${v.cap ? " · " + esc(T("capNow").replace("{n}", v.cap)) : ""} · ${T("rwD")}</p>` +
+      `<div class="rdgrid"><label class="flab" for="pfdr">🚪 ${T("vDr")}</label>${vhSel("pfdr", [["", "—"], [2, "2"], [3, "3"], [4, "4"], [5, "5"]], v.dr || "")}` +
+      `<label class="flab" for="pfacr">❄️ ${T("vAc")}</label>${vhSel("pfacr", [0, 1, 2, 3].map(a => [a, T("acr_" + a)]), v.acr != null ? v.acr : "")}</div>`;
+  } else h += `<label class="flab" for="pfcap">${T("pfVehCap")}</label><select id="pfcap" class="tin1">${[1, 2, 3].map(n => opt(String(n), String(n), String(v.cap || ""))).join("")}</select>`;
+  h += vhPhotosHTML(v);
+  h += `<div class="vhmeter" role="img" aria-label="${esc(T("vqT"))}: ${Q.q}%"><b>📋 ${T("vqT")}: ${Q.q}%</b><div class="vhbar"><span style="width:${Q.q}%"></span></div>${Q.miss.length ? `<p class="small">${T("vqMiss")}: ${Q.miss.map(m => esc(T("vq_" + (m.startsWith("ph_") ? "ph" : m)).replace("{k}", T("vph_" + m.slice(3))))).join(" · ")}</p>` : `<p class="small">✅ ${T("vqFull")}</p>`}<p class="small">${T("vqD")}</p></div>`;
+  return h; }
+/* tanggal lahir di Profil saya — satu tempat dengan Kartu identitas (tidak dobel isi) */
+const bdHTML = () => `<label class="flab" for="pfbd">🎂 ${T("bdT")}</label><input id="pfbd" class="tin1" type="date" max="${new Date().toISOString().slice(0, 10)}" value="${esc(/^\d{4}-\d{2}-\d{2}$/.test(ID.born || "") ? ID.born : "")}"><p class="small">${ageOf(ID.born) ? esc(T("ageShow").replace("{n}", ageOf(ID.born))) + " · " : ""}${T("bdD")}</p>`;
+(function(){ const o = setPageHTML; setPageHTML = function(k){ let h = o.apply(this, arguments); if (k !== "prof") return h;
+  const a = h.indexOf(`<h3>🚗 ${T("pfVehT")}</h3>`), b = h.indexOf(`<div class="pftrust">`);
+  if (a >= 0 && b > a) h = h.slice(0, a) + vhSectionHTML() + h.slice(b);
+  const g = h.indexOf(`<p class="small">${T("pfGdD")}</p>`); if (g >= 0){ const e = g + `<p class="small">${T("pfGdD")}</p>`.length; h = h.slice(0, e) + bdHTML() + h.slice(e); }
+  return h; }; })();
+
+/* --- 10. isian halaman Profil saya --- */
+function vhTouch(){ const v = RB.me.veh = RB.me.veh || {}; vhMk(v); vhCap(v); vhSync(); saveRB(); return v; }
+const vhRe = () => { if (view === "lang" && setPg === "prof") render(); };
+document.addEventListener("change", e => { const t = e.target, id = t && t.id; if (!id || !/^pf(bd|br|md|sr|vr|yr|van|ar|stk|kwh|chg|ep|rng|rwn\d|rwq\d|dr|acr|pl|eps|epg|epr|epk|vt)$/.test(id)) return;
+  if (id === "pfbd"){ ID.born = /^\d{4}-\d{2}-\d{2}$/.test(t.value) ? t.value : ""; saveID(); saveRB(); toast("✓ " + T("pfSaved")); vhRe(); return; }
+  if (/^pfep[sgrk]$/.test(id)){ RB.eP = RB.eP || {}; RB.eP[{pfeps:"solar", pfepg:"bbg", pfepr:"rumah", pfepk:"spklu"}[id]] = priceNum(t.value) || 0; saveRB(); toast("✓ " + T("pfSaved")); return; }
+  const v = RB.me.veh = RB.me.veh || {}; v.man = v.man || {};
+  if (id === "pfvt"){ vhTouch(); vhRe(); return; }       // jenis disimpan oleh penangan lama; di sini hanya menggambar ulang
+  if (id === "pfpl"){ v.pl = plFmt(t.value); t.value = v.pl; }
+  else if (/^pf(br|md|sr|vr|van)$/.test(id)){ const k = id === "pfvan" ? "an" : id.slice(2); v[k] = t.value.trim().replace(/\s+/g, " ");
+    if (k === "br"){ const b = Object.keys(vbrOf(v.t)).find(x => vhNorm(x) === vhNorm(v.br)); if (b) v.br = b; }
+    if (k === "md" && v.br){ const m = (vbrOf(v.t)[v.br] || []).concat(vkAll().filter(q => vhNorm(q.br) === vhNorm(v.br)).map(q => q.md)).find(x => vhNorm(x) === vhNorm(v.md)); if (m) v.md = m; }
+    if (k !== "an") vkApply(v, false); }
+  else if (id === "pfyr"){ v.yr = +t.value || ""; vkApply(v, false); }
+  else if (id === "pfar" || id === "pfchg") v[id.slice(2)] = t.value;
+  else if (id === "pfstk") v.stk = /^\d{4}-\d{2}$/.test(t.value) ? t.value : "";
+  else if (id === "pfkwh") v.kwh = +String(t.value).replace(",", ".") || 0;
+  else if (id === "pfep") v.ep = Math.max(0, Math.min(100, priceNum(t.value) || 0));
+  else if (id === "pfrng") v.rng = priceNum(t.value) || 0;
+  else if (/^pfrw[nq]\d$/.test(id)){ v.rw = Array.isArray(v.rw) ? v.rw : [[0, "n"], [0, "n"], [0, "n"]]; const i = +id.slice(-1); v.rw[i] = v.rw[i] || [0, "n"];
+    if (id[4] === "n") v.rw[i][0] = +t.value || 0; else v.rw[i][1] = RWC.includes(t.value) ? t.value : "n"; v.man.rw = 1; }
+  else if (id === "pfdr"){ v.dr = +t.value || 0; v.man.dr = 1; }
+  else if (id === "pfacr"){ v.acr = +t.value || 0; v.man.acr = 1; v.fac = (v.fac || []).filter(f => f !== "ac").concat(v.acr > 0 ? ["ac"] : []); }
+  vhTouch(); toast("✓ " + T("pfSaved"));
+  if (/^pf(br|md|sr|vr|yr|chg|rwn\d|rwq\d|pl|acr|dr|stk|van)$/.test(id)) setTimeout(vhRe, 0);
+});
+/* pilih model dari hasil pencarian (termasuk nama julukan) */
+function vkResults(){ const box = $("#vhres"), q = vhNorm(($("#pfvq") || {}).value); if (!box) return; if (q.length < 2){ box.innerHTML = ""; return; }
+  const t = (RB.me.veh || {}).t, L = [];
+  Object.entries(vbrOf(t)).forEach(([b, ms]) => ms.forEach(m => { if (vhNorm(b + m).includes(q) || vhNorm(m).includes(q)) L.push({br:b, md:m}); }));
+  vkAll().forEach(e => { const s = vhNorm([e.br, e.md, e.sr, e.vr, e.al].join(" ")); if (s.includes(q) || (e.al && vhNorm(e.al).includes(q))) L.push(e); });
+  const seen = new Set(), U = L.filter(e => { const k = [e.br, e.md, e.sr || "", e.vr || ""].join("|"); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 12);
+  box.innerHTML = U.length ? U.map((e, i) => `<button class="chip" data-act="pfvpick" data-i="${i}">${esc([e.br, e.md, e.sr && e.sr !== e.md ? e.sr : "", e.vr].filter(Boolean).join(" "))}${e.yf ? ` <small>${e.yf}–${e.yt || ""}</small>` : ""}${e.al && vhNorm(e.al).includes(q) ? ` <small>(${esc(e.al)})</small>` : ""}</button>`).join("") : `<span class="small">${T("vqNone")}</span>`;
+  box._L = U; }
+document.addEventListener("input", e => { const t = e.target; if (!t) return;
+  if (t.id === "pfvq"){ vkResults(); if (vhNorm(t.value).length >= 3) vkFetch({q:t.value.trim().slice(0, 40), t:(RB.me.veh || {}).t || ""}); return; }
+  /* kolom uang & persen: hanya angka, pemisah ribuan otomatis, persen dibatasi */
+  const pct = t.dataset && t.dataset.pct != null ? +t.dataset.pct || 50 : t.id === "pfkomv" && ($("#pfkomt") || {}).value === "pct" ? 50 : 0;
+  const money = (t.dataset && t.dataset.money != null) || ["rdpr", "pffuel"].includes(t.id) || (t.id === "pfkomv" && !pct);
+  if (!pct && !money) return; const d = String(t.value).replace(/[^\d]/g, "");
+  if (pct){ const n = d ? Math.min(pct, +d) : ""; if (String(n) !== t.value) t.value = String(n); return; }
+  const cu = t.id === "rdpr" ? (($("#rdcu") || {}).value || homeCur()) : homeCur();
+  const f = d ? (CUR0.has(cu) ? (+d).toLocaleString("id-ID") : d) : ""; if (f !== t.value) t.value = f;
+});
+document.addEventListener("click", async e => { const el = e.target.closest && e.target.closest('[data-act^="pfv"],[data-act="pfcol"],[data-act="pfft"]'); if (!el) return;
+  const a = el.dataset.act; if (!["pfvsw", "pfvadd", "pfvdel", "pfvpick", "pfvkap", "pfvkshare", "pfvkv", "pfcol", "pfft"].includes(a)) return; e.preventDefault(); e.stopPropagation();
+  vhSync(); const m = RB.me, v = m.veh = m.veh || {};
+  if (a === "pfvsw"){ const i = +el.dataset.i; if (m.vehs[i]){ m.vehs[m.vi] = v; m.vi = i; m.veh = m.vehs[i]; if (!m.veh.kom && v.kom) m.veh.kom = v.kom; saveRB(); toast("✓ " + T("vhNowAct").replace("{v}", vhName(m.veh))); vhRe(); } return; }
+  if (a === "pfvadd"){ if (!m.vehs.length && v.t) m.vehs = [v]; m.vehs.push({kom:v.kom}); m.vi = m.vehs.length - 1; m.veh = m.vehs[m.vi]; saveRB(); vhRe(); return; }
+  if (a === "pfvdel"){ if (m.vehs.length < 2) return; if (!confirm(T("vhDelQ").replace("{v}", vhName(v)))) return; m.vehs.splice(m.vi, 1); m.vi = 0; m.veh = m.vehs[0]; saveRB(); vhRe(); return; }
+  if (a === "pfvpick"){ const box = $("#vhres"), x = box && box._L && box._L[+el.dataset.i]; if (!x) return; v.br = x.br; v.md = x.md; v.sr = x.sr || ""; v.vr = x.vr || ""; if (x.t && x.t === "motor" && v.t !== "motor") v.t = "motor"; vkApply(v, false); vhTouch(); vhRe(); return; }
+  if (a === "pfvkap"){ vkApply(v, true); v.man = {}; vhTouch(); toast("✓ " + T("vkApplied")); vhRe(); return; }
+  if (a === "pfcol"){ let cl = String(v.cl || "").split("+").filter(c => VCOL.some(q => q[0] === c)); const c = el.dataset.c;
+    cl = cl.includes(c) ? cl.filter(x => x !== c) : cl.concat(c).slice(-2); v.cl = cl.join("+"); vhTouch(); toast("✓ " + T("pfSaved")); vhRe(); return; }
+  if (a === "pfft"){ v.ft = el.dataset.f; v.man = v.man || {}; v.man.ft = 1; vhTouch(); vhRe(); return; }
+  if (a === "pfvkv"){ if (!navigator.onLine){ toast(T("phNoNet")); return; } const r = await dirPost("tp/kendaraan/nilai", Object.assign({id:el.dataset.id, v:+el.dataset.v}, svAuth()));
+    if (r.ok){ const x = VKC.find(q => q.id === el.dataset.id); if (x){ x.up = r.j.up; x.dn = r.j.dn; vkSave(); } toast("✓ " + T("thanks")); vhRe(); } else toast(T(r.j.err === "sendiri" ? "vkSelf" : "vkFail")); return; }
+  if (a === "pfvkshare"){ if (!navigator.onLine){ toast(T("phNoNet")); return; } if (!v.br || !v.md){ toast(T("vkNeed")); return; }
+    const body = Object.assign({t:v.t === "motor" ? "motor" : "mobil", br:v.br, md:v.md, sr:v.sr || "", vr:v.vr || "", yf:+v.yr || 0, yt:+v.yr || 0, ft:v.ft || "", dr:+v.dr || 0, rw:ROWT(v.t) && Array.isArray(v.rw) ? v.rw : null, ac:v.acr != null && v.acr !== "" ? +v.acr : null, fac:(v.fac || []).filter(f => f === "sun"), al:(($("#pfval") || {}).value || "").trim().slice(0, 60)}, svAuth());
+    const r = await dirPost("tp/kendaraan/tambah", body); if (r.ok){ toast("📤 " + T("vkSent")); VKQ = ""; vkFetch({br:v.br, md:v.md}); } else toast(T(r.j.err === "batas" ? "vkLimit" : "vkFail")); return; }
+}, true);
+
+/* --- 11. foto berpanduan: cek otomatis kesesuaian arahan (di HP; foto tidak dikirim ke mana pun untuk dicek) --- */
+function vphCheck(k, c){ const W = 96, H = Math.max(8, Math.round(W * c.height / c.width)), s = document.createElement("canvas"); s.width = W; s.height = H; const x = s.getContext("2d"); x.drawImage(c, 0, 0, W, H);
+  const d = x.getImageData(0, 0, W, H).data, g = new Float32Array(W * H); let sum = 0; for (let i = 0; i < W * H; i++){ g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]; sum += g[i]; }
+  const mean = sum / (W * H); let lv = 0, ln = 0, lm = 0; const L = [];
+  for (let y = 1; y < H - 1; y++) for (let q = 1; q < W - 1; q++){ const i = y * W + q, l = 4 * g[i] - g[i - 1] - g[i + 1] - g[i - W] - g[i + W]; L.push(l); lm += l; ln++; }
+  lm /= ln || 1; L.forEach(l => lv += (l - lm) * (l - lm)); lv /= ln || 1;
+  /* sidik 8×8 untuk mengenali foto yang sama dipakai di beberapa slot */
+  const h8 = document.createElement("canvas"); h8.width = 8; h8.height = 8; const hx = h8.getContext("2d"); hx.drawImage(c, 0, 0, 8, 8); const hd = hx.getImageData(0, 0, 8, 8).data, hv = [];
+  for (let i = 0; i < 64; i++) hv.push(hd[i * 4] + hd[i * 4 + 1] + hd[i * 4 + 2]); const hm2 = hv.reduce((p, q) => p + q, 0) / 64, hash = hv.map(q => q > hm2 ? 1 : 0).join("");
+  const w = []; if (mean < 40) w.push("dark"); if (mean > 245) w.push("bright"); if (lv < 20 && k !== "s") w.push("blur"); if (Math.min(c.width, c.height) < 360) w.push("small");
+  const pc = (RB.me.veh || {}).phc || {}; Object.entries(pc).forEach(([kk, o]) => { if (kk !== k && o && o.h && o.h.length === 64){ let dd = 0; for (let i = 0; i < 64; i++) if (o.h[i] !== hash[i]) dd++; if (dd <= 4 && !w.includes("dup")) w.push("dup"); } });
+  return {ok:w.length ? 0 : 1, w, h:hash, ts:Date.now()}; }
+const VOCR = {};
+function vphOcr(k, c){ const v = RB.me.veh || {}; if (!window.TINLens || !TINLens.ocr) return; if (!(["v", "rr"].includes(k) && v.pl) && !(k === "s" && v.an)) return;
+  const id = "vp_" + k + "_" + Date.now(); VOCR[id] = k; try { TINLens.ocr(id, c.toDataURL("image/jpeg", .85), "en"); } catch(e){ delete VOCR[id]; } }
+(function(){ const o = window.ocrOut; window.ocrOut = function(id, text){ if (!VOCR[id]) return o && o.apply(this, arguments); const k = VOCR[id]; delete VOCR[id];
+  const v = RB.me.veh || {}, c = (v.phc || {})[k]; if (!c) return; const T2 = String(text || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (k === "s"){ const parts = String(v.an || "").toUpperCase().split(/\s+/).filter(p => p.length >= 3); c.an = parts.length && parts.every(p => T2.includes(p.replace(/[^A-Z0-9]/g, ""))) ? 1 : 0; }
+  else { const pl = String(v.pl || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); c.pl = pl && T2.includes(pl) ? 1 : 0; }
+  vhSync(); saveRB(); vhRe(); }; })();
+/* pengingat STNK (sebulan sebelum habis), sekali sehari */
+setTimeout(() => { const v = RB.me.veh || {}; if (!v.stk) return; const d = new Date(v.stk + "-28"), left = (d - Date.now()) / 864e5; const k = new Date().toISOString().slice(0, 10);
+  if (left < 31 && RB.stkT !== k){ RB.stkT = k; saveRB(); toast("📄 " + T(left < 0 ? "stkGone" : "stkSoon").replace("{d}", v.stk)); } }, 4000);
+
+/* --- 12. papan tumpangan: ikon tenaga, saringan listrik/hibrida, sisa jarak EV, kursi kurang --- */
+(function(){ const o = rdCard; rdCard = function(r){ let h = o.apply(this, arguments); if (!h) return h; const vx = r.pf && r.pf.veh && r.pf.veh.x;
+  if (RB.rdEv && r.k === "give" && r.p !== RB.me.id && !(vx && ELEC.includes(vx.ft))) return "";
+  const v = RB.me.veh || {}; if (r.k !== "need" || r.p === RB.me.id || !v.t) return h; const w = [];
+  if (v.ft === "ev" && +v.rng > 0 && r.km){ const jk = rdDist(r), tot = r.km + (jk != null ? jk / 1000 * 1.3 : 0); if (tot > +v.rng) w.push(T("rngLow").replace("{a}", Math.round(tot)).replace("{b}", v.rng)); }
+  if (+v.cap > 0 && +r.ppl > +v.cap) w.push(T("capLow").replace("{n}", r.ppl).replace("{c}", v.cap));
+  return w.length ? h.replace(`<div class="rdacts">`, `<p class="small vhwarn">⚠️ ${esc(w.join(" · "))}</p><div class="rdacts">`) : h; }; })();
+(function(){ const o = rdHTML; rdHTML = function(){ const h = o.apply(this, arguments); if (RDTAB !== "give") return h;
+  return h.replace(`<div class="rdsort" role="group"`, `<label class="chip rdck vhev"><input type="checkbox" id="rdev" ${RB.rdEv ? "checked" : ""}> ⚡🔋 ${T("evOnly")}</label><div class="rdsort" role="group"`); }; })();
+document.addEventListener("change", e => { if (e.target && e.target.id === "rdev"){ RB.rdEv = e.target.checked ? 1 : 0; saveRB(); if (view === "ride") rdRefresh(); } });
+
+/* --- 13. satuan di kolom komisi: Rp … / … % --- */
+function vhDecor(){ const i = $("#pfkomv"); if (!i) return; const t = ($("#pfkomt") || {}).value || "none";
+  let w = i.closest(".vhunit"); if (!w){ w = document.createElement("span"); w.className = "vhunit"; i.parentNode.insertBefore(w, i); w.appendChild(i); }
+  w.dataset.pre = t === "rp" ? homeCur() : ""; w.dataset.suf = t === "pct" ? "%" : ""; if (t === "rp" && i.value && CUR0.has(homeCur())){ const d = i.value.replace(/[^\d]/g, ""); i.value = d ? (+d).toLocaleString("id-ID") : ""; } }
+document.addEventListener("change", e => { if (e.target && e.target.id === "pfkomt") setTimeout(vhDecor, 0); });
+
+Object.assign(UI.id, {
+ cl_hitam:"Hitam", cl_putih:"Putih", cl_silver:"Silver", cl_abu:"Abu-abu", cl_merah:"Merah", cl_biru:"Biru", cl_hijau:"Hijau", cl_kuning:"Kuning", cl_oranye:"Oranye", cl_coklat:"Coklat", cl_ungu:"Ungu", cl_krem:"Krem / emas",
+ vCl:"Warna kendaraan", vClD:"Pilih 1, atau 2 untuk kendaraan dua warna. Nama warna tampil dalam bahasa pembaca.", vClOld:"warna lama: {c} — silakan pilih dari daftar",
+ ft_bensin:"Bensin", ft_solar:"Solar / diesel", ft_bbg:"BBG (gas)", ft_ev:"Listrik (EV)", ft_hev:"Hibrida (HEV)", ft_phev:"PHEV (colok + bensin)", ft_reev:"REEV (listrik + generator bensin)",
+ vFt:"Bahan bakar / tenaga", effL:"Irit: km per liter", effLsp:"Irit: km per lsp (liter setara Pertalite)", effK:"Irit listrik: km per kWh", effNeed:"isi sendiri", vChg:"Biasa mengisi daya di", chg_rumah:"Rumah (tarif PLN rumah)", chg_spklu:"SPKLU / pengisian umum",
+ vEp:"Porsi jarak memakai listrik (%)", vRng:"Sisa jarak tempuh baterai sekarang (km)", prL:"Harga per {u}", uL:"liter", uLsp:"lsp",
+ effD:"Angka irit tidak diisi otomatis per model (belum ada sumber resmi per model). Isi sesuai pengalaman Anda; harga energi bawaan dari sumber resmi dan selalu bisa diganti.",
+ basL:"dasar: {k} km/{u}, {p}/{u}", basMix:"dasar: {e}% listrik ({k} km/kWh) + sisanya bensin ({l} km/liter)",
+ vqSearch:"Cari model (boleh nama julukan)", vqPh:"mis. Xpander, Pajero, Vario…", vqNone:"Belum ada di daftar — ketik merek & model di bawah",
+ vBr:"Merek", vMd:"Model", vSr:"Seri / generasi", vSrPh:"mis. All New …", vVr:"Varian / tipe", vVrPh:"mis. Pro, Max, CBU, CKD", vYr:"Tahun perakitan",
+ vkOwn:"Data contoh dari pemilik aplikasi", vkUsr:"Data katalog dari pengguna", vkApply:"Isi ulang dari katalog", vkApplied:"Diisi dari katalog — ubah bila berbeda",
+ vkShare:"Bagikan data seri/varian ini ke katalog", vkShareD:"Pintu, kursi per baris, AC, jenis tenaga, dan julukan dari isian Anda akan bisa dipakai pengguna lain (bisa dinilai 👍/👎). Nama pemilik, pelat, dan foto tidak ikut.",
+ vkAl:"Nama julukan (opsional, sebagai kata kunci pencarian)", vkAlPh:"mis. nama yang biasa dipakai orang", vkSend:"Kirim ke katalog", vkSent:"Terkirim ke katalog. Terima kasih!", vkFail:"Gagal mengirim, coba lagi", vkLimit:"Batas 20 data per hari", vkNeed:"Isi merek & model dulu", vkSelf:"Data sendiri tidak bisa dinilai",
+ vAn:"Atas nama pemilik (sesuai STNK)", vAnPh:"nama di STNK", vAr:"Hubungan dengan pemilik", ar_self:"Milik sendiri", ar_fam:"Keluarga", ar_rent:"Sewa", ar_office:"Kantor", ar_other:"Lainnya",
+ vAnD:"Nama pemilik boleh berbeda dengan nama Anda — tidak mengurangi kelengkapan. Hanya tampil ke penumpang yang sudah sepakat.", vStk:"STNK berlaku sampai", plWarn:"format pelat belum sesuai pola (mis. N 1234 AB)",
+ rwT:"Kursi penumpang per baris", rw1:"Baris 1 (samping pengemudi)", rw2:"Baris 2", rw3:"Baris 3", rwq_n:"nyaman dewasa", rwq_s:"sempit (anak / jarak dekat)", rwq_f:"dilipat jadi bagasi",
+ rwN:"{n} dewasa nyaman", rwS:"{n} kursi sempit", rwF:"sebagian kursi dilipat jadi bagasi", rwNone:"belum diisi", rwD:"Jumlah terisi otomatis dari katalog bila ada, selalu bisa diubah.", capNow:"kapasitas {n} penumpang",
+ vDr:"Jumlah pintu", vAc:"AC untuk penumpang", acr_0:"Tanpa AC", acr_1:"Depan saja (single blower)", acr_2:"Sampai baris 2", acr_3:"Sampai baris 3 (double blower)", acRows:"AC baris 1–{n}",
+ dr2Note:"2 pintu — kursi belakang lewat kursi depan dilipat",
+ vph_sd:"Samping penuh", vph_rr:"Belakang + pelat", vph_i1:"Interior kursi depan", vph_i2:"Interior kursi belakang / jok", vph_bg:"Bagasi terbuka",
+ vphG_v:"Depan agak miring, seluruh kendaraan masuk, pelat terbaca.", vphG_sd:"Dari samping, seluruh badan kendaraan terlihat.", vphG_rr:"Dari belakang, pelat terbaca.", vphG_i1:"Dari pintu depan: jok depan & dasbor.",
+ vphG_i2:"Dari pintu belakang: seluruh kursi baris 2/3 (motor: jok).", vphG_bg:"Pintu bagasi terbuka, ruang bagasi kosong terlihat (motor: box / tempat barang).", vphG_s:"STNK: alamat, NIK, nomor rangka & mesin ditutup; nama pemilik boleh terlihat.", vphG_me:"Anda berdiri di samping kendaraan, wajah & pelat terlihat.",
+ vphD2:"Ikuti arahan tiap foto. Kelengkapan hanya menghitung foto yang lolos cek otomatis.", phAdd:"Ambil / pilih foto", phRe:"Ganti", phSee:"Lihat",
+ chkOk:"sesuai arahan dasar", chkBad:"kurang sesuai arahan", chkNone:"belum dicek (unggah ulang untuk dicek)", chk_dark:"terlalu gelap", chk_bright:"terlalu terang", chk_blur:"buram", chk_small:"resolusi terlalu kecil", chk_dup:"sama dengan foto lain",
+ chkPl:"pelat cocok dengan profil", chkPlNo:"pelat belum terbaca / tidak cocok", chkAn:"nama di STNK cocok",
+ vphAuto:"Cek otomatis di HP: terang/gelap, buram, ukuran, foto kembar; pelat & nama STNK dibaca bila HP mendukung. Ini hanya kesesuaian arahan, bukan kebenaran data — isi foto dinilai penumpang setelah perjalanan.", vphNoOcr:"(Versi situs: pembacaan pelat hanya di aplikasi Android.)",
+ vqT:"Kelengkapan profil kendaraan", vqMiss:"Belum", vqFull:"Lengkap", vqD:"Kelengkapan hanya informasi untuk penumpang — semua fitur tetap bisa dipakai.",
+ vq_md:"merek & model", vq_yr:"tahun", vq_cl:"warna", vq_pl:"pelat", vq_ft:"bahan bakar", vq_an:"atas nama", vq_stk:"masa STNK", vq_rw:"kursi per baris", vq_dr:"pintu", vq_ph:"foto {k}",
+ vhAdd:"Kendaraan lain", vhDel:"Hapus kendaraan ini", vhDelQ:"Hapus {v} dari profil?", vhNew:"Kendaraan baru", vhActive:"Yang disorot = kendaraan yang dipakai sekarang untuk menawar.", vhNowAct:"Dipakai sekarang: {v}",
+ bdT:"Tanggal lahir", bdD:"Disimpan di HP ini (sama dengan Kartu identitas). Yang terlihat orang lain hanya umur.", ageShow:"{n} th",
+ anShow:"Atas nama", stkShow:"STNK berlaku s/d {d} (pernyataan sendiri)", vqShow:"kelengkapan kendaraan {n}%", cfShow:"dikonfirmasi sesuai oleh {n} penumpang", rngShow:"sisa jarak baterai ± {n} km",
+ vhDisc:"Data & foto diunggah pengguna. TalkItNow hanya memeriksa kesesuaian dengan arahan, bukan kebenarannya. Kebenaran dinilai sesama pengguna.",
+ evOnly:"Listrik / hibrida saja", rngLow:"perjalanan ± {a} km melebihi sisa baterai {b} km", capLow:"{n} orang, kursi Anda {c}", stkSoon:"STNK habis {d} — perpanjang sebelum menerima order", stkGone:"STNK tercatat habis {d}", thanks:"Terima kasih"
+});
+Object.assign(UI.en, {
+ cl_hitam:"Black", cl_putih:"White", cl_silver:"Silver", cl_abu:"Grey", cl_merah:"Red", cl_biru:"Blue", cl_hijau:"Green", cl_kuning:"Yellow", cl_oranye:"Orange", cl_coklat:"Brown", cl_ungu:"Purple", cl_krem:"Beige / gold",
+ vCl:"Vehicle colour", vClD:"Pick 1, or 2 for two-tone. Colour names show in the reader's language.", vClOld:"old colour: {c} — please pick from the list",
+ ft_bensin:"Petrol", ft_solar:"Diesel", ft_bbg:"CNG (gas)", ft_ev:"Electric (EV)", ft_hev:"Hybrid (HEV)", ft_phev:"PHEV (plug-in + petrol)", ft_reev:"REEV (electric + petrol generator)",
+ vFt:"Fuel / power", effL:"Economy: km per litre", effLsp:"Economy: km per lsp", effK:"Electric economy: km per kWh", effNeed:"enter yourself", vChg:"Usually charge at", chg_rumah:"Home", chg_spklu:"Public charger",
+ vEp:"Share of distance on electricity (%)", vRng:"Current battery range (km)", prL:"Price per {u}", uL:"litre", uLsp:"lsp",
+ effD:"Economy is not auto-filled per model (no official per-model source). Enter from experience; default energy prices come from official sources and can always be changed.",
+ basL:"basis: {k} km/{u}, {p}/{u}", basMix:"basis: {e}% electric ({k} km/kWh) + rest petrol ({l} km/litre)",
+ vqSearch:"Find model (nicknames OK)", vqPh:"e.g. Xpander, Pajero, Vario…", vqNone:"Not listed yet — type brand & model below",
+ vBr:"Brand", vMd:"Model", vSr:"Series / generation", vSrPh:"e.g. All New …", vVr:"Variant / trim", vVrPh:"e.g. Pro, Max, CBU, CKD", vYr:"Year assembled",
+ vkOwn:"Sample data from the app owner", vkUsr:"Catalogue data from users", vkApply:"Refill from catalogue", vkApplied:"Filled from catalogue — change if different",
+ vkShare:"Share this series/variant to the catalogue", vkShareD:"Doors, seats per row, AC, power type and nickname from your entries become usable by others (rated 👍/👎). Owner name, plate and photos are not included.",
+ vkAl:"Nickname (optional, as a search keyword)", vkAlPh:"e.g. the name people commonly use", vkSend:"Send to catalogue", vkSent:"Sent to the catalogue. Thanks!", vkFail:"Could not send, try again", vkLimit:"Limit 20 entries per day", vkNeed:"Fill brand & model first", vkSelf:"You can't rate your own data",
+ vAn:"Registered owner (as on registration)", vAnPh:"name on registration", vAr:"Relation to owner", ar_self:"Own", ar_fam:"Family", ar_rent:"Rented", ar_office:"Company", ar_other:"Other",
+ vAnD:"The owner may differ from you — it does not lower completeness. Shown only to agreed passengers.", vStk:"Registration valid until", plWarn:"plate format doesn't match the pattern (e.g. N 1234 AB)",
+ rwT:"Passenger seats per row", rw1:"Row 1 (beside driver)", rw2:"Row 2", rw3:"Row 3", rwq_n:"comfortable adult", rwq_s:"tight (child / short trip)", rwq_f:"folded for luggage",
+ rwN:"{n} comfortable adults", rwS:"{n} tight seats", rwF:"some seats folded for luggage", rwNone:"not set", rwD:"Filled from the catalogue when available, always editable.", capNow:"capacity {n} passengers",
+ vDr:"Doors", vAc:"AC for passengers", acr_0:"No AC", acr_1:"Front only (single blower)", acr_2:"Up to row 2", acr_3:"Up to row 3 (double blower)", acRows:"AC rows 1–{n}",
+ dr2Note:"2 doors — rear seats via folded front seat",
+ vph_sd:"Full side", vph_rr:"Rear + plate", vph_i1:"Interior front seats", vph_i2:"Interior rear seats / saddle", vph_bg:"Open luggage space",
+ vphG_v:"Front at an angle, whole vehicle in frame, plate readable.", vphG_sd:"From the side, whole body visible.", vphG_rr:"From behind, plate readable.", vphG_i1:"From the front door: front seats & dashboard.",
+ vphG_i2:"From the rear door: all row 2/3 seats (motorbike: saddle).", vphG_bg:"Boot open, empty luggage space visible (motorbike: box / storage).", vphG_s:"Registration: address, ID no., chassis & engine no. covered; owner name may show.", vphG_me:"You beside the vehicle, face & plate visible.",
+ vphD2:"Follow each photo guide. Completeness counts only photos that pass the automatic check.", phAdd:"Take / pick photo", phRe:"Replace", phSee:"View",
+ chkOk:"matches the basic guide", chkBad:"doesn't match the guide", chkNone:"not checked (re-upload to check)", chk_dark:"too dark", chk_bright:"too bright", chk_blur:"blurry", chk_small:"resolution too small", chk_dup:"same as another photo",
+ chkPl:"plate matches profile", chkPlNo:"plate unreadable / no match", chkAn:"registration name matches",
+ vphAuto:"Checked on the phone: light, blur, size, duplicates; plate & registration name read when the phone supports it. This only checks the guide, not truth — passengers judge the content after the trip.", vphNoOcr:"(Website: plate reading only in the Android app.)",
+ vqT:"Vehicle profile completeness", vqMiss:"Missing", vqFull:"Complete", vqD:"Completeness is information for passengers — all features stay available.",
+ vq_md:"brand & model", vq_yr:"year", vq_cl:"colour", vq_pl:"plate", vq_ft:"fuel", vq_an:"registered owner", vq_stk:"registration expiry", vq_rw:"seats per row", vq_dr:"doors", vq_ph:"photo {k}",
+ vhAdd:"Another vehicle", vhDel:"Remove this vehicle", vhDelQ:"Remove {v} from profile?", vhNew:"New vehicle", vhActive:"Highlighted = vehicle used now for offers.", vhNowAct:"Now using: {v}",
+ bdT:"Date of birth", bdD:"Stored on this phone (same as the ID card). Others only see your age.", ageShow:"{n} y",
+ anShow:"Registered to", stkShow:"Registration valid to {d} (self-declared)", vqShow:"vehicle completeness {n}%", cfShow:"confirmed accurate by {n} passengers", rngShow:"battery range ± {n} km",
+ vhDisc:"Data & photos are uploaded by users. TalkItNow only checks them against the guide, not their truth. Truth is judged by fellow users.",
+ evOnly:"Electric / hybrid only", rngLow:"trip ± {a} km exceeds battery range {b} km", capLow:"{n} people, your seats {c}", stkSoon:"Registration expires {d} — renew before taking orders", stkGone:"Registration recorded as expired {d}", thanks:"Thank you"
 });
 
 

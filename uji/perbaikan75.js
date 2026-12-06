@@ -66,10 +66,10 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   ok("1_pemberitahuanBawaanMati", await A.evaluate(() => !RB.rdAlert && !$("#rdalert").checked));
   /* A butuh tumpangan */
   await A.click('[data-act="rdform"][data-k="need"]'); await sl(200);
-  await A.type("#rdto", "Stasiun Malang Kota Baru"); await A.type("#rdpr", "Rp 30.000"); await A.select("#rdppl", "2");
+  await A.type("#rdto", "Stasiun Malang Kota Baru"); await A.type("#rdpr", "30000"); await A.select("#rdppl", "2");
   await A.click('form[data-rdform] button[type="submit"]'); await sl(2500);
   ok("2_iklanSaya", await A.evaluate(() => !!rdMine() && /Stasiun Malang/.test($("#rdbox").textContent)));
-  ok("2_terlihatPenggunaSekitar", await B.evaluate(() => Object.values(RIDES).some(r => r.k === "need" && r.to.t === "Stasiun Malang Kota Baru" && r.pr === "Rp 30.000" && r.ppl === 2)) && await C.evaluate(() => Object.values(RIDES).some(r => r.to.t === "Stasiun Malang Kota Baru")));
+  ok("2_terlihatPenggunaSekitar", await B.evaluate(() => Object.values(RIDES).some(r => r.k === "need" && r.to.t === "Stasiun Malang Kota Baru" && r.pr === "30.000" && r.ppl === 2)) && await C.evaluate(() => Object.values(RIDES).some(r => r.to.t === "Stasiun Malang Kota Baru")));
   ok("2_tampilDiDaftar", await B.evaluate(() => /Stasiun Malang Kota Baru/.test($("#rdlist").textContent) && !!document.querySelector('#rdlist [data-act="rdoffer"]')));
   /* B & C menawar */
   for (const [P, pr, note] of [[B, "Rp 35.000", "mobil, 5 menit"], [C, "Rp 28.000", "motor"]]){

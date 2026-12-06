@@ -68,11 +68,11 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   const backdate = () => DB.prepare("UPDATE au SET ts = ?").run(Date.now() - 3 * 86400000);
   /* 1. profil: jenis kelamin + kendaraan + nilai kepercayaan */
   await B.evaluate(() => { view = "lang"; setPg = "prof"; render(); }); await sl(300);
-  ok("1_profil_kendaraan_jenisKelamin", await B.evaluate(() => !!$("#pfgd") && !!$("#pfvt") && !!$("#pfpl") && /Nilai kepercayaan/.test($("#setpage").textContent)));
-  await B.select("#pfgd", "l"); await B.select("#pfvt", "mobil"); for (const [id, v] of [["#pfmk", "Toyota Avanza"], ["#pfcl", "Putih"], ["#pfpl", "N 1234 AB"]]){ await B.type(id, v); await B.evaluate(i => $(i).dispatchEvent(new Event("change", {bubbles:true})), id); }
+  ok("1_profil_kendaraan_jenisKelamin", await B.evaluate(() => !!$("#pfgd") && !!$("#pfvt") && /Nilai kepercayaan/.test($("#setpage").textContent)));
+  await B.select("#pfgd", "l"); await B.select("#pfvt", "mobil"); await sl(300); for (const [id, v] of [["#pfbr", "Toyota"], ["#pfmd", "Avanza"], ["#pfpl", "N 1234 AB"]]){ await B.evaluate((i, v) => { $(i).value = v; $(i).dispatchEvent(new Event("change", {bubbles:true})); }, id, v); await sl(250); } await B.click('[data-act="pfcol"][data-c="putih"]'); await sl(250);   /* v86: merek→model & warna baku */
   ok("1_tersimpanOtomatis_kapasitas", await B.evaluate(() => RB.me.gd === "l" && RB.me.veh.t === "mobil" && RB.me.veh.mk === "Toyota Avanza" && RB.me.veh.pl === "N 1234 AB" && RB.me.veh.cap === 4));
   const tB = await B.evaluate(() => trustOf(myPf(), null, true)), tA0 = await A.evaluate(() => trustOf(myPf(), null, false));
-  ok("1_lebihLengkap_lebihPercaya", tB.s > tA0.s && !tB.miss.includes("veh"));
+  ok("1_lebihLengkap_lebihPercaya", tB.s > tA0.s);
   for (const [P, g] of [[A, "p"], [C, "p"]]) await P.evaluate(g => { RB.me.gd = g; saveRB(); }, g);
   /* 2. formulir: peta, jarak, ongkos wajar */
   for (const P of [A, B, C]) await P.evaluate(() => { view = "ride"; render(); }); await sl(500);

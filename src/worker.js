@@ -197,6 +197,11 @@ export class Direktori extends DurableObject {
     /* v84: nama tempat tambahan pengguna (dibagi ke semua), dengan 👍/👎/🚩 */
     sql.exec("CREATE TABLE IF NOT EXISTS tpt (id TEXT PRIMARY KEY, pid TEXT, n TEXT, nl TEXT, c TEXT, la REAL, lo REAL, d TEXT, a TEXT, ph TEXT, ts INTEGER, up INTEGER DEFAULT 0, dn INTEGER DEFAULT 0, rp INTEGER DEFAULT 0)");
     sql.exec("CREATE TABLE IF NOT EXISTS tptv (id TEXT, pid TEXT, v INTEGER, PRIMARY KEY (id, pid))");
+    /* v86: katalog kendaraan bersama (seri/varian, pintu, kursi per baris, AC, tenaga, julukan) */
+    sql.exec("CREATE TABLE IF NOT EXISTS vk (id TEXT PRIMARY KEY, pid TEXT, k TEXT, t TEXT, br TEXT, md TEXT, sr TEXT, vr TEXT, yf INTEGER, yt INTEGER, ft TEXT, dr INTEGER, rw TEXT, ac INTEGER, fac TEXT, al TEXT, s TEXT, ts INTEGER, up INTEGER DEFAULT 0, dn INTEGER DEFAULT 0, rp INTEGER DEFAULT 0)");
+    sql.exec("CREATE TABLE IF NOT EXISTS vkv (id TEXT, pid TEXT, v INTEGER, PRIMARY KEY (id, pid))");
+    /* v87: kebiasaan ketentuan per daerah dari kesepakatan nyata (tanpa nama, hanya angka gabungan) */
+    sql.exec("CREATE TABLE IF NOT EXISTS kt (pid TEXT, c1 TEXT, vt TEXT, km REAL, pr REAL, cur TEXT, tm TEXT, ts INTEGER)");
     const TPC = ["rumah", "perum", "toko", "makan", "kantor", "sekolah", "ibadah", "sehat", "umum", "wisata", "lain"];
     const tptHide = r => (r.dn + r.rp * 2) >= 3 && (r.dn + r.rp * 2) > r.up * 2;
     const tptOut = r => ({ id: r.id, n: r.n, c: r.c, la: r.la, lo: r.lo, d: r.d || "", a: r.a || "", ph: r.ph || "", up: r.up, dn: r.dn, ts: r.ts });
@@ -204,7 +209,7 @@ export class Direktori extends DurableObject {
     const one = (q, ...a) => { for (const x of sql.exec(q, ...a)) return x; return null; };
     const str = (x, m) => String(x == null ? "" : x).trim().slice(0, m);
     const num = (x, lo, hi) => typeof x === "number" && isFinite(x) && x >= lo && x <= hi ? x : null;
-    const VT = ["motor", "mobil", "mpv", "minibus", "bajaj", "pickup", "bus", "angkot", "kereta", "kapal", "lain"];
+    const VT = ["motor", "sespan", "mobil", "mpv", "minibus", "bajaj", "pickup", "bus", "angkot", "kereta", "kapal", "lain"];
     const cell = (la, lo) => Math.floor(la / 0.2) + ":" + Math.floor(lo / 0.2);
     const near = (la, lo) => { const c = []; for (const a of [-1, 0, 1]) for (const o of [-1, 0, 1]) c.push((Math.floor(la / 0.2) + a) + ":" + (Math.floor(lo / 0.2) + o)); return c; };
     const dkm = (a, c, d, e) => { const R = 6371, r = Math.PI / 180, dl = (d - a) * r, dn = (e - c) * r, h = Math.sin(dl / 2) ** 2 + Math.cos(a * r) * Math.cos(d * r) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
@@ -245,6 +250,23 @@ export class Direktori extends DurableObject {
       for (const r of near ? sql.exec("SELECT * FROM tpt WHERE nl LIKE ? AND la BETWEEN ? AND ? AND lo BETWEEN ? AND ? LIMIT 80", "%" + q + "%", la - .5, la + .5, lo - .5, lo + .5) : sql.exec("SELECT * FROM tpt WHERE nl LIKE ? LIMIT 80", "%" + q + "%")) if (!tptHide(r)) L.push(r);
       if (near) L.sort((x, y) => ((x.la - la) ** 2 + (x.lo - lo) ** 2) - ((y.la - la) ** 2 + (y.lo - lo) ** 2));
       return Response.json({ r: L.slice(0, 12).map(tptOut) });
+    }
+    if (op === "kendaraan/cari") {
+      const q = String(b.q || "").toLowerCase().replace(/[^a-z0-9+# ]/g, "").trim().slice(0, 40), br = String(b.br || "").toLowerCase().trim().slice(0, 24), md = String(b.md || "").toLowerCase().trim().slice(0, 30), L = [];
+      const it = q.length >= 2 ? sql.exec("SELECT * FROM vk WHERE s LIKE ? LIMIT 120", "%" + q.replace(/ /g, "%") + "%") : br ? (md ? sql.exec("SELECT * FROM vk WHERE lower(br) = ? AND lower(md) = ? LIMIT 120", br, md) : sql.exec("SELECT * FROM vk WHERE lower(br) = ? LIMIT 120", br)) : [];
+      for (const r of it) if (!tptHide(r)) L.push(r);
+      L.sort((x, y) => (y.up - y.dn) - (x.up - x.dn) || y.ts - x.ts);
+      return Response.json({ r: L.slice(0, 40).map(r => ({ id: r.id, t: r.t, br: r.br, md: r.md, sr: r.sr || "", vr: r.vr || "", yf: r.yf || 0, yt: r.yt || 0, ft: r.ft || "", dr: r.dr || 0, rw: r.rw ? JSON.parse(r.rw) : null, ac: r.ac == null ? null : r.ac, fac: r.fac ? r.fac.split(",") : [], al: r.al || "", up: r.up, dn: r.dn })) });
+    }
+    if (op === "ketentuan/umum") {
+      const la = +b.la, lo = +b.lo; if (!Number.isFinite(la) || !Number.isFinite(lo)) return Response.json({ n: 0 });
+      const vt = String(b.vt || "any").slice(0, 10), L = [];
+      for (const r of sql.exec("SELECT * FROM kt WHERE c1 = ? AND ts > ? ORDER BY ts DESC LIMIT 400", cell(la, lo), now - 180 * 86400000)) { if (vt !== "any" && r.vt !== vt && r.vt !== "any") continue; if (held(r.pid)) continue; L.push(r); }
+      if (!L.length) return Response.json({ n: 0 });
+      const cnt = {}; L.forEach(r => { let t = {}; try { t = JSON.parse(r.tm || "{}"); } catch (e) {} Object.entries(t).forEach(([k, v]) => { if (typeof v === "object") return; (cnt[k] = cnt[k] || {})[v] = (cnt[k][v] || 0) + 1; }); });
+      const tm = {}; Object.entries(cnt).forEach(([k, m]) => { const best = Object.entries(m).sort((x, y) => y[1] - x[1])[0]; if (best) tm[k] = isNaN(+best[0]) || best[0] === "" ? best[0] : +best[0]; });
+      const cur = (L.find(r => r.cur) || {}).cur || "", pk = L.filter(r => r.km > 0.3 && r.pr > 0 && r.cur === cur).map(r => r.pr / r.km).sort((x, y) => x - y);
+      return Response.json({ n: L.length, tm, pk: pk.length >= 5 ? Math.round(pk[Math.floor(pk.length / 2)]) : 0, cur });
     }
     if (op === "tempat/dekat") {
       const la = +b.la, lo = +b.lo; if (!Number.isFinite(la) || !Number.isFinite(lo)) return Response.json({});
@@ -309,6 +331,36 @@ export class Direktori extends DurableObject {
       const id = crypto.randomUUID().replace(/-/g, "").slice(0, 12);
       sql.exec("INSERT INTO tpt (id, pid, n, nl, c, la, lo, d, a, ph, ts) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", id, b.pid, n, nl, c, +la.toFixed(6), +lo.toFixed(6), str(b.d, 100), ["motor", "kecil", "besar"].includes(b.a) ? b.a : "", /^[0-9a-f]{32}$/.test(b.ph || "") ? b.ph : "", now);
       return Response.json({ ok: 1, id });
+    }
+    if (op === "ketentuan/catat") {
+      const la = +b.la, lo = +b.lo; if (!Number.isFinite(la) || !Number.isFinite(lo) || Math.abs(la) > 90) return Response.json({ err: "data" }, { status: 400 });
+      const today = (one("SELECT COUNT(*) AS c FROM kt WHERE pid = ? AND ts > ?", b.pid, now - HOLD) || {}).c || 0; if (today >= 30) return Response.json({ err: "batas" }, { status: 429 });
+      const tm = {}; if (b.tm && typeof b.tm === "object") Object.entries(b.tm).slice(0, 30).forEach(([k, v]) => { if (/^[a-z]{1,4}$/.test(k) && (typeof v === "number" || (typeof v === "string" && v.length <= 8))) tm[k] = v; });
+      sql.exec("INSERT INTO kt (pid, c1, vt, km, pr, cur, tm, ts) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", b.pid, cell(la, lo), str(b.vt, 10) || "any", num(b.km, 0, 5000) || 0, num(b.pr, 0, 1e9) || 0, str(b.cur, 6), JSON.stringify(tm), now);
+      sql.exec("DELETE FROM kt WHERE ts < ?", now - 365 * 86400000);
+      return Response.json({ ok: 1 });
+    }
+    if (op === "kendaraan/tambah") {
+      const S = (x, n) => String(x == null ? "" : x).replace(/[<>]/g, "").trim().slice(0, n), br = S(b.br, 24), md = S(b.md, 30), sr = S(b.sr, 30), vr = S(b.vr, 24);
+      if (br.length < 2 || md.length < 1) return Response.json({ err: "data" }, { status: 400 });
+      const FT = ["bensin", "solar", "bbg", "ev", "hev", "phev", "reev"], RQ = ["n", "s", "f"], yr = x => { x = +x; return x >= 1950 && x <= 2100 ? x : 0; };
+      const rw = Array.isArray(b.rw) ? JSON.stringify(b.rw.slice(0, 3).map(r => [Math.max(0, Math.min(5, +(r || [])[0] || 0)), RQ.includes((r || [])[1]) ? r[1] : "n"])) : "";
+      const today = (one("SELECT COUNT(*) AS c FROM vk WHERE pid = ? AND ts > ?", b.pid, now - HOLD) || {}).c || 0; if (today >= 20) return Response.json({ err: "batas" }, { status: 429 });
+      const key = [br, md, sr, vr].map(x => x.toLowerCase().replace(/[^a-z0-9+#]/g, "")).join("|");
+      const id = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(b.pid + "|" + key)))].slice(0, 6).map(v => v.toString(16).padStart(2, "0")).join("");
+      const al = S(b.al, 60), fac = (Array.isArray(b.fac) ? b.fac : []).filter(f => ["sun"].includes(f)).join(",");
+      sql.exec("INSERT OR REPLACE INTO vk (id, pid, k, t, br, md, sr, vr, yf, yt, ft, dr, rw, ac, fac, al, s, ts, up, dn, rp) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0)",
+        id, b.pid, key, b.t === "motor" ? "motor" : "mobil", br, md, sr, vr, yr(b.yf), yr(b.yt), FT.includes(b.ft) ? b.ft : "", +b.dr >= 1 && +b.dr <= 6 ? +b.dr : 0, rw, [0, 1, 2, 3].includes(b.ac) ? b.ac : null, fac, al,
+        [br, md, sr, vr, al].join(" ").toLowerCase(), now);
+      sql.exec("DELETE FROM vkv WHERE id = ?", id);
+      return Response.json({ ok: 1, id });
+    }
+    if (op === "kendaraan/nilai") {
+      const id = str(b.id, 20), v = [1, -1, -2].includes(+b.v) ? +b.v : 0; const r = id && one("SELECT * FROM vk WHERE id = ?", id); if (!r || !v) return Response.json({ err: "data" }, { status: 400 });
+      if (r.pid === b.pid) return Response.json({ err: "sendiri" }, { status: 400 });
+      sql.exec("INSERT OR REPLACE INTO vkv (id, pid, v) VALUES (?, ?, ?)", id, b.pid, v);
+      let up = 0, dn = 0, rp = 0; for (const x of sql.exec("SELECT pid, v FROM vkv WHERE id = ?", id)) { if (held(x.pid)) continue; if (x.v === 1) up++; else if (x.v === -1) dn++; else rp++; }
+      sql.exec("UPDATE vk SET up = ?, dn = ?, rp = ? WHERE id = ?", up, dn, rp, id); return Response.json({ ok: 1, up, dn });
     }
     if (op === "tempat/nilai") {
       const id = str(b.id, 20), v = [1, -1, -2].includes(+b.v) ? +b.v : 0; const r = id && one("SELECT * FROM tpt WHERE id = ?", id); if (!r || !v) return Response.json({ err: "data" }, { status: 400 });
