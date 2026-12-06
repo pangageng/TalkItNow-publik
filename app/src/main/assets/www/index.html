@@ -1697,6 +1697,35 @@ html.dark .rddir{background:#3c3017;color:#ffdca3}
 html.dark .prride{border-top:1px solid #2b3a36}
 html.dark .admit{border:1px solid #2b3a36}
 html.dark .admit.rs{background:#341714}
+/* v83 — rangkaian, tolong, rekomendasi, rute rutin */
+.rdstops{display:flex;flex-direction:column;gap:6px;margin:6px 0 8px}
+.rdstop{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding-left:10px;border-left:3px dashed #9fb8b3}
+.rdstop .tin1{flex:1;min-width:120px}
+.rdsn{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#0f6d63;color:#fff;font-weight:700;font-size:13px}
+.rdpm{background:#f4f8f7;border-radius:12px;padding:8px 10px;margin:6px 0}
+.rdpm .seg{display:flex;flex-wrap:wrap;gap:6px}.rdpm .chip{min-height:44px;cursor:pointer}.rdpm .chip input{position:absolute;opacity:0;width:1px;height:1px}
+.rdpm .chip.on{background:#0f6d63;color:#fff;border-color:#0f6d63}
+.rdchain{background:#eef6ff;border-radius:10px;padding:8px;margin-bottom:8px;font-size:14px}.rdchain small{display:block;color:#4a5a58}
+.rdchain li.on{font-weight:700}
+.rdchainc{background:#eef6ff;border-radius:10px;padding:6px 8px;margin:6px 0;font-size:14px}
+.rdchainrun{background:#f8fbfa;border-radius:10px;padding:8px;margin:6px 0}.rdchainrun ol{margin:4px 0;padding-left:20px}
+.rdchainrun li{margin:4px 0}.rdchainrun li.done{color:#0f5a3a}.rdchainrun li.on{font-weight:700}
+.rdcard.rdhelp{border-color:#e7a19b;background:#fff7f6}
+.rdhelpbtn{border-color:#e7a19b}
+.rdrutin,.rdrecs{background:#f8fbfa;border:1px solid #dfe7e5;border-radius:12px;padding:8px 10px;margin:8px 0}
+.rdrutin>summary,.rdrecs>summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center;gap:4px}
+.rutform{margin-top:6px}
+
+html.dark .rdstop{border-left:3px dashed #3a4e4a}
+html.dark .rdpm{background:#1a2925}
+html.dark .rdchain{background:#122030}
+html.dark .rdchain small{color:#b2c0be}
+html.dark .rdchainc{background:#122030}
+html.dark .rdchainrun{background:#162721}
+html.dark .rdchainrun li.done{color:#b0f2d6}
+html.dark .rdcard.rdhelp{border-color:#552420;background:#2b1310}
+html.dark .rdhelpbtn{border-color:#552420}
+html.dark .rdrutin,html.dark .rdrecs{background:#162721;border:1px solid #2b3a36}
 </style>
 </head>
 <body>
@@ -3843,7 +3872,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "82";
+const APP_VER = "83";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -17660,6 +17689,265 @@ Object.assign(UI.en, {
  admT:"Report reviewer (owner only)", admD:"Accounts suggested for blocking. Decisions are made by a person, not automatically. Restricted accounts can't take orders on the Rides board.", admKey:"Owner key (ADMIN_KEY)", admOpen:"Open", admAll:"Show all reports (not only block suggestions)",
  admBadKey:"Wrong key.", admNoKey:"The owner key isn't set in Cloudflare yet (Secret ADMIN_KEY).", admNone:"No block suggestions.", admRep:"reports", admSb:"block suggestions", admNew:"new reporter account", admLimit:"Restrict account", admSure:"Sure?", admRestore:"Restore", admIgnore:"Dismiss",
  log_ring:"Rang the other phone", log_ringin:"My phone was rung", log_ct:"Saved as contact", log_ctask:"The other person saved me as a contact", log_share:"Trip shared", log_man:"Recorded (outside the app)", log_manno:"Record declined"
+});
+
+/* ============================================================
+   v83 — Tumpangan: rangkaian perjalanan, minta tolong di jalan, rekomendasi & komisi perantara, rute rutin
+   (usulan §60 #6–7, §64 #10–11, §64a disetujui pemilik, 6 Des 2026 11:19)
+   • 🧭 Rangkaian perjalanan: A → singgah B (± menit) → C …; cara hitung per ruas / jeda tunggu / borongan; perkiraan
+     ketiganya berdampingan; selama jalan tiap singgahan diberi ✓ dan waktu tunggu terlihat berdua.
+   • 🆘 Minta tolong di jalan (ban bocor, mogok, kehabisan bensin…) — satu alur dengan Tumpangan, disiarkan ke sekitar.
+   • 🤝 Rekomendasi: kirim order ke pengemudi kenalan, atau kenalkan pengemudi langganan ke pemesan; komisi perantara
+     diatur pengemudi (tidak ada / % / nominal), tercatat di kartu sepakat; dibayar di luar aplikasi.
+   • 🔁 Rute rutin pengemudi (mis. Rumah → Kantor 07.00–09.00): order searah ditandai otomatis pada jam itu.
+   ============================================================ */
+/* ---------- 🧭 rangkaian perjalanan ---------- */
+RDF.sg = RDF.sg || [];
+const PMS = [["ruas", "🧮"], ["tunggu", "⏱️"], ["borong", "📦"]];
+function stopsHTML(){
+  const L = RDF.sg || [];
+  return `<div id="rdstops" class="rdstops">${L.map((s, i) => `<div class="rdstop"><span class="rdsn">${i + 1}</span><input class="tin1" data-sti="${i}" maxlength="80" value="${esc(s.t || "")}" placeholder="${esc(T("stPh"))}" aria-label="${esc(T("stL").replace("{n}", i + 1))}">` +
+    `<button class="b sec" type="button" data-act="strp" data-i="${i}" aria-label="${esc(T("rpPick"))}">🗺️</button>` +
+    `<select class="tin1 sm" data-stw="${i}" aria-label="${esc(T("stWait"))}">${[0, 5, 10, 15, 30, 45, 60, 90, 120].map(m => `<option value="${m}" ${+s.w === m ? "selected" : ""}>${m ? "⏱️ " + m + " " + T("rfMin") : T("stNoWait")}</option>`).join("")}</select>` +
+    `<button class="chip sm" type="button" data-act="stdel" data-i="${i}" aria-label="${esc(T("stDel"))}">✕</button></div>`).join("")}` +
+    (L.length < 5 ? `<button class="chip" type="button" data-act="stadd">＋ ${T("stAdd")}</button>` : "") + `</div>` +
+    (L.length ? `<div class="rdpm"><p class="flab">${T("pmL")}</p><div class="seg">${PMS.map(([v, ic]) => `<label class="chip ${RDF.pm === v ? "on" : ""}"><input type="radio" name="rdpm" value="${v}" ${RDF.pm === v ? "checked" : ""}> ${ic} ${T("pm_" + v)}</label>`).join("")}</div>` +
+      `<p class="small">${T("pmD_" + (RDF.pm || "ruas"))}</p>` +
+      (RDF.pm === "tunggu" ? `<label class="flab" for="rdwr">⏱️ ${T("wrL")}</label><input id="rdwr" class="tin1" inputmode="numeric" maxlength="10" value="${esc(RDF.wr || "")}" placeholder="${esc(T("wrPh"))}">` : "") +
+      (RDF.pm === "borong" ? `<div class="rdgrid"><label class="flab" for="rdbj">⏳ ${T("bjL")}</label>${rdSel("rdbj", [2, 4, 6, 8, 12, 24].map(h => [h, h + " " + T("jam")]), RDF.bj || 4)}<label class="flab" for="rdbk">📏 ${T("bkL")}</label><input id="rdbk" class="tin1" inputmode="numeric" maxlength="5" value="${esc(RDF.bk || "")}" placeholder="${esc(T("bkPh"))}"></div>` : "") + `</div>` : "");
+}
+const stRefresh = () => { const b = $("#rdstopsw"); if (b) b.innerHTML = stopsHTML(); };
+(function(){ const o = rdFormHTML; rdFormHTML = function(k){ let h = o.apply(this, arguments); RDF.sg = []; RDF.pm = "ruas"; RDF.lk = null; RDF.wr = ""; RDF.bj = 4; RDF.bk = "";
+  return h.replace(`<label class="flab" for="rdto">`, `<div id="rdstopsw">${stopsHTML()}</div><label class="flab" for="rdto">`); }; })();
+document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="stadd"],[data-act="stdel"],[data-act="strp"]'); if (!el) return; e.stopPropagation(); e.preventDefault();
+  const a = el.dataset.act, i = +el.dataset.i;
+  RDF.sg = RDF.sg || [];
+  if (a === "stadd"){ RDF.sg.push({t:"", la:null, lo:null, w:15}); if (!RDF.pm) RDF.pm = "ruas"; stRefresh(); const ins = document.querySelectorAll("[data-sti]"); if (ins.length) ins[ins.length - 1].focus(); return; }
+  if (a === "stdel"){ RDF.sg.splice(i, 1); stRefresh(); rdRoute(); return; }
+  if (a === "strp"){ rpOpen("s" + i); const s = RDF.sg[i]; if (s && s.la != null){ RP.lat = s.la; RP.lon = s.lo; RP.z = 16; rpDraw(); } }
+}, true);
+window.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="rpok"]'); if (!el || !/^s\d$/.test(RP.which || "")) return; e.stopImmediatePropagation(); e.preventDefault();
+  const i = +RP.which.slice(1), s = RDF.sg[i]; if (!s) return rpClose();
+  s.la = +RP.lat.toFixed(5); s.lo = +RP.lon.toFixed(5); if (!s.t) s.t = RP.label || ""; rpClose(); stRefresh(); rdRoute(); }, true);
+document.addEventListener("input", e => { const t = e.target; if (!t || !t.dataset) return; if (t.dataset.sti != null){ const s = RDF.sg[+t.dataset.sti]; if (s) s.t = t.value; } if (t.id === "rdwr"){ RDF.wr = t.value; rdFarePanel(); } if (t.id === "rdbk") RDF.bk = t.value; });
+document.addEventListener("change", e => { const t = e.target; if (!t) return; if (t.dataset && t.dataset.stw != null){ const s = RDF.sg[+t.dataset.stw]; if (s){ s.w = +t.value; rdFarePanel(); } }
+  if (t.name === "rdpm"){ RDF.pm = t.value; stRefresh(); rdFarePanel(); } if (t.id === "rdbj") RDF.bj = +t.value; });
+/* rute per ruas */
+(function(){ const o = rdRoute; rdRoute = async function(){ await o.apply(this, arguments); const S = (RDF.sg || []).filter(s => s.la != null);
+  if (!S.length || !RDF.fr || !RDF.to){ RDF.lk = null; return; }
+  const P = [RDF.fr].concat(S, [RDF.to]), lk = [], mn = []; let ok = true;
+  for (let i = 0; i < P.length - 1; i++){ let km = Math.round(straightKm(P[i], P[i + 1]) * 1.3 * 10) / 10, m = null;
+    if (navigator.onLine){ try { const j = await (await fetch(`${SITE}/rute?a=${P[i].la},${P[i].lo}&b=${P[i + 1].la},${P[i + 1].lo}`)).json(); if (j && j.km){ km = j.km; m = j.mn; } else ok = false; } catch(e){ ok = false; } }
+    lk.push(km); mn.push(m); }
+  RDF.lk = lk; RDF.km = Math.round(lk.reduce((a, b) => a + b, 0) * 10) / 10; RDF.mn = mn.every(x => x != null) ? mn.reduce((a, b) => a + b, 0) : null; if (!ok) RDF.src = "garis";
+  rdFarePanel(); }; })();
+/* perkiraan tiga cara hitung */
+function chainEst(fr, legs, waits, vt, wr, free){
+  if (!legs || !legs.length) return null; const v = vt && vt !== "any" ? vt : "motor"; let ruas = 0, cur = null;
+  for (const km of legs){ const R = fareRefs(fr, fr, km, null), b = fairBand(R, v); if (!b) return null; ruas += (b.lo + b.hi) / 2; cur = R.cur; }
+  const wmin = (waits || []).reduce((a, w) => a + Math.max(0, (+w || 0) - (free || 0)), 0), wcost = wr ? wmin / 60 * wr : null;
+  return {ruas, tunggu:wcost != null ? ruas + wcost : null, wmin, cur};
+}
+(function(){ const o = rdFarePanel; rdFarePanel = function(){ o.apply(this, arguments); const box = $("#rdfare"); if (!box || !RDF.lk || !RDF.fr) return;
+  const vt = (($("#rdvt") || {}).value) || "motor", free = +(($("#rdwt") || {}).value || 5), wr = priceNum(RDF.wr), E = chainEst(RDF.fr, RDF.lk, (RDF.sg || []).map(s => s.w), vt, wr, free);
+  const legs = RDF.lk.map((k, i) => `${i + 1}. ${String(k).replace(".", ",")} km`).join(" · ");
+  box.insertAdjacentHTML("afterbegin", `<div class="rdchain"><b>🧭 ${T("chainT").replace("{n}", RDF.lk.length)}</b><small>${legs}</small>` +
+    (E ? `<ul class="lnul"><li class="${RDF.pm === "ruas" ? "on" : ""}">🧮 ${T("pm_ruas")}: ± ${fmtMoney(E.ruas, E.cur)}</li><li class="${RDF.pm === "tunggu" ? "on" : ""}">⏱️ ${T("pm_tunggu")}: ${E.tunggu != null ? "± " + fmtMoney(E.tunggu, E.cur) + ` <small>(${T("waitPaid").replace("{m}", E.wmin)})</small>` : `<small>${T("wrNeed")}</small>`}</li><li class="${RDF.pm === "borong" ? "on" : ""}">📦 ${T("pm_borong")}: <small>${T("borongRef").replace("{n}", fmtMoney(E.tunggu != null ? E.tunggu : E.ruas, E.cur))}</small></li></ul>` : `<p class="small">${T("chainNoRef")}</p>`) + `</div>`); }; })();
+/* simpan ke iklan */
+(function(){ const o = rdExtra; rdExtra = function(k){ const x = o.apply(this, arguments); const S = (RDF.sg || []).filter(s => s.t || s.la != null);
+  if (S.length){ x.sg = S.map(s => ({t:String(s.t || "").slice(0, 80), la:s.la != null ? +(+s.la).toFixed(4) : null, lo:s.lo != null ? +(+s.lo).toFixed(4) : null, w:Math.max(0, Math.min(240, +s.w || 0))}));
+    x.pm = PMS.some(p => p[0] === RDF.pm) ? RDF.pm : "ruas"; if (RDF.lk) x.lk = RDF.lk.slice(0, 6); if (x.pm === "tunggu") x.wr = priceNum(RDF.wr) || 0; if (x.pm === "borong"){ x.bj = +RDF.bj || 4; x.bk = +RDF.bk || 0; } }
+  return x; }; })();
+const stOf = x => (Array.isArray(x) ? x : []).slice(0, 5).map(s => ({t:String((s || {}).t || "").slice(0, 80), la:typeof (s || {}).la === "number" ? s.la : null, lo:typeof (s || {}).lo === "number" ? s.lo : null, w:Math.max(0, Math.min(240, +(s || {}).w || 0))}));
+(function(){ const o = rdIn; rdIn = function(x){ o.apply(this, arguments); const r = x && RIDES[x.id]; if (!r) return;
+  r.sg = stOf(x.sg); r.pm = PMS.some(p => p[0] === x.pm) ? x.pm : (r.sg.length ? "ruas" : ""); r.lk = (Array.isArray(x.lk) ? x.lk : []).slice(0, 6).map(Number).filter(n => isFinite(n));
+  r.wr = Math.max(0, +x.wr || 0); r.bj = Math.max(0, Math.min(48, +x.bj || 0)); r.bk = Math.max(0, +x.bk || 0); rdSave(); }; })();
+(function(){ const o = negSend; negSend = function(other, t, d){ if (t === "rdo" && d && d.post){ const r = RIDES[d.rid]; if (r) Object.assign(d.post, {sg:r.sg, pm:r.pm, lk:r.lk, wr:r.wr, bj:r.bj, bk:r.bk}); } return o.apply(this, arguments); }; })();
+function chainLine(r){ if (!(r.sg || []).length) return "";
+  return `<div class="rdchainc">🧭 ${esc(r.fr.t || T("rdHere"))} → ${r.sg.map(s => `${esc(s.t || "?")}${s.w ? ` <small>(⏱️ ${s.w})</small>` : ""}`).join(" → ")} → ${esc(r.to.t)}<br><small>${PMS.find(p => p[0] === r.pm) ? PMS.find(p => p[0] === r.pm)[1] + " " + T("pm_" + r.pm) : ""}${r.pm === "tunggu" && r.wr ? " · " + T("wrShow").replace("{n}", fmtCur(r.wr, r.cu || "IDR")) : ""}${r.pm === "borong" ? " · " + T("bjShow").replace("{h}", r.bj || "?") + (r.bk ? " · ≤ " + r.bk + " km" : "") : ""}</small></div>`; }
+(function(){ const o = rdCard; rdCard = function(r){ const h = o.apply(this, arguments); const c = chainLine(r); return c ? h.replace(`<div class="rdroute">`, c + `<div class="rdroute">`) : h; }; })();
+(function(){ const o = tmFull; tmFull = function(r, g){ const h = o.apply(this, arguments); if (!(r.sg || []).length) return h;
+  const li = `<li><span>🧭 ${T("chainTl")}</span><b>${r.sg.length} ${T("stN")} · ${T("pm_" + (r.pm || "ruas"))}${r.pm === "tunggu" && r.wr ? " · " + T("wrShow").replace("{n}", fmtCur(r.wr, r.cu || "IDR")) : ""}${r.pm === "borong" ? " · " + T("bjShow").replace("{h}", r.bj || "?") + (r.bk ? " · ≤ " + r.bk + " km" : "") : ""}</b></li><li><span>❌ ${T("chainCancel")}</span><b>${T("chainCancelR_" + (r.pm || "ruas"))}</b></li>`;
+  return h.replace(`</ul>`, li + `</ul>`); }; })();
+/* peta Tinjau: tampilkan titik singgah */
+let TJSTOPS = null;
+(function(){ const o = tjMap; tjMap = function(pts, routes, sel){ if (TJSTOPS && TJSTOPS.length) pts = pts.concat(TJSTOPS.filter(s => s.la != null).map((s, i) => ({la:s.la, lo:s.lo, ic:["①", "②", "③", "④", "⑤"][i], t:s.t}))); return o.call(this, pts, routes, sel); }; })();
+(function(){ const o = phPanel; phPanel = function(g){ const r = RIDES[g.rid] || {}; TJSTOPS = r.sg || null; let h; try { h = o.apply(this, arguments); } finally { TJSTOPS = null; }
+  if (!(r.sg || []).length || !["jalan", "selesai"].includes(g.ph)) return h;
+  const k = esc(negKey(g.rid, g.other)), drv = amDriver(g), S = g.sts || [], free = tmOf(r.tm).wt;
+  const now = Date.now(), wm = i => { const x = S[i]; if (!x || !x.a) return 0; return Math.round(((x.b || now) - x.a) / 60000); };
+  const tot = r.sg.reduce((a, _, i) => a + Math.max(0, wm(i) - free), 0);
+  let x = `<div class="rdchainrun"><b>🧭 ${T("chainTl")}</b><ol>${r.sg.map((s, i) => { const st = S[i] || {}; return `<li class="${st.b ? "done" : st.a ? "on" : ""}">${esc(s.t || "?")}${s.w ? ` <small>(${T("stPlan").replace("{m}", s.w)})</small>` : ""}` +
+    (st.a ? ` · ⏱️ ${T("stWaited").replace("{m}", wm(i))}${st.b ? " ✓" : ""}` : "") +
+    (drv && g.ph === "jalan" ? (!st.a && (i === 0 || (S[i - 1] || {}).b) ? ` <button class="chip sm" data-act="stat" data-k="${k}" data-i="${i}">📍 ${T("stArr")}</button>` : st.a && !st.b ? ` <button class="chip sm" data-act="stgo" data-k="${k}" data-i="${i}">▶️ ${T("stGo")}</button>` : "") : "") + `</li>`; }).join("")}</ol>`;
+  if (r.pm === "tunggu" && r.wr) x += `<p class="small">⏱️ ${T("waitPaid").replace("{m}", tot)} · ± ${fmtCur(tot / 60 * r.wr, r.cu || "IDR")}</p>`;
+  if (r.pm === "borong" && r.bj && g.jt) x += `<p class="small">⏳ ${T("bjUsed").replace("{a}", (Math.round((now - g.jt) / 360000) / 10).toString().replace(".", ",")).replace("{h}", r.bj)}</p>`;
+  return h.replace(/(<ol class="tjstep">[\s\S]*?<\/ol>)/, `$1${x}</div>`); }; })();
+document.addEventListener("click", async e => { const el = e.target.closest && e.target.closest('[data-act="stat"],[data-act="stgo"]'); if (!el) return; e.stopPropagation(); e.preventDefault();
+  const g = NEG[el.dataset.k], i = +el.dataset.i; if (!g) return; g.sts = g.sts || [];
+  if (el.dataset.act === "stat"){ g.sts[i] = {a:Date.now()}; glog(g, "stat", String(i + 1)); await rx(g, "stop", {i, ta:g.sts[i].a}); }
+  else { g.sts[i] = Object.assign(g.sts[i] || {}, {b:Date.now()}); glog(g, "stgo", String(i + 1)); await rx(g, "stop", {i, ta:g.sts[i].a, tb:g.sts[i].b}); }
+  rdSave(); if (view === "ride") rdRefresh(); }, true);
+PMX.unshift((f, env, x) => { if (x.t !== "rdx" || !x.d || x.d.a !== "stop") return false; const g = NEG[negKey(String(x.d.rid), f)]; if (!g) return true; const i = +x.d.i;
+  if (i >= 0 && i < 5){ g.sts = g.sts || []; const now = Date.now(), cl = v => typeof v === "number" && Math.abs(v - now) < 6 * 3600e3 ? v : null; g.sts[i] = {a:cl(x.d.ta), b:cl(x.d.tb)}; glog(g, x.d.tb ? "stgo" : "stat", String(i + 1)); if (!x.d.tb) toast("📍 " + T("stArrThem").replace("{n}", i + 1)); }
+  rdSave(); if (view === "ride") rdRefresh(); return true; });
+setInterval(() => { if (view === "ride" && Object.values(NEG).some(g => g.ph === "jalan" && (g.sts || []).some(s => s && s.a && !s.b))) rdRefresh(); }, 30000);
+
+/* ---------- 🆘 minta tolong di jalan (satu alur dengan Tumpangan) ---------- */
+RSVC.push(["tolong", "🆘"]);
+const HLP = ["ban", "mogok", "bensin", "aki", "derek", "lain"];
+(function(){ const o = svExtra; svExtra = function(v){ if (v !== "tolong") return o.apply(this, arguments);
+  return `<label class="flab" for="rdhl">🆘 ${T("hlL")}</label>${rdSel("rdhl", HLP.map(h => [h, T("hl_" + h)]), "ban")}<label class="flab" for="rdit">📝 ${T("hlNote")} *</label><input id="rdit" class="tin1" maxlength="160" placeholder="${esc(T("hlPh"))}">` +
+    `<p class="tip small">🚑 ${T("hlSos")}</p><p class="small">${T("hlD")}</p>`; }; })();
+(function(){ const o = rdExtra; rdExtra = function(k){ const x = o.apply(this, arguments); if (x.sv === "tolong"){ const h = ($("#rdhl") || {}).value || "lain"; x.hl = HLP.includes(h) ? h : "lain"; x.it = (T("hl_" + x.hl) + " — " + (x.it || "")).slice(0, 200); } return x; }; })();
+(function(){ const o = rdIn; rdIn = function(x){ const fresh = x && !RIDES[x.id]; o.apply(this, arguments); const r = x && RIDES[x.id]; if (!r) return; r.hl = HLP.includes(x.hl) ? x.hl : "";
+  if (fresh && r.sv === "tolong" && r.st === "open" && !RB.helpOff && r.p !== RB.me.id){ const d = rdDist(r); if (d == null || d < 5000){ const s = "🆘 " + T("hlIn").replace("{p}", r.n || T("unnamed")).replace("{h}", T("hl_" + (r.hl || "lain"))) + (d != null ? " · " + fmtDist(d) : ""); toast(s); notifyMsg(T("rdT"), s); } }
+  rdSave(); }; })();
+(function(){ const o = rdCard; rdCard = function(r){ let h = o.apply(this, arguments); if (r.sv !== "tolong") return h;
+  h = h.replace(`class="rdcard`, `class="rdcard rdhelp`); return h.replace(/(<button class="b" data-act="rdoffer"[^>]*>)[^<]*(<\/button>)/, `$1🤝 ${T("hlHelp")}$2`); }; })();
+(function(){ const o = rdHTML; rdHTML = function(){ let h = o.apply(this, arguments);
+  return h.replace(`<button class="b sec wide" data-act="rfgive">`, `<button class="b sec wide rdhelpbtn" data-act="rdhelp">🆘 ${T("hlBtn")}</button><label class="setchk"><input type="checkbox" id="rdhelpoff" ${RB.helpOff ? "" : "checked"}> <span>🔔 ${T("hlAlert")}</span></label><button class="b sec wide" data-act="rfgive">`); }; })();
+document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="rdhelp"]'); if (!el) return; e.stopPropagation(); e.preventDefault();
+  RB.rdSv = "tolong"; saveRB(); ovPlain(rdFormHTML("need")); setTimeout(() => { const s = document.querySelector('input[name="rdsv"][value="tolong"]'); if (s && !s.checked) s.click(); }, 0); RB.rdSv = "orang"; saveRB(); }, true);
+document.addEventListener("change", e => { if (e.target && e.target.id === "rdhelpoff"){ RB.helpOff = !e.target.checked; saveRB(); } });
+
+/* ---------- 🤝 rekomendasi & komisi perantara ---------- */
+const KOMT = ["none", "pct", "rp"];
+const komOf = k => k && KOMT.includes(k.t) ? {t:k.t, v:k.t === "none" ? 0 : Math.max(0, Math.min(k.t === "pct" ? 50 : 1e8, +k.v || 0))} : {t:"none", v:0};
+const komTx = (k, cu) => { k = komOf(k); return k.t === "pct" && k.v ? T("komPct").replace("{v}", k.v) : k.t === "rp" && k.v ? T("komRp").replace("{v}", fmtCur(k.v, cu || "IDR")) : T("komNone"); };
+(function(){ const o = myPf; myPf = function(){ const p = o.apply(this, arguments); if (p.veh) p.veh.kom = komOf((RB.me.veh || {}).kom); return p; }; })();
+(function(){ const o = setPageHTML; setPageHTML = function(k){ const h = o.apply(this, arguments); if (k !== "prof") return h; const K = komOf((RB.me.veh || {}).kom);
+  const box = `<h3>🤝 ${T("komT")}</h3><p class="small">${T("komD")}</p><div class="rdgrid"><label class="flab" for="pfkomt">${T("komL")}</label>${rdSel("pfkomt", KOMT.map(t => [t, T("komT_" + t)]), K.t)}<label class="flab" for="pfkomv">${T("komV")}</label><input id="pfkomv" class="tin1" inputmode="numeric" maxlength="9" value="${K.v || ""}" ${K.t === "none" ? "disabled" : ""}></div>`;
+  const i = h.indexOf(`<h3>💳 `); return i > 0 ? h.slice(0, i) + box + h.slice(i) : h + box; }; })();
+document.addEventListener("change", e => { const t = e.target; if (!t || !["pfkomt", "pfkomv"].includes(t.id)) return; RB.me.veh = RB.me.veh || {};
+  RB.me.veh.kom = komOf({t:$("#pfkomt").value, v:priceNum($("#pfkomv").value) || 0}); const v = $("#pfkomv"); if (v) v.disabled = RB.me.veh.kom.t === "none"; saveRB(); toast("✓ " + T("pfSaved")); });
+/* tombol di kartu: rekomendasikan */
+(function(){ const o = rdCard; rdCard = function(r){ const h = o.apply(this, arguments); if (r.p === RB.me.id || r.st !== "open" || r.k !== "need") return h;
+  const rec = r.recBy ? `<div class="rddir">🤝 ${T("recIn").replace("{p}", esc(nameOfP(r.recBy)))}</div>` : "";
+  return h.replace(`<div class="rdacts">`, rec + `<div class="rdacts"><button class="chip" data-act="rdrec" data-id="${esc(r.id)}">🤝 ${T("recBtn")}</button>`); }; })();
+function recOpen(r){
+  const C = Object.keys(RB.ct || {}).filter(p => p !== r.p); if (!C.length){ toast(T("shareNoCt")); return; }
+  ovPlain(`<h2>🤝 ${T("recT")}</h2><p class="small">${T("recD")}</p><form data-rdrec="${esc(r.id)}"><label class="flab" for="recmode">${T("recModeL")}</label>${rdSel("recmode", [["drv", T("recToDrv")], ["pax", T("recToPax")]], "drv")}` +
+    `<label class="flab" for="recwho">${T("recWho")}</label>${rdSel("recwho", C.map(p => [p, nameOfP(p)]), C[0])}<p class="small">${T("recKomD")}</p><button class="b wide" type="submit">🤝 ${T("recSend")}</button></form>`);
+}
+document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="rdrec"]'); if (!el) return; e.stopPropagation(); e.preventDefault(); const r = RIDES[el.dataset.id]; if (r) recOpen(r); }, true);
+const postOf = r => { const p = Object.assign({}, r); ["seen", "via", "recBy", "nb", "dirMe", "mine"].forEach(k => delete p[k]); return p; };
+document.addEventListener("submit", async e => { const f = e.target; if (!f || !f.dataset || !f.dataset.rdrec) return; e.preventDefault();
+  const r = RIDES[f.dataset.rdrec]; if (!r) return closeShow(); const mode = $("#recmode").value, who = $("#recwho").value; let ok;
+  if (mode === "drv") ok = await negSend(who, "rdrec", {post:postOf(r), by:RB.me.id, byN:RB.me.name || ""});
+  else ok = await negSend(r.p, "rdintro", {rid:r.id, drv:who, drvN:nameOfP(who), drvPk:pkOfP(who) || (RB.ct[who] || {}).pk || "", by:RB.me.id, byN:RB.me.name || ""});
+  if (ok === false){ toast(T("rdSendFail")); return; }
+  RB.recs = (RB.recs || []).concat([{rid:r.id, to:mode === "drv" ? who : r.p, mode, ts:Date.now(), st:"sent"}]).slice(-30); saveRB(); closeShow(); toast("🤝 " + T("recDone")); }, true);
+PMX.unshift((f, env, x) => {
+  if (x.t === "rdrec" && x.d && x.d.post){ const p = x.d.post; if (!p.id || !p.p || p.p === RB.me.id) return true; const by = typeof x.d.by === "string" && /^[a-z0-9]{4,40}$/.test(x.d.by) ? x.d.by : f;
+    rdIn(Object.assign({}, p), "rec"); const r = RIDES[p.id]; if (r){ r.recBy = by; r.recByN = String(x.d.byN || env.n || "").slice(0, 40); if (by === f) NB[by] = Object.assign(NB[by] || {}, {n:env.n || "", pk:env.pk, ts:Date.now()}); rdSave();
+      const s = "🤝 " + T("recGot").replace("{p}", env.n || nameOfP(f)); toast(s); notifyMsg(T("rdT"), s); if (view === "ride") rdRefresh(); } return true; }
+  if (x.t === "rdintro" && x.d && x.d.drv && x.d.rid){ const r = RIDES[x.d.rid]; if (!r || r.p !== RB.me.id) return true; const d = String(x.d.drv).slice(0, 40);
+    RB.intro = (RB.intro || []).filter(i => !(i.drv === d && i.rid === r.id)).concat([{rid:r.id, drv:d, drvN:String(x.d.drvN || "").slice(0, 40), drvPk:String(x.d.drvPk || "").slice(0, 200), by:f, byN:env.n || nameOfP(f), ts:Date.now()}]).slice(-10); saveRB();
+    if (x.d.drvPk) NB[d] = Object.assign(NB[d] || {}, {n:x.d.drvN || "", pk:x.d.drvPk, ts:Date.now()});
+    const s = "🤝 " + T("introGot").replace("{p}", env.n || nameOfP(f)).replace("{d}", x.d.drvN || ""); toast(s); notifyMsg(T("rdT"), s); if (view === "ride") rdRefresh(); return true; }
+  if (x.t === "rdkom" && x.d){ RB.recs = (RB.recs || []).map(z => z.rid === x.d.rid ? Object.assign(z, {st:"deal", kom:komOf(x.d.kom), pr:String(x.d.pr || "").slice(0, 24), cu:String(x.d.cu || "").slice(0, 3), ts2:Date.now()}) : z); saveRB();
+    const s = "🤝 " + T("komGot").replace("{p}", env.n || nameOfP(f)).replace("{k}", komTx(x.d.kom, x.d.cu)); toast(s); notifyMsg(T("rdT"), s); if (view === "ride") rdRefresh(); return true; }
+  return false; });
+/* pemesan: minta pengemudi yang dikenalkan untuk menawar */
+(function(){ const o = rdHTML; rdHTML = function(){ let h = o.apply(this, arguments); const m = rdMine(), I = (RB.intro || []).filter(i => m && i.rid === m.id);
+  const R = (RB.recs || []).filter(z => Date.now() - z.ts < 7 * 86400e3);
+  let x = I.length ? `<h3>🤝 ${T("introT")}</h3>` + I.map(i => `<div class="rdshr"><p>${esc(T("introLine").replace("{p}", i.byN).replace("{d}", i.drvN || nameOfP(i.drv)))}</p><div class="rdacts"><button class="b" data-act="introask" data-d="${esc(i.drv)}">🔔 ${T("introAsk")}</button><button class="chip" data-act="mprof" data-p="${esc(i.drv)}">${T("tjProf")}</button></div></div>`).join("") : "";
+  if (R.length) x += `<details class="rdrecs"><summary>🤝 ${T("recMine")} (${R.length})</summary><ul class="lnul">${R.map(z => `<li>${new Date(z.ts).toLocaleDateString()} · ${esc(nameOfP(z.to))} · ${z.st === "deal" ? "✅ " + T("recDeal") + " · " + komTx(z.kom, z.cu) + (z.pr ? " · 💰 " + esc(z.pr) : "") : "⏳ " + T("recSent")}</li>`).join("")}</ul><p class="small">${T("komOutside")}</p></details>`;
+  return x ? h.replace(`<p class="small">${T("rdIntro")}</p>`, `<p class="small">${T("rdIntro")}</p>${x}`) : h; }; })();
+document.addEventListener("click", async e => { const el = e.target.closest && e.target.closest('[data-act="introask"]'); if (!el) return; e.stopPropagation(); e.preventDefault();
+  const m = rdMine(), i = (RB.intro || []).find(z => m && z.rid === m.id && z.drv === el.dataset.d); if (!m || !i) return;
+  const ok = await negSend(i.drv, "rdrec", {post:postOf(m), by:i.by, byN:i.byN}); toast(ok === false ? T("rdSendFail") : "🔔 " + T("introAsked").replace("{d}", i.drvN || nameOfP(i.drv))); }, true);
+/* tawaran membawa perantara → kartu sepakat & kabar komisi */
+(function(){ const o = negSend; negSend = function(other, t, d){ if (t === "rdo" && d){ const r = RIDES[d.rid]; if (r && r.recBy && r.recBy !== other) d = Object.assign({}, d, {via:r.recBy, viaN:r.recByN || nameOfP(r.recBy), kom:komOf((RB.me.veh || {}).kom)}); } return o.call(this, other, t, d); }; })();
+PMX.unshift((f, env, x) => { if (x.t === "rdo" && x.d && x.d.via && typeof x.d.via === "string"){ setTimeout(() => { const g = NEG[negKey(String(x.d.rid), f)]; if (g){ g.via = x.d.via.slice(0, 40); g.viaN = String(x.d.viaN || "").slice(0, 40); g.kom = komOf(x.d.kom); rdSave(); } }, 30); } return false; });
+const viaOf = g => g && (g.via ? {p:g.via, n:g.viaN, k:g.kom} : amDriver(g) && (RIDES[g.rid] || {}).recBy ? {p:RIDES[g.rid].recBy, n:RIDES[g.rid].recByN, k:komOf((RB.me.veh || {}).kom)} : null);
+(function(){ const o = tmFull; tmFull = function(r, g){ const h = o.apply(this, arguments); const v = viaOf(g); if (!v) return h;
+  return h.replace(`</ul>`, `<li><span>🤝 ${T("viaL")}</span><b>${esc(v.n || nameOfP(v.p))} · ${komTx(v.k, r.cu)}</b></li></ul>`); }; })();
+(function(){ const o = phInit; phInit = function(g){ const r = o.apply(this, arguments); const v = viaOf(g); if (r && v && amDriver(g) && !g.komSent){ g.komSent = 1; g.via = v.p; g.viaN = v.n; g.kom = v.k; const R = RIDES[g.rid] || {}; negSend(g.via, "rdkom", {rid:g.rid, kom:g.kom || komOf((RB.me.veh || {}).kom), pr:g.pr || "", cu:R.cu || ""}); rdSave(); } return r; }; })();
+
+/* ---------- 🔁 rute rutin pengemudi ---------- */
+const rtActive = () => { const d = new Date(), wd = d.getDay() || 7, m = d.getHours() * 60 + d.getMinutes();
+  return (RB.rutin || []).filter(x => (x.d || []).includes(wd) && m >= x.h1 && m <= x.h2); };
+(function(){ const o = rdNb; rdNb = function(r){ let nb = o.apply(this, arguments); if (nb || r.k !== "need" || r.p === RB.me.id || r.fr.la == null || r.to.la == null) return nb;
+  for (const x of rtActive()){ const A = x.fr, B = x.to, P = r.fr, Q = r.to, base = straightKm(A, B), via = straightKm(A, P) + straightKm(P, Q) + straightKm(Q, B), dk = Math.round((via - base) * 1.3 * 10) / 10;
+    if (dk <= Math.max(2, base * 1.3 * 0.2) && straightKm(A, P) < straightKm(A, Q) + 0.5){ r.nb = {dk:Math.max(0, dk), rt:1}; return r.nb; } }
+  return nb; }; })();
+const hmOf = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+const minOf = s => { const [h, m] = String(s || "").split(":").map(Number); return isFinite(h) ? h * 60 + (m || 0) : 0; };
+(function(){ const o = rdHTML; rdHTML = function(){ let h = o.apply(this, arguments); if (RDTAB !== "need" || !(RB.me.veh || {}).t) return h;
+  const L = RB.rutin || [], F = RB.fav || [];
+  const box = `<details class="rdrutin"><summary>🔁 ${T("rutT")}${L.length ? ` (${L.length})` : ""}${rtActive().length ? ` · <b>${T("rutOn")}</b>` : ""}</summary><p class="small">${T("rutD")}</p>` +
+    (L.length ? `<ul class="favlist">${L.map((x, i) => `<li>🔁 <b>${esc(x.frn)} → ${esc(x.ton)}</b><small>${hmOf(x.h1)}–${hmOf(x.h2)} · ${x.d.length === 7 ? T("rutEvery") : x.d.map(n => T("wd" + n)).join(", ")}</small><button class="chip sm" data-act="rutdel" data-i="${i}" aria-label="${esc(T("favDel"))}">✕</button></li>`).join("")}</ul>` : "") +
+    (F.length >= 2 ? `<form data-rutform class="rutform"><div class="rdgrid"><label class="flab" for="rutfr">${T("rpFr")}</label>${rdSel("rutfr", F.map(f => [f.id, (FAVC[f.c] || "⭐") + " " + f.n]), F[0].id)}<label class="flab" for="rutto">${T("rpTo")}</label>${rdSel("rutto", F.map(f => [f.id, (FAVC[f.c] || "⭐") + " " + f.n]), F[1].id)}` +
+      `<label class="flab" for="ruth1">${T("rutH1")}</label><input id="ruth1" class="tin1" type="time" value="07:00"><label class="flab" for="ruth2">${T("rutH2")}</label><input id="ruth2" class="tin1" type="time" value="09:00"></div>` +
+      `<div class="rdcks">${[1, 2, 3, 4, 5, 6, 7].map(n => rdChk("rutd", n, n <= 5, T("wd" + n))).join("")}</div><button class="b sec wide" type="submit">＋ ${T("rutAdd")}</button></form>` : `<p class="small">⭐ ${T("rutNeedFav")}</p>`) + `</details>`;
+  return h.replace(`<div class="rdsort"`, box + `<div class="rdsort"`); }; })();
+document.addEventListener("submit", e => { const f = e.target; if (!f || !f.dataset || f.dataset.rutform == null) return; e.preventDefault();
+  const F = RB.fav || [], a = F.find(x => x.id === $("#rutfr").value), b = F.find(x => x.id === $("#rutto").value); if (!a || !b || a === b){ toast(T("rutSame")); return; }
+  const d = [...f.querySelectorAll('input[name="rutd"]:checked')].map(i => +i.value); if (!d.length){ toast(T("rutDays")); return; }
+  let h1 = minOf($("#ruth1").value), h2 = minOf($("#ruth2").value); if (h2 <= h1) h2 = Math.min(1439, h1 + 120);
+  RB.rutin = (RB.rutin || []).concat([{fr:{la:a.la, lo:a.lo}, to:{la:b.la, lo:b.lo}, frn:a.n, ton:b.n, h1, h2, d}]).slice(0, 6); saveRB(); toast("🔁 " + T("rutSaved")); rdRefresh(); }, true);
+document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="rutdel"]'); if (!el) return; e.stopPropagation(); e.preventDefault(); RB.rutin = (RB.rutin || []).filter((_, i) => i !== +el.dataset.i); saveRB(); rdRefresh(); }, true);
+(function(){ const o = rdCard; rdCard = function(r){ const h = o.apply(this, arguments); return r.nb && r.nb.rt ? h.replace(`🧭 ${T("nbYes")}`, `🔁 ${T("nbRut")}`) : h; }; })();
+
+/* ---------- peninjau: teks kosong yang tepat + tanda anomali kunci salah ---------- */
+(function(){ const o = admLoad; admLoad = async function(all){ await o.apply(this, arguments); const box = $("#admbox"); if (!box || /⚠️/.test(box.textContent)) return;
+  if (all && /Tidak ada saran blokir|No block suggestions/.test(box.textContent)) box.innerHTML = `<p class="small">✅ ${T("admNoneAll")}</p>`;
+  try { const r = await dirPost("tp/admin/lapor", {k:RB.adminK || "", all:0}); const n = (r.j || {}).gagal || 0; if (n >= 5) box.insertAdjacentHTML("afterbegin", `<div class="tip warn small">⚠️ ${T("admFail").replace("{n}", n)}</div>`); } catch(e){} }; })();
+
+/* data lokal di kartu (rekomendasi, order langsung) tidak hilang saat iklan yang sama diterima ulang */
+(function(){ const o = rdIn; rdIn = function(x){ const old = x && RIDES[x.id], keep = old ? {recBy:old.recBy, recByN:old.recByN, dirMe:old.dirMe} : null; const r0 = o.apply(this, arguments);
+  const r = x && RIDES[x.id]; if (r && keep){ Object.keys(keep).forEach(k => { if (keep[k] != null && r[k] == null) r[k] = keep[k]; }); rdSave(); } return r0; }; })();
+SUPKB.push({id:"tumpangan83", tp:"layanan", k:"rangkaian perjalanan singgah mampir beberapa tujuan borongan sewa per jam tunggu minta tolong ban bocor mogok bensin habis derek rekomendasi perantara komisi kenalan langganan rute rutin pulang kantor",
+  q:"Bagaimana pesan perjalanan dengan beberapa singgahan, minta tolong di jalan, atau merekomendasikan pengemudi?",
+  a:"Di formulir 🚗 Tumpangan tekan ＋ Tambah singgahan (maks. 5), isi perkiraan lama berhenti, lalu pilih cara hitung: 🧮 per ruas, ⏱️ jeda tunggu (harga ruas + biaya tunggu per jam setelah waktu gratis), atau 📦 borongan (satu harga dengan batas jam/km). Perkiraan ketiganya tampil berdampingan. Saat jalan, pengemudi menandai 📍 tiba & ▶️ lanjut di tiap singgahan sehingga waktu tunggu terlihat berdua. 🆘 Minta tolong di jalan (ban bocor, mogok, kehabisan bensin…) dikirim ke pengguna sekitar lewat papan yang sama; untuk kecelakaan atau korban gunakan SOS. 🤝 Rekomendasikan di kartu order: kirim order ke pengemudi kenalan, atau kenalkan pengemudi langganan ke pemesan. Pengemudi mengatur komisi perantara di Profil (tidak ada / % / nominal); perantara tercatat di kartu sepakat dan diberi kabar, pembayaran komisi di luar aplikasi. Pengemudi bisa menyimpan 🔁 rute rutin dari tempat favorit agar order searah ditandai otomatis pada jam itu."});
+
+Object.assign(UI.id, {
+ stAdd:"Tambah singgahan", stPh:"Nama tempat singgah", stL:"Singgahan {n}", stWait:"Lama berhenti", stNoWait:"Tanpa berhenti", stDel:"Hapus singgahan", stN:"singgahan",
+ pmL:"Cara hitung ongkos", pm_ruas:"Per ruas", pm_tunggu:"Jeda tunggu", pm_borong:"Borongan",
+ pmD_ruas:"Tiap ruas (A→B, B→C, …) dihitung sendiri. Cocok bila singgah sebentar.", pmD_tunggu:"Harga ruas + biaya tunggu per jam setelah waktu tunggu gratis di tiap singgahan.", pmD_borong:"Satu harga untuk seluruh rangkaian termasuk tunggu, dengan batas jam (dan km). Lewat batas → ubah kesepakatan.",
+ wrL:"Biaya tunggu per jam", wrPh:"mis. 20000", bjL:"Batas waktu", bkL:"Batas jarak (km, opsional)", bkPh:"mis. 60", jam:"jam",
+ chainT:"Rangkaian {n} ruas", chainTl:"Rangkaian perjalanan", chainNoRef:"Belum ada acuan ongkos untuk jenis kendaraan/wilayah ini.", waitPaid:"tunggu berbayar ± {m} menit", wrNeed:"isi biaya tunggu per jam", borongRef:"acuan ± {n} (isi harga borongan Anda)",
+ wrShow:"tunggu {n}/jam", bjShow:"batas {h} jam", chainCancel:"Batal di tengah rangkaian", chainCancelR_ruas:"Bayar ruas yang sudah selesai", chainCancelR_tunggu:"Bayar ruas yang sudah selesai + tunggu yang sudah berjalan", chainCancelR_borong:"Sesuai kesepakatan borongan (bagian waktu yang terpakai)",
+ stPlan:"rencana {m} mnt", stWaited:"tunggu {m} mnt", stArr:"Tiba di singgahan", stGo:"Lanjut", stArrThem:"Pengemudi tiba di singgahan {n} — waktu tunggu mulai dihitung", bjUsed:"Terpakai {a} dari {h} jam",
+ log_stat:"Tiba di singgahan", log_stgo:"Lanjut dari singgahan",
+ sv_tolong:"Minta tolong di jalan", hlL:"Butuh bantuan apa", hl_ban:"Ban bocor", hl_mogok:"Kendaraan mogok", hl_bensin:"Kehabisan bensin", hl_aki:"Aki habis / perlu dorong", hl_derek:"Perlu derek", hl_lain:"Lainnya",
+ hlNote:"Ceritakan singkat & patokan", hlPh:"mis. motor matic, di depan minimarket", hlSos:"Ada korban atau kecelakaan? Tekan 🆘 SOS dan hubungi nomor darurat setempat.", hlD:"Disiarkan ke pengguna TalkItNow sekitar. Harga boleh dikosongkan (sukarela) atau disepakati.",
+ hlBtn:"Minta tolong di jalan", hlAlert:"Beri tahu saya bila ada yang minta tolong di dekat saya", hlIn:"{p} minta tolong: {h}", hlHelp:"Saya bantu",
+ komT:"Komisi perantara (mode pengemudi)", komD:"Untuk orang yang merekomendasikan order kepada Anda, atau merekomendasikan Anda ke pemesan. Dibayar Anda sendiri di luar aplikasi. Boleh tanpa komisi.", komL:"Jenis komisi", komV:"Besaran (% atau nominal)",
+ komT_none:"Tanpa komisi", komT_pct:"Persen dari ongkos", komT_rp:"Nominal tetap", komNone:"tanpa komisi", komPct:"komisi {v}%", komRp:"komisi {v}",
+ recBtn:"Rekomendasikan", recT:"Rekomendasikan", recD:"Bantu order ini mendapat pengemudi yang Anda kenal.", recModeL:"Caranya", recToDrv:"Kirim order ini ke pengemudi kenalan saya", recToPax:"Kenalkan pengemudi langganan saya ke pemesan", recWho:"Pengemudi (dari kontak)",
+ recKomD:"Bila jadi, nama Anda tercatat sebagai perantara di kartu sepakat dengan komisi sesuai aturan pengemudi.", recSend:"Kirim", recDone:"Rekomendasi terkirim", recIn:"Direkomendasikan oleh {p}", recGot:"{p} merekomendasikan sebuah order untuk Anda",
+ introGot:"{p} mengenalkan pengemudi {d} untuk order Anda", introT:"Pengemudi yang dikenalkan", introLine:"{p} merekomendasikan pengemudi {d}.", introAsk:"Minta dia menawar", introAsked:"{d} diminta menawar order Anda",
+ recMine:"Rekomendasi saya", recDeal:"jadi", recSent:"terkirim", komGot:"Rekomendasi Anda ke {p} jadi — {k}", komOutside:"Komisi dibayar langsung oleh pengemudi di luar aplikasi.", viaL:"Perantara",
+ rutT:"Rute rutin saya", rutOn:"aktif sekarang", rutD:"Order yang searah dengan rute rutin Anda ditandai 🔁 dan diberitahukan pada jam itu — tanpa perlu memasang tawaran.", rutH1:"Mulai", rutH2:"Sampai", rutAdd:"Tambah rute rutin", rutSaved:"Rute rutin disimpan", rutEvery:"setiap hari",
+ rutNeedFav:"Simpan minimal 2 tempat favorit (mis. Rumah & Kantor) lewat pemilih peta dulu.", rutSame:"Pilih dua tempat yang berbeda.", rutDays:"Pilih minimal satu hari.", nbRut:"Searah rute rutin",
+ wd1:"Sen", wd2:"Sel", wd3:"Rab", wd4:"Kam", wd5:"Jum", wd6:"Sab", wd7:"Min",
+ admNoneAll:"Belum ada laporan.", admFail:"Ada {n} percobaan kunci salah dalam 24 jam terakhir. Bila bukan Anda, ganti ADMIN_KEY di Cloudflare."
+});
+Object.assign(UI.en, {
+ stAdd:"Add a stop", stPh:"Stop name", stL:"Stop {n}", stWait:"Stop duration", stNoWait:"No stop", stDel:"Remove stop", stN:"stops",
+ pmL:"How the fare is calculated", pm_ruas:"Per leg", pm_tunggu:"With waiting", pm_borong:"Package",
+ pmD_ruas:"Each leg (A→B, B→C, …) is priced separately. Good for short stops.", pmD_tunggu:"Leg prices + a waiting charge per hour after the free waiting time at each stop.", pmD_borong:"One price for the whole trip including waiting, with a time (and distance) limit. Beyond it → change the agreement.",
+ wrL:"Waiting charge per hour", wrPh:"e.g. 20000", bjL:"Time limit", bkL:"Distance limit (km, optional)", bkPh:"e.g. 60", jam:"h",
+ chainT:"{n}-leg trip", chainTl:"Multi-stop trip", chainNoRef:"No fare reference for this vehicle type/area yet.", waitPaid:"paid waiting ± {m} min", wrNeed:"fill in the waiting charge per hour", borongRef:"reference ± {n} (enter your package price)",
+ wrShow:"waiting {n}/h", bjShow:"limit {h} h", chainCancel:"Cancelling mid-trip", chainCancelR_ruas:"Pay for completed legs", chainCancelR_tunggu:"Pay for completed legs + waiting so far", chainCancelR_borong:"As agreed in the package (time used)",
+ stPlan:"planned {m} min", stWaited:"waited {m} min", stArr:"Arrived at stop", stGo:"Continue", stArrThem:"Driver arrived at stop {n} — waiting time starts", bjUsed:"Used {a} of {h} h",
+ log_stat:"Arrived at stop", log_stgo:"Left stop",
+ sv_tolong:"Roadside help", hlL:"What help is needed", hl_ban:"Flat tyre", hl_mogok:"Breakdown", hl_bensin:"Out of fuel", hl_aki:"Flat battery / needs a push", hl_derek:"Needs towing", hl_lain:"Other",
+ hlNote:"Describe briefly & landmark", hlPh:"e.g. scooter, in front of the minimarket", hlSos:"Anyone injured or an accident? Press 🆘 SOS and call local emergency services.", hlD:"Sent to nearby TalkItNow users. Price can be left empty (voluntary) or agreed.",
+ hlBtn:"Roadside help", hlAlert:"Notify me when someone nearby needs help", hlIn:"{p} needs help: {h}", hlHelp:"I'll help",
+ komT:"Referral commission (driver mode)", komD:"For people who recommend orders to you, or recommend you to customers. Paid by you outside the app. No commission is fine.", komL:"Commission type", komV:"Amount (% or fixed)",
+ komT_none:"No commission", komT_pct:"Percent of fare", komT_rp:"Fixed amount", komNone:"no commission", komPct:"{v}% commission", komRp:"{v} commission",
+ recBtn:"Recommend", recT:"Recommend", recD:"Help this order find a driver you know.", recModeL:"How", recToDrv:"Send this order to a driver I know", recToPax:"Introduce my regular driver to the customer", recWho:"Driver (from contacts)",
+ recKomD:"If it works out, you're recorded as the referrer on the agreement, with commission per the driver's rule.", recSend:"Send", recDone:"Recommendation sent", recIn:"Recommended by {p}", recGot:"{p} recommended an order to you",
+ introGot:"{p} introduced driver {d} for your order", introT:"Introduced drivers", introLine:"{p} recommends driver {d}.", introAsk:"Ask them to make an offer", introAsked:"{d} was asked to make an offer",
+ recMine:"My recommendations", recDeal:"agreed", recSent:"sent", komGot:"Your recommendation to {p} worked — {k}", komOutside:"Commission is paid directly by the driver outside the app.", viaL:"Referrer",
+ rutT:"My regular routes", rutOn:"active now", rutD:"Orders along your regular route are marked 🔁 and notified at that time — no need to post an offer.", rutH1:"From", rutH2:"Until", rutAdd:"Add regular route", rutSaved:"Regular route saved", rutEvery:"every day",
+ rutNeedFav:"Save at least 2 favourite places (e.g. Home & Work) in the map picker first.", rutSame:"Choose two different places.", rutDays:"Choose at least one day.", nbRut:"On your regular route",
+ wd1:"Mon", wd2:"Tue", wd3:"Wed", wd4:"Thu", wd5:"Fri", wd6:"Sat", wd7:"Sun",
+ admNoneAll:"No reports yet.", admFail:"{n} wrong-key attempts in the last 24 hours. If that wasn't you, change ADMIN_KEY in Cloudflare."
 });
 
 

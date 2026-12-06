@@ -96,7 +96,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await A.evaluate(() => rpClose()); await A.evaluate(() => closeShow());
   /* 3. formulir: layanan, favorit, detail titik, ketentuan, mata uang */
   await A.evaluate(() => { ovPlain(rdFormHTML("need")); }); await sl(400);
-  ok("3_pilihLayanan4", await A.evaluate(() => document.querySelectorAll('input[name="rdsv"]').length === 4));
+  ok("3_pilihLayanan5_termasukTolong", await A.evaluate(() => document.querySelectorAll('input[name="rdsv"]').length === 5));
   ok("3_chipFavoritDiFormulir", await A.evaluate(() => !!document.querySelector('[data-act="favuse"][data-w="fr"]')));
   await A.click('[data-act="favuse"][data-w="fr"]'); await sl(300);
   ok("3_favoritMengisiJemput", await A.evaluate(() => /Rumah/.test($("#rdfr").value) && !!RDF.fr));

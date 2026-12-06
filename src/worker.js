@@ -238,7 +238,8 @@ export class Direktori extends DurableObject {
       const K = (this.env || {}).ADMIN_KEY || "";
       if (!K) return Response.json({ err: "belum" }, { status: 503 });
       const a = new TextEncoder().encode(String(b.k || "")), c = new TextEncoder().encode(K); let d = a.length ^ c.length; for (let i = 0; i < Math.min(a.length, c.length); i++) d |= a[i] ^ c[i];
-      if (d) { await new Promise(r => setTimeout(r, 800)); return Response.json({ err: "kunci" }, { status: 403 }); }
+      sql.exec("CREATE TABLE IF NOT EXISTS af (ts INTEGER)");
+      if (d) { sql.exec("INSERT INTO af (ts) VALUES (?)", now); sql.exec("DELETE FROM af WHERE ts < ?", now - 7 * 86400000); await new Promise(r => setTimeout(r, 800)); return Response.json({ err: "kunci" }, { status: 403 }); }
       if (op === "admin/putus") { const pid = str(b.pid, 40); if (!okS(pid, 40)) return Response.json({ err: "data" }, { status: 400 });
         if (b.act === "batasi") sql.exec("INSERT OR REPLACE INTO rs (pid, why, ts) VALUES (?, ?, ?)", pid, str(b.why, 200), now);
         else if (b.act === "pulihkan") sql.exec("DELETE FROM rs WHERE pid = ?", pid);
@@ -248,7 +249,9 @@ export class Direktori extends DurableObject {
         const x = g[r.to_] = g[r.to_] || { pid: r.to_, n: 0, sb: 0, open: 0, why: {}, L: [] }; x.n++; if (r.sb) x.sb++; if (!r.rv) x.open++; x.why[r.why] = (x.why[r.why] || 0) + 1;
         if (x.L.length < 8) x.L.push({ why: r.why, tx: r.tx || "", ph: r.ph || "", sb: r.sb, ts: r.ts, baru: held(r.fr) ? 1 : 0 }); }
       const out = Object.values(g).filter(x => x.sb > 0 || b.all).map(x => Object.assign(x, { rs: one("SELECT pid FROM rs WHERE pid = ?", x.pid) ? 1 : 0, t: (one("SELECT tx FROM lt WHERE to_ = ?", x.pid) || {}).tx || "" }));
-      out.sort((p1, p2) => p2.open - p1.open || p2.sb - p1.sb); return Response.json({ r: out.slice(0, 100) });
+      out.sort((p1, p2) => p2.open - p1.open || p2.sb - p1.sb);
+      const gagal = (one("SELECT COUNT(*) AS c FROM af WHERE ts > ?", now - 86400000) || {}).c || 0;   // v83: tanda anomali (kunci salah 24 jam)
+      return Response.json({ r: out.slice(0, 100), gagal });
     }
     /* yang mengubah data wajib membuktikan pemilik ID (sama dengan Cari Layanan) */
     if (!okS(b.pid, 40) || !okS(b.s, 80)) return new Response("tidak sah", { status: 400 });
