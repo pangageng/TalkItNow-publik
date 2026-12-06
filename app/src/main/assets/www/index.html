@@ -1780,6 +1780,16 @@ html.dark .vhkat{background:#1a312b}
 
 html.dark .rdgrp{border:1px solid #2b3a36;background:#141c1f}
 html.dark .rdfar{border:1px solid #2b3a36}
+/* v88 — rute antarkota, data pengemudi */
+.rkbox{display:flex;flex-direction:column;gap:8px}
+.rkcard .rdhd{flex-wrap:wrap;gap:6px}
+.rdxtra{color:#3c4a48}
+.rddrvn{color:#1b6e2a;font-weight:600;margin:4px 0}
+.rdptg{background:#eef6f4;border-radius:8px;padding:6px 8px}
+
+html.dark .rdxtra{color:#c0ccca}
+html.dark .rddrvn{color:#b5edbf}
+html.dark .rdptg{background:#1a312b}
 </style>
 </head>
 <body>
@@ -3926,7 +3936,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "87";
+const APP_VER = "88";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -18772,6 +18782,183 @@ Object.assign(UI.en, {
  ktArea:"from {n} real agreements in this area", ktNeutral:"default suggestion, not enough local data yet ({n} agreements)", ktPrice:"price filled too", ktEdit:"everything is editable",
  ktLow:"Price below local habit — finding a driver may take longer", ktSame:"Matches local habit ({n} agreements)", ktDiff:"Differs from local habit: {f}",
  log_stp_fuel:"Refuel stop", log_stp_rest:"Rest", log_stp_go:"Continued", log_stp_ask:"Rest suggested", log_brk:"Breakdown/accident logged", log_struk:"Receipt photo"
+});
+
+/* ===== v88 (§76 no. 1–7, katalog rute antarkota, §76f no. 4–7, konfirmasi setelah perjalanan) ===== */
+const SIMG = ["A", "B1", "B2", "C", "D"];
+const simFit = (t, g) => !g || !t ? true : t === "motor" || t === "sespan" ? /^C/.test(g) || g === "D" : t === "minibus" ? ["B1", "B2"].includes(g) : ["A", "B1", "B2"].includes(g);
+const LGD = ["id", "en", "ja", "ar", "zh", "ko", "ms", "jv", "su", "th", "vi", "es"].filter(l => LANGS[l]);
+const lgFlags = L => (L || []).filter(l => LANGS[l]).map(l => LANGS[l].flag).join("");
+const CMF = [["mabuk", "🤢"], ["depan", "💺"], ["jendela", "🪟"], ["nowangi", "🚫🌸"], ["tenang", "🐢"]];
+const HARI = ["1", "2", "3", "4", "5", "6", "0"];
+/* --- data profil ikut iklan --- */
+(function(){ const o = myPf; myPf = function(){ const p = o.apply(this, arguments); const L = (RB.me.lgs || []).filter(l => LANGS[l]).slice(0, 6); if (L.length) p.lgs = L; if (RB.me.dw) p.dw = 1;
+  if (p.veh && p.veh.x){ const v = RB.me.veh || {}; if (v.sim) p.veh.x.sim = v.sim; if (v.simx) p.veh.x.simx = v.simx; if (+v.rk > 0) p.veh.x.rk = +v.rk; if (+v.rmin > 0) p.veh.x.rmin = +v.rmin; if (v.bgd) p.veh.x.bgd = v.bgd; if (+v.bgw > 0) p.veh.x.bgw = +v.bgw; } return p; }; })();
+(function(){ const o = rdIn; rdIn = function(x){ o.apply(this, arguments); const r = x && RIDES[x.id]; if (!r || !r.pf) return; const pf = x.pf || {};
+  r.pf.lgs = (Array.isArray(pf.lgs) ? pf.lgs : []).filter(l => LANGS[l]).slice(0, 6); r.pf.dw = pf.dw ? 1 : 0;
+  const px = ((pf.veh || {}).x) || {}; if (r.pf.veh && r.pf.veh.x){ const X = r.pf.veh.x; X.sim = SIMG.includes(px.sim) ? px.sim : ""; X.simx = /^\d{4}-\d{2}$/.test(px.simx || "") ? px.simx : ""; X.rk = Math.max(0, Math.min(1e7, +px.rk || 0)); X.rmin = Math.max(0, Math.min(1e8, +px.rmin || 0)); X.bgd = String(px.bgd || "").replace(/[^\d×x ]/g, "").slice(0, 16); X.bgw = Math.max(0, Math.min(5000, +px.bgw || 0)); }
+  /* pemberitahuan pengemudi yang sedang menerima order, dalam area pilihannya */
+  if (RB.drvOn && r.k === "need" && r.p !== RB.me.id && Date.now() - (r.ts || 0) < 600000){ const d = rdDist(r); RB.drvSeen = RB.drvSeen || {};
+    if (d != null && d <= (RB.drvR || 10) * 1000 && !RB.drvSeen[r.id]){ RB.drvSeen[r.id] = Date.now(); Object.keys(RB.drvSeen).forEach(k => { if (Date.now() - RB.drvSeen[k] > 864e5) delete RB.drvSeen[k]; });
+      const msg = T("drvNew").replace("{to}", (r.to || {}).t || "").replace("{d}", fmtDist(d)); toast("🚗 " + msg); notifyMsg(T("rdT"), msg); } }
+  rdSave(); }; })();
+/* --- Profil saya: SIM, bahasa, tarif pribadi, status menerima order, bagasi, tulisan saja, bagikan otomatis --- */
+function drvXHTML(){ const v = RB.me.veh || {}, cur = homeCur(), L = RB.me.lgs || [];
+  let h = `<h3>🧑‍✈️ ${T("dxT")}</h3>`;
+  if (v.t) h += `<div class="rdgrid"><label class="flab" for="pfsim">🪪 ${T("simG")}</label>${vhSel("pfsim", [["", "—"]].concat(SIMG.map(g => [g, "SIM " + g])), v.sim || "")}<label class="flab" for="pfsimx">${T("simX")}</label><input id="pfsimx" class="tin1" type="month" value="${esc(v.simx || "")}"></div>` +
+    (v.sim && !simFit(v.t, v.sim) ? `<p class="small vhwarn">⚠️ ${esc(T("simBad").replace("{g}", v.sim).replace("{v}", vtName(v.t)))}</p>` : "") + `<p class="small">${T("simD")}</p>` +
+    `<div class="rdgrid"><label class="flab" for="pfrk">💰 ${T("rkT")} (${cur})</label><input id="pfrk" class="tin1" data-money="1" inputmode="numeric" maxlength="10" value="${+v.rk ? (+v.rk).toLocaleString("id-ID") : ""}">` +
+    `<label class="flab" for="pfrmin">${T("rminT")} (${cur})</label><input id="pfrmin" class="tin1" data-money="1" inputmode="numeric" maxlength="12" value="${+v.rmin ? (+v.rmin).toLocaleString("id-ID") : ""}"></div><p class="small">${T("rkD")}</p>` +
+    `<div class="rdgrid"><label class="flab" for="pfbgd">🧳 ${T("bgdT")}</label><input id="pfbgd" class="tin1" maxlength="16" placeholder="90×60×50" value="${esc(v.bgd || "")}"><label class="flab" for="pfbgw">${T("bgwT")}</label><input id="pfbgw" class="tin1" inputmode="numeric" maxlength="4" value="${+v.bgw || ""}"></div>` +
+    `<label class="setchk"><input type="checkbox" id="pfdrvon" ${RB.drvOn ? "checked" : ""}> <span>🟢 ${T("drvOnT")}</span></label><div class="rdgrid"><label class="flab" for="pfdrvr">${T("drvR")}</label>${vhSel("pfdrvr", [5, 10, 20, 50].map(k => [k, k + " km"]), RB.drvR || 10)}</div><p class="small">${T("drvOnD")}</p>`;
+  h += `<p class="flab">🗣️ ${T("lgsT")}</p><div class="rdcks">${LGD.map(l => `<button class="chip ${L.includes(l) ? "on" : ""}" data-act="pflg" data-l="${l}" aria-pressed="${L.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].native || l)}</button>`).join("")}</div>` +
+    `<label class="setchk"><input type="checkbox" id="pfdw" ${RB.me.dw ? "checked" : ""}> <span>✍️ ${T("dwT")}</span></label><p class="small">${T("dwD")}</p>` +
+    `<label class="setchk"><input type="checkbox" id="pfautoshr" ${RB.autoShr ? "checked" : ""}> <span>🛡️ ${T("ashT")}</span></label><p class="small">${T("ashD")}${(RB.shrLast || []).length ? " · " + esc(T("ashTo").replace("{n}", RB.shrLast.map(nameOfP).join(", "))) : " · " + T("ashNone")}</p>`;
+  return h; }
+(function(){ const o = setPageHTML; setPageHTML = function(k){ const h = o.apply(this, arguments); if (k !== "prof") return h; const i = h.indexOf(`<div class="pftrust">`); return i > 0 ? h.slice(0, i) + drvXHTML() + h.slice(i) : h + drvXHTML(); }; })();
+document.addEventListener("change", e => { const t = e.target, id = t && t.id; if (!id || !/^pf(sim|simx|rk|rmin|bgd|bgw|drvon|drvr|dw|autoshr)$/.test(id)) return; const v = RB.me.veh = RB.me.veh || {};
+  if (id === "pfsim") v.sim = SIMG.includes(t.value) ? t.value : ""; else if (id === "pfsimx") v.simx = /^\d{4}-\d{2}$/.test(t.value) ? t.value : "";
+  else if (id === "pfrk") v.rk = priceNum(t.value) || 0; else if (id === "pfrmin") v.rmin = priceNum(t.value) || 0;
+  else if (id === "pfbgd"){ const m = String(t.value).match(/(\d{1,3})\D+(\d{1,3})\D+(\d{1,3})/); v.bgd = m ? `${m[1]}×${m[2]}×${m[3]}` : ""; t.value = v.bgd; } else if (id === "pfbgw") v.bgw = priceNum(t.value) || 0;
+  else if (id === "pfdrvon"){ RB.drvOn = t.checked ? 1 : 0; if (RB.drvOn) drvPing(); } else if (id === "pfdrvr") RB.drvR = +t.value || 10;
+  else if (id === "pfdw") RB.me.dw = t.checked ? 1 : 0; else if (id === "pfautoshr") RB.autoShr = t.checked ? 1 : 0;
+  vhSync(); saveRB(); toast("✓ " + T("pfSaved")); if (["pfsim", "pfdrvon"].includes(id)) vhRe(); });
+document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="pflg"]'); if (!el) return; e.preventDefault(); e.stopPropagation(); const l = el.dataset.l, L = RB.me.lgs || [];
+  RB.me.lgs = L.includes(l) ? L.filter(x => x !== l) : L.concat(l).slice(-6); saveRB(); vhRe(); }, true);
+/* status menerima order: kehadiran pengemudi (petak ± 20 km) untuk penumpang "ada N pengemudi aktif" */
+async function drvPing(){ if (!RB.drvOn || !navigator.onLine || !(RB.me.veh || {}).t) return; const p = posNow(); if (!p) return; try { await dirPost("tp/pengemudi/aktif", Object.assign({la:p.la, lo:p.lo}, svAuth())); } catch(e){} }
+setInterval(drvPing, 180000); setTimeout(drvPing, 5000);
+let DRVN = null, DRVT = 0;
+async function drvNear(){ const p = posNow(); if (!p || !navigator.onLine || Date.now() - DRVT < 120000) return; DRVT = Date.now(); try { const r = await dirPost("tp/pengemudi/sekitar", {la:p.la, lo:p.lo}); DRVN = (r.j || {}).n || 0; if (view === "ride") rdRefresh(); } catch(e){} }
+
+/* --- papan: bahasa, tulisan saja, tarif pribadi, pengemudi aktif, tab rute antarkota --- */
+(function(){ const o = rdCard; rdCard = function(r){ if (RB.rdLgF && r.k === "give" && r.p !== RB.me.id && !((r.pf || {}).lgs || []).includes(lang)) return ""; let h = o.apply(this, arguments); if (!h) return h; const pf = r.pf || {}, add = [];
+  if ((pf.lgs || []).length) add.push(`🗣️ ${lgFlags(pf.lgs)}`); if (pf.dw) add.push(`✍️ ${T("dwS")}`);
+  const v = RB.me.veh || {}; if (r.k === "need" && r.p !== RB.me.id && v.t && +v.rk > 0 && r.km) add.push(`💰 ${T("rkMine")} ± ${fmtCur(Math.max(+v.rmin || 0, Math.round(+v.rk * r.km)), homeCur())}`);
+  if (r.k === "need" && r.sv === "barang" && r.isz === "l" && v.t === "motor") add.push(`⚠️ ${T("bgMoto")}`);
+  return add.length ? h.replace(`<div class="rdacts">`, `<p class="small rdxtra">${add.map(esc).join(" · ")}</p><div class="rdacts">`) : h; }; })();
+(function(){ const o = rdOfferForm; rdOfferForm = function(r){ let h = o.apply(this, arguments); const v = RB.me.veh || {};
+  if (r.k === "need" && !r.pr && +v.rk > 0 && r.km){ const p = Math.max(+v.rmin || 0, Math.round(+v.rk * r.km / 500) * 500); h = h.replace(`<input id="rdopr" class="tin1" maxlength="24" value=""`, `<input id="rdopr" class="tin1" maxlength="24" value="${p.toLocaleString("id-ID")}"`).replace(`<label class="flab" for="rdonote">`, `<p class="small">💰 ${esc(T("rkUsed"))}</p><label class="flab" for="rdonote">`); }
+  return h; }; })();
+let RKC = [], RKQ = {a:"", b:""};
+(function(){ const o = rdHTML; rdHTML = function(){ let h = o.apply(this, arguments); drvNear();
+  const s = h.indexOf(`<div class="seg rdseg"`), e = s >= 0 ? h.indexOf(`</div>`, s) : -1;
+  if (e > 0) h = h.slice(0, e) + `<button class="chip ${RDTAB === "rute" ? "on" : ""}" role="tab" aria-selected="${RDTAB === "rute"}" data-act="rdtab" data-k="rute">🗺️ ${T("rkTab")}</button>` + h.slice(e);
+  if (RDTAB === "rute" && e > 0){ const e2 = h.indexOf(`</div>`, s) + 6; return h.slice(0, e2) + rkHTML(); }
+  if (RDTAB === "need" && DRVN) h = h.replace(`<div class="seg rdseg"`, `<p class="small rddrvn">🟢 ${esc(T("drvNearN").replace("{n}", DRVN))}</p><div class="seg rdseg"`);
+  if (RDTAB === "give") h = h.replace(`<div class="rdsort" role="group"`, `<label class="chip rdck"><input type="checkbox" id="rdlgf" ${RB.rdLgF ? "checked" : ""}> 🗣️ ${esc(T("lgFilter").replace("{l}", (LANGS[lang] || {}).native || lang))}</label><div class="rdsort" role="group"`);
+  return h; }; })();
+document.addEventListener("change", e => { if (e.target && e.target.id === "rdlgf"){ RB.rdLgF = e.target.checked ? 1 : 0; saveRB(); if (view === "ride") rdRefresh(); } });
+function rkHTML(){ const v = RB.me.veh || {}, mine = RKC.filter(x => x.p === RB.me.id);
+  let h = `<div class="rkbox"><p class="small">${T("rkD")}</p><form data-rkcari class="rdrow"><input id="rka" class="tin1" maxlength="40" placeholder="${esc(T("rkFrom"))}" value="${esc(RKQ.a)}"><input id="rkb" class="tin1" maxlength="40" placeholder="${esc(T("rkTo"))}" value="${esc(RKQ.b)}"><button class="b" type="submit">🔎</button></form>`;
+  const L = RKC.filter(x => x.p !== RB.me.id || RKQ.a || RKQ.b);
+  h += L.length ? L.map(rkCard).join("") : `<p class="small">${T(RKQ.a || RKQ.b ? "rkNone" : "rkStart")}</p>`;
+  if (v.t) h += `<button class="b sec wide" data-act="rkadd">＋ ${T("rkAdd")}</button>`;
+  return h + `</div>`; }
+const hariTx = s => String(s || "").split("").filter(d => HARI.includes(d)).map(d => T("d_" + d)).join(", ");
+function rkCard(x){ const rt = rtOf(x.p), mine = x.p === RB.me.id;
+  return `<div class="rdcard rkcard"><div class="rdhd"><b>🚗 ${esc(x.n || T("unnamed"))}</b>${trustBadge({c0:x.c0}, rt, true)}</div><div class="rdroute"><span>📍 ${esc(x.a)}${x.pt ? ` <small>(${esc(x.pt)})</small>` : ""}</span><span>🏁 ${esc(x.b)}</span></div>` +
+    `<div class="rdmeta"><span>🗓️ ${esc(hariTx(x.hr) || "—")} · 🕐 ${esc(x.jm || "—")}</span><span>💺 ${x.st || "?"}</span><span class="rdpr">💰 ${x.pr ? fmtCur(x.pr, x.cur || "IDR") + " / " + T("rkPax") : ""}${x.pv ? (x.pr ? " · " : "") + fmtCur(x.pv, x.cur || "IDR") + " / " + T("rkVeh") : ""}${!x.pr && !x.pv ? T("rdNoPrice") : ""}</span></div>` +
+    ((x.fac || []).length ? `<p class="small">${(x.fac || []).map(f => (FACS.find(q => q[0] === f) || [])[1] || "").join(" ")}</p>` : "") + (x.vh ? `<p class="small">🚗 ${esc(x.vh)}</p>` : "") +
+    `<div class="rdacts">${mine ? `<button class="chip" data-act="rkdel" data-id="${esc(x.id)}">🗑️ ${T("rkDel")}</button>` : `<button class="b" data-act="rdmsg" data-p="${esc(x.p)}">💬 ${T("rkAsk")}</button><button class="chip" data-act="mprof" data-p="${esc(x.p)}" aria-label="${esc(T("rdProf"))}">👤</button>`}</div></div>`; }
+function rkForm(){ const v = RB.me.veh || {}, cur = homeCur();
+  ovPlain(`<h2>🗺️ ${T("rkAdd")}</h2><form data-rkform><div class="rdgrid"><label class="flab" for="rkfa">${T("rkFrom")}</label><input id="rkfa" class="tin1" maxlength="40" required><label class="flab" for="rkfb">${T("rkTo")}</label><input id="rkfb" class="tin1" maxlength="40" required>` +
+    `<label class="flab" for="rkfpt">${T("rkPt")}</label><input id="rkfpt" class="tin1" maxlength="60"><label class="flab" for="rkfjm">🕐 ${T("rkJm")}</label><input id="rkfjm" class="tin1" type="time" value="07:00">` +
+    `<label class="flab" for="rkfpr">💰 ${T("rkPax")} (${cur})</label><input id="rkfpr" class="tin1" data-money="1" inputmode="numeric" maxlength="12"><label class="flab" for="rkfpv">💰 ${T("rkVeh")} (${cur})</label><input id="rkfpv" class="tin1" data-money="1" inputmode="numeric" maxlength="12">` +
+    `<label class="flab" for="rkfst">💺 ${T("rkSt")}</label>${vhSel("rkfst", Array.from({length:14}, (_, i) => [i + 1, String(i + 1)]), Math.max(1, +v.cap || 4))}</div>` +
+    `<p class="flab">🗓️ ${T("rkHr")}</p><div class="rdcks">${HARI.map(d => rdChk("rkfhr", d, true, T("d_" + d))).join("")}</div>` +
+    `<p class="flab">🧩 ${T("tmFac")}</p><div class="rdcks">${FACS.map(([f, ic]) => rdChk("rkffac", f, (v.fac || []).includes(f), ic + " " + T("fac_" + f))).join("")}</div>` +
+    `<p class="small">${T("rkFormD")}</p><button class="b wide" type="submit">📤 ${T("rkPost")}</button></form>`); }
+async function rkSearch(){ if (!navigator.onLine){ toast(T("phNoNet")); return; } try { const r = await dirPost("tp/rute/cari", {a:RKQ.a, b:RKQ.b, me:RB.me.id}); RKC = ((r.j || {}).r || []); } catch(e){} if (view === "ride") rdRefresh(); }
+document.addEventListener("submit", async e => { const f = e.target; if (!f || !f.dataset) return;
+  if (f.dataset.rkcari != null){ e.preventDefault(); RKQ = {a:($("#rka").value || "").trim(), b:($("#rkb").value || "").trim()}; await rkSearch(); return; }
+  if (f.dataset.rkform != null){ e.preventDefault(); if (!navigator.onLine){ toast(T("phNoNet")); return; } const v = RB.me.veh || {}, on = n => [...f.querySelectorAll(`input[name="${n}"]:checked`)].map(i => i.value);
+    const body = Object.assign({a:$("#rkfa").value.trim(), b:$("#rkfb").value.trim(), pt:$("#rkfpt").value.trim(), jm:$("#rkfjm").value, pr:priceNum($("#rkfpr").value) || 0, pv:priceNum($("#rkfpv").value) || 0, cur:homeCur(), st:+$("#rkfst").value, hr:on("rkfhr").join(""), fac:on("rkffac"),
+      n:RB.me.name || "", c0:RB.me.c0, vh:[vtName(v.t), v.mk, clName(v.cl)].filter(Boolean).join(" · ")}, svAuth());
+    const r = await dirPost("tp/rute/pasang", body); if (r.ok){ closeShow(); toast("📤 " + T("rkPosted")); RKQ = {a:"", b:""}; RDTAB = "rute"; await rkSearch(); } else toast(T(r.j.err === "batas" ? "rkLimit" : "rdSendFail")); } }, true);
+document.addEventListener("click", async e => { const el = e.target.closest && e.target.closest('[data-act="rkadd"],[data-act="rkdel"],[data-act="rdtab"][data-k="rute"]'); if (!el) return;
+  if (el.dataset.act === "rdtab"){ RDTAB = "rute"; if (!RKC.length) rkSearch(); return; }
+  e.preventDefault(); e.stopPropagation(); if (el.dataset.act === "rkadd"){ rkForm(); return; }
+  if (!confirm(T("rkDelQ"))) return; const r = await dirPost("tp/rute/hapus", Object.assign({id:el.dataset.id}, svAuth())); if (r.ok){ RKC = RKC.filter(x => x.id !== el.dataset.id); rdRefresh(); } }, true);
+
+/* --- kenyamanan khusus (pernyataan penumpang) --- */
+(function(){ const o = tmX; tmX = function(x, t){ const r = o.apply(this, arguments); r.cm = (Array.isArray((x || {}).cm) ? x.cm : []).filter(c => CMF.some(q => q[0] === c)).slice(0, 5); return r; }; })();
+(function(){ const o = tmBoxHTML; tmBoxHTML = function(k){ const h = o.apply(this, arguments); if (k === "give") return h; const t = tmOf(RB.rdTm);
+  const box = `<p class="flab">🙂 ${T("cmT")}</p><div class="rdcks">${CMF.map(([c, ic]) => rdChk("rdcm", c, t.cm.includes(c), ic + " " + T("cm_" + c))).join("")}</div><p class="small">${T("cmD")}</p>`;
+  const i = h.indexOf(`<div class="rdkt">`); return i > 0 ? h.slice(0, i) + box + h.slice(i) : h; }; })();
+(function(){ const o = rdExtra; rdExtra = function(k){ const x = o.apply(this, arguments); if (k !== "give"){ const cm = [...document.querySelectorAll('input[name="rdcm"]:checked')].map(i => i.value); x.tm = tmOf(Object.assign({}, x.tm, {cm})); RB.rdTm = Object.assign({}, RB.rdTm || {}, {cm}); saveRB(); } return x; }; })();
+(function(){ const o = tmFull; tmFull = function(r, g){ let h = o.apply(this, arguments); const t = tmOf(r.tm), li = [];
+  if (t.cm.length) li.push(`<li><span>🙂 ${T("cmT")}</span><b>${t.cm.map(c => T("cm_" + c)).join(" · ")}</b></li>`);
+  if (r.k === "give") li.push(`<li><span>🤝 ${T("ptgT")}</span><b>${T("ptgD")}</b></li>`);
+  return li.length ? h.replace(`</ul>`, li.join("") + `</ul>`) : h; }; })();
+(function(){ const o = tmChips; tmChips = function(r){ const h = o.apply(this, arguments), t = tmOf(r.tm); return t.cm.length ? h + `<span>${t.cm.map(c => (CMF.find(q => q[0] === c) || [])[1]).join("")}</span>` : h; }; })();
+
+/* --- patungan: bagian saya di kartu sepakat (tawaran "searah"/katalog: harga per orang) --- */
+(function(){ const o = negCard; negCard = function(g){ let h = o.apply(this, arguments); const r = RIDES[g.rid] || {};
+  if (g.st === "deal" && r.k === "give" && !amDriver(g)){ const n = priceNum(g.pr || r.pr), ppl = +(g.ppl || (RIDES[g.rid] || {}).myPpl || 1);
+    if (n) h = h.replace(`<div class="rddeal">`, `<p class="small rdptg">🤝 ${esc(T("ptgMine").replace("{n}", fmtCur(n * ppl, r.cu || "IDR")).replace("{p}", ppl))}</p><div class="rddeal">`); }
+  return h; }; })();
+
+/* --- barang tertinggal: obrolan dibuka lagi s/d 7 hari --- */
+(function(){ const o = rdChatOk; rdChatOk = function(pid){ return o.apply(this, arguments) || Object.values(NEG).some(g => g.other === pid && g.lost && Date.now() - g.lost < 7 * 864e5); }; })();
+(function(){ const o = phPanel; phPanel = function(g){ let h = o.apply(this, arguments); if (g.ph !== "selesai" || Date.now() - (g.phTs || 0) > 7 * 864e5) return h; const k = esc(negKey(g.rid, g.other));
+  const x = g.lost ? `<p class="small">🎒 ${T("lostOn")}</p>` : !amDriver(g) ? `<div class="rdacts"><button class="chip" data-act="tjlost" data-k="${k}">🎒 ${T("lostBtn")}</button></div>` : "";
+  const ask = g.rated && !g.cfd ? `<div class="tip small">${T(amDriver(g) ? "cfQD" : "cfQ")}<div class="rdacts"><button class="chip" data-act="tjcf" data-k="${k}" data-v="1">✅ ${T("cfYes")}</button><button class="chip" data-act="tjcf" data-k="${k}" data-v="0">❌ ${T("cfNo")}</button></div></div>` : "";
+  const i = h.lastIndexOf(`</div>`); return i > 0 ? h.slice(0, i) + x + ask + h.slice(i) : h + x + ask; }; })();
+document.addEventListener("click", async e => { const el = e.target.closest && e.target.closest('[data-act="tjlost"],[data-act="tjcf"]'); if (!el) return; e.preventDefault(); e.stopPropagation(); const g = NEG[el.dataset.k]; if (!g) return;
+  if (el.dataset.act === "tjlost"){ g.lost = Date.now(); glog(g, "lost", T("rdYou")); rdSave(); await rx(g, "lost", {}); toast("🎒 " + T("lostSent")); }
+  else { const v = +el.dataset.v; g.cfd = v ? 1 : -1; rdSave(); try { await dirPost("tp/nilai/cek", Object.assign({to:g.other, rid:g.rid, ok:v}, svAuth())); } catch(x){} delete RTC[g.other]; toast("✓ " + T("thanks"));
+    if (!v){ LPPH = ""; lapForm(g); return; } }
+  if (view === "ride") rdRefresh(); }, true);
+PMX.unshift((f, env, x) => { if (x.t !== "rdx" || !x.d || x.d.a !== "lost") return false; setTimeout(() => { const g = NEG[negKey(String(x.d.rid), f)]; if (!g) return; g.lost = Date.now(); glog(g, "lost", g.n); rdSave();
+  const m = T("lostIn").replace("{p}", g.n); toast("🎒 " + m); notifyMsg(T("rdT"), m); if (view === "ride") rdRefresh(); }, 0); return true; });
+/* konfirmasi "sesuai" dari sesama pengguna ikut tampil */
+(function(){ const o = profBox; profBox = function(g){ let h = o.apply(this, arguments); const rt = RTF[g.other] ? RTF[g.other].r : null; if (rt && rt.cf) h = h.replace(`<span class="small">🚗 `, `<span class="small">✅ ${esc(T("cfShow2").replace("{n}", rt.cf))}</span> <span class="small">🚗 `); return h; }; })();
+
+/* --- bagikan otomatis ke kontak yang sama saat perjalanan mulai --- */
+document.addEventListener("submit", e => { const f = e.target; if (f && f.dataset && f.dataset.rdshare){ const to = [...f.querySelectorAll('input[name="shto"]:checked')].map(i => i.value); if (to.length){ RB.shrLast = to.slice(0, 5); saveRB(); } } }, true);
+setInterval(() => { if (!RB.autoShr || !(RB.shrLast || []).length) return; Object.values(NEG).forEach(g => { if (g.ph !== "jalan" || g.autoShr || (g.shareTo || []).length) return;
+  const to = RB.shrLast.filter(p => (RB.ct || {})[p] && p !== g.other); g.autoShr = 1; if (!to.length){ rdSave(); return; } g.shareTo = to; rdSave();
+  ambilPos().catch(() => null).then(() => { const b = shareBody(g); to.forEach(p => negSend(p, "rdsh", b)); toast("🛡️ " + T("ashOn").replace("{n}", to.map(nameOfP).join(", "))); }); }); }, 5000);
+
+/* --- komunikasi tulisan saja: bunyi diganti getar + layar --- */
+(function(){ const o = ringOverlay; ringOverlay = function(pid, name){ o.apply(this, arguments); if (RB.me.dw && RINGA){ try { RINGA.close(); } catch(e){} RINGA = null; } }; })();
+
+Object.assign(UI.id, {
+ dxT:"Data pengemudi (opsional)", simG:"Golongan SIM", simX:"SIM berlaku sampai", simBad:"SIM {g} biasanya tidak untuk {v} — periksa kembali", simD:"Pernyataan sendiri, tidak diperiksa TalkItNow; foto SIM tidak diminta.",
+ rkT:"Tarif saya per km", rminT:"Tarif minimal sekali jalan (termasuk 1 km pertama)", rkD:"Dipakai otomatis saat menawar order tanpa harga & untuk perkiraan rute antarkota. Harga tetap bisa ditawar.", rkMine:"tarif saya", rkUsed:"Harga diisi dari tarif saya — boleh diubah.",
+ bgdT:"Ukuran bagasi p×l×t (cm)", bgwT:"Berat muatan maks. (kg)", bgMoto:"barang besar — tidak muat di motor",
+ drvOnT:"Sedang menerima order", drvR:"Area pemberitahuan", drvOnD:"Saat menyala: Anda diberi tahu order baru di area ini, dan penumpang sekitar melihat jumlah pengemudi aktif (tanpa nama/lokasi tepat).", drvNew:"Order baru ± {d}: ke {to}", drvNearN:"{n} pengemudi aktif di sekitar",
+ lgsT:"Bahasa yang saya kuasai", lgFilter:"Bisa {l}",
+ dwT:"Komunikasi lewat tulisan saja (tuli / tidak bisa bicara)", dwD:"Lawan perjalanan melihat tanda ✍️; bunyikan paksa ke HP Anda diganti getar + layar.", dwS:"lewat tulisan",
+ ashT:"Selalu bagikan perjalanan ke kontak tepercaya", ashD:"Otomatis saat perjalanan mulai, ke kontak yang terakhir Anda pilih di \"Bagikan perjalanan\".", ashTo:"ke {n}", ashNone:"pilih kontak sekali lewat Bagikan perjalanan", ashOn:"Perjalanan dibagikan otomatis ke {n}",
+ rkTab:"Antarkota", rkD:"Bandingkan rute tetap pengemudi antarkota tanpa memasang order. Data dari pengemudi, kedaluwarsa bila tidak diperbarui 30 hari.", rkFrom:"Dari kota", rkTo:"Ke kota", rkNone:"Belum ada rute yang cocok", rkStart:"Ketik kota asal / tujuan lalu 🔎",
+ rkAdd:"Pasang rute saya", rkPax:"orang", rkVeh:"kendaraan", rkAsk:"Tanya / pesan kursi", rkDel:"Hapus", rkDelQ:"Hapus rute ini?", rkPt:"Titik jemput umum (opsional)", rkJm:"Jam berangkat", rkSt:"Kursi tersedia", rkHr:"Hari berangkat",
+ rkFormD:"Rute tampil untuk semua pencari; perbarui paling lambat 30 hari sekali.", rkPost:"Pasang rute", rkPosted:"Rute dipasang", rkLimit:"Batas 10 rute per pengemudi",
+ d_1:"Sen", d_2:"Sel", d_3:"Rab", d_4:"Kam", d_5:"Jum", d_6:"Sab", d_0:"Min",
+ cmT:"Kenyamanan khusus", cm_mabuk:"Mudah mabuk perjalanan", cm_depan:"Minta kursi depan", cm_jendela:"Minta dekat jendela", cm_nowangi:"Tanpa pewangi mobil", cm_tenang:"Mohon mengemudi tenang", cmD:"Pernyataan penumpang, bukan data kesehatan.",
+ ptgT:"Patungan", ptgD:"Tiap penumpang membayar bagiannya langsung ke pengemudi.", ptgMine:"Bagian saya: {n} ({p} kursi) — bayar langsung ke pengemudi",
+ lostBtn:"Barang saya tertinggal", lostSent:"Pengemudi diberi tahu; obrolan dibuka lagi 7 hari", lostIn:"{p}: ada barang tertinggal di kendaraan. Obrolan dibuka 7 hari; biaya antar barang Anda yang tentukan.", lostOn:"Obrolan barang tertinggal dibuka (7 hari)",
+ cfQ:"Kendaraan, fasilitas & pengemudi sesuai profil/foto?", cfQD:"Penumpang & jumlahnya sesuai pesanan?", cfYes:"Sesuai", cfNo:"Tidak sesuai",
+ log_lost:"Barang tertinggal", cfShow2:"dikonfirmasi sesuai oleh {n} pengguna"
+});
+Object.assign(UI.en, {
+ dxT:"Driver details (optional)", simG:"Licence class", simX:"Licence valid until", simBad:"Licence {g} usually isn't for {v} — please check", simD:"Self-declared, not verified by TalkItNow; no licence photo required.",
+ rkT:"My rate per km", rminT:"Minimum fare per trip (incl. first 1 km)", rkD:"Used automatically when offering on orders without a price & for intercity estimates. Prices stay negotiable.", rkMine:"my rate", rkUsed:"Price filled from my rate — editable.",
+ bgdT:"Luggage space L×W×H (cm)", bgwT:"Max load (kg)", bgMoto:"large item — won't fit a motorbike",
+ drvOnT:"Accepting orders", drvR:"Notification area", drvOnD:"When on: you're notified of new orders in this area, and nearby passengers see the number of active drivers (no names/exact location).", drvNew:"New order ± {d}: to {to}", drvNearN:"{n} active drivers nearby",
+ lgsT:"Languages I speak", lgFilter:"Speaks {l}",
+ dwT:"Communicate by text only (deaf / can't speak)", dwD:"Trip partners see ✍️; forced ringing on your phone becomes vibration + screen.", dwS:"by text",
+ ashT:"Always share trips with trusted contacts", ashD:"Automatically when the trip starts, to the contacts you last picked in \"Share trip\".", ashTo:"to {n}", ashNone:"pick contacts once via Share trip", ashOn:"Trip shared automatically with {n}",
+ rkTab:"Intercity", rkD:"Compare drivers' fixed intercity routes without posting an order. Data from drivers, expires if not refreshed for 30 days.", rkFrom:"From city", rkTo:"To city", rkNone:"No matching routes yet", rkStart:"Type origin / destination then 🔎",
+ rkAdd:"Post my route", rkPax:"person", rkVeh:"vehicle", rkAsk:"Ask / book a seat", rkDel:"Delete", rkDelQ:"Delete this route?", rkPt:"Common pickup point (optional)", rkJm:"Departure time", rkSt:"Seats available", rkHr:"Departure days",
+ rkFormD:"Routes are visible to all searchers; refresh at least every 30 days.", rkPost:"Post route", rkPosted:"Route posted", rkLimit:"Limit 10 routes per driver",
+ d_1:"Mon", d_2:"Tue", d_3:"Wed", d_4:"Thu", d_5:"Fri", d_6:"Sat", d_0:"Sun",
+ cmT:"Special comfort", cm_mabuk:"Prone to motion sickness", cm_depan:"Front seat please", cm_jendela:"Window seat please", cm_nowangi:"No car air freshener", cm_tenang:"Please drive gently", cmD:"Passenger's statement, not health data.",
+ ptgT:"Cost sharing", ptgD:"Each passenger pays their share directly to the driver.", ptgMine:"My share: {n} ({p} seats) — pay the driver directly",
+ lostBtn:"I left something behind", lostSent:"Driver notified; chat reopened for 7 days", lostIn:"{p}: something was left in the vehicle. Chat open 7 days; you set any delivery fee.", lostOn:"Lost-item chat open (7 days)",
+ cfQ:"Vehicle, facilities & driver match the profile/photos?", cfQD:"Passengers & count as booked?", cfYes:"Matches", cfNo:"Doesn't match",
+ log_lost:"Item left behind", cfShow2:"confirmed accurate by {n} users"
 });
 
 
