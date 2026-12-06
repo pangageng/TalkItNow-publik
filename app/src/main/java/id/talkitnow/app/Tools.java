@@ -218,6 +218,10 @@ public class Tools {
     @JavascriptInterface public boolean fcmInit(String json) { return Dorong.init(act.getApplicationContext(), json); }
     @JavascriptInterface public boolean fcmReady() { return !Siaga.sp(act).getString("fcmTok", "").isEmpty(); }
     /** v72: token dorong HP ini (hanya untuk uji dari Pengaturan; tidak pernah ditampilkan) + kapan tanda terakhir diterima */
+    /** v85: ringkasan Tumpangan untuk layar Android Auto (pengemudi) — diisi halaman, dibaca Mobil.java */
+    @JavascriptInterface public void carRide(String json) { if (json != null && json.length() < 60000) { Mobil.RIDE = json; Siaga.sp(act).edit().putString("carRide", json).apply(); } }
+    /** v85: perintah dari layar mobil yang belum sempat dijalankan halaman (diambil sekali) */
+    @JavascriptInterface public String carRideQ() { String q = Siaga.sp(act).getString("carRideQ", "[]"); Siaga.sp(act).edit().putString("carRideQ", "[]").apply(); return q; }
     @JavascriptInterface public String fcmTok() { return Siaga.sp(act).getString("fcmTok", ""); }
     @JavascriptInterface public long fcmGot() { return Siaga.sp(act).getLong("fcmGot", 0); }
     @JavascriptInterface public void fcmLbl(String t, String d) { Siaga.sp(act).edit().putString("fcmUjiT", t).putString("fcmUjiD", d).apply(); }

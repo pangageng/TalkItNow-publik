@@ -3882,7 +3882,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "84";
+const APP_VER = "85";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -18053,6 +18053,93 @@ Object.assign(UI.en, {
  tpHonest:"Added by users, not checked by TalkItNow. Names rated wrong/reported by many are hidden automatically.", tpShort:"Name needs at least 3 letters", tpLimit:"Limit of 20 places per day reached",
  tpSaved:"Place added — others can now find it", tpDup:"This place already exists; using it",
  tpc_rumah:"House", tpc_perum:"Housing estate", tpc_toko:"Shop", tpc_makan:"Food stall / restaurant", tpc_kantor:"Office", tpc_sekolah:"School / campus", tpc_ibadah:"Place of worship", tpc_sehat:"Clinic / pharmacy / hospital", tpc_umum:"Public facility", tpc_wisata:"Attraction / park", tpc_lain:"Other"
+});
+
+/* ============================================================
+   v85 — 🚗 Tumpangan di layar Android Auto untuk pengemudi (arahan pemilik 6 Des 2026 13:07)
+   • Layar mobil: daftar order sekitar (🧭 searah dulu, jarak jemput, Rp/km, perkiraan bersih) → "Tawar sesuai harga" / "Arah ke jemput".
+   • Perjalanan aktif: tombol besar sesuai tahap (Saya tiba · Masukkan kode · Tiba/Lanjut singgahan · Selesai), 🔔 bunyikan HP
+     penumpang, 🧭 navigasi ke titik jemput / singgahan / tujuan lewat aplikasi navigasi mobil.
+   • Halaman mengirim ringkasan ke layar mobil tiap 3 detik bila berubah; perintah dari mobil dijalankan halaman (bila halaman
+     sedang tidak aktif, perintah disimpan & dijalankan saat TalkItNow dibuka).
+   ============================================================ */
+const plain = h => String(h || "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+let CARSIG = "", CARMSG = "";
+function carMsg(t){ CARMSG = Date.now() + "|" + t; CARSIG = ""; carSync(); }
+function carOrders(){
+  const v = RB.me.veh || {}, me = posNow();
+  let L = Object.values(RIDES).filter(r => r.st === "open" && r.k === "need" && r.p !== RB.me.id && !(RB.blockP || {})[r.p] && !(RTC[r.p] && RTC[r.p].r && RTC[r.p].r.rs));
+  L.forEach(rdNb); L.sort((a, b) => (b.nb ? 1 : 0) - (a.nb ? 1 : 0) || (rdDist(a) ?? 1e9) - (rdDist(b) ?? 1e9));
+  return L.slice(0, 8).map(r => { const cu = r.cu || curOfCC(rdCC(r.fr.la, r.fr.lo)), n = priceNum(r.pr), jk = rdDist(r), km = r.km;
+    const f = v.t && km ? fuelCost(km + (jk != null ? jk / 1000 * 1.3 : 0), v.t, rdCC(r.fr.la, r.fr.lo)) : null, nC = n != null && f ? (cu === f.cur ? n : fxConv(n, cu, f.cur)) : null;
+    return {id:r.id, n:r.n || T("unnamed"),
+      title:`${svIc(r.sv || "orang")} ${r.nb ? (r.nb.rt ? "🔁 " : "🧭 ") + T("nbYes") + " · " : ""}${n != null ? fmtCur(n, cu) : T("rdPrOpen")}`,
+      line1:[jk != null ? "📍 " + fmtDist(jk) : "", km ? "📏 " + String(km).replace(".", ",") + " km" : "", n && km ? "≈ " + fmtCur(n / km, cu) + "/km" : ""].filter(Boolean).join(" · "),
+      line2:f ? `⛽ ± ${fmtCur(f.c, f.cur)}${nC != null ? " · " + T("netEarn") + " ± " + fmtCur(nC - f.c, f.cur) : ""}${nC != null && nC < f.c ? " · ⚠️" : ""}` : plain(r.it || r.note || ""),
+      route:`${r.fr.t || T("rdHere")} → ${(r.sg || []).map(s => s.t).concat([r.to.t]).join(" → ")}`, terms:plain(tmChips(r)).slice(0, 160),
+      la:r.fr.la, lo:r.fr.lo, offered:Object.values(NEG).some(g => g.rid === r.id && g.st !== "no")}; });
+}
+function carTrips(){
+  return Object.values(NEG).filter(g => g.st === "deal" && ["tinjau", "jemput", "tiba", "jalan"].includes(g.ph) && amDriver(g)).map(g => {
+    const r = RIDES[g.rid] || {}, {pick, dest} = exOf(g), me = posNow(), k = negKey(g.rid, g.other), acts = []; let info = "", nav = null;
+    if (g.ph === "tinjau"){ info = T("tjWaitPax"); nav = pick; if (!RB.drvLocOk) info += " · " + T("carLocAsk"); }
+    else if (g.ph === "jemput"){ info = pick && me ? T("carToPick").replace("{d}", fmtDist(straightKm(me, pick) * 1000)) : ""; nav = pick; acts.push({a:"arr", t:"📍 " + T("arrBtn")}); }
+    else if (g.ph === "tiba"){ const wl = waitLeft(g); info = wl == null ? "" : wl > 0 ? T("waitLeft").replace("{m}", Math.ceil(wl / 60000)) : T("waitOver"); acts.push({a:"code", t:"🔢 " + T("carCode")}); }
+    else if (g.ph === "jalan"){ const S = g.sts || [], st = r.sg || []; let i = st.findIndex((_, j) => !(S[j] && S[j].b));
+      if (i >= 0){ const s = st[i], cur = S[i] || {}; nav = s.la != null ? {la:s.la, lo:s.lo} : dest; info = T("carStop").replace("{n}", i + 1).replace("{t}", s.t || "?");
+        acts.push(cur.a ? {a:"stgo", i, t:"▶️ " + T("stGo")} : {a:"stat", i, t:"📍 " + T("stArr") + " " + (i + 1)}); }
+      else { nav = dest; info = dest && me ? T("carToDest").replace("{d}", fmtDist(straightKm(me, dest) * 1000)) : ""; }
+      acts.push({a:"end", t:"🏁 " + T("endBtn")}); }
+    if (nav && nav.la != null && !acts.some(a => a.a === "nav")) acts.splice(acts.length ? 1 : 0, 0, {a:"nav", t:"🧭 " + T("carNav"), la:nav.la, lo:nav.lo});
+    const o = {k, n:g.n, ph:g.ph, phT:T("phS_" + g.ph), info, route:`${(r.fr || {}).t || T("rdHere")} → ${(r.sg || []).map(s => s.t).concat([(r.to || {}).t || ""]).join(" → ")}`, terms:plain(tmChips(r)).slice(0, 160), acts:acts.slice(0, 3)};
+    if (nav && nav.la != null){ o.nla = nav.la; o.nlo = nav.lo; }
+    return o; });
+}
+function carSync(){
+  if (!(window.TINTools && TINTools.carRide)) return;
+  let snap; try { snap = {drv:!!(RB.me.veh || {}).t, orders:(RB.me.veh || {}).t ? carOrders() : [], trips:carTrips(), msg:CARMSG,
+    lbl:{title:T("rdT"), ordersN:T("carOrdersN"), none:T("rdNoneNeed"), stale:T("carStale"), gone:T("carGone"), offerAt:T("carOfferAt"), offerSent:T("carOfferSent"), offered:T("carOffered"), navPick:T("carNavPick"), noNav:T("carNoNav"), tripEnd:T("carTripEnd"), codeHint:T("carCodeHint"), openPhone:T("carOpenPhone")}}; } catch(e){ return; }
+  const sig = JSON.stringify(snap); if (sig === CARSIG) return; CARSIG = sig;
+  snap.sig = String(sig.length) + ":" + sig.split("").reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7); snap.ts = Date.now();
+  try { TINTools.carRide(JSON.stringify(snap)); } catch(e){}
+}
+setInterval(carSync, 3000);
+/* perintah dari layar mobil */
+window.carRideAct = async function(j){
+  let a; try { a = typeof j === "string" ? JSON.parse(j) : j; } catch(e){ return; } if (!a || Date.now() - (+a.ts || 0) > 10 * 60000) return;
+  if (a.a === "offer"){ const r = RIDES[a.k]; if (!r || r.st !== "open"){ carMsg(T("carGone")); return; }
+    ovPlain(rdOfferForm(r)); const p = $("#rdopr"); if (p) p.value = r.pr || ""; const f = document.querySelector("form[data-rdoffer]"); if (f) f.requestSubmit(); setTimeout(() => { try { if (document.querySelector("form[data-rdoffer]")) closeShow(); } catch(e){} }, 1500);
+    carMsg(T("carOfferSent")); return; }
+  const g = NEG[a.k]; if (!g || !amDriver(g)){ carMsg(T("carTripEnd")); return; } const done = (m) => { rdSave(); if (view === "ride") rdRefresh(); if (m) carMsg(m); };
+  if (a.a === "ring"){ await ringSend(g.other, g); return done(); }
+  if (a.a === "arr" && g.ph === "jemput"){ await rx(g, "ph", {ph:"tiba"}); phSet(g, "tiba"); return done("📍 " + T("phS_tiba")); }
+  if (a.a === "start" && g.ph === "tiba"){ if (!g.ch || await sha(g.rid + "|" + String(a.code || "").trim()) !== g.ch){ glog(g, "codebad"); return done("⚠️ " + T("codeBad")); }
+    glog(g, "codeok"); await rx(g, "ph", {ph:"jalan"}); phSet(g, "jalan"); return done("▶️ " + T("phS_jalan")); }
+  if ((a.a === "stat" || a.a === "stgo") && g.ph === "jalan" && a.i >= 0){ g.sts = g.sts || []; const i = +a.i;
+    if (a.a === "stat"){ g.sts[i] = {a:Date.now()}; glog(g, "stat", String(i + 1)); await rx(g, "stop", {i, ta:g.sts[i].a}); }
+    else { g.sts[i] = Object.assign(g.sts[i] || {}, {b:Date.now()}); glog(g, "stgo", String(i + 1)); await rx(g, "stop", {i, ta:g.sts[i].a, tb:g.sts[i].b}); }
+    return done(); }
+  if (a.a === "end" && g.ph === "jalan"){ const {dest} = exOf(g), p = await ambilPos().catch(() => null);
+    if (p && dest && straightKm({la:p.latitude, lo:p.longitude}, dest) > 0.15) return done("⚠️ " + T("carFar"));
+    await rx(g, "ph", {ph:"selesai"}); phSet(g, "selesai"); return done("🏁 " + T("phS_selesai")); }
+};
+/* perintah tertunda (dikirim saat halaman tidak aktif) */
+function carQ(){ if (!(window.TINTools && TINTools.carRideQ)) return; let L = []; try { L = JSON.parse(TINTools.carRideQ() || "[]"); } catch(e){} L.forEach(x => window.carRideAct(x)); }
+setInterval(carQ, 4000); document.addEventListener("visibilitychange", () => { if (!document.hidden){ carQ(); CARSIG = ""; carSync(); } });
+
+SUPKB.push({id:"tumpanganmobil", tp:"layanan", k:"android auto layar mobil pengemudi driver order tawar navigasi tiba kode selesai bunyikan",
+  q:"Bisakah pengemudi memakai Tumpangan dari layar Android Auto?",
+  a:"Bisa. Di layar mobil buka TalkItNow → 🚗 Tumpangan: daftar order sekitar (🧭 searah di atas, jarak jemput, Rp/km, perkiraan bersih setelah bensin). Ketuk order → \"Tawar sesuai harga\" atau \"Arah ke jemput\". Saat perjalanan aktif tampil tombol besar sesuai tahap: Saya tiba, Masukkan kode (papan ketik mobil hanya bisa dipakai saat berhenti), Tiba/Lanjut di singgahan, Selesai; plus 🔔 bunyikan HP penumpang dan 🧭 navigasi lewat aplikasi navigasi mobil. Isi profil kendaraan di Profil saya agar daftar order muncul. Aplikasi di luar Play Store hanya tampil di Android Auto bila \"Sumber tidak dikenal\" dinyalakan di setelan pengembang Android Auto."});
+
+Object.assign(UI.id, {
+ rdPrOpen:"Harga terbuka", carOrdersN:"order di sekitar", carStale:"buka HP untuk memperbarui", carGone:"Order sudah tidak tersedia", carOfferAt:"Tawar sesuai harga", carOfferSent:"Tawaran dikirim", carOffered:"Tawaran terkirim — tunggu jawaban",
+ carNavPick:"Arah ke jemput", carNoNav:"Aplikasi navigasi tidak tersedia", carTripEnd:"Perjalanan sudah selesai / batal", carCodeHint:"Kode jemput 4 angka dari penumpang", carOpenPhone:"Buka TalkItNow di HP sekali agar perintah dijalankan",
+ carLocAsk:"setujui berbagi lokasi di HP", carToPick:"± {d} ke titik jemput", carToDest:"± {d} ke tujuan", carStop:"Singgahan {n}: {t}", carCode:"Masukkan kode", carNav:"Navigasi", carFar:"Masih lebih dari 150 m dari tujuan — pilih alasan di HP"
+});
+Object.assign(UI.en, {
+ rdPrOpen:"Open price", carOrdersN:"orders nearby", carStale:"open the phone to refresh", carGone:"Order no longer available", carOfferAt:"Offer at their price", carOfferSent:"Offer sent", carOffered:"Offer sent — waiting for a reply",
+ carNavPick:"Directions to pickup", carNoNav:"No navigation app available", carTripEnd:"Trip finished / cancelled", carCodeHint:"4-digit pickup code from the passenger", carOpenPhone:"Open TalkItNow on the phone once so the command runs",
+ carLocAsk:"approve location sharing on the phone", carToPick:"± {d} to pickup", carToDest:"± {d} to destination", carStop:"Stop {n}: {t}", carCode:"Enter code", carNav:"Navigate", carFar:"Still more than 150 m from the destination — choose a reason on the phone"
 });
 
 
