@@ -3936,7 +3936,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "88";
+const APP_VER = "89";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -18960,6 +18960,52 @@ Object.assign(UI.en, {
  cfQ:"Vehicle, facilities & driver match the profile/photos?", cfQD:"Passengers & count as booked?", cfYes:"Matches", cfNo:"Doesn't match",
  log_lost:"Item left behind", cfShow2:"confirmed accurate by {n} users"
 });
+
+/* ===== v89 (usulan disetujui 7 Des 2026, 04:43): pengenal isi foto di HP, kode wilayah pelat, tarif pribadi di Android Auto, pilih kendaraan saat menawar ===== */
+/* --- kode wilayah pelat (Perpol 7/2021; daftar Samsat via detikSumut 17 Okt 2026) --- */
+const PLR = {A:"Banten (Serang, Cilegon, Pandeglang, Lebak, Tangerang)", B:"DKI Jakarta, Depok, Bekasi, Tangerang Selatan", D:"Jawa Barat (Bandung, Cimahi, Bandung Barat)", E:"Jawa Barat (Cirebon, Indramayu, Kuningan, Majalengka)", F:"Jawa Barat (Bogor, Cianjur, Sukabumi)",
+  G:"Jawa Tengah (Pekalongan, Tegal, Brebes, Batang, Pemalang)", H:"Jawa Tengah (Semarang, Salatiga, Kendal, Demak)", K:"Jawa Tengah (Pati, Kudus, Jepara, Rembang, Blora, Grobogan)", R:"Jawa Tengah (Banyumas, Cilacap, Purbalingga, Banjarnegara)",
+  AA:"Jawa Tengah (Magelang, Purworejo, Kebumen, Temanggung, Wonosobo)", AD:"Jawa Tengah (Surakarta, Sukoharjo, Boyolali, Sragen, Karanganyar, Wonogiri, Klaten)", L:"Jawa Timur (Surabaya)", M:"Jawa Timur (Madura)", N:"Jawa Timur (Malang, Probolinggo, Pasuruan, Lumajang)",
+  P:"Jawa Timur (Situbondo, Bondowoso, Jember, Banyuwangi)", S:"Jawa Timur (Bojonegoro, Tuban, Lamongan)", W:"Jawa Timur (Gresik, Sidoarjo, Mojokerto, Jombang)", AE:"Jawa Timur (Madiun, Ngawi, Magetan, Ponorogo, Pacitan)", AG:"Jawa Timur (Kediri, Blitar, Tulungagung, Nganjuk, Trenggalek)",
+  T:"Jawa Barat (Purwakarta, Karawang, Subang)", Z:"Jawa Barat (Garut, Sumedang, Tasikmalaya, Ciamis, Banjar, Pangandaran)", AB:"DI Yogyakarta", BA:"Sumatera Barat", BB:"Sumatera Utara (Tapanuli, Sibolga, Nias)", BD:"Bengkulu", BE:"Lampung", BG:"Sumatera Selatan", BH:"Jambi",
+  BK:"Sumatera Utara (Medan, Deli Serdang, Binjai, Simalungun)", BL:"Aceh", BM:"Riau", BN:"Bangka Belitung", BP:"Kepulauan Riau", DA:"Kalimantan Selatan", DB:"Sulawesi Utara (Manado, Bitung, Tomohon, Minahasa)", DC:"Sulawesi Barat", DD:"Sulawesi Selatan (Makassar, Gowa, Maros)",
+  DE:"Maluku", DG:"Maluku Utara", DH:"NTT (Pulau Timor)", DK:"Bali", DL:"Sulawesi Utara (Sangihe, Talaud, Sitaro)", DM:"Gorontalo", DN:"Sulawesi Tengah", DP:"Sulawesi Selatan (Parepare, Sidrap, Pinrang, Luwu, Toraja)", DR:"NTB (Pulau Lombok)", DT:"Sulawesi Tenggara",
+  DW:"Sulawesi Selatan (Bone, Wajo, Soppeng, Sinjai)", EA:"NTB (Pulau Sumbawa)", EB:"NTT (Pulau Flores, Alor, Lembata)", ED:"NTT (Pulau Sumba)", KB:"Kalimantan Barat", KH:"Kalimantan Tengah", KT:"Kalimantan Timur", KU:"Kalimantan Utara", PA:"Papua", PB:"Papua Barat"};
+const plWil = p => { const m = /^([A-Z]{1,2}) /.exec(p || ""); return m && PLR[m[1]] ? {k:m[1], w:PLR[m[1]]} : null; };
+(function(){ const o = setPageHTML; setPageHTML = function(k){ let h = o.apply(this, arguments); if (k !== "prof") return h; const v = RB.me.veh || {}, w = (homeC || "ID") === "ID" && plWil(v.pl);
+  if (w) h = h.replace(`<label class="flab" for="pfvan">`, `<p class="small plwil">📍 ${esc(T("plWil").replace("{k}", w.k).replace("{w}", w.w))}</p><label class="flab" for="pfvan">`); return h; }; })();
+(function(){ const o = vehTinjau; vehTinjau = function(g){ let h = o.apply(this, arguments); const w = g.veh && plWil(g.veh.pl); return w ? h.replace(`<b>${esc(g.veh.pl)}</b>`, `<b>${esc(g.veh.pl)}</b> <small>(${esc(w.w)})</small>`) : h; }; })();
+
+/* --- pengenal isi foto di HP (ML Kit, aplikasi Android) --- */
+const VLBK = {v:/car|vehicle|wheel|tire|motorcycle|bus|van|truck|bumper|scooter/i, sd:/car|vehicle|wheel|tire|motorcycle|bus|van|truck|scooter/i, rr:/car|vehicle|wheel|tire|motorcycle|bus|van|truck|bumper|scooter/i,
+  i1:/seat|car|vehicle|couch|chair|dashboard|steering|cushion|leather|motorcycle/i, i2:/seat|car|vehicle|couch|chair|cushion|leather|motorcycle/i, bg:/car|vehicle|trunk|bag|luggage|box|motorcycle/i,
+  s:/paper|document|text|font|receipt|card|poster|menu/i, me:/person|selfie|smile|human|face|car|vehicle|motorcycle/i};
+const VLB = {};
+(function(){ const o = vphOcr; vphOcr = function(k, c){ o.apply(this, arguments);
+  if (!window.TINLens || !TINLens.label) return; const id = "vl_" + k + "_" + Date.now(); VLB[id] = k; try { TINLens.label(id, c.toDataURL("image/jpeg", .8)); } catch(e){ delete VLB[id]; } }; })();
+window.labelOut = function(id, json){ const k = VLB[id]; if (!k) return; delete VLB[id]; let L = []; try { L = JSON.parse(json || "[]"); } catch(e){}
+  const v = RB.me.veh || {}, c = (v.phc || {})[k]; if (!c || !L.length) return;
+  const hit = L.some(x => x && x.c >= 0.5 && VLBK[k].test(String(x.t || ""))); c.lb = hit ? 1 : 0; c.lt = L.slice(0, 4).map(x => String(x.t || "").slice(0, 20));
+  if (!hit){ c.ok = 0; c.w = (c.w || []).filter(w => w !== "isi").concat("isi"); }
+  vhSync(); saveRB(); vhRe(); };
+(function(){ const o = vhPhotosHTML; vhPhotosHTML = function(v){ let h = o.apply(this, arguments); const pc = v.phc || {};
+  Object.keys(pc).forEach(k => { const c = pc[k], a = `<b>${T("vph_" + k)}</b><p class="small">${T("vphG_" + k)}</p>`; if (c && c.lb === 1) h = h.replace(a, a + `<span class="vhok">🧠 ${T("lbOk")}</span> `); });
+  return h.replace(T("vphNoOcr"), T("vphNoOcr2")); }; })();
+
+/* --- tarif pribadi: tawaran tanpa harga (termasuk dari layar mobil) & ringkasan Android Auto --- */
+const myRate = r => { const v = RB.me.veh || {}; return +v.rk > 0 && r && r.km ? Math.max(+v.rmin || 0, Math.round(+v.rk * r.km / 500) * 500) : null; };
+(function(){ const o = negSend; negSend = function(other, t, d){ if (t === "rdo" && d && !String(d.pr || "").trim()){ const p = myRate(RIDES[d.rid]); if (p) d = Object.assign({}, d, {pr:p.toLocaleString("id-ID")}); } return o.call(this, other, t, d); }; })();
+(function(){ const o = carOrders; carOrders = function(){ const L = o.apply(this, arguments); return L.map(x => { const r = RIDES[x.id], p = myRate(r); if (p && r && priceNum(r.pr) == null) x.title += ` · ${T("rkMine")} ${fmtCur(p, r.cu || homeCur())}`; return x; }); }; })();
+
+/* --- pilih kendaraan saat menawar --- */
+(function(){ const o = rdOfferForm; rdOfferForm = function(r){ let h = o.apply(this, arguments); const vs = RB.me.vehs || []; if (vs.length < 2) return h;
+  const sel = `<label class="flab" for="rdoveh">🚗 ${T("vhPick")}</label>${vhSel("rdoveh", vs.map((x, i) => [i, vhName(x)]), RB.me.vi || 0)}`;
+  return h.replace(`<label class="flab" for="rdopr">`, sel + `<label class="flab" for="rdopr">`); }; })();
+document.addEventListener("submit", e => { const f = e.target; if (!f || !f.dataset || f.dataset.rdoffer == null) return; const s = $("#rdoveh"); if (!s) return; vhSync(); const m = RB.me, i = +s.value;
+  if (m.vehs[i] && i !== m.vi){ m.vehs[m.vi] = m.veh; m.vi = i; m.veh = m.vehs[i]; saveRB(); toast("🚗 " + T("vhNowAct").replace("{v}", vhName(m.veh))); } }, true);
+
+Object.assign(UI.id, {plWil:"Kode {k}: {w} (Perpol 7/2021)", lbOk:"isi foto sesuai (pengenal di HP)", chk_isi:"isi foto belum tampak sesuai arahan", vphNoOcr2:"(Versi situs: pembacaan pelat & pengenal isi foto hanya di aplikasi Android; isi foto bisa keliru dinilai mesin — penumpang tetap mengonfirmasi.)", carOfferRate:"Tawar (harga order / tarif saya)", vhPick:"Kendaraan yang dipakai"});
+Object.assign(UI.en, {plWil:"Code {k}: {w}", lbOk:"content matches (on-phone recogniser)", chk_isi:"photo content doesn't look as guided yet", vphNoOcr2:"(Website: plate reading & content recognition only in the Android app; the machine can be wrong — passengers still confirm.)", carOfferRate:"Offer (order price / my rate)", vhPick:"Vehicle for this offer"});
 
 
 applyLang();

@@ -16,6 +16,9 @@ import com.google.mlkit.nl.translate.Translation;
 import com.google.mlkit.nl.translate.Translator;
 import com.google.mlkit.nl.translate.TranslatorOptions;
 import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.label.ImageLabel;
+import com.google.mlkit.vision.label.ImageLabeling;
+import com.google.mlkit.vision.label.defaults.ImageLabelerOptions;
 import com.google.mlkit.vision.text.Text;
 import com.google.mlkit.vision.text.TextRecognition;
 import com.google.mlkit.vision.text.TextRecognizer;
@@ -113,6 +116,23 @@ public class Lens {
         recognizer(src == null ? "en" : src).process(InputImage.fromBitmap(bm, 0))
             .addOnSuccessListener(t -> js2("ocrOut", id, t.getText()))
             .addOnFailureListener(e -> js2("ocrOut", id, ""));
+    }
+
+    /** v89: kenali isi foto (label umum, di HP; model dari layanan Google Play). Hasil: window.labelOut(id, json [{t, c}]). */
+    @JavascriptInterface public void label(String id, String dataUrl) {
+        Bitmap bm;
+        try {
+            byte[] b = Base64.decode(dataUrl.substring(dataUrl.indexOf(',') + 1), Base64.DEFAULT);
+            bm = BitmapFactory.decodeByteArray(b, 0, b.length);
+        } catch (Exception e) { js2("labelOut", id, "[]"); return; }
+        if (bm == null) { js2("labelOut", id, "[]"); return; }
+        ImageLabeling.getClient(ImageLabelerOptions.DEFAULT_OPTIONS).process(InputImage.fromBitmap(bm, 0))
+            .addOnSuccessListener(list -> {
+                JSONArray a = new JSONArray();
+                for (ImageLabel l : list) { try { JSONObject o = new JSONObject(); o.put("t", l.getText()); o.put("c", (double) l.getConfidence()); a.put(o); } catch (Exception e) { } }
+                js2("labelOut", id, a.toString());
+            })
+            .addOnFailureListener(e -> js2("labelOut", id, "[]"));
     }
 
     /** Terjemahkan teks pendek (mis. catatan alergi) tanpa internet bila paket sudah ada. Hasil: window.trOut(id, teks). */
