@@ -1769,6 +1769,17 @@ html.dark .vhmeter{border:1px solid #2b3a36;background:#172924}
 html.dark .vhbar{background:#2b3a36}
 html.dark .vhwarn{color:#f8b795}
 html.dark .vhkat{background:#1a312b}
+/* v87 — ketentuan perjalanan */
+.rdgrp{border:1px solid #dfe7e5;border-radius:12px;padding:8px;margin:6px 0;background:#fff}
+.rdkt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.rdkt p{flex-basis:100%;margin:2px 0}
+.rdfar{border:1px solid #dfe7e5;border-radius:10px;padding:6px 8px;margin:6px 0}
+.tjtools{flex-wrap:wrap}
+.tjstp{border-left:4px solid #ef6c00}
+.brksteps li{margin:8px 0}
+
+html.dark .rdgrp{border:1px solid #2b3a36;background:#141c1f}
+html.dark .rdfar{border:1px solid #2b3a36}
 </style>
 </head>
 <body>
@@ -3915,7 +3926,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "86";
+const APP_VER = "87";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -16753,7 +16764,7 @@ const PAYS = [["cash", "💵"], ["qr", "🔳"], ["tf", "🏦"], ["ew", "📱"], 
 const FACS = [["ac", "❄️"], ["bag", "🧳"], ["wc", "♿"], ["pet", "🐾"], ["kid", "👶"], ["chg", "🔌"], ["helm", "⛑️"], ["jas", "🧥"]];
 const COST3 = ["in", "pax", "no"];   /* sudah termasuk harga / ditanggung penumpang / tidak ada */
 const TMDEF = {tol:"no", pk:"no", bb:"in", pay:["cash"], kb:0, wt:5, fac:[], mood:"", smk:"no", stop:1, lug:"", rain:""};
-const tmOf = x => { const t = Object.assign({}, TMDEF, (x && typeof x === "object") ? x : {});
+const tmOf = x => tmX(x, tmOf0(x)); const tmOf0 = x => { const t = Object.assign({}, TMDEF, (x && typeof x === "object") ? x : {});
   return {tol:COST3.includes(t.tol) ? t.tol : "no", pk:COST3.includes(t.pk) ? t.pk : "no", bb:COST3.includes(t.bb) ? t.bb : "in",
     pay:(Array.isArray(t.pay) ? t.pay : []).filter(p => PAYS.some(q => q[0] === p)).slice(0, 5), kb:Math.max(0, Math.min(1e9, +t.kb || 0)), wt:[0, 5, 10, 15, 30].includes(+t.wt) ? +t.wt : 5,
     fac:(Array.isArray(t.fac) ? t.fac : []).filter(f => FACS.some(q => q[0] === f)).slice(0, 8), mood:["q", "t"].includes(t.mood) ? t.mood : "", smk:t.smk === "ok" ? "ok" : "no",
@@ -18564,6 +18575,203 @@ Object.assign(UI.en, {
  anShow:"Registered to", stkShow:"Registration valid to {d} (self-declared)", vqShow:"vehicle completeness {n}%", cfShow:"confirmed accurate by {n} passengers", rngShow:"battery range ± {n} km",
  vhDisc:"Data & photos are uploaded by users. TalkItNow only checks them against the guide, not their truth. Truth is judged by fellow users.",
  evOnly:"Electric / hybrid only", rngLow:"trip ± {a} km exceeds battery range {b} km", capLow:"{n} people, your seats {c}", stkSoon:"Registration expires {d} — renew before taking orders", stkGone:"Registration recorded as expired {d}", thanks:"Thank you"
+});
+
+/* ===== v87 (§76b–§76g, §76f no. 1–3 & 8): ketentuan perjalanan diputuskan di awal — rombongan & motor, isi bensin/daya,
+   makan & penginapan pengemudi, kotor/rusak, tilang, mogok/kecelakaan, mengantuk & istirahat, struk titip beli,
+   ⚡ ketentuan umum daerah sekali klik + "Ketentuan saya" ===== */
+const EN3 = ["ok", "max", "no"], FD3 = ["", "join", "sep", "own"], LG4 = ["", "pax", "share", "own"], DM3 = ["nota", "max", "free"], TL2 = ["pax", "drv"], BK3 = ["km", "swap", "self"];
+function tmX(x, t){ x = (x && typeof x === "object") ? x : {}; const n = (v, a, b) => Math.max(a, Math.min(b, +v || 0)), pick = (v, L, d) => L.includes(v) ? v : d;
+  return Object.assign(t, {en:pick(x.en, EN3, "ok"), enm:[10, 20, 30, 60].includes(+x.enm) ? +x.enm : 20, fd:pick(x.fd, FD3, ""), fdm:n(x.fdm, 0, 1e8), lg:pick(x.lg, LG4, ""), lgm:n(x.lgm, 0, 1e9),
+    rsm:[15, 30].includes(+x.rsm) ? +x.rsm : 15, rsp:x.rsp === "pay" ? "pay" : "free", dm:pick(x.dm, DM3, "nota"), dmm:n(x.dmm, 0, 1e9), tl:pick(x.tl, TL2, "pax"), bk:pick(x.bk, BK3, "km")}); }
+/* motor: batas penumpang menurut hukum negara (Indonesia: UU 22/2009 Pasal 106 ayat 9 — motor tanpa kereta samping maks. 1 penumpang) */
+const MOTO1 = {ID:"UU 22/2009 Pasal 106 ayat (9)"};
+if (!VTY.some(v => v[0] === "sespan")) VTY.push(["sespan", "🏍️", 2]);
+KML.sespan = KML.sespan || 30;
+[["helmk", "⛑️"], ["sbk", "🧷"]].forEach(f => { if (!FACS.some(q => q[0] === f[0])) FACS.push(f); });
+const rgpOf = x => { x = x || {}; const a = Math.max(1, Math.min(8, +x.a || 1)), c = Math.max(0, Math.min(6, +x.c || 0)), b = Math.max(0, Math.min(3, +x.b || 0)); return {a, c, b, ca:String(x.ca || "").replace(/[^\d, ]/g, "").slice(0, 20)}; };
+const grpTxt = g => { if (!g) return ""; const p = [T("gpA").replace("{n}", g.a)]; if (g.c) p.push(T("gpC").replace("{n}", g.c) + (g.ca ? ` (${g.ca} ${T("gpYr")})` : "")); if (g.b) p.push(T("gpB").replace("{n}", g.b)); return p.join(" + "); };
+const grpN = g => g ? g.a + g.c + g.b : 1;
+
+/* --- tampil di kartu & kartu sepakat --- */
+(function(){ const o = tmFull; tmFull = function(r, g){ const h = o.apply(this, arguments), t = tmOf(r.tm), cu = r.cu || "IDR", li = [];
+  const P = (ic, k, v) => li.push(`<li><span>${ic} ${T(k)}</span><b>${v}</b></li>`);
+  if (r.grp) P("👥", "gpT", esc(grpTxt(r.grp)));
+  P(r.vt === "ev" ? "⚡" : "⛽", "enT", T("en_" + t.en).replace("{m}", t.enm));
+  if (t.fd) P("🍽️", "fdT", T("fd_" + t.fd) + (t.fdm ? " · " + T("upTo").replace("{n}", fmtCur(t.fdm, cu)) : ""));
+  if (t.lg) P("🛏️", "lgT", T("lg_" + t.lg) + (t.lgm ? " · " + T("perNight").replace("{n}", fmtCur(t.lgm, cu)) : ""));
+  P("😴", "rsT", T("rsAlways").replace("{m}", t.rsm) + " · " + T("rsp_" + t.rsp));
+  P("🧽", "dmT", T("dm_" + t.dm) + (t.dm === "max" && t.dmm ? " " + fmtCur(t.dmm, cu) : ""));
+  P("🚓", "tlT", T("tl_" + t.tl)); P("🛠️", "bkT", T("bk_" + t.bk));
+  if (r.sv === "beli" || r.sv === "makan") P("🧾", "strT", T("strRule"));
+  return h.replace(`</ul>`, li.join("") + `</ul>`); }; })();
+(function(){ const o = tmChips; tmChips = function(r){ let h = o.apply(this, arguments); const t = tmOf(r.tm);
+  if (r.grp && (r.grp.c || r.grp.b)) h = `<span>👥 ${esc(grpTxt(r.grp))}</span>` + h;
+  if (t.en === "no") h += `<span>⛽ ${T("enNoS")}</span>`; if (t.fd) h += `<span>🍽️ ${T("fd_" + t.fd)}</span>`; if (t.lg) h += `<span>🛏️ ${T("lg_" + t.lg)}</span>`; return h; }; })();
+
+/* --- formulir: rombongan + ketentuan perjalanan jauh & kejadian --- */
+(function(){ const o = svBoxHTML; svBoxHTML = function(k){ const h = o.apply(this, arguments); if (k === "give") return h; const G = rgpOf(RB.rdGrp);
+  const s = (id, a, b, cur) => vhSel(id, Array.from({length:b - a + 1}, (_, i) => [a + i, String(a + i)]), cur);
+  return `<div class="rdgrp"><p class="flab">👥 ${T("gpT")}</p><div class="rdgrid"><label class="flab" for="rdga">${T("gpAl")}</label>${s("rdga", 1, 8, G.a)}<label class="flab" for="rdgc">${T("gpCl")}</label>${s("rdgc", 0, 6, G.c)}` +
+    `<label class="flab" for="rdgca">${T("gpCa")}</label><input id="rdgca" class="tin1" maxlength="20" inputmode="numeric" placeholder="4, 7" value="${esc(G.ca)}"><label class="flab" for="rdgb">${T("gpBl")}</label>${s("rdgb", 0, 3, G.b)}</div><div id="rdgw"></div></div>` + h; }; })();
+function rdGrpSync(){ const g = rgpOf({a:($("#rdga") || {}).value, c:($("#rdgc") || {}).value, b:($("#rdgb") || {}).value, ca:($("#rdgca") || {}).value}); const n = grpN(g), p = $("#rdppl");
+  if (p){ if (![...p.options].some(o => +o.value === n)) p.insertAdjacentHTML("beforeend", `<option>${n}</option>`); p.value = String(Math.min(8, n)); }
+  const w = $("#rdgw"), vt = ($("#rdvt") || {}).value, cc = RDF.fr ? rdCC(RDF.fr.la, RDF.fr.lo) : homeC; if (!w) return g;
+  w.innerHTML = vt === "motor" && n > 1 && MOTO1[cc] ? `<div class="tip small vhwarn">⚠️ ${esc(T("motoWarn").replace("{n}", n).replace("{u}", MOTO1[cc]))}<div class="rdacts">${["mobil", "sespan", "bajaj"].map(v => `<button class="chip" type="button" data-act="rdvtto" data-v="${v}">${vtIc(v)} ${esc(vtName(v))}</button>`).join("")}</div>${!g.c && !g.b ? `<p class="small">${T("moto2")}</p>` : `<p class="small">${T("motoKid")}</p>`}</div>` : "";
+  RB.rdGrp = g; saveRB(); return g; }
+document.addEventListener("change", e => { const t = e.target; if (!t) return;
+  if (t.id === "rdppl" && $("#rdga")){ $("#rdga").value = String(Math.min(8, +t.value || 1)); ["rdgc", "rdgb"].forEach(i => { const x = $("#" + i); if (x) x.value = "0"; }); }
+  if (["rdga", "rdgc", "rdgb", "rdgca", "rdvt", "rdppl"].includes(t.id)) rdGrpSync(); });
+document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="rdvtto"]'); if (!el) return; e.preventDefault(); const s = $("#rdvt"); if (s){ s.value = el.dataset.v; s.dispatchEvent(new Event("change", {bubbles:true})); } }, true);
+(function(){ const o = tmBoxHTML; tmBoxHTML = function(k){ const h = o.apply(this, arguments), t = tmOf(RB.rdTm), cur = homeCur();
+  const sel = (id, L, cur2, pre) => vhSel(id, L.map(v => [v, T(pre + v)]), cur2);
+  const box = `<div class="rdkt"><button class="b sec" type="button" data-act="rdkt">⚡ ${T("ktBtn")}</button><button class="chip" type="button" data-act="rdktme">📂 ${T("ktMine")}</button><button class="chip" type="button" data-act="rdktsave">💾 ${T("ktSave")}</button><p class="small" id="rdktn">${T("ktD")}</p></div>` +
+    `<p class="flab">⛽⚡ ${T("enT")}</p><div class="rdgrid">${sel("rdtmen", EN3, t.en, "enQ_")}<label class="flab" for="rdtmenm">${T("enMax")}</label>${vhSel("rdtmenm", [10, 20, 30, 60].map(m => [m, m + " " + T("rfMin")]), t.enm)}</div>` +
+    `<p class="flab">😴 ${T("rsT")}</p><p class="small">${T("rsD")}</p><div class="rdgrid"><label class="flab" for="rdtmrsm">${T("rsLen")}</label>${vhSel("rdtmrsm", [15, 30].map(m => [m, m + " " + T("rfMin")]), t.rsm)}<label class="flab" for="rdtmrsp">${T("rsPr")}</label>${sel("rdtmrsp", ["free", "pay"], t.rsp, "rsp_")}</div>` +
+    `<details class="rdfar"><summary>🧭 ${T("farT")}</summary><p class="small">${T("farD")}</p><div class="rdgrid"><label class="flab" for="rdtmfd">🍽️ ${T("fdT")}</label>${sel("rdtmfd", FD3, t.fd, "fd_")}<label class="flab" for="rdtmfdm">${T("fdMax")} (${cur})</label><input id="rdtmfdm" class="tin1" data-money="1" inputmode="numeric" maxlength="12" value="${t.fdm || ""}">` +
+    `<label class="flab" for="rdtmlg">🛏️ ${T("lgT")}</label>${sel("rdtmlg", LG4, t.lg, "lg_")}<label class="flab" for="rdtmlgm">${T("lgMax")} (${cur})</label><input id="rdtmlgm" class="tin1" data-money="1" inputmode="numeric" maxlength="12" value="${t.lgm || ""}"></div></details>` +
+    `<details class="rdfar"><summary>🛟 ${T("evT")}</summary><div class="rdgrid"><label class="flab" for="rdtmdm">🧽 ${T("dmT")}</label>${sel("rdtmdm", DM3, t.dm, "dm_")}<label class="flab" for="rdtmdmm">${T("dmMax")} (${cur})</label><input id="rdtmdmm" class="tin1" data-money="1" inputmode="numeric" maxlength="12" value="${t.dmm || ""}">` +
+    `<label class="flab" for="rdtmtl">🚓 ${T("tlT")}</label>${sel("rdtmtl", TL2, t.tl, "tl_")}<label class="flab" for="rdtmbk">🛠️ ${T("bkT")}</label>${sel("rdtmbk", BK3, t.bk, "bk_")}</div><p class="small">${T("evD")}</p></details>`;
+  const i = h.lastIndexOf(`</details>`); return i > 0 ? h.slice(0, i) + box + h.slice(i) : h + box; }; })();
+const TMF = ["en", "enm", "fd", "fdm", "lg", "lgm", "rsm", "rsp", "dm", "dmm", "tl", "bk"];
+const tmRead = () => { const o = {}; TMF.forEach(k => { const e = $("#rdtm" + k); if (e) o[k] = ["fdm", "lgm", "dmm"].includes(k) ? priceNum(e.value) || 0 : e.value; }); return o; };
+(function(){ const o = rdExtra; rdExtra = function(k){ const x = o.apply(this, arguments); const m = tmRead(); x.tm = tmOf(Object.assign({}, x.tm, m)); RB.rdTm = Object.assign({}, RB.rdTm || {}, m); if (k !== "give" && $("#rdga")) x.grp = rdGrpSync(); saveRB(); return x; }; })();
+(function(){ const o = rdIn; rdIn = function(x){ o.apply(this, arguments); const r = x && RIDES[x.id]; if (!r) return; r.grp = x.grp && typeof x.grp === "object" ? rgpOf(x.grp) : null; rdSave(); }; })();
+
+/* --- papan: motor biasa tidak ditawari order > 1 penumpang (negara yang membatasi); rombongan tampil di kartu --- */
+(function(){ const o = rdCard; rdCard = function(r){ const v = RB.me.veh || {}, cc = r.fr && r.fr.la != null ? rdCC(r.fr.la, r.fr.lo) : homeC;
+  if (r.k === "need" && r.p !== RB.me.id && v.t === "motor" && +r.ppl > 1 && MOTO1[cc]) return "";
+  let h = o.apply(this, arguments); if (!h) return h;
+  if (r.grp && (r.grp.c || r.grp.b)) h = h.replace(`<span>👥 ${r.ppl}</span>`, `<span>👥 ${esc(grpTxt(r.grp))}</span>`);
+  if (r.k === "need" && r.vt === "motor" && +r.ppl > 1 && MOTO1[cc]) h = h.replace(`<div class="rdacts">`, `<p class="small vhwarn">⚠️ ${esc(T("motoCard").replace("{n}", r.ppl).replace("{u}", MOTO1[cc]))}</p><div class="rdacts">`);
+  return h; }; })();
+
+/* --- saat perjalanan: berhenti isi, mengantuk/istirahat, mogok/kecelakaan, struk --- */
+const stpLeft = s => s ? Math.floor((Date.now() - s.ts) / 60000) : 0;
+(function(){ const o = phPanel; phPanel = function(g){ let h = o.apply(this, arguments); if (!["jemput", "tiba", "jalan", "selesai"].includes(g.ph)) return h;
+  const k = esc(negKey(g.rid, g.other)), drv = amDriver(g), r = RIDES[g.rid] || {}, t = tmOf(r.tm), B = (a, lab, cls) => `<button class="chip ${cls || ""}" data-act="${a}" data-k="${k}">${lab}</button>`;
+  let x = "";
+  if (g.stp && g.stp.on){ const m = stpLeft(g.stp), lim = g.stp.k === "fuel" ? (t.en === "max" ? t.enm : null) : t.rsm;
+    x += `<div class="tip tjstp">⏸️ ${T(g.stp.k === "fuel" ? "stpFuel" : "stpRest")} · ${T("stpMin").replace("{m}", m)}${lim ? " / " + lim + " " + T("rfMin") : ""}${drv ? " " + B("tjstpgo", "▶️ " + T("stpGo")) : ""}` +
+      (!drv && g.stp.k === "fuel" && (t.en === "no" || (t.en === "max" && m > t.enm)) ? `<p class="small">ℹ️ ${T("stpOff")}</p>` : "") + (g.stp.k === "rest" ? `<p class="small">${T("restSafe")}</p>` : "") + `</div>`; }
+  if (g.ph === "jalan" && !(g.stp && g.stp.on)) x += `<div class="rdacts tjtools">` + (drv ? B("tjfuel", (((RB.me.veh || {}).ft === "ev") ? "⚡ " : "⛽ ") + T("fuelStop")) + B("tjrest", "😴 " + T("restBtn")) : B("tjrestq", "☕ " + T("restAsk"))) + `</div>`;
+  if (["jemput", "tiba", "jalan"].includes(g.ph)) x += `<div class="rdacts">${B("tjbrk", "🛠️ " + T("brkBtn"), "sm")}</div>`;
+  if ((r.sv === "beli" || r.sv === "makan") && ["jalan", "selesai"].includes(g.ph)) x += g.struk ? `<p class="small">🧾 ${T("strGot")}: <b>${g.struk.n ? fmtCur(g.struk.n, r.cu || "IDR") : "—"}</b> <button class="chip sm" data-act="phv" data-id="${esc(g.struk.id)}" data-cap="🧾">👁️ ${T("phSee")}</button></p>` : drv ? `<div class="rdacts">${B("tjstruk", "🧾 " + T("strSend"))}</div><p class="small">${T("strRule")}</p>` : `<p class="small">🧾 ${T("strWait")}</p>`;
+  const i = h.lastIndexOf(`</div>`); return i > 0 ? h.slice(0, i) + x + h.slice(i) : h + x; }; })();
+function brkOpen(g){ const r = RIDES[g.rid] || {}, t = tmOf(r.tm);
+  ovPlain(`<h2>🛠️ ${T("brkT")}</h2><p class="tip">🤝 ${T("brkAgreed")}: <b>${T("bk_" + t.bk)}</b></p><ol class="brksteps"><li>${T("brk1")} <button class="b no" data-act="panic">🆘 SOS</button></li><li>${T("brk2")}</li><li>${T("brk3")}</li><li>${T("brk4")} <button class="chip" data-act="tjbrklog" data-k="${esc(negKey(g.rid, g.other))}">📝 ${T("brkLog")}</button></li><li>${T("brk5")} <button class="chip" data-act="rdhelpnew">🆘 ${T("brkHelp")}</button></li></ol><p class="small">${T("brkD")}</p>`); }
+document.addEventListener("click", async e => { const el = e.target.closest && e.target.closest('[data-act="tjfuel"],[data-act="tjrest"],[data-act="tjrestq"],[data-act="tjstpgo"],[data-act="tjbrk"],[data-act="tjbrklog"],[data-act="tjstruk"],[data-act="rdhelpnew"],[data-act="tjend"]'); if (!el) return;
+  const a = el.dataset.act, g = NEG[el.dataset.k];
+  if (a === "rdhelpnew"){ e.preventDefault(); e.stopPropagation(); closeShow(); RDSV = "tolong"; RB.rdSv = RDSV; saveRB(); view = "ride"; render(); setTimeout(() => { try { ovPlain(rdFormHTML("need")); } catch(x){} }, 100); return; }
+  if (!g) return;
+  if (a === "tjend"){ const r = RIDES[g.rid] || {}; if ((r.sv === "beli" || r.sv === "makan") && !g.struk && amDriver(g) && !confirm(T("strAsk"))){ e.preventDefault(); e.stopPropagation(); } return; }
+  e.preventDefault(); e.stopPropagation();
+  if (a === "tjfuel" || a === "tjrest"){ g.stp = {k:a === "tjfuel" ? "fuel" : "rest", ts:Date.now(), on:1}; if (a === "tjrest") g.lastRest = Date.now(); glog(g, a === "tjfuel" ? "stp_fuel" : "stp_rest", T("rdYou")); rdSave(); await rx(g, "stp", {k:g.stp.k, on:1});
+    if (a === "tjrest"){ const p = posNow(); toast("☕ " + T("restPlace")); if (p) setTimeout(() => { try { window.open("https://www.google.com/maps/search/rest+area+SPBU/@" + p.la + "," + p.lo + ",13z", "_blank"); } catch(x){} }, 600); } }
+  else if (a === "tjstpgo"){ if (g.stp){ g.stp.on = 0; if (g.stp.k === "rest") g.lastRest = Date.now(); glog(g, "stp_go", stpLeft(g.stp) + " " + T("rfMin")); rdSave(); await rx(g, "stp", {k:g.stp.k, on:0}); } }
+  else if (a === "tjrestq"){ glog(g, "stp_ask", T("rdYou")); rdSave(); await rx(g, "restq", {}); toast("☕ " + T("restAskSent")); }
+  else if (a === "tjbrk"){ brkOpen(g); return; }
+  else if (a === "tjbrklog"){ glog(g, "brk", T("rdYou")); rdSave(); await rx(g, "brk", {}); toast("📝 " + T("brkLogged")); closeShow(); }
+  else if (a === "tjstruk"){ const f = await phPick(false); if (!f) return; let c; try { c = await phCanvas(f, 1280); } catch(x){ toast(T("phBad")); return; }
+    const n = priceNum(prompt(T("strTotal")) || ""); try { const id = await phUp(await phBlob(c, 0.75), 30); g.struk = {id, n:n || 0}; glog(g, "struk", n ? fmtCur(n, (RIDES[g.rid] || {}).cu || "IDR") : ""); rdSave(); await rx(g, "struk", {id, n:n || 0}); toast("🧾 " + T("strSent")); } catch(x){ toast(T(navigator.onLine ? "phUpFail" : "phNoNet")); } }
+  if (view === "ride") rdRefresh(); }, true);
+PMX.unshift((f, env, x) => { if (x.t !== "rdx" || !x.d || !["stp", "restq", "brk", "struk"].includes(x.d.a)) return false;
+  setTimeout(() => { const g = NEG[negKey(String(x.d.rid), f)]; if (!g || g.st !== "deal") return; const a = x.d.a;
+    if (a === "stp"){ const k = x.d.k === "rest" ? "rest" : "fuel"; g.stp = {k, ts:Date.now(), on:x.d.on ? 1 : 0}; if (k === "rest") g.lastRest = Date.now(); glog(g, x.d.on ? "stp_" + k : "stp_go", g.n); }
+    else if (a === "restq"){ glog(g, "stp_ask", g.n); toast("☕ " + T("restAskIn").replace("{p}", g.n)); notifyMsg(T("rdT"), T("restAskIn").replace("{p}", g.n)); try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch(e){} }
+    else if (a === "brk") glog(g, "brk", g.n);
+    else if (a === "struk" && /^[0-9a-f]{32}$/.test(x.d.id || "")){ g.struk = {id:x.d.id, n:Math.max(0, +x.d.n || 0)}; glog(g, "struk", g.n); }
+    rdSave(); if (view === "ride") rdRefresh(); }, 0); return true; });
+/* pengingat 4 jam berturut-turut (acuan Pasal 90 UU 22/2009: istirahat min. 30 menit) */
+setInterval(() => { Object.values(NEG).forEach(g => { if (g.ph !== "jalan" || !amDriver(g) || !g.jt) return; const since = Date.now() - Math.max(g.jt, g.lastRest || 0);
+  if (since > 4 * 3600e3 && !(g.r4 && Date.now() - g.r4 < 3600e3)){ g.r4 = Date.now(); rdSave(); toast("☕ " + T("rest4")); notifyMsg(T("rdT"), T("rest4")); } }); }, 120000);
+setInterval(() => { if (view === "ride" && Object.values(NEG).some(g => g.stp && g.stp.on)) rdRefresh(); }, 30000);
+
+/* --- ⚡ ketentuan umum daerah (dari kesepakatan nyata, tanpa nama) + "Ketentuan saya" --- */
+(function(){ const o = phInit; phInit = function(g){ const r0 = o.apply(this, arguments); const r = RIDES[g.rid] || {};
+  if (r0 && r.p === RB.me.id && !g.ktSent && r.fr && r.fr.la != null && navigator.onLine){ g.ktSent = 1; rdSave(); const t = tmOf(r.tm), tm = {};
+    ["tol", "pk", "bb", "wt", "smk", "stop"].concat(TMF.filter(k => !["fdm", "lgm", "dmm"].includes(k))).forEach(k => tm[k] = t[k]);
+    dirPost("tp/ketentuan/catat", Object.assign({la:r.fr.la, lo:r.fr.lo, vt:r.vt || "any", km:r.km || 0, pr:priceNum(g.pr || r.pr) || 0, cur:r.cu || "", tm}, svAuth())).catch(() => {}); }
+  return r0; }; })();
+function ktFill(t){ const set = (id, v) => { const e = $(id); if (e && v != null){ e.value = String(v); } };
+  ["tol", "pk", "bb"].forEach(k => set("#rdtm" + k, t[k])); set("#rdwt", t.wt); set("#rdsmk", t.smk); set("#rdstop", t.stop);
+  TMF.forEach(k => set("#rdtm" + k, t[k])); }
+document.addEventListener("click", async e => { const el = e.target.closest && e.target.closest('[data-act="rdkt"],[data-act="rdktme"],[data-act="rdktsave"]'); if (!el) return; e.preventDefault(); e.stopPropagation();
+  const a = el.dataset.act, n = $("#rdktn"), vt = (($("#rdvt") || {}).value) || "any";
+  if (a === "rdktsave"){ const v = id => ($(id) || {}).value; RB.myTm = Object.assign({tol:v("#rdtmtol"), pk:v("#rdtmpk"), bb:v("#rdtmbb"), wt:+v("#rdwt"), smk:v("#rdsmk"), stop:+v("#rdstop")}, tmRead()); saveRB(); toast("💾 " + T("ktSaved")); return; }
+  if (a === "rdktme"){ if (!RB.myTm){ toast(T("ktNoMine")); return; } ktFill(tmOf(RB.myTm)); if (n) n.textContent = "📂 " + T("ktMineOn"); return; }
+  const fr = RDF.fr || (posNow() ? {la:posNow().la, lo:posNow().lo} : null); let j = {};
+  if (fr && navigator.onLine){ try { j = (await dirPost("tp/ketentuan/umum", {la:fr.la, lo:fr.lo, vt})).j || {}; } catch(x){} }
+  const base = tmOf({}); let src;
+  if ((j.n || 0) >= 10 && j.tm){ ktFill(tmOf(Object.assign({}, base, j.tm))); src = T("ktArea").replace("{n}", j.n); }
+  else { ktFill(base); src = T("ktNeutral").replace("{n}", j.n || 0); }
+  /* harga: tengah kebiasaan daerah, atau tengah batas resmi/acuan bila data belum cukup */
+  const pr = $("#rdpr"); let p = null;
+  if ((j.n || 0) >= 10 && j.pk > 0 && RDF.km) p = Math.round(j.pk * RDF.km / 500) * 500;
+  else if (RDF.km && RDF.fr){ try { const R = fareRefs(RDF.fr, RDF.to && RDF.to.la != null ? RDF.to : RDF.fr, RDF.km, null), b = fairBand(R, vt === "any" ? Object.keys(R.vt)[0] : vt); if (b) p = Math.round((b.lo + b.hi) / 2 / 500) * 500; } catch(x){} }
+  if (pr && p){ pr.value = (+p).toLocaleString("id-ID"); pr.dispatchEvent(new Event("input", {bubbles:true})); }
+  RB.ktLast = j.n >= 10 ? {pk:j.pk, tm:j.tm, n:j.n} : null; saveRB();
+  if (n) n.textContent = "⚡ " + src + (p ? " · " + T("ktPrice") : "") + " · " + T("ktEdit"); ktHint(); }, true);
+function ktHint(){ const n = $("#rdktn"), K = RB.ktLast; if (!n || !K) return; const pr = priceNum(($("#rdpr") || {}).value), diff = [];
+  ["tol", "pk", "bb"].forEach(k => { const e = $("#rdtm" + k); if (e && K.tm[k] != null && e.value !== String(K.tm[k])) diff.push(T("tm" + k[0].toUpperCase() + k.slice(1))); });
+  let s = "";
+  if (pr && RDF.km && K.pk && pr < K.pk * RDF.km * 0.8) s = "⚠️ " + T("ktLow"); else if (!diff.length) s = "👍 " + T("ktSame").replace("{n}", K.n); else s = "ℹ️ " + T("ktDiff").replace("{f}", diff.join(", "));
+  const w = $("#rdkth") || (n.insertAdjacentHTML("afterend", `<p class="small" id="rdkth"></p>`), $("#rdkth")); w.textContent = s; }
+document.addEventListener("change", e => { if (e.target && /^(rdtm|rdpr)/.test(e.target.id || "")) ktHint(); });
+
+Object.assign(UI.id, {
+ vt_sespan:"Motor + kereta samping (sespan)", fac_helmk:"Bawa helm anak", fac_sbk:"Sabuk bonceng anak",
+ gpT:"Rombongan", gpAl:"Dewasa", gpCl:"Anak (jalan/duduk sendiri)", gpCa:"Umur anak (tahun, pisah koma)", gpBl:"Bayi digendong", gpA:"{n} dewasa", gpC:"{n} anak", gpB:"{n} bayi digendong", gpYr:"th",
+ motoWarn:"Rombongan {n} jiwa (bayi digendong tetap dihitung) — tidak sesuai motor biasa ({u}: maks. 1 penumpang) dan berisiko. Pilih kendaraan lain:", moto2:"Atau pesan 2 motor beriringan (satu tujuan), tiap motor 1 orang dewasa.", motoKid:"Anak & bayi tidak dipisah dari pendampingnya, jadi pilihan 2 motor tidak disarankan.",
+ motoCard:"{n} jiwa — tidak sesuai motor biasa ({u})",
+ enT:"Berhenti isi bensin / isi daya", enQ_ok:"Boleh berhenti bila perlu", enQ_max:"Boleh, dengan batas waktu", enQ_no:"Tidak — isi dulu sebelum menjemput", enMax:"Batas lama berhenti",
+ en_ok:"Boleh berhenti isi", en_max:"Boleh berhenti isi, maks. {m} menit", en_no:"Isi dulu sebelum menjemput", enNoS:"isi sebelum jemput",
+ rsT:"Istirahat bila pengemudi mengantuk", rsD:"Istirahat karena mengantuk SELALU boleh dan tidak menurunkan nilai — keselamatan tidak bisa ditawar. Perjalanan > 4 jam: istirahat ± 30 menit tiap 4 jam (acuan UU 22/2009 Pasal 90).", rsLen:"Lama istirahat singkat", rsPr:"Waktu istirahat dan harga",
+ rsp_free:"tidak mengubah harga", rsp_pay:"dihitung waktu tunggu", rsAlways:"selalu boleh, ± {m} menit",
+ farT:"Perjalanan jauh: makan & penginapan pengemudi", farD:"Putuskan di awal supaya tidak canggung di jalan.",
+ fdT:"Makan pengemudi", fd_:"Tidak dibahas (perjalanan pendek)", fd_join:"Makan bersama, ditanggung penumpang", fd_sep:"Dibelikan, makan terpisah", fd_own:"Biaya sendiri pengemudi", fdMax:"Batas uang makan per kali",
+ lgT:"Penginapan pengemudi", lg_:"Tidak dibahas", lg_pax:"Ditanggung penumpang, kamar sendiri", lg_share:"Ditanggung penumpang, sekamar rombongan", lg_own:"Tidak ada — pengemudi atur & bayar sendiri", lgMax:"Batas per malam",
+ upTo:"maks. {n}", perNight:"maks. {n}/malam",
+ evT:"Bila terjadi sesuatu", dmT:"Kotor / rusak di kendaraan", dm_nota:"Sesuai nota + foto bukti", dm_max:"Maksimal", dm_free:"Tanpa biaya", dmMax:"Batas biaya bersih/perbaikan",
+ tlT:"Tilang karena permintaan penumpang", tl_pax:"Ditanggung penumpang", tl_drv:"Ditanggung pengemudi",
+ bkT:"Mogok / kecelakaan di tengah jalan", bk_km:"Penumpang bayar jarak yang sudah ditempuh", bk_swap:"Pengemudi mencarikan kendaraan pengganti", bk_self:"Penumpang lanjut sendiri, bayar jarak ditempuh",
+ evD:"Bukti foto dikirim lewat obrolan; sengketa bisa dilaporkan setelah perjalanan.",
+ strT:"Struk", strRule:"Foto struk wajib dikirim sebelum barang diserahkan; total ikut dijumlah dengan ongkos.", strSend:"Kirim foto struk", strTotal:"Total di struk (angka):", strSent:"Struk terkirim", strGot:"Struk", strWait:"Menunggu foto struk dari pengemudi", strAsk:"Foto struk belum dikirim. Tetap tandai selesai?",
+ fuelStop:"Berhenti isi", restBtn:"Saya mengantuk, berhenti sebentar", restAsk:"Usul istirahat sebentar", restAskSent:"Usulan istirahat terkirim (kalimat sopan)", restAskIn:"{p} mengusulkan istirahat sebentar. Istirahat bila mengantuk — tidak menurunkan nilai.",
+ restPlace:"Cari tempat aman: rest area / SPBU terdekat", restSafe:"Istirahat demi keselamatan — tidak menurunkan nilai siapa pun.", rest4:"Sudah 4 jam mengemudi tanpa henti — istirahat min. 30 menit (UU 22/2009 Pasal 90).",
+ stpFuel:"Berhenti isi bensin / daya", stpRest:"Istirahat", stpMin:"{m} menit", stpGo:"Lanjut", stpOff:"Tidak sesuai kesepakatan isi bensin/daya — boleh dicatat saat memberi nilai (tanpa menurunkan nilai Anda).",
+ brkBtn:"Mogok / kecelakaan", brkT:"Mogok / kecelakaan", brkAgreed:"Yang disepakati", brk1:"Ada korban / bahaya? Tekan SOS & hubungi nomor darurat.", brk2:"Pindah ke tempat aman, nyalakan lampu hazard.", brk3:"Foto kendaraan & lokasi kejadian.", brk4:"Catat kejadian (jam & lokasi tersimpan di kedua HP).", brk5:"Butuh bantuan sekitar (ban, aki, derek)?", brkLog:"Catat", brkHelp:"Minta tolong", brkLogged:"Kejadian dicatat", brkD:"Lanjutkan sesuai yang disepakati di atas; bila perlu ubah lewat obrolan.",
+ ktBtn:"Pakai ketentuan umum di daerah ini", ktMine:"Ketentuan saya", ktSave:"Simpan", ktD:"Sekali tekan: semua ketentuan & harga terisi sesuai kebiasaan setempat — tetap bisa diubah.", ktSaved:"Disimpan sebagai Ketentuan saya", ktNoMine:"Belum ada Ketentuan saya — atur lalu tekan Simpan", ktMineOn:"Ketentuan saya dipakai",
+ ktArea:"dari {n} kesepakatan nyata di daerah ini", ktNeutral:"usulan bawaan, data daerah ini belum cukup ({n} kesepakatan)", ktPrice:"harga ikut diisi", ktEdit:"semua bisa diubah",
+ ktLow:"Harga di bawah kebiasaan daerah — mungkin lama mendapat pengemudi", ktSame:"Sesuai kebiasaan daerah ({n} kesepakatan)", ktDiff:"Berbeda dari kebiasaan: {f}",
+ log_stp_fuel:"Berhenti isi", log_stp_rest:"Istirahat", log_stp_go:"Lanjut jalan", log_stp_ask:"Usul istirahat", log_brk:"Kejadian mogok/kecelakaan", log_struk:"Foto struk"
+});
+Object.assign(UI.en, {
+ vt_sespan:"Motorbike with sidecar", fac_helmk:"Child helmet", fac_sbk:"Child riding belt",
+ gpT:"Group", gpAl:"Adults", gpCl:"Children (sit on their own)", gpCa:"Children's ages (comma-separated)", gpBl:"Babies carried", gpA:"{n} adults", gpC:"{n} children", gpB:"{n} babies carried", gpYr:"y",
+ motoWarn:"Group of {n} (carried babies count) — not allowed on a normal motorbike ({u}: max. 1 passenger) and risky. Choose another vehicle:", moto2:"Or book 2 motorbikes together (same destination), 1 adult each.", motoKid:"Children & babies stay with their companion, so 2 motorbikes is not suggested.",
+ motoCard:"{n} people — not allowed on a normal motorbike ({u})",
+ enT:"Stopping to refuel / recharge", enQ_ok:"May stop when needed", enQ_max:"May stop, with a time limit", enQ_no:"No — fill up before pickup", enMax:"Max stop time",
+ en_ok:"May stop to refuel", en_max:"May stop to refuel, max {m} min", en_no:"Fill up before pickup", enNoS:"fill up before pickup",
+ rsT:"Rest when the driver is sleepy", rsD:"Resting because of sleepiness is ALWAYS allowed and never lowers ratings — safety is non-negotiable. Trips > 4 h: ± 30 min rest every 4 h.", rsLen:"Short rest length", rsPr:"Rest time and price",
+ rsp_free:"doesn't change the price", rsp_pay:"counts as waiting time", rsAlways:"always allowed, ± {m} min",
+ farT:"Long trips: driver meals & lodging", farD:"Decide up front so it isn't awkward on the road.",
+ fdT:"Driver meals", fd_:"Not discussed (short trip)", fd_join:"Eat together, paid by passenger", fd_sep:"Bought for the driver, eaten separately", fd_own:"Driver pays own meals", fdMax:"Meal budget per meal",
+ lgT:"Driver lodging", lg_:"Not discussed", lg_pax:"Paid by passenger, own room", lg_share:"Paid by passenger, shared room", lg_own:"None — driver arranges & pays", lgMax:"Max per night",
+ upTo:"max {n}", perNight:"max {n}/night",
+ evT:"If something happens", dmT:"Dirt / damage in the vehicle", dm_nota:"As per receipt + photo proof", dm_max:"Up to", dm_free:"No charge", dmMax:"Cleaning/repair cap",
+ tlT:"Fines caused by passenger requests", tl_pax:"Paid by passenger", tl_drv:"Paid by driver",
+ bkT:"Breakdown / accident mid-trip", bk_km:"Passenger pays distance covered", bk_swap:"Driver finds a replacement vehicle", bk_self:"Passenger continues alone, pays distance covered",
+ evD:"Photo proof goes through chat; disputes can be reported after the trip.",
+ strT:"Receipt", strRule:"A receipt photo must be sent before handing over the goods; its total is added to the fare.", strSend:"Send receipt photo", strTotal:"Receipt total (number):", strSent:"Receipt sent", strGot:"Receipt", strWait:"Waiting for the driver's receipt photo", strAsk:"No receipt photo sent yet. Mark finished anyway?",
+ fuelStop:"Stop to refuel", restBtn:"I'm sleepy, short stop", restAsk:"Suggest a short rest", restAskSent:"Rest suggestion sent (polite phrase)", restAskIn:"{p} suggests a short rest. Rest if sleepy — it never lowers ratings.",
+ restPlace:"Find a safe spot: nearest rest area / fuel station", restSafe:"Resting for safety — no one's rating is lowered.", rest4:"4 hours of non-stop driving — rest at least 30 minutes.",
+ stpFuel:"Refuel / recharge stop", stpRest:"Rest", stpMin:"{m} min", stpGo:"Continue", stpOff:"Not as agreed for refuelling — you may note it when rating (your rating isn't affected).",
+ brkBtn:"Breakdown / accident", brkT:"Breakdown / accident", brkAgreed:"Agreed", brk1:"Anyone hurt / in danger? Press SOS & call emergency.", brk2:"Move somewhere safe, hazard lights on.", brk3:"Photograph the vehicle & scene.", brk4:"Log the event (time & place saved on both phones).", brk5:"Need help nearby (tyre, battery, tow)?", brkLog:"Log", brkHelp:"Ask for help", brkLogged:"Event logged", brkD:"Continue as agreed above; change it via chat if needed.",
+ ktBtn:"Use this area's common terms", ktMine:"My terms", ktSave:"Save", ktD:"One tap fills all terms & price with local habits — still editable.", ktSaved:"Saved as My terms", ktNoMine:"No saved terms yet — set them and tap Save", ktMineOn:"My terms applied",
+ ktArea:"from {n} real agreements in this area", ktNeutral:"default suggestion, not enough local data yet ({n} agreements)", ktPrice:"price filled too", ktEdit:"everything is editable",
+ ktLow:"Price below local habit — finding a driver may take longer", ktSame:"Matches local habit ({n} agreements)", ktDiff:"Differs from local habit: {f}",
+ log_stp_fuel:"Refuel stop", log_stp_rest:"Rest", log_stp_go:"Continued", log_stp_ask:"Rest suggested", log_brk:"Breakdown/accident logged", log_struk:"Receipt photo"
 });
 
 
