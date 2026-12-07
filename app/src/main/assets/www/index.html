@@ -1790,6 +1790,7 @@ html.dark .rdfar{border:1px solid #2b3a36}
 html.dark .rdxtra{color:#c0ccca}
 html.dark .rddrvn{color:#b5edbf}
 html.dark .rdptg{background:#1a312b}
+.akst{margin:4px 0}.akst.ok{color:#1b6e2a}.akst.bad{color:#a4400b}.rateask{border-left:4px solid #f9a825}
 </style>
 </head>
 <body>
@@ -3936,7 +3937,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "89";
+const APP_VER = "90";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -19006,6 +19007,67 @@ document.addEventListener("submit", e => { const f = e.target; if (!f || !f.data
 
 Object.assign(UI.id, {plWil:"Kode {k}: {w} (Perpol 7/2021)", lbOk:"isi foto sesuai (pengenal di HP)", chk_isi:"isi foto belum tampak sesuai arahan", vphNoOcr2:"(Versi situs: pembacaan pelat & pengenal isi foto hanya di aplikasi Android; isi foto bisa keliru dinilai mesin — penumpang tetap mengonfirmasi.)", carOfferRate:"Tawar (harga order / tarif saya)", vhPick:"Kendaraan yang dipakai"});
 Object.assign(UI.en, {plWil:"Code {k}: {w}", lbOk:"content matches (on-phone recogniser)", chk_isi:"photo content doesn't look as guided yet", vphNoOcr2:"(Website: plate reading & content recognition only in the Android app; the machine can be wrong — passengers still confirm.)", carOfferRate:"Offer (order price / my rate)", vhPick:"Vehicle for this offer"});
+
+/* ===== v90 (laporan pemilik 7 Des 2026, 12:38): tawaran diterima pengemudi tetapi HP penumpang masih "mencari" —
+   pesan tawar-menawar & tahap perjalanan dipastikan sampai (kunci dari iklan, kirim ulang otomatis, tanda "sampai"),
+   lalu diantar sampai tiba & penumpang diminta mengulas / melapor ===== */
+/* 1. kunci penerima: ambil juga dari iklan yang tersimpan (sebelumnya hanya dari memori sementara → hilang setelah aplikasi dibuka ulang) */
+(function(){ const o = pkOfP; pkOfP = function(p){ const k = o(p); if (k) return k; const r = Object.values(RIDES).find(x => x.p === p && x.pk); if (r) return r.pk;
+  const g = Object.values(NEG).find(x => x.other === p && x.pk); return g ? g.pk : ""; }; })();
+PMX.unshift((f, env, x) => { if (env && env.pk && ["rdo", "rdc", "rda", "rdr", "rdv", "rdx"].includes(x.t) && x.d && x.d.rid){ setTimeout(() => { const g = NEG[negKey(String(x.d.rid), f)]; if (g && g.pk !== env.pk){ g.pk = env.pk; rdSave(); } }, 0); } return false; });
+/* 2. tanda "sampai" + kirim ulang otomatis bila gagal terkirim */
+const AKT = ["rdo", "rdc", "rda", "rdr", "rdv", "rdx"], PEND = {};
+let AKSEEN = new Set(); try { AKSEEN = new Set(JSON.parse(localStorage.getItem("bt_akseen") || "[]")); } catch(e){}
+const akSave = () => { try { localStorage.setItem("bt_akseen", JSON.stringify([...AKSEEN].slice(-400))); } catch(e){} };
+(function(){ const o = negSend; negSend = async function(other, t, d){
+  if (!AKT.includes(t) || !d || !d.rid || d.ak) return o.apply(this, arguments);
+  const ak = Math.random().toString(36).slice(2, 10), dd = Object.assign({}, d, {ak}), key = negKey(String(d.rid), other);
+  const mark = fail => { const g = NEG[key]; if (!g || t === "rdx") return; if (g.akw !== ak){ g.akw = ak; g.akT = Date.now(); g.akOk = 0; } g.akFail = fail ? 1 : 0; rdSave(); };
+  const ok = await o.call(this, other, t, dd);
+  if (!ok){ PEND[ak] = {other, t, d:dd, n:0, ts:Date.now()}; if (t !== "rdx") toast("⏳ " + T("akRetry")); }
+  setTimeout(() => { mark(!ok); if (view === "ride") rdRefresh(); }, 60);
+  return ok; }; })();
+setInterval(async () => { for (const [ak, p] of Object.entries(PEND)){ if (p.n >= 20 || Date.now() - p.ts > 30 * 60000){ delete PEND[ak]; continue; } p.n++;
+  const ok = await pmSend(p.other, {t:p.t, d:p.d, mid:Math.random().toString(36).slice(2, 12)}, true);
+  if (ok){ delete PEND[ak]; const g = NEG[negKey(String(p.d.rid), p.other)]; if (g && g.akw === ak){ g.akFail = 0; rdSave(); if (view === "ride") rdRefresh(); } } } }, 15000);
+const AKGOT = new Set();
+setInterval(() => { Object.values(NEG).forEach(g => { if (g.akw && !g.akOk && AKGOT.has(g.other + ":" + g.akw)){ g.akOk = Date.now(); g.akFail = 0; rdSave(); if (view === "ride") rdRefresh(); } }); }, 1000);
+PMX.unshift((f, env, x) => { if (x.t === "rdak" && x.d && x.d.ak){ AKGOT.add(f + ":" + x.d.ak); Object.values(NEG).forEach(g => { if (g.other === f && g.akw === x.d.ak && !g.akOk){ g.akOk = Date.now(); g.akFail = 0; rdSave(); if (view === "ride") rdRefresh(); } }); return true; }
+  if (!AKT.includes(x.t) || !x.d || !x.d.ak) return false;
+  const k = f + ":" + x.d.ak, dup = AKSEEN.has(k); AKSEEN.add(k); akSave(); if (env.pk && !pkOfP(f)) NB[f] = Object.assign(NB[f] || {}, {n:env.n || "", pk:env.pk, ts:Date.now(), via:"ct"});
+  pmSend(f, {t:"rdak", d:{ak:x.d.ak, rid:x.d.rid}, mid:Math.random().toString(36).slice(2, 12)}, true);
+  return dup; });       // pesan kembar (kiriman ulang) cukup dibalas tanda sampai, tidak diproses dua kali
+/* tampilan status kirim di kartu tawar-menawar */
+(function(){ const o = negCard; negCard = function(g){ let h = o.apply(this, arguments); const last = g.hist && g.hist[g.hist.length - 1];
+  if (!g.akw || g.st === "no" || (g.ph && g.ph !== "") || !last || last.by !== "me") return h;
+  const k = esc(negKey(g.rid, g.other)), s = g.akOk ? `<p class="small akst ok">✓ ${esc(T("akOk").replace("{p}", g.n))}</p>` : g.akFail ? `<p class="small akst bad">⏳ ${T("akFail")}</p>` :
+    Date.now() - (g.akT || 0) > 30000 ? `<p class="small akst">⚠️ ${T("akSlow")} <button class="chip sm" data-act="akre" data-k="${k}">🔄 ${T("akRe")}</button></p>` : `<p class="small akst">⏳ ${T("akSending")}</p>`;
+  const i = h.lastIndexOf(`</div>`); return i > 0 ? h.slice(0, i) + s + h.slice(i) : h + s; }; })();
+document.addEventListener("click", async e => { const el = e.target.closest && e.target.closest('[data-act="akre"]'); if (!el) return; e.preventDefault(); e.stopPropagation();
+  const g = NEG[el.dataset.k]; if (!g) return; const last = g.hist[g.hist.length - 1] || {}, r = RIDES[g.rid] || {};
+  const t = g.st === "deal" ? "rda" : (g.hist.filter(h => h.by === "me").length > 1 || r.p === RB.me.id ? "rdc" : "rdo");
+  const d = {rid:g.rid, pr:last.pr || "", note:last.note || ""}; if (t === "rdo" && r.p !== RB.me.id) d.post = Object.assign({}, r, {seen:undefined});
+  await negSend(g.other, t, d); toast("🔄 " + T("akSent")); rdRefresh(); }, true);
+setInterval(() => { if (view === "ride" && Object.values(NEG).some(g => g.akw && !g.akOk && g.st === "open")) rdRefresh(); }, 10000);
+/* 3. iklan sendiri: penumpang melihat jumlah tawaran yang sudah masuk */
+(function(){ const o = rdCard; rdCard = function(r){ let h = o.apply(this, arguments); if (!h || r.p !== RB.me.id || r.st !== "open") return h;
+  const n = Object.values(NEG).filter(g => g.rid === r.id && g.st === "open").length;
+  return n ? h.replace(`<div class="rdacts">`, `<p class="small akst ok">📨 ${esc(T("akGot").replace("{n}", n))}</p><div class="rdacts">`) : h; }; })();
+/* 4. setelah tiba: minta ulasan / laporan (sekali saat selesai, pengingat sekali 10 menit kemudian) */
+function rateAsk(g, again){ if (!g || g.rated || g.rateDone) return; const s = (again ? "⏰ " : "🏁 ") + T(again ? "rateAgain" : "rateNow").replace("{p}", g.n); toast(s); notifyMsg(T("rdT"), s); try { navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch(e){} }
+PMX.unshift((f, env, x) => { if (x.t === "rdx" && x.d && x.d.a === "ph" && x.d.ph === "selesai") setTimeout(() => { const g = NEG[negKey(String(x.d.rid), f)]; if (g && g.ph === "selesai"){ g.rateAskT = Date.now(); rdSave(); rateAsk(g); } }, 300); return false; });
+(function(){ const o = phSet; phSet = function(g, ph){ const r = o.apply(this, arguments); if (ph === "selesai" && !g.rateAskT){ g.rateAskT = Date.now(); rdSave(); setTimeout(() => rateAsk(g), 500); } return r; }; })();
+setInterval(() => { Object.values(NEG).forEach(g => { if (g.ph === "selesai" && !g.rated && g.rateAskT && !g.rateRem && Date.now() - g.rateAskT > 10 * 60000 && Date.now() - g.rateAskT < 3 * 864e5){ g.rateRem = 1; rdSave(); rateAsk(g, true); } }); }, 60000);
+(function(){ const o = phPanel; phPanel = function(g){ let h = o.apply(this, arguments); if (g.ph !== "selesai" || g.rated) return h;
+  const k = esc(negKey(g.rid, g.other)), box = `<div class="tip rateask"><b>🏁 ${esc(T("rateNow").replace("{p}", g.n))}</b><p class="small">${T("rateWhy")}</p><div class="rdacts">${[5, 4, 3, 2, 1].map(n => `<button class="chip" data-act="rdratego" data-k="${k}" data-n="${n}" aria-label="${n} ★">${"⭐".repeat(n)}</button>`).join("")}<button class="chip" data-act="rdlapgo" data-k="${k}">🚩 ${T("rateRep")}</button></div></div>`;
+  return box + h; }; })();
+document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="rdratego"],[data-act="rdlapgo"]'); if (!el) return; e.preventDefault(); e.stopPropagation(); const g = NEG[el.dataset.k]; if (!g) return;
+  if (el.dataset.act === "rdlapgo"){ LPPH = ""; lapForm(g); return; }
+  ovPlain(rtFormHTML(g)); const n = +el.dataset.n, r = document.querySelector(`#ov input[name="rtst"][value="${n}"]`); if (r) r.checked = true; }, true);
+Object.assign(UI.id, {akRetry:"Belum terkirim (kunci/sinyal) — dikirim ulang otomatis", akOk:"Sampai di HP {p}", akFail:"Mengirim ulang otomatis… (menunggu sinyal / data iklan)", akSlow:"Belum ada tanda sampai di HP lawan.", akRe:"Kirim ulang", akSending:"Mengirim…", akSent:"Dikirim ulang",
+  akGot:"{n} tawaran masuk — lihat di bawah", rateNow:"Perjalanan dengan {p} selesai — beri ulasan", rateAgain:"Jangan lupa ulasan untuk {p}", rateWhy:"Ulasan & konfirmasi membantu pengguna lain memilih. Ada masalah? Laporkan — nama pelapor tidak ditampilkan.", rateRep:"Laporkan masalah", ratePick:"Pilih bintang di kartu perjalanan"});
+Object.assign(UI.en, {akRetry:"Not sent yet (key/signal) — retrying automatically", akOk:"Delivered to {p}'s phone", akFail:"Retrying automatically… (waiting for signal / ad data)", akSlow:"No delivery sign from the other phone yet.", akRe:"Resend", akSending:"Sending…", akSent:"Resent",
+  akGot:"{n} offers received — see below", rateNow:"Trip with {p} finished — leave a review", rateAgain:"Don't forget to review {p}", rateWhy:"Reviews & confirmations help others choose. Any problem? Report it — reporter names are hidden.", rateRep:"Report a problem", ratePick:"Pick stars on the trip card"});
 
 
 applyLang();
