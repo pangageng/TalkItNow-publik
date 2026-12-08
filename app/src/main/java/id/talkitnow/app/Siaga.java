@@ -291,6 +291,11 @@ public class Siaga extends Service {
         long ts = env.optLong("ts"), last = sp(this).getLong("lastpm", 0);
         if (ts <= last || System.currentTimeMillis() - ts > 3 * 86400000L) return;
         sp(this).edit().putLong("lastpm", ts).apply();
+        /* v92: sinyal latar (posisi perjalanan, tanda sampai, status) tidak pernah dijadikan pemberitahuan "pesan" */
+        JSONObject in0 = null; try { in0 = new JSONObject(dmOpen(c.optJSONObject("dk"), env.optString("pk"), env.optString("iv"), env.optString("c"))); } catch (Exception x) { }
+        int kind = pmKind(in0, env.optString("k"));
+        if (kind == 0) return;
+        if (kind == 2) { postInfo(c, env.optString("n", "TalkItNow"), in0, env.optString("k")); return; }
         notifyPm(c, env);
         if (pendTrust(c, env.optString("f"))) { pendDm(c, env.optString("f"), env.optString("n", "TalkItNow"), env.optString("pk"), env.optString("iv"), env.optString("c"), null); return; }
         speakDm(c, env.optString("n", "TalkItNow"), env.optString("pk"), env.optString("iv"), env.optString("c"));
@@ -1200,13 +1205,32 @@ public class Siaga extends Service {
         cv.title = title; cv.grp = grp;
         return cv;
     }
+    static final java.util.Set<String> CHAT_T = new java.util.HashSet<>(java.util.Arrays.asList("msg", "img", "voice", "loc", "file", "vid", "video", "ring"));
+    static final java.util.Set<String> RIDE_T = new java.util.HashSet<>(java.util.Arrays.asList("rdo", "rdc", "rda", "rdr", "rdq", "rdm", "rdintro", "rdd"));
+    static final java.util.Set<String> RIDE_A = new java.util.HashSet<>(java.util.Arrays.asList("ph", "uji", "jfq", "restq", "brk", "stop", "lost", "struk", "paid", "recv", "re"));
+    /** v92: 0 = sinyal (tanpa pemberitahuan), 1 = obrolan, 2 = kabar penting non-obrolan (tumpangan, permintaan kontak/lokasi). */
+    static int pmKind(JSONObject in, String k) {
+        if ("s".equals(k)) return 0;
+        if (in == null) return k == null || k.isEmpty() ? 1 : 2;   // tidak bisa dibuka: ikuti tanda luar (versi lama tanpa tanda = obrolan)
+        String t = in.optString("t");
+        if (CHAT_T.contains(t)) return 1;
+        if (RIDE_T.contains(t) || t.equals("ctreq") || t.equals("lreq")) return 2;
+        if (t.equals("rdx")) { JSONObject d = in.optJSONObject("d"); return d != null && RIDE_A.contains(d.optString("a")) ? 2 : 0; }
+        return 0;
+    }
+    void postInfo(JSONObject c, String name, JSONObject in, String k) {
+        JSONObject lbl = c.optJSONObject("lbl"); if (lbl == null) lbl = new JSONObject();
+        String t = in == null ? "" : in.optString("t"), key = t.equals("ctreq") || "ct".equals(k) ? "ctReq" : t.equals("lreq") || "lq".equals(k) ? "lreq" : "rdUpd";
+        String txt = lbl.optString(key, "🚗 {p}").replace("{p}", name);
+        post("TalkItNow", txt, false, key.equals("rdUpd") ? "Tumpangan" : "TalkItNow");
+    }
     static boolean silentT(String t) { return t.equals("rcp") || t.equals("edit") || t.equals("del") || t.equals("pa") || t.equals("gcall") || t.equals("ho") || t.equals("hz"); }
     void notifyChat(JSONObject c, JSONObject e, JSONObject o, String f, String name, String txt, boolean alert) {
         if (alert || c.optInt("car", 1) != 1) { post(name, txt, alert, e.optString("grp", "TalkItNow")); return; }
         Conv cv;
         if (o.optString("t").equals("dm")) {
             JSONObject d = o.optJSONObject("d"); String body = txt;
-            try { JSONObject in = new JSONObject(dmOpen(c.optJSONObject("dk"), d.optString("pk"), d.optString("iv"), d.optString("c"))); if (silentT(in.optString("t"))) return; body = innerText(c, in); } catch (Exception x) { }
+            try { JSONObject in = new JSONObject(dmOpen(c.optJSONObject("dk"), d.optString("pk"), d.optString("iv"), d.optString("c"))); if (silentT(in.optString("t"))) return; int kd = pmKind(in, ""); if (kd == 0) return; if (kd == 2) { postInfo(c, name, in, ""); return; } body = innerText(c, in); } catch (Exception x) { }
             cv = conv("p:" + f, name, false);
             cv.to.kind = "dg"; cv.to.pk = d.optString("pk"); cv.msgs.add(new String[]{name, body, "" + System.currentTimeMillis()});
         } else {

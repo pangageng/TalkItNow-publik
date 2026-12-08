@@ -1839,6 +1839,16 @@ html.dark .jfst.on{background:#173524;color:#9fe0b2}html.dark .jfst.pz{backgroun
 .jfattr a{color:var(--blu)}
 .jfbadge{display:inline-block;font-size:.82em;background:#fff1e6;color:#8a3b00;border-radius:10px;padding:1px 7px;white-space:nowrap}
 html.dark .jfbadge{background:#3a2616;color:#ffc89a}
+/* v92 */
+.updhelp{border:2px solid #c96a00;background:var(--card);border-radius:12px;padding:10px 12px;margin:8px 0}
+.updhelp p{margin:4px 0 8px}.updhb{display:flex;flex-wrap:wrap;gap:6px}.updhb .b{min-height:48px;flex:1 1 140px}
+.rdbug{float:right;margin:0 0 6px 8px}
+.diagtx{word-break:break-word;font-family:monospace;font-size:12px}
+[data-act="tjend"],[data-act="tjnoshow"],[data-act="rdcancel"],[data-act="rdrej"],[data-act="rdblock"]{position:relative;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+[data-act="tjend"]::after,[data-act="tjnoshow"]::after,[data-act="rdcancel"]::after,[data-act="rdrej"]::after,[data-act="rdblock"]::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:0;background:rgba(0,0,0,.35)}
+html.dark [data-act="tjend"]::after,html.dark [data-act="tjnoshow"]::after,html.dark [data-act="rdcancel"]::after,html.dark [data-act="rdrej"]::after,html.dark [data-act="rdblock"]::after{background:rgba(255,255,255,.45)}
+.holding::after{width:100% !important;transition:width .9s linear}
+.heldok{outline:3px solid #1b7f3b;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -3985,7 +3995,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "91";
+const APP_VER = "92";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -3998,7 +4008,7 @@ const GF = {post:"https://docs.google.com/forms/d/e/1FAIpQLSf_4vtF555WiyTVBEObGz
   jenis:{kal:"Feature Request / Suggestion", fix:"Bug Report / Something isn't working"}};
 const gfReady = () => !!(GF.eJenis && GF.eDetail);
 /* v71: laporan masalah terstruktur (judul · letak · penjelasan · foto layar) */
-const uqDetail = u => (u.judul ? `Judul: ${u.judul} · ` : "") + (u.letak ? `Letak: ${u.letak} · ` : "") + `${u.kebutuhan || u.kata || "-"}${u.kata && u.kebutuhan ? ` [kata dicari: ${u.kata}]` : ""}${u.situasi ? ` [situasi: ${u.situasi}]` : ""}${u.fotoUrl ? ` [foto layar: ${u.fotoUrl}]` : u.fotoId ? " [foto layar: belum terunggah]" : ""}`;
+const uqDetail = u => (u.judul ? `Judul: ${u.judul} · ` : "") + (u.letak ? `Letak: ${u.letak} · ` : "") + `${u.kebutuhan || u.kata || "-"}${u.kata && u.kebutuhan ? ` [kata dicari: ${u.kata}]` : ""}${u.situasi ? ` [situasi: ${u.situasi}]` : ""}${u.fotoUrl ? ` [foto layar: ${u.fotoUrl}]` : u.fotoId ? " [foto layar: belum terunggah]" : ""}${u.diag ? ` [catatan teknis: ${u.diag}]` : ""}`;
 const uqText = u => `${u.judul ? u.judul + " — " : ""}${u.kebutuhan || u.kata || ""}${u.kata && u.kebutuhan ? ` [kata dicari: ${u.kata}]` : ""}${u.fotoUrl ? ` [foto layar: ${u.fotoUrl}]` : ""} [situasi: ${u.situasi||"-"}; bahasa: ${u.bahasa}; menu: ${u.menu}; versi: ${APP_VER}; ${u.waktu}]`;
 async function flushUQ(){
   if (!canPost() || !navigator.onLine || !gfReady()) return;
@@ -4096,7 +4106,7 @@ document.addEventListener("click", async e => {
     if (!kata && !keb && !judul){ $("#umsg").innerHTML = `<div class="tip warn">${T(fix ? "fixEmpty" : "usulEmpty")}</div>`; return; }
     const newl = $("#unewl") ? $("#unewl").value.trim() : "";
     const item = {jenis:usulDraft.jenis || "kal", kata, kebutuhan:keb, situasi:usulDraft.situasi, bahasa:usulDraft.situasi === "Bahasa baru" && newl ? "Bahasa baru: " + newl : LANGS[tl].id, menu:lastMenu, waktu:new Date().toISOString(), st:"q"};
-    if (fix){ item.judul = judul; item.letak = letak || lastMenu; }
+    if (fix){ item.judul = judul; item.letak = letak || lastMenu; if (usulDraft.diag && typeof diagText === "function") item.diag = diagText(); }
     const foto = fix ? usulDraft.foto : null;
     if (foto){ item.fotoId = "uqf_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); try { await IDB.put(item.fotoId, {d:foto, ts:Date.now()}); } catch(err){ delete item.fotoId; } }
     UQ.push(item);
@@ -7164,7 +7174,7 @@ async function standbyCfg(){
   const N = window.TINTools; if (!N || !N.standby) return;
   const on = (!!(RB.grp && RB.grp.k) || allGroups().length > 0 || Object.keys(RB.ct || {}).length > 0) && RB.bgOn !== false;
   const c = on ? {on:true, room:RB.grp && RB.grp.k ? await roomId() : "", k:(RB.grp || {}).k || "", gid:(RB.grp || {}).gid || "", me:RB.me.id, name:RB.me.name || "", site:SITE, grp:(RB.grp || {}).name || "TalkItNow",
-    mute:!!(RB.grp || {}).mute, rooms:await bgRooms(), inbox:await roomOf("user|" + RB.me.id), gw:RB.gwOff !== true, meshBg:RB.meshBg !== false, gwMb:RB.gwMb == null ? 5 : +RB.gwMb, gwWifi:!!RB.gwWifi, ringOk:ringAllow(), dmT:T("dmLock"), spk:RB.readAloud || "off", dk:((RB.readAloud && RB.readAloud !== "off") || pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.priv : null, dkp:(pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.pub : null, car:RB.carOn === false ? 0 : 1, bo:allGroups().filter(g => isBossIn(g, RB.me.id)).map(g => g.gid), gfn:Object.fromEntries([].concat(...allGroups().map(g => (g.gf || []).map(f => [f.id, f.n])))), pend:pendCfg(), lbl:{ringIn:T("ringIn"), file:T("nFile"), video:T("nVid"), img:T("nImg"), voice:T("nVoice"), loc:T("nLoc"), lost:T("nLost"), dm:T("nDm"), call:T("nCall"), missed:T("nMissed"), spkDm:T("spkDm"), reply:T("nReply"), read:T("nRead"), gfOut:T("gfAlertOut"), gfIn:T("gfAlertIn"), lreq:T("lcReqIn"), monDid:T("monDid"), wLoc:T("wLoc"), wPhoto:T("wPhoto"), wAud:T("wAud"), locSent:T("drLocSent"), locFail:T("drLocFail")}} : {on:false};
+    mute:!!(RB.grp || {}).mute, rooms:await bgRooms(), inbox:await roomOf("user|" + RB.me.id), gw:RB.gwOff !== true, meshBg:RB.meshBg !== false, gwMb:RB.gwMb == null ? 5 : +RB.gwMb, gwWifi:!!RB.gwWifi, ringOk:ringAllow(), dmT:T("dmLock"), spk:RB.readAloud || "off", dk:((RB.readAloud && RB.readAloud !== "off") || pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.priv : null, dkp:(pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.pub : null, car:RB.carOn === false ? 0 : 1, bo:allGroups().filter(g => isBossIn(g, RB.me.id)).map(g => g.gid), gfn:Object.fromEntries([].concat(...allGroups().map(g => (g.gf || []).map(f => [f.id, f.n])))), pend:pendCfg(), lbl:{ringIn:T("ringIn"), file:T("nFile"), video:T("nVid"), img:T("nImg"), voice:T("nVoice"), loc:T("nLoc"), lost:T("nLost"), dm:T("nDm"), call:T("nCall"), missed:T("nMissed"), spkDm:T("spkDm"), rdUpd:T("nRdUpd"), ctReq:T("nCtReq"), reply:T("nReply"), read:T("nRead"), gfOut:T("gfAlertOut"), gfIn:T("gfAlertIn"), lreq:T("lcReqIn"), monDid:T("monDid"), wLoc:T("wLoc"), wPhoto:T("wPhoto"), wAud:T("wAud"), locSent:T("drLocSent"), locFail:T("drLocFail")}} : {on:false};
   if (on){ const g = allGroups().find(x => x.gid === RB.monOK && x.mon); c.mo = g ? [g.gid] : []; c.mb = g ? {[g.gid]:[g.lid].concat(g.adm || []).filter(Boolean)} : {}; c.mq = RB.monQuiet ? 1 : 0; }
   const s = JSON.stringify(c); if (s === standbyLast) return; standbyLast = s;
   try { N.standby(s); } catch(e){}
@@ -8235,7 +8245,7 @@ async function pmSend(to, inner, quiet){
   if (!navigator.onLine && !(MESH && RB.mesh)){ if (!quiet) toast(T("dmNoNet")); return false; }
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const c = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, new TextEncoder().encode(JSON.stringify(inner))));
-  const env = {to, f:RB.me.id, n:RB.me.name || "", pk:RB.me.dk.pub, ts:Date.now(), iv:b64u(iv), c:b64u(c)};
+  const env = {to, f:RB.me.id, n:RB.me.name || "", pk:RB.me.dk.pub, ts:Date.now(), iv:b64u(iv), c:b64u(c)}; { const kk = typeof pmK === "function" ? pmK(inner) : ""; if (kk) env.k = kk; }
   const rid = Math.random().toString(36).slice(2, 12);
   inboxSend(to, `pm|${rid}|${b64u(new TextEncoder().encode(JSON.stringify(env)))}`);
   pubSend("pm", env);
@@ -8290,7 +8300,7 @@ async function profAnswer(to, pk){
   const key = await pmKey(pk); if (!key) return;
   const inner = {t:"pa", d:{n:RB.me.name || "", av:RB.me.av || "", ab:RB.me.ab || "", bt:RB.btPub && ID.blood ? ID.blood : ""}, mid:Math.random().toString(36).slice(2, 12)};
   const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, new TextEncoder().encode(JSON.stringify(inner))));
-  const env = {to, f:RB.me.id, n:RB.me.name || "", pk:RB.me.dk.pub, ts:Date.now(), iv:b64u(iv), c:b64u(c)};
+  const env = {to, f:RB.me.id, n:RB.me.name || "", pk:RB.me.dk.pub, ts:Date.now(), iv:b64u(iv), c:b64u(c)}; { const kk = typeof pmK === "function" ? pmK(inner) : ""; if (kk) env.k = kk; }
   inboxSend(to, `pm|${Math.random().toString(36).slice(2, 12)}|${b64u(new TextEncoder().encode(JSON.stringify(env)))}`);
 }
 async function profAsk(pid){
@@ -19440,6 +19450,93 @@ Object.assign(UI.en, {
  jfAskT:"Street photo permission", jfAskQ:"{p} wants to turn on automatic street photos during this trip.", jfAllow:"Allow", jfDeny:"No", jfAllowed:"Allowed.", jfDenied:"Not allowed — auto photos paused.",
  jfAskOk:"The passenger allowed street photos.", jfAskNo:"The passenger declined — street photos paused until the trip ends.", jfSrcCam:"Camera", jfSrcGal:"Gallery",
  log_jfok:"Passenger allowed automatic street photos", log_jfno:"Passenger declined automatic street photos"
+});
+
+/* ============================================================
+   v92 — perbaikan mendesak
+   A. sinyal latar (posisi perjalanan, tanda sampai, status) diberi tanda "k" di luar kunci
+      → layanan latar Android tidak lagi memunculkan "Pesan dari {nama}" kosong tiap beberapa detik
+   B. pembaruan macet 0%: penyebab + Coba lagi / Unduh lewat peramban / Batal
+   C. 🐞 laporan masalah: catatan teknis (opsional, tanpa isi obrolan & lokasi)
+   D. anti salah klik: tombol berisiko harus ditahan ± 1 detik
+   ============================================================ */
+/* ---------- A. jenis pesan pribadi ---------- */
+const PM_CHAT = ["msg", "img", "voice", "loc", "file", "vid", "video", "ring"];
+const PM_RIDE = ["rdo", "rdc", "rda", "rdr", "rdq", "rdm", "rdintro", "rdd"], PM_RIDEA = ["ph", "uji", "jfq", "restq", "brk", "stop", "lost", "struk", "paid", "recv", "re"];
+function pmK(inner){ const t = inner && inner.t || "";
+  if (PM_CHAT.includes(t)) return "";
+  if (t === "ctreq") return "ct"; if (t === "lreq") return "lq";
+  if (PM_RIDE.includes(t) || (t === "rdx" && inner.d && PM_RIDEA.includes(inner.d.a))) return "r";
+  return "s"; }
+
+/* ---------- B. pembaruan macet ---------- */
+let UPDHELP = "";
+const UPDWHY = ["jaringan", "wifi", "ulang", "jeda", "antre", "lambat"];
+(function(){ const o = window.updErr; window.updErr = w => { w = String(w || "");
+  if (w.startsWith("macet:")){ const r = w.slice(6); UPDHELP = UPDWHY.includes(r) ? r : "lambat"; diagLog("upd:macet:" + UPDHELP); updHelpShow(); return; }
+  UPDHELP = ""; diagLog("upd:" + w); return o(w); }; })();
+(function(){ const o = window.updProg; window.updProg = p => { if (+p > 0 && UPDHELP){ UPDHELP = ""; updHelpShow(); } return o(p); }; })();
+function updHelpHTML(){ if (!UPDHELP) return "";
+  return `<div class="updhelp" id="updhelp" role="alert"><b>⚠️ ${T("updStuck")}</b><p class="small">${T("updWhy_" + UPDHELP)}</p>` +
+    `<div class="updhb"><button class="b" data-act="updretry">🔄 ${T("updRetry")}</button><button class="b sec" data-act="updweb">🌐 ${T("updWeb")}</button><button class="b sec" data-act="updstop">✕ ${T("updStop")}</button></div></div>`; }
+function updHelpShow(){ const old = $("#updhelp"); if (old) old.remove(); const b = document.querySelector("[data-act=appupd]"); if (b && UPDHELP) b.insertAdjacentHTML("afterend", updHelpHTML()); else if (UPDHELP && !b) toast("⚠️ " + T("updStuck") + " — " + T("updWhy_" + UPDHELP)); }
+(function(){ const o = updHTML; updHTML = function(){ const h = o.apply(this, arguments); return h && UPDHELP ? h + updHelpHTML() : h; }; })();
+document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="updretry"],[data-act="updweb"],[data-act="updstop"]'); if (!el) return; e.stopPropagation(); e.preventDefault();
+  const a = el.dataset.act; try { APPN && APPN.cancel && APPN.cancel(); } catch(x){} UPDHELP = ""; updHelpShow();
+  if (a === "updretry"){ setTimeout(() => { try { APPN.update(SITE + "/unduh/TalkItNow.apk"); updBtnSet(T("updPct").replace("{p}", 0)); } catch(x){} }, 400); return; }
+  updBtnSet(T("updNew").replace("{v}", updV));
+  if (a === "updweb"){ location.href = SITE + "/pasang"; } }, true);
+
+/* ---------- C. catatan teknis untuk laporan masalah (di HP saja, tanpa isi pesan / lokasi) ---------- */
+const DIAG = [];
+function diagLog(e){ DIAG.push([Date.now(), String(e).replace(/[^\w:./\- ]/g, "").slice(0, 60)]); if (DIAG.length > 50) DIAG.shift(); }
+function diagText(){ const g = Object.values(NEG).find(x => x.ph && !["selesai", "batal"].includes(x.ph));
+  return `v${APP_VER} · ${window.TINApp ? "aplikasi" : "situs"} · ${navigator.onLine ? "online" : "offline"} · halaman ${view}` + (g ? ` · tahap ${g.ph}` : "") +
+    " · " + DIAG.map(([t, e]) => new Date(t).toTimeString().slice(0, 8) + " " + e).join(" | "); }
+(function(){ const o = render; let last = ""; render = function(){ if (view !== last){ last = view; diagLog("v:" + view); } return o.apply(this, arguments); }; })();
+PMX.unshift((f, env, x) => { if (x && x.t) diagLog("in:" + x.t + (x.d && x.d.a ? "." + x.d.a : "")); return false; });
+window.addEventListener("error", e => diagLog("err:" + ((e && e.message) || "?")));
+window.addEventListener("online", () => diagLog("online")); window.addEventListener("offline", () => diagLog("offline"));
+(function(){ const o = phSet; phSet = function(g, ph){ diagLog("ph:" + ph); return o.apply(this, arguments); }; })();
+(function(){ const o = usulHTML; usulHTML = function(){ const h = o.apply(this, arguments); if (usulDraft.jenis !== "fix") return h;
+  return h.replace(`<button class="b wide" data-act="usend">`, `<label class="jfchk"><input type="checkbox" id="udiag"${usulDraft.diag ? " checked" : ""}> ${T("diagChk")}</label>` +
+    (usulDraft.diag ? `<details class="small"><summary>${T("diagSee")}</summary><p class="diagtx">${esc(diagText())}</p></details>` : "") + `<button class="b wide" data-act="usend">`); }; })();
+document.addEventListener("change", e => { if (e.target && e.target.id === "udiag"){ usulKeep(); usulDraft.diag = e.target.checked ? 1 : 0; render(); } });
+/* 🐞 di halaman Tumpangan */
+(function(){ const o = rdHTML; rdHTML = function(){ return o.apply(this, arguments).replace(`<div id="rdbox">`, `<div id="rdbox"><button class="chip sm rdbug" data-act="rdbug">🐞 ${T("rdBug")}</button>`); }; })();
+document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="rdbug"]'); if (!el) return; e.stopPropagation(); e.preventDefault(); lastMenu = "Tumpangan"; openUsul("", "fix"); usulDraft.diag = 1; render(); }, true);
+
+/* ---------- D. anti salah klik: tahan ± 1 detik untuk tindakan berisiko ---------- */
+const HOLD_ACTS = ["tjend", "tjnoshow", "rdcancel", "rdrej", "rdblock"], HOLD_MS = 900;
+const holdSel = HOLD_ACTS.map(a => `[data-act="${a}"]`).join(",");
+let HOLD = null;
+document.addEventListener("pointerdown", e => { const el = e.target.closest && e.target.closest(holdSel); if (!el) return;
+  HOLD = {el, t:setTimeout(() => { el.dataset.held = String(Date.now()); el.classList.remove("holding"); el.classList.add("heldok"); try { navigator.vibrate && navigator.vibrate(40); } catch(x){} }, HOLD_MS)}; el.classList.add("holding"); }, true);
+const holdEnd = () => { if (!HOLD) return; clearTimeout(HOLD.t); HOLD.el.classList.remove("holding"); const el = HOLD.el; setTimeout(() => el.classList.remove("heldok"), 600); HOLD = null; };
+document.addEventListener("pointerup", holdEnd, true); document.addEventListener("pointercancel", holdEnd, true);
+document.addEventListener("click", e => { const el = e.target.closest && e.target.closest(holdSel); if (!el) return;
+  if (e.detail === 0) return;                                   /* papan ketik / pembaca layar: tetap bisa dipakai */
+  if (Date.now() - (+el.dataset.held || 0) < 2500){ el.dataset.held = ""; return; }
+  e.stopImmediatePropagation(); e.preventDefault(); toast("✋ " + T("holdHint").replace("{b}", el.textContent.trim().slice(0, 30))); }, true);
+document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest(holdSel)) e.preventDefault(); }, true);
+
+Object.assign(UI.id, {
+ nRdUpd:"🚗 {p}: ada pembaruan tumpangan — buka TalkItNow", nCtReq:"👤 {p} ingin menjadi kontak Anda",
+ updStuck:"Unduhan pembaruan tidak bergerak", updRetry:"Coba lagi", updWeb:"Unduh lewat peramban", updStop:"Batal",
+ updWhy_jaringan:"Menunggu sambungan internet. Pastikan data/Wi-Fi menyala.", updWhy_wifi:"Sistem HP menunggu Wi-Fi karena berkasnya besar. Sambungkan Wi-Fi, atau pakai «Unduh lewat peramban».",
+ updWhy_ulang:"Sambungan terputus, HP akan mencoba lagi. Bisa juga ketuk «Coba lagi».", updWhy_jeda:"Unduhan dijeda oleh sistem HP. Ketuk «Coba lagi» atau «Unduh lewat peramban».",
+ updWhy_antre:"Unduhan masih antre di pengelola unduhan HP (kadang dimatikan penghemat). Ketuk «Unduh lewat peramban».", updWhy_lambat:"Sambungan sangat lambat. Ketuk «Coba lagi» atau «Unduh lewat peramban».",
+ diagChk:"📋 Sertakan catatan teknis (versi, halaman, 50 kejadian terakhir — tanpa isi obrolan, tanpa lokasi)", diagSee:"Lihat isi catatan teknis", rdBug:"Ada yang aneh? Laporkan",
+ holdHint:"Tahan tombol «{b}» ± 1 detik untuk memastikan."
+});
+Object.assign(UI.en, {
+ nRdUpd:"🚗 {p}: ride update — open TalkItNow", nCtReq:"👤 {p} wants to be your contact",
+ updStuck:"The update download isn't moving", updRetry:"Try again", updWeb:"Download in the browser", updStop:"Cancel",
+ updWhy_jaringan:"Waiting for an internet connection. Make sure data/Wi-Fi is on.", updWhy_wifi:"The phone is waiting for Wi-Fi because the file is large. Connect Wi-Fi, or use «Download in the browser».",
+ updWhy_ulang:"The connection dropped; the phone will retry. You can also tap «Try again».", updWhy_jeda:"The phone paused the download. Tap «Try again» or «Download in the browser».",
+ updWhy_antre:"The download is still queued in the phone's download manager (sometimes blocked by battery saver). Tap «Download in the browser».", updWhy_lambat:"The connection is very slow. Tap «Try again» or «Download in the browser».",
+ diagChk:"📋 Include technical notes (version, page, last 50 events — no chat content, no location)", diagSee:"See the technical notes", rdBug:"Something odd? Report it",
+ holdHint:"Press and hold «{b}» for ± 1 second to confirm."
 });
 
 
