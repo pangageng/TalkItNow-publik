@@ -136,6 +136,29 @@ const countNotif = re => (notifs().match(re) || []).length;
   ok("6_sensorKantukMenilai", ktRes, await A.ev(`return window.__kt.join(",");`)); snap("kantuk");
   ok("6_sensorKantukKabarLangsung", await A.ev(`return window.__kt.filter(s => s === "lv").length >= 5;`), await A.ev(`return window.__kt.filter(s => s === "lv").length + " kabar";`));
   await A.ev(`TINKantuk.stop(); return 1;`); await sl(2000);
+  /* 6c. penilai wajah dengan foto wajah sungguhan (dikirim pemilik): mata terbuka, terpejam, kamera belakang tanpa wajah */
+  const img = f => "data:image/jpeg;base64," + fs.readFileSync(new URL("./wajah/" + f, import.meta.url)).toString("base64");
+  const BUKA = img("buka.jpg"), PEJAM = img("pejam.jpg"), RUANG = img("ruang.jpg");
+  const ujiSeq = async (seq, until, ms = 30000) => { await A.ev(`window.__kt = []; window.__ki = []; const o = window.__ktIn || window.kantukIn; window.__ktIn = o; window.kantukIn = s => { const x = JSON.parse(s); window.__kt.push(x.st); if (x.st === "ujiImg" || x.st === "ujiErr") window.__ki.push(x); return o(s); }; return 1;`);
+    const r = await A.ev(`return TINKantuk.uji(JSON.stringify({seq:A}));`, seq); if (r !== "ok") return {r};
+    await wait(() => A.ev(`return window.__kt.includes("ujiDone") || window.__kt.includes("ujiErr");`), ms, 500); await sl(1500);
+    return {kt:await A.ev(`return window.__kt.filter(s => s !== "lv").join(",");`), ki:await A.ev(`return JSON.stringify(window.__ki);`)}; };
+  await A.ev(`TINKantuk.start(ktCfg("cek", 1)); return 1;`); await sl(2500);
+  const u1 = await ujiSeq([{img:BUKA, ms:11000}]);
+  ok("6c_fotoMataTerbuka_terbaca", /"n":1/.test(u1.ki || "") && JSON.parse(u1.ki || "[{}]")[0].le > 0.5, u1.ki);
+  ok("6c_cekLolosDenganWajahAsli", /cek_ok/.test(u1.kt || ""), u1.kt);
+  const u2 = await ujiSeq([{img:PEJAM, ms:2600}]);
+  ok("6c_fotoMataTerpejam_terbaca", /"n":1/.test(u2.ki || "") && Math.max(JSON.parse(u2.ki || "[{}]")[0].le, JSON.parse(u2.ki || "[{}]")[0].re) < 0.4, u2.ki);
+  ok("6c_alarmBangunBerbunyi", /l3/.test(u2.kt || ""), u2.kt);
+  const u3 = await ujiSeq([{img:BUKA, ms:1600}]);
+  ok("6c_bukaMata_alarmBerhenti", /ok3/.test(u3.kt || "") || /ok3/.test(await A.ev(`return (window.__kt || []).join(",");`)), u3.kt);
+  const u4 = await ujiSeq([{img:RUANG, ms:600}]);
+  ok("6c_kameraBelakang_tanpaWajah", /"n":0/.test(u4.ki || ""), u4.ki);
+  await A.ev(`TINKantuk.stop(); return 1;`); await sl(2000);
+  await A.ev(`TINKantuk.start(ktCfg("cek", 0)); return 1;`); await sl(2500);
+  const u5 = await ujiSeq([{img:PEJAM, ms:11000}]);
+  ok("6c_cekMataTerpejam_ditolak", /cek_gagal/.test(u5.kt || ""), u5.kt);
+  await A.ev(`TINKantuk.stop(); return 1;`); await sl(2000);
   ok("6_sensorKantukBerhenti", !/Kantuk/.test(adb("shell dumpsys activity services id.talkitnow.app").split("ServiceRecord").filter(x => /Kantuk/.test(x) && /isForeground=true/.test(x)).join("")));
   /* 7. halaman utama dibuka satu per satu: tanpa galat */
   for (const v of ["home", "ride", "kantuk", "jalan", "hub"]){ await A.ev(`try { closeShow(); } catch(e){} view = ${JSON.stringify(v)}; render(); window.scrollTo(0, 0); return 1;`, null).catch(e => LOG.push("ERROR render " + v + " " + e.message)); await sl(1500); snap("hal-" + v); }

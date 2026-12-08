@@ -79,6 +79,7 @@ public class Kantuk extends Service {
     final ArrayDeque<Long> longBlinks = new ArrayDeque<>(), l1Hist = new ArrayDeque<>();
     long cdL1 = 0, cdL2 = 0, lastEmit = 0; boolean alarm = false, nfSent = false; int micro = 0;
     int restMin = 0; long restAt = 0;
+    volatile boolean sim = false;
     volatile int okFrames = 0, failFrames = 0; volatile String lastErr = ""; boolean cekDone = false;
     /** v101: cek 10 detik tidak boleh menggantung — bila tidak ada bingkai yang berhasil dinilai, beri hasil "gagal" dengan alasannya */
     final Runnable cekGuard = new Runnable() { @Override public void run() {
@@ -120,6 +121,9 @@ public class Kantuk extends Service {
         @JavascriptInterface public void stop() { act.stopService(new Intent(act, Kantuk.class)); }
         @JavascriptInterface public void quiet() { Kantuk k = inst; if (k != null) k.ui.post(k::alarmOff); }
         @JavascriptInterface public boolean running() { return inst != null; }
+        /** v103: uji — foto (data URL) dinilai penilai wajah yang sama, lalu dialirkan ke logika cek/kantuk dengan waktu tiruan.
+            json: {seq:[{img:"data:image/jpeg;base64,...", ms:11000}, ...]} → kabar "ujiImg" per foto, "ujiDone" di akhir. */
+        @JavascriptInterface public String uji(String json) { Kantuk k = inst; if (k == null) return "mati"; k.bg.post(() -> k.simRun(json)); return "ok"; }
         /** v99: pengemudi menekan "Saya sudah istirahat" → pengingat istirahat dihitung ulang */
         @JavascriptInterface public void restReset() { Kantuk k = inst; if (k != null) k.ui.post(() -> k.restAt = k.restMin > 0 ? System.currentTimeMillis() + k.restMin * 60000L : 0); }
     }
@@ -200,7 +204,7 @@ public class Kantuk extends Service {
                 Image im; try { im = r.acquireLatestImage(); } catch (Exception e) { return; }
                 if (im == null) return;
                 long now = System.currentTimeMillis();
-                if (busy || now - lastF < 180) { im.close(); return; }   // ± 5 bingkai per detik: cukup & hemat baterai
+                if (sim || busy || now - lastF < 180) { im.close(); return; }   // ± 5 bingkai per detik: cukup & hemat baterai
                 busy = true; long dt = lastF == 0 ? 200 : Math.min(1000, now - lastF); lastF = now;
                 InputImage in;
                 try { in = InputImage.fromMediaImage(im, rotation()); } catch (Exception e) { im.close(); busy = false; return; }
@@ -277,6 +281,23 @@ public class Kantuk extends Service {
     }
 
     float lastEye = -1; long lastLive = 0;
+    void simRun(String json) {
+        sim = true;
+        try {
+            org.json.JSONArray seq = new JSONObject(json).getJSONArray("seq"); long now = System.currentTimeMillis(); t0 = now; lastLive = 0;
+            for (int i = 0; i < seq.length(); i++) {
+                JSONObject it = seq.getJSONObject(i); String d = it.getString("img"); byte[] b = android.util.Base64.decode(d.substring(d.indexOf(',') + 1), android.util.Base64.DEFAULT);
+                android.graphics.Bitmap bm = android.graphics.BitmapFactory.decodeByteArray(b, 0, b.length);
+                List<Face> L = com.google.android.gms.tasks.Tasks.await(det.process(InputImage.fromBitmap(bm, 0)));
+                JSONObject r = new JSONObject().put("st", "ujiImg").put("i", i).put("n", L.size());
+                if (!L.isEmpty()) { Face f = L.get(0); r.put("le", f.getLeftEyeOpenProbability() == null ? -1 : f.getLeftEyeOpenProbability()).put("re", f.getRightEyeOpenProbability() == null ? -1 : f.getRightEyeOpenProbability()); }
+                emit(r);
+                for (long t = 0; t < it.optLong("ms", 1000); t += 200) { now += 200; judge(L, now, 200); }
+            }
+            emit(new JSONObject().put("st", "ujiDone"));
+        } catch (Exception e) { try { emit(new JSONObject().put("st", "ujiErr").put("err", String.valueOf(e))); } catch (Exception x) { } }
+        sim = false;
+    }
     /** v102: kabar langsung selama cek (wajah terlihat? seberapa terbuka mata?) agar pengguna tahu sensor bekerja */
     void live(long now, boolean face, float eye) {
         if (now - lastLive < 450) return; lastLive = now;
