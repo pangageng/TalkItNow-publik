@@ -139,6 +139,9 @@ public class Mesh {
 
     @JavascriptInterface public void notify(String title, String text) { notify(title, text, false); }
 
+    /** v98: kabar tumpangan (order baru, tawaran, order diterima) — saluran sendiri yang penting: bersuara & bergetar */
+    @JavascriptInterface public void notifyRide(String title, String text) { Siaga.postRide(app, title, text); }
+
     @JavascriptInterface public void notify(String title, String text, boolean alert) {
         NotificationManager nm = (NotificationManager) app.getSystemService(Activity.NOTIFICATION_SERVICE);
         String ch = alert ? "alert" : "chat";

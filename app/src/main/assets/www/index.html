@@ -1907,7 +1907,7 @@ html.dark [data-act="tjend"]::after,html.dark [data-act="tjnoshow"]::after,html.
 .ktwarn .b{max-width:420px;font-size:20px;min-height:64px}
 @keyframes ktfl{50%{background:#7a0000}}
 @media (prefers-reduced-motion:reduce){.ktwarn.kt3{animation:none}}
-</style>
+.rdnet{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;justify-content:space-between;padding:6px 10px;margin:0 0 8px;border-radius:10px;background:var(--card);border:1px solid var(--line)}.rdnet.ok{border-color:#2f9e44}.rdnet.no{border-color:#e8590c}.rnbg{flex-basis:100%}</style>
 </head>
 <body>
 <header>
@@ -4053,7 +4053,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "97";
+const APP_VER = "98";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -7230,10 +7230,12 @@ let standbyLast = "";
 async function bgRooms(){ const out = []; for (const g of Object.values(RB.gs || {}).map(x => x.grp).filter(g => g && g.k)) out.push({room:await roomFor(g), k:g.k, gid:g.gid, grp:g.name || "TalkItNow", mute:g.mute ? 1 : 0}); return out; }
 async function standbyCfg(){
   const N = window.TINTools; if (!N || !N.standby) return;
-  const on = (!!(RB.grp && RB.grp.k) || allGroups().length > 0 || Object.keys(RB.ct || {}).length > 0) && RB.bgOn !== false;
+  let rb = false; try { rb = rideBg(); } catch(e){}
+  const on = (!!(RB.grp && RB.grp.k) || allGroups().length > 0 || Object.keys(RB.ct || {}).length > 0 || rb) && RB.bgOn !== false;
   const c = on ? {on:true, room:RB.grp && RB.grp.k ? await roomId() : "", k:(RB.grp || {}).k || "", gid:(RB.grp || {}).gid || "", me:RB.me.id, name:RB.me.name || "", site:SITE, grp:(RB.grp || {}).name || "TalkItNow",
     mute:!!(RB.grp || {}).mute, rooms:await bgRooms(), inbox:await roomOf("user|" + RB.me.id), gw:RB.gwOff !== true, meshBg:RB.meshBg !== false, gwMb:RB.gwMb == null ? 5 : +RB.gwMb, gwWifi:!!RB.gwWifi, ringOk:ringAllow(), dmT:T("dmLock"), spk:RB.readAloud || "off", dk:((RB.readAloud && RB.readAloud !== "off") || pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.priv : null, dkp:(pendOn() || RB.carOn !== false) && RB.me.dk ? RB.me.dk.pub : null, car:RB.carOn === false ? 0 : 1, bo:allGroups().filter(g => isBossIn(g, RB.me.id)).map(g => g.gid), gfn:Object.fromEntries([].concat(...allGroups().map(g => (g.gf || []).map(f => [f.id, f.n])))), pend:pendCfg(), lbl:{ringIn:T("ringIn"), file:T("nFile"), video:T("nVid"), img:T("nImg"), voice:T("nVoice"), loc:T("nLoc"), lost:T("nLost"), dm:T("nDm"), call:T("nCall"), missed:T("nMissed"), spkDm:T("spkDm"), rdUpd:T("nRdUpd"), ctReq:T("nCtReq"), reply:T("nReply"), read:T("nRead"), gfOut:T("gfAlertOut"), gfIn:T("gfAlertIn"), lreq:T("lcReqIn"), monDid:T("monDid"), wLoc:T("wLoc"), wPhoto:T("wPhoto"), wAud:T("wAud"), locSent:T("drLocSent"), locFail:T("drLocFail")}} : {on:false};
   if (on){ const g = allGroups().find(x => x.gid === RB.monOK && x.mon); c.mo = g ? [g.gid] : []; c.mb = g ? {[g.gid]:[g.lid].concat(g.adm || []).filter(Boolean)} : {}; c.mq = RB.monQuiet ? 1 : 0; }
+  if (on && rb) try { await rideBgCfg(c); } catch(e){}
   const s = JSON.stringify(c); if (s === standbyLast) return; standbyLast = s;
   try { N.standby(s); } catch(e){}
 }
@@ -8305,9 +8307,9 @@ async function pmSend(to, inner, quiet){
   const c = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, new TextEncoder().encode(JSON.stringify(inner))));
   const env = {to, f:RB.me.id, n:RB.me.name || "", pk:RB.me.dk.pub, ts:Date.now(), iv:b64u(iv), c:b64u(c)}; { const kk = typeof pmK === "function" ? pmK(inner) : ""; if (kk) env.k = kk; }
   const rid = Math.random().toString(36).slice(2, 12);
-  inboxSend(to, `pm|${rid}|${b64u(new TextEncoder().encode(JSON.stringify(env)))}`);
+  const sent = await inboxSend(to, `pm|${rid}|${b64u(new TextEncoder().encode(JSON.stringify(env)))}`);
   pubSend("pm", env);
-  return true;
+  return sent || !!(MESH && RB.mesh);
 }
 /* kirim pesan pribadi: lewat grup bila satu grup & tersambung; selain itu lewat kotak masuk / sekitar */
 async function dmSend(to, t, d, extra){
@@ -15617,7 +15619,7 @@ Object.assign(UI.en, {
    • Layanan dorong Google (FCM): pengaturan diambil dari server (/fcm/cfg); HP dibangunkan saat ada pesan baru.
    • Kartu "Selalu tersambung" di Obrolan: status + izin baterai + mulai otomatis + kalau macet per merek HP.
    ============================================================ */
-const bgWant = () => !!(window.TINTools && RB.bgOn !== false && ((RB.grp && RB.grp.k) || allGroups().length > 0 || Object.keys(RB.ct || {}).length > 0));
+const bgWant = () => { let rb = false; try { rb = rideBg(); } catch(e){} return !!(window.TINTools && RB.bgOn !== false && ((RB.grp && RB.grp.k) || allGroups().length > 0 || Object.keys(RB.ct || {}).length > 0 || rb)); };
 setInterval(() => { try { const w = bgWant() || (typeof nearOn === "function" && nearOn()); if (w && !siagaOn){ siagaOn = true; TOOLS.keepAlive(true); standbyCfg(); } } catch(e){} }, 5000);
 /* layanan dorong */
 async function fcmSetup(force){
@@ -16000,7 +16002,7 @@ const rdDist = r => (lastPos && r.fr && r.fr.la != null) ? distBear({lat:lastPos
 const rdWhen = r => !r.at ? T("rdNow") : T("rdAt").replace("{t}", hm(r.at));
 const rdPr = p => p ? esc(p) : `<i>${T("rdNoPrice")}</i>`;
 /* tetap berlangganan petak sekitar selama papan dibuka / ada iklan aktif / pemberitahuan menyala */
-const rdLive = () => view === "ride" || !!rdMine() || !!RB.rdAlert || Object.values(NEG).some(n => n.st === "open");
+const rdLive = () => view === "ride" || !!rdMine() || !!RB.rdAlert || !!RB.drvOn || Object.values(NEG).some(n => n.st === "open");
 setInterval(() => { if (rdLive()){ NBSCAN = Date.now(); try { cellSub(); } catch(e){} } }, 30000);
 function rdPost(r){ const x = Object.assign({}, r); delete x.seen; delete x.mine; try { pubPost("rd", x); } catch(e){} }
 setInterval(() => { const m = rdMine(); if (m){ if (Date.now() - m.ts > RD_TTL){ m.st = "x"; rdPost(m); rdSave(); if (view === "ride") render(); } else rdPost(m); } }, 45000);
@@ -16022,7 +16024,7 @@ function rdIn(x, via){
   if (x.pk){ NB[x.p] = Object.assign(NB[x.p] || {}, {n:x.n || "", pk:x.pk, ts:Date.now(), via:via || "net"}); }
   rdSave();
   if (view === "ride") rdRefresh();
-  else if (fresh && x.k === "need" && x.st === "open" && RB.rdAlert){ const d = rdDist(RIDES[x.id]); if (d == null || d <= 5000){ toast("🚗 " + T("rdAlertT").replace("{p}", x.n || T("unnamed")).replace("{to}", RIDES[x.id].to.t)); notifyMsg(T("rdT"), T("rdAlertT").replace("{p}", x.n || "").replace("{to}", RIDES[x.id].to.t)); } }
+  if (fresh && x.k === "need" && x.st === "open" && (RB.rdAlert || RB.drvOn)){ const d = rdDist(RIDES[x.id]); if (d == null || d <= 5000){ toast("🚗 " + T("rdAlertT").replace("{p}", x.n || T("unnamed")).replace("{to}", RIDES[x.id].to.t)); notifyMsg(T("rdT"), T("rdAlertT").replace("{p}", x.n || "").replace("{to}", RIDES[x.id].to.t)); } }
 }
 /* ---------- tawar-menawar (pesan pribadi terkunci berdua) ---------- */
 const negKey = (rid, other) => rid + ":" + other;
@@ -20319,6 +20321,63 @@ Object.assign(UI.en, {
  ktPaxOn:"Driver's drowsiness sensor on", ktPaxSkip:"The drowsiness sensor isn't running on the driver's phone (phone issue). If the driver looks tired, suggest stopping.",
  ktSkipQ:"Sensor still can't run on this phone?", ktSkipD:"Only for phone issues (broken/too slow camera). The passenger is told the sensor is off. Please report via 🐞 so it gets fixed.", ktSkip:"Continue without the sensor (phone issue)", ktSkipOn:"Drowsiness sensor off (phone issue) — try turning it on again.", ktPaxW:"The driver looks drowsy — suggest stopping to rest.", ktPaxWD:"If it's unsafe, use the emergency button."
 });
+
+
+/* ================= v98: order tumpangan sampai & berbunyi ================= */
+/* 1) kirim pesan pribadi lewat HTTP (ada tanda terima server); gagal → kotak keluar dicoba ulang tiap 20 dtk sampai 6 jam */
+const OBX_K = "tin_obx"; let OBX = []; try { OBX = JSON.parse(localStorage.getItem(OBX_K) || "[]"); } catch(e){ OBX = []; }
+const obxSave = () => { try { localStorage.setItem(OBX_K, JSON.stringify(OBX.slice(-100))); } catch(e){} };
+async function relayPost(room, line){ try { const r = await fetch(`${SITE}/relay/kirim?r=${room}`, {method:"POST", headers:{"content-type":"text/plain"}, body:line}); if (!r.ok) return false; const j = await r.json(); return !!(j && j.ok); } catch(e){ return false; } }
+inboxSend = async function(pid, line){
+  if (!navigator.onLine){ OBX.push({pid, line, ts:Date.now()}); obxSave(); return false; }
+  const room = await roomOf("user|" + pid);
+  if (await relayPost(room, line)){ diagLog && diagLog("kirim:ok"); return true; }
+  diagLog && diagLog("kirim:cadangan");
+  const k = "out:" + pid; await auxOpen(k, room, () => {}); auxSend(k, line); clearTimeout(OUTT[k]); OUTT[k] = setTimeout(() => auxClose(k), 15000);   /* cadangan lama: websocket */
+  OBX.push({pid, line, ts:Date.now()}); obxSave(); return true;
+};
+async function obxTick(){ if (!navigator.onLine || !OBX.length) return; const now = Date.now(), keep = [];
+  for (const x of OBX.splice(0)){ if (now - x.ts > 6 * 3600e3) continue; const ok = await relayPost(await roomOf("user|" + x.pid), x.line); if (!ok) keep.push(x); else diagLog && diagLog("kirim:ulang-ok"); }
+  OBX = keep.concat(OBX); obxSave(); }
+setInterval(obxTick, 20000); window.addEventListener("online", () => setTimeout(obxTick, 1500));
+
+/* 2) ambil kotak masuk lewat HTTP (tidak bergantung sambungan websocket yang bisa "hidup tapi macet") */
+const IBP = {t:0, ok:0, busy:0};
+async function inboxPull(why){ if (!navigator.onLine || !RB.me.id || IBP.busy) return; IBP.busy = 1;
+  try { const room = await roomOf("user|" + RB.me.id), r = await fetch(`${SITE}/relay/ambil?r=${room}&s=${RB.ibS || 0}`, {cache:"no-store"});
+    if (r.ok){ const j = await r.json(); if (j && Array.isArray(j.L)){ j.L.forEach(l => { try { meLine(l); } catch(e){} }); if (typeof j.s === "number"){ RB.ibS = j.s; saveRB(); } IBP.ok = Date.now(); } } } catch(e){}
+  IBP.t = Date.now(); IBP.busy = 0; const s = $("#rdnet"); if (s) s.outerHTML = rdNetHTML(); }
+const rideBg = () => !!rdMine() || !!RB.drvOn || !!RB.rdAlert || Object.values(NEG).some(n => n.st === "open" || n.st === "deal" && !["selesai", "batal"].includes(n.ph || ""));
+setInterval(() => { if (document.hidden) return; const fast = view === "ride" || rideBg(); if (Date.now() - IBP.t >= (fast ? 15000 : 60000)) inboxPull("rutin"); }, 5000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) inboxPull("buka"); });
+window.addEventListener("online", () => setTimeout(() => inboxPull("online"), 1200));
+setTimeout(() => inboxPull("mulai"), 2500);
+
+/* 3) status sambungan di halaman Tumpangan + tombol periksa sekarang */
+function rdNetHTML(){ const N = window.TINTools; let bg = true; try { bg = !N || !N.siagaRunning || N.siagaRunning(); } catch(e){}
+  const ok = navigator.onLine && IBP.ok && Date.now() - IBP.ok < 90000, tm = IBP.ok ? new Date(IBP.ok).toLocaleTimeString(uiId() ? "id-ID" : "en-GB", {hour:"2-digit", minute:"2-digit", second:"2-digit"}) : "—";
+  return `<div id="rdnet" class="rdnet small ${ok ? "ok" : "no"}" role="status"><span>${ok ? "📶 " + T("rnOk").replace("{t}", tm) : "⚠️ " + T(navigator.onLine ? "rnWait" : "rnOff")}${OBX.length ? " · ⏳ " + T("rnOut").replace("{n}", OBX.length) : ""}</span><button class="chip" data-act="rdpull">🔄 ${T("rnPull")}</button>` +
+    (!bg && window.TINTools ? `<span class="rnbg">🔕 ${T("rnBgOff")} <button class="chip" data-act="bgrun">${T("rnBgOn")}</button></span>` : "") + `</div>`; }
+(function(){ const o = rdHTML; rdHTML = function(){ const h = o.apply(this, arguments); return h.replace(/(<div id="rdbox"[^>]*>)/, "$1" + rdNetHTML()); }; })();
+window.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="rdpull"]'); if (!el) return; e.stopImmediatePropagation(); e.preventDefault();
+  el.disabled = true; NBSCAN = Date.now(); try { cellSub(); } catch(x){} obxTick(); inboxPull("tombol").then(() => toast("✓ " + T("rnPulled"))); }, true);
+
+/* 4) bunyi: kabar tumpangan memakai saluran "Tumpangan" (penting, bersuara & bergetar) */
+function rideChime(){ try { navigator.vibrate && navigator.vibrate([250, 120, 250]); } catch(e){}
+  try { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; const c = rideChime.c = rideChime.c || new A(); [0, .18, .36].forEach((t, i) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = [880, 1175, 1568][i]; g.gain.setValueAtTime(.0001, c.currentTime + t); g.gain.exponentialRampToValueAtTime(.35, c.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + t + .16); o.connect(g).connect(c.destination); o.start(c.currentTime + t); o.stop(c.currentTime + t + .18); }); } catch(e){} }
+(function(){ const o = notifyMsg; notifyMsg = function(title, text){
+  if (title !== T("rdT")) return o.apply(this, arguments);
+  try { if (document.hidden && window.TINTools && TINTools.standbyNet && TINTools.standbyNet()) return; } catch(e){}
+  if (!document.hidden) rideChime();
+  try { if (MESH && MESH.notifyRide) return MESH.notifyRide(title, text); if (MESH) return MESH.notify(title, text, true); } catch(e){}
+  try { if (document.hidden && window.Notification && Notification.permission === "granted") new Notification(title, {body:text, tag:"tin-rd-" + Date.now(), vibrate:[250, 120, 250]}); } catch(e){} }; })();
+
+/* 5) layanan latar Android juga berjalan untuk pengguna tumpangan (bukan hanya yang punya grup/kontak) + order baru sekitar saat aplikasi tertutup */
+async function rideBgCfg(c){ if (!rideBg()) return; c.on = true; if (!c.site) Object.assign(c, {me:RB.me.id, name:RB.me.name || "", site:SITE, inbox:await roomOf("user|" + RB.me.id)});
+  if ((RB.drvOn || RB.rdAlert) && lastPos){ c.cells = []; for (const k of cellsNear(lastPos.latitude, lastPos.longitude, 6).slice(0, 9)) c.cells.push(await roomOf("cell|" + k)); c.ll = [+lastPos.latitude.toFixed(2), +lastPos.longitude.toFixed(2)]; c.rdKm = 5; }
+  c.lbl = Object.assign({}, c.lbl || {}, {rdNear:T("rdAlertT"), rdUpd:(c.lbl || {}).rdUpd || T("rdT")}); }
+Object.assign(UI.id, {rnOk:"Tersambung · diperiksa {t}", rnWait:"Menyambung ke server…", rnOff:"Tidak ada internet — pesan akan dikirim saat tersambung", rnOut:"{n} pesan menunggu terkirim", rnPull:"Periksa sekarang", rnPulled:"Sudah diperiksa", rnBgOff:"Pemberitahuan saat aplikasi ditutup belum aktif.", rnBgOn:"Aktifkan"});
+Object.assign(UI.en, {rnOk:"Connected · checked {t}", rnWait:"Connecting to the server…", rnOff:"No internet — messages will be sent once connected", rnOut:"{n} messages waiting to send", rnPull:"Check now", rnPulled:"Checked", rnBgOff:"Notifications while the app is closed are off.", rnBgOn:"Turn on"});
 
 
 applyLang();

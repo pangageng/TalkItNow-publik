@@ -58,6 +58,17 @@ export class Room extends DurableObject {
       if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + 3 * 24 * 3600 * 1000);
       return Response.json({ ok: 1 });
     }
+    /* v98: kirim lewat HTTP (ada tanda terima) & ambil kotak masuk sejak nomor urut tertentu */
+    if (u.pathname === "/kirim" && req.method === "POST") {
+      const m = await req.text();
+      if (m.length > MAX_LINE || m.split("|").length < 3) return Response.json({ ok: 0 }, { status: 400 });
+      const sq = await this.simpan(m, null);
+      return Response.json({ ok: 1, s: sq });
+    }
+    if (u.pathname === "/ambil") {
+      const since = +(u.searchParams.get("s") || 0) || 0, qs = (await this.ctx.storage.get("qs")) || 0, q = (await this.ctx.storage.get("q")) || [];
+      return Response.json({ s: qs, L: (since > qs ? q : q.filter(x => x[0] > since)).map(x => x[1]) });
+    }
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
@@ -68,8 +79,20 @@ export class Room extends DurableObject {
   }
   async webSocketMessage(ws, msg) {
     if (typeof msg !== "string" || msg.length > MAX_LINE || msg.split("|").length < 3) return;
+    await this.simpan(msg, ws);
+  }
+  /** teruskan ke yang tersambung, simpan di riwayat, dan (v98) catat pesan kotak masuk "pm|" dengan nomor urut */
+  async simpan(msg, ws) {
     for (const o of this.ctx.getWebSockets()) if (o !== ws) { try { o.send(msg); } catch (e) {} }
-    if (msg.length > HIST_LINE) return;
+    let sq = 0;
+    if (msg.startsWith("pm|")) {
+      sq = ((await this.ctx.storage.get("qs")) || 0) + 1; const q = (await this.ctx.storage.get("q")) || [];
+      q.push([sq, msg]); let qb = q.reduce((a, x) => a + x[1].length, 0);
+      while (q.length > 150 || qb > 400000) qb -= q.shift()[1].length;
+      await this.ctx.storage.put("q", q); await this.ctx.storage.put("qs", sq);
+      await this.ctx.storage.setAlarm(Date.now() + 3 * 24 * 3600 * 1000);
+    }
+    if (msg.length > HIST_LINE) { if (sq) this.ctx.waitUntil(this.wake()); return sq; }
     const eph = msg.startsWith("E_"), key = eph ? "e" : "h", N = eph ? EPH_N : HIST_N, B = eph ? EPH_BYTES : HIST_BYTES;
     let h = (await this.ctx.storage.get(key)) || [];
     h.push(msg);
@@ -78,6 +101,7 @@ export class Room extends DurableObject {
     await this.ctx.storage.put(key, h);
     await this.ctx.storage.setAlarm(Date.now() + 3 * 24 * 3600 * 1000);
     if (!eph) this.ctx.waitUntil(this.wake());
+    return sq;
   }
   async webSocketClose(ws, code) { try { ws.close(code, "selesai"); } catch (e) {} }
   async alarm() { await this.ctx.storage.deleteAll(); }
@@ -769,6 +793,14 @@ export default {
       const r = u.searchParams.get("r") || "";
       if (!/^[A-Za-z0-9_-]{16,64}$/.test(r)) return new Response("Ruang tidak sah", { status: 400 });
       return env.ROOM.get(env.ROOM.idFromName(r)).fetch(req);
+    }
+    if (u.pathname === "/relay/kirim" || u.pathname === "/relay/ambil") {   // v98: kirim dengan tanda terima & ambil kotak masuk lewat HTTP
+      if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+      const r = u.searchParams.get("r") || "";
+      if (!/^[A-Za-z0-9_-]{16,64}$/.test(r)) return Response.json({ ok: 0 }, { status: 400, headers: CORS });
+      const sub = u.pathname.slice(6) + (u.pathname.endsWith("ambil") ? "?s=" + encodeURIComponent(u.searchParams.get("s") || "0") : "");
+      const res = await env.ROOM.get(env.ROOM.idFromName(r)).fetch(new Request("https://room" + sub, req.method === "POST" ? { method: "POST", body: await req.text() } : {}));
+      return new Response(res.body, { status: res.status, headers: Object.assign({ "content-type": "application/json", "cache-control": "no-store" }, CORS) });
     }
     if (u.pathname === "/fcm/cfg") {   // pengaturan publik proyek Firebase (bukan rahasia): apiKey, appId, projectId, senderId
       let c = {}; try { c = env.FCM_CFG && env.FCM_SA ? JSON.parse(env.FCM_CFG) : {}; } catch (e) { }

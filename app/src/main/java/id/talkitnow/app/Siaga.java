@@ -148,6 +148,8 @@ public class Siaga extends Service {
                 org.json.JSONArray ra = c.optJSONArray("rooms");
                 if (ra != null) for (int i = 0; i < ra.length() && i < 30; i++) { JSONObject r = ra.optJSONObject(i); if (r != null && !r.optString("room").isEmpty() && !r.optString("k").isEmpty()) want.put(r.optString("room"), r); }
                 if (!c.optString("inbox").isEmpty()) want.put(c.optString("inbox"), new JSONObject().put("room", c.optString("inbox")).put("inbox", 1));
+                org.json.JSONArray ca = c.optJSONArray("cells");   // v98: petak sekitar untuk order baru
+                if (ca != null) for (int i = 0; i < ca.length() && i < 9; i++) { String r = ca.optString(i); if (!r.isEmpty() && !want.containsKey(r)) want.put(r, new JSONObject().put("room", r).put("cell", 1)); }
             } catch (Exception e) { }
         }
         for (String r : new ArrayList<>(socks.keySet())) if (!want.containsKey(r)) closeWs(r);
@@ -163,7 +165,7 @@ public class Siaga extends Service {
                 @Override public void onOpen(WebSocket w, Response resp) { netAlive = true; }
                 @Override public void onMessage(WebSocket w, String text) {
                     JSONObject e = rooms.get(room); if (e == null) return;
-                    for (String l : text.split("\n")) if (!l.isEmpty()) try { if (e.optInt("inbox") == 1) inboxLine(l); else line(l, e); } catch (Exception x) { }
+                    for (String l : text.split("\n")) if (!l.isEmpty()) try { if (e.optInt("inbox") == 1) inboxLine(l); else if (e.optInt("cell") == 1) cellLine(l); else line(l, e); } catch (Exception x) { }
                 }
                 @Override public void onClosed(WebSocket w, int code, String why) { lost(room, w); }
                 @Override public void onFailure(WebSocket w, Throwable t, Response resp) { lost(room, w); }
@@ -1222,7 +1224,52 @@ public class Siaga extends Service {
         JSONObject lbl = c.optJSONObject("lbl"); if (lbl == null) lbl = new JSONObject();
         String t = in == null ? "" : in.optString("t"), key = t.equals("ctreq") || "ct".equals(k) ? "ctReq" : t.equals("lreq") || "lq".equals(k) ? "lreq" : "rdUpd";
         String txt = lbl.optString(key, "🚗 {p}").replace("{p}", name);
-        post("TalkItNow", txt, false, key.equals("rdUpd") ? "Tumpangan" : "TalkItNow");
+        if (key.equals("rdUpd")) { postRide(this, "TalkItNow · 🚗", txt); return; }
+        post("TalkItNow", txt, false, "TalkItNow");
+    }
+    /** v98: saluran "Tumpangan" — penting (muncul di atas layar), bunyi bawaan pemberitahuan, getar. Saluran baru agar
+        tidak mewarisi saluran obrolan lama yang mungkin sudah dibisukan. */
+    static void postRide(Context ctx, String title, String text) {
+        try {
+            NotificationManager nm = (NotificationManager) ctx.getSystemService(NOTIFICATION_SERVICE);
+            if (Build.VERSION.SDK_INT >= 26) {
+                NotificationChannel c = new NotificationChannel("tumpangan", "Tumpangan: order, tawaran, order diterima", NotificationManager.IMPORTANCE_HIGH);
+                c.setVibrationPattern(new long[]{0, 400, 150, 400}); c.enableVibration(true);
+                c.setSound(android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION),
+                    new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION_EVENT).build());
+                c.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
+                nm.createNotificationChannel(c);
+            }
+            Intent open = new Intent(ctx, MainActivity.class).setData(Uri.parse("talkitnow://buka/ride")).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+            PendingIntent pi = PendingIntent.getActivity(ctx, 5, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(ctx, "tumpangan") : new Notification.Builder(ctx);
+            b.setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text))
+             .setAutoCancel(true).setContentIntent(pi).setCategory(Notification.CATEGORY_MESSAGE);
+            if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL);
+            nm.notify("rd", (int) (System.currentTimeMillis() % 1000000), b.build());
+        } catch (Exception e) { }
+    }
+    /** v98: order baru di petak sekitar saat aplikasi tertutup (hanya bila "Sedang menerima order"/kabar order sekitar menyala) */
+    final Map<String, Long> rdSeen = new java.util.concurrent.ConcurrentHashMap<>();
+    void cellLine(String l) {
+        try {
+            String[] p = l.split("\\|", 3); if (p.length < 3 || !p[0].equals("rd") || rdSeen.containsKey(p[1])) return;
+            rdSeen.put(p[1], System.currentTimeMillis()); if (rdSeen.size() > 500) rdSeen.clear();
+            if (MainActivity.visible) return;
+            JSONObject x = new JSONObject(new String(ub(p[2]), StandardCharsets.UTF_8)), c = cfg(this);
+            if (!"need".equals(x.optString("k")) || !"open".equals(x.optString("st")) || x.optString("p").equals(c.optString("me"))) return;
+            if (System.currentTimeMillis() - x.optLong("ts") > 10 * 60000L) return;
+            String id = x.optString("id"); if (id.isEmpty() || rdSeen.containsKey("id:" + id)) return; rdSeen.put("id:" + id, 1L);
+            org.json.JSONArray ll = c.optJSONArray("ll"); JSONObject fr = x.optJSONObject("fr");
+            if (ll != null && fr != null && fr.has("la")) {
+                double la = ll.optDouble(0), lo = ll.optDouble(1), d = 111.2 * Math.hypot(fr.optDouble("la") - la, (fr.optDouble("lo") - lo) * Math.cos(Math.toRadians(la)));
+                if (d > c.optDouble("rdKm", 5) + 1.2) return;     // posisi di pengaturan dibulatkan ± 1 km
+            }
+            JSONObject to = x.optJSONObject("to");
+            String txt = lbl1(c, "rdNear", "{p} → {to}").replace("{p}", x.optString("n", "TalkItNow")).replace("{to}", to == null ? "" : to.optString("t"));
+            if (!x.optString("pr").isEmpty()) txt += " · " + x.optString("pr");
+            postRide(this, "TalkItNow · 🙋", txt);
+        } catch (Exception e) { }
     }
     static boolean silentT(String t) { return t.equals("rcp") || t.equals("edit") || t.equals("del") || t.equals("pa") || t.equals("gcall") || t.equals("ho") || t.equals("hz"); }
     void notifyChat(JSONObject c, JSONObject e, JSONObject o, String f, String name, String txt, boolean alert) {
@@ -1365,7 +1412,7 @@ public class Siaga extends Service {
         try {
             String t = sp(this).getString("fcmTok", ""), site = cfg(this).optString("site");
             if (t.isEmpty() || site.isEmpty() || rooms.isEmpty()) return;
-            java.util.List<String> rs = new ArrayList<>(rooms.keySet()); java.util.Collections.sort(rs);
+            java.util.List<String> rs = new ArrayList<>(); for (Map.Entry<String, JSONObject> en : rooms.entrySet()) if (en.getValue().optInt("cell") != 1) rs.add(en.getKey()); java.util.Collections.sort(rs);   // petak sekitar tidak didaftarkan ke layanan dorong
             String sig = t + "|" + rs.toString();
             long last = sp(this).getLong("fcmRegT", 0);
             if (sig.equals(sp(this).getString("fcmReg", "")) && System.currentTimeMillis() - last < 12 * 3600 * 1000L) return;
