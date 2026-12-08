@@ -33,6 +33,10 @@ const countNotif = re => (notifs().match(re) || []).length;
 
 (async () => {
   let A; try { A = await cdp(); ok("0_tersambungKeWebView", true, A.url); } catch(e){ ok("0_tersambungKeWebView", false, e.message); fs.writeFileSync("hasil/hasil.json", JSON.stringify(R, null, 1)); process.exit(1); }
+  let ready = await wait(() => A.ev(`return typeof APP_VER !== "undefined";`), 45000, 1500);
+  if (!ready){ await A.ev(`location.reload(); return 1;`).catch(() => {}); await sl(3000); ready = await wait(() => A.ev(`return typeof APP_VER !== "undefined";`), 45000, 1500); }
+  ok("0_halamanSiap", ready, LOG.slice(0, 3).join(" || "));
+  if (!ready){ snap("tidak-siap"); fs.writeFileSync("hasil/hasil.json", JSON.stringify(R, null, 1)); fs.writeFileSync("hasil/log.txt", LOG.join("\n")); process.exit(1); }
   snap("buka");
   /* 1. dasar: versi, jembatan Android */
   const base = await A.ev(`return {v:APP_VER, b:["TINTools", "TINMesh", "TINKantuk", "TINLens", "TINApp", "TINCompass"].filter(k => !!window[k]), online:navigator.onLine};`);
