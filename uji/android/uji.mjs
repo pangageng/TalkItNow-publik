@@ -134,6 +134,7 @@ const countNotif = re => (notifs().match(re) || []).length;
   ok("6_sensorKantukMulai", kt === "ok", kt);
   const ktRes = await wait(() => A.ev(`return window.__kt.some(s => /cek_ok|cek_gagal/.test(s));`), 40000, 2000);
   ok("6_sensorKantukMenilai", ktRes, await A.ev(`return window.__kt.join(",");`)); snap("kantuk");
+  ok("6_sensorKantukKabarLangsung", await A.ev(`return window.__kt.filter(s => s === "lv").length >= 5;`), await A.ev(`return window.__kt.filter(s => s === "lv").length + " kabar";`));
   await A.ev(`TINKantuk.stop(); return 1;`); await sl(2000);
   ok("6_sensorKantukBerhenti", !/Kantuk/.test(adb("shell dumpsys activity services id.talkitnow.app").split("ServiceRecord").filter(x => /Kantuk/.test(x) && /isForeground=true/.test(x)).join("")));
   /* 7. halaman utama dibuka satu per satu: tanpa galat */

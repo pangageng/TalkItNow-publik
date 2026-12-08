@@ -1912,7 +1912,7 @@ html.dark [data-act="tjend"]::after,html.dark [data-act="tjnoshow"]::after,html.
 .nmpin{position:absolute;transform:translate(-50%,-100%);font-size:24px;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}.nmpin i{font-style:normal;font-size:13px;position:absolute;right:-10px;top:-6px}
 .nmcard{min-height:44px}.nmleg{opacity:.8;margin:4px 0}.hlpset{gap:8px}.ttband{position:fixed;left:8px;right:8px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:900;display:flex;flex-direction:column;gap:6px}
 .ttpill{background:var(--card);border:2px solid #2f9e44;border-radius:12px;padding:8px 10px;box-shadow:0 2px 8px rgba(0,0,0,.25);font-size:14px}.ttpill.alarm{border-color:#e03131;background:#fff0f0;color:#111}
-.trbox{margin:8px 0}.dnstip{border-left:4px solid #2f9e44}</style>
+.trbox{margin:8px 0}.dnstip{border-left:4px solid #2f9e44}#ktov.ktlight .jfdbox{background:#fff;color:#111}#ktov.ktlight{background:rgba(255,255,255,.96)}.ktlive{margin:10px 0}.ktbar{height:14px;border-radius:7px;background:#ddd;overflow:hidden;margin:6px 0}.ktbar i{display:block;height:100%;background:#2f9e44;transition:width .3s}.kzlive{font-weight:700}</style>
 </head>
 <body>
 <header>
@@ -4058,7 +4058,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "101";
+const APP_VER = "102";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -20702,6 +20702,28 @@ Object.assign(UI.id, {sosOt:"{n} penolong menuju"}); Object.assign(UI.en, {sosOt
 (function(){ const o = rdRefresh; rdRefresh = function(){ const b = $("#rdbox"); const op = b ? [...b.querySelectorAll("details")].filter(d => d.open).map(d => (d.querySelector("summary") || {}).textContent || "") : [];
   const r = o.apply(this, arguments); if (op.length){ const n = $("#rdbox"); if (n) n.querySelectorAll("details").forEach(d => { if (op.includes((d.querySelector("summary") || {}).textContent || "")) d.open = true; }); } return r; }; })();
 Object.assign(UI.id, {rdNowT:"Perjalanan sekarang", rdMoreT:"Papan tumpangan & order lain"}); Object.assign(UI.en, {rdNowT:"Current trip", rdMoreT:"Ride board & other orders"});
+
+
+/* ================= v102: sensor kantuk terlihat bekerja — wajah & mata dinilai langsung, layar jadi lampu ================= */
+(function(){ const o = ktDraw; ktDraw = function(s, why){ o.apply(this, arguments); const box = $("#ktbox"), ov = $("#ktov");
+  if (ov) ov.classList.toggle("ktlight", s === "run");
+  if (s === "run" && box){ const r = box.querySelector(".ktrun"); if (r) r.insertAdjacentHTML("beforeend", `<div class="ktlive" id="ktlive"><p id="ktface">⏳ ${T("klWait")}</p><div class="ktbar" aria-hidden="true"><i id="kteye" style="width:0%"></i></div><p class="small" id="kteyet"></p></div><p class="small">${T("klLight")}</p>`); } }; })();
+(function(){ const o = window.kantukIn; window.kantukIn = function(s){ let x = {}; try { x = JSON.parse(s); } catch(e){}
+  if (x.st === "lv"){ const f = $("#ktface"), b = $("#kteye"), t = $("#kteyet");
+    if (f) f.textContent = x.f ? "✅ " + T("klFace") : "❌ " + T("klNoFace");
+    if (b) b.style.width = (x.e > 0 ? x.e : 0) + "%"; if (t) t.textContent = x.f ? T("klEye").replace("{n}", x.e) + (x.e < 25 ? " — " + T("klDim") : "") : T("klAim");
+    return; }
+  if (x.st === "on" && x.e != null){ KT.eye = x.e; KT.eyeT = Date.now(); const k = $("#kzlive"); if (k) k.textContent = kzLiveTx(); }
+  return o.apply(this, arguments); }; })();
+const kzLiveTx = () => KT.eyeT && Date.now() - KT.eyeT < 15000 ? "👁️ " + T("klNow").replace("{n}", KT.eye) : "👁️ " + T("klWaitRun");
+/* halaman sensor pribadi: tampilkan penilaian terakhir + cara menguji alarm */
+(function(){ const o = kpHTML; kpHTML = function(){ const h = o.apply(this, arguments); if (!(KT.run && KT.solo)) return h;
+  return h.replace(/(<p class="ktpill on">[^<]*<\/p>)/, `$1<p class="kzlive" id="kzlive" aria-live="polite">${kzLiveTx()}</p><p class="small">🧪 ${T("klTest")}</p>`); }; })();
+setInterval(() => { const k = $("#kzlive"); if (k) k.textContent = kzLiveTx(); }, 3000);
+Object.assign(UI.id, {klWait:"Menyalakan kamera depan…", klFace:"Wajah terlihat", klNoFace:"Wajah belum terlihat — arahkan kamera depan ke wajah", klEye:"Mata terbuka {n}%", klDim:"kurang cahaya, dekatkan wajah ke lampu", klAim:"Pegang HP setinggi wajah, ± 40–70 cm",
+  klLight:"💡 Layar dibuat terang agar wajah terlihat walau gelap.", klNow:"Mata terbuka {n}% — sensor sedang menilai", klWaitRun:"Menunggu penilaian pertama…", klTest:"Uji alarm: pejamkan mata ± 2 detik — alarm harus berbunyi; buka mata untuk menghentikannya."});
+Object.assign(UI.en, {klWait:"Turning on the front camera…", klFace:"Face visible", klNoFace:"Face not visible yet — point the front camera at your face", klEye:"Eyes open {n}%", klDim:"low light, move closer to a light", klAim:"Hold the phone at face height, ± 40–70 cm",
+  klLight:"💡 The screen is made bright so your face is visible even in the dark.", klNow:"Eyes open {n}% — the sensor is judging", klWaitRun:"Waiting for the first reading…", klTest:"Alarm test: close your eyes ± 2 seconds — the alarm must sound; open them to stop it."});
 
 
 applyLang();

@@ -129,7 +129,7 @@ public class Kantuk extends Service {
         String s = o.toString();
         w.post(() -> w.evaluateJavascript("window.kantukIn&&window.kantukIn(" + JSONObject.quote(s) + ")", null));
     }
-    void emit(String st) { try { JSONObject o = new JSONObject().put("st", st).put("m", mode).put("pc", Math.round(perclos() * 100)).put("ms", micro); if (base >= 0) o.put("b", Math.round(base * 100)); emit(o); } catch (Exception e) { } }
+    void emit(String st) { try { JSONObject o = new JSONObject().put("st", st).put("m", mode).put("pc", Math.round(perclos() * 100)).put("ms", micro); if (base >= 0) o.put("b", Math.round(base * 100)); if (lastEye >= 0) o.put("e", Math.round(lastEye * 100)); emit(o); } catch (Exception e) { } }
 
     /* ================= layanan ================= */
     @Override public IBinder onBind(Intent i) { return null; }
@@ -242,21 +242,15 @@ public class Kantuk extends Service {
         Float le = f == null ? null : f.getLeftEyeOpenProbability(), re = f == null ? null : f.getRightEyeOpenProbability();
         if (f == null || le == null || re == null) {
             if (now - lastFace > 4000 && !nfSent) { nfSent = true; emit("nf"); }
-            if ("cek".equals(mode)) checkDone(now);
+            if ("cek".equals(mode)) { live(now, false, -1); checkDone(now); }
             return;
         }
         faceFrames++; lastFace = now; if (nfSent) { nfSent = false; emit("on"); }
-        float eye = (le + re) / 2f, pitch = f.getHeadEulerAngleX();
-        // kalibrasi 10 detik pertama (mata pengemudi sendiri: sipit / berkacamata tetap adil)
-        if (base < 0) {
-            if (eye > 0.25f) calib.add(eye);
-            if (now - t0 >= 10000 && calib.size() >= 15) {
-                List<Float> c = new ArrayList<>(calib); Collections.sort(c); base = c.get(c.size() / 2);
-                thr = Math.max(0.12f, Math.min(0.4f, base * 0.45f));
-            }
-        }
-        if (eye >= thr) openFrames++;
-        if ("cek".equals(mode)) { checkDone(now); return; }
+        /* v102: pakai mata yang paling terbuka (kacamata/pantulan sering membuat satu mata salah terbaca); terpejam = keduanya terpejam */
+        float eye = Math.max(le, re), pitch = f.getHeadEulerAngleX(); lastEye = eye;
+        if ("cek".equals(mode) || base < 0) calib.add(eye);
+        if (base < 0 && !"cek".equals(mode) && calib.size() >= 30) calibrate();      // berjalan tanpa cek: kalibrasi dari 30 bingkai pertama
+        if ("cek".equals(mode)) { live(now, true, eye); checkDone(now); return; }
         boolean closed = eye < thr || pitch < -25f;
         win.addLast(new long[]{now, closed ? 1 : 0, dt}); while (!win.isEmpty() && now - win.peekFirst()[0] > 60000) win.pollFirst();
         while (!longBlinks.isEmpty() && now - longBlinks.peekFirst() > 60000) longBlinks.pollFirst();
@@ -279,14 +273,26 @@ public class Kantuk extends Service {
             cdL1 = now + 120000; l1Hist.addLast(now);
             ui.post(() -> warn(1)); emit("l1"); return;
         }
-        if (now - lastEmit > 5000) { lastEmit = now; emit("on"); }
+        if (now - lastEmit > 2000) { lastEmit = now; emit("on"); }
     }
 
+    float lastEye = -1; long lastLive = 0;
+    /** v102: kabar langsung selama cek (wajah terlihat? seberapa terbuka mata?) agar pengguna tahu sensor bekerja */
+    void live(long now, boolean face, float eye) {
+        if (now - lastLive < 450) return; lastLive = now;
+        try { emit(new JSONObject().put("st", "lv").put("f", face ? 1 : 0).put("e", eye < 0 ? -1 : Math.round(eye * 100)).put("t", Math.max(0, 10 - (now - t0) / 1000))); } catch (Exception e) { }
+    }
+    void calibrate() {
+        List<Float> c = new ArrayList<>(calib); Collections.sort(c); base = c.isEmpty() ? -1 : c.get(c.size() / 2);
+        thr = base < 0 ? 0.3f : Math.max(0.08f, Math.min(0.4f, base * 0.5f));
+    }
     void checkDone(long now) {
         if (now - t0 < 10000 || cekDone) return;
         cekDone = true; ui.removeCallbacks(cekGuard);
-        boolean ok = frames >= 15 && faceFrames >= frames * 0.6 && openFrames >= faceFrames * 0.6 && base >= 0.45f;
-        String why = frames < 15 ? "lambat" : faceFrames < frames * 0.6 ? "wajah" : (openFrames < faceFrames * 0.6 || base < 0.45f) ? "mata" : "";
+        calibrate();
+        /* lolos bila wajah terlihat di sebagian besar bingkai dan mata terbaca terbuka (dibandingkan mata orang itu sendiri, bukan angka tetap) */
+        boolean ok = frames >= 10 && faceFrames >= frames * 0.5 && base >= 0.2f;
+        String why = frames < 10 ? "lambat" : faceFrames < frames * 0.5 ? "wajah" : base < 0.2f ? "mata" : "";
         if (ok && cfg.optInt("lanjut", 0) == 1) { mode = "jalan"; resetScore(false); try { emit(new JSONObject().put("st", "cek_ok").put("m", "jalan").put("b", Math.round(base * 100))); } catch (Exception e) { } return; }
         try { emit(new JSONObject().put("st", ok ? "cek_ok" : "cek_gagal").put("why", why).put("m", "cek").put("b", Math.round(Math.max(base, 0) * 100))); } catch (Exception e) { }
         ui.post(this::stopSelf);
