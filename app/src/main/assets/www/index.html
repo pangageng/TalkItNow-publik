@@ -1432,7 +1432,7 @@ html.dark .fuout.bad{color:#eb7a7a}
 
 /* v74 — pemberitahuan kecil di atas, tidak menutupi kolom ketik */
 #tnote{position:fixed;left:50%;top:calc(max(10px, env(safe-area-inset-top)) + 64px);transform:translate(-50%,-14px);opacity:0;pointer-events:none;z-index:60;max-width:min(92vw,520px);width:max-content;background:rgba(27,27,27,.92);color:#fff;border-radius:20px;padding:8px 14px;font-size:14px;line-height:1.35;box-shadow:0 3px 12px rgba(0,0,0,.25);transition:opacity .2s,transform .2s;text-align:center}
-#tnote.show{opacity:1;transform:translate(-50%,0);pointer-events:none}#tnote.show button,#tnote.show a{pointer-events:auto}   /* pesan singkat tidak lagi menghalangi tombol di bawahnya */
+#tnote.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 body.incall #tnote{z-index:10002}
 body.wide #tnote{left:calc(50% + 146px)}
 @media (prefers-reduced-motion:reduce){#tnote{transition:none}}
@@ -1842,7 +1842,7 @@ html.dark .jfbadge{background:#3a2616;color:#ffc89a}
 /* v92 */
 .updhelp{border:2px solid #c96a00;background:var(--card);border-radius:12px;padding:10px 12px;margin:8px 0}
 .updhelp p{margin:4px 0 8px}.updhb{display:flex;flex-wrap:wrap;gap:6px}.updhb .b{min-height:48px;flex:1 1 140px}
-.rdbug{float:right;margin:0 0 6px 8px}
+.rdbug{margin:0}.rdtop{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}.rdtools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rdtools .setchk{margin:0}.rdnow{border:2px solid var(--pri);border-radius:14px;padding:8px 10px;margin:0 0 10px}.rdmore>summary{font-weight:700;padding:10px 0;cursor:pointer}.rdnet{margin:0}
 .diagtx{word-break:break-word;font-family:monospace;font-size:12px}
 [data-act="tjend"],[data-act="tjnoshow"],[data-act="rdcancel"],[data-act="rdrej"],[data-act="rdblock"]{position:relative;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 [data-act="tjend"]::after,[data-act="tjnoshow"]::after,[data-act="rdcancel"]::after,[data-act="rdrej"]::after,[data-act="rdblock"]::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:0;background:rgba(0,0,0,.35)}
@@ -4058,7 +4058,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "100";
+const APP_VER = "101";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -15888,7 +15888,8 @@ toast = function(msg){
   const now = Date.now(); if (msg === TOAST_LAST && now - TOAST_LT < 8000) return; TOAST_LAST = msg; TOAST_LT = now;
   let t = document.getElementById("tnote");
   if (!t){ t = document.createElement("div"); t.id = "tnote"; t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite");
-    t.addEventListener("click", () => { t.className = ""; clearTimeout(t._h); }); document.body.appendChild(t); }
+    /* ketuk pesan = tutup, dan ketukan diteruskan ke tombol di bawahnya (pesan tidak pernah menghalangi tombol) */
+    t.addEventListener("click", e => { t.className = ""; clearTimeout(t._h); t.style.pointerEvents = "none"; const u = document.elementFromPoint(e.clientX, e.clientY); t.style.pointerEvents = ""; if (u && u !== t && !t.contains(u) && e.isTrusted) u.click(); }); document.body.appendChild(t); }
   t.textContent = msg; t.className = "show";
   clearTimeout(t._h); t._h = setTimeout(() => { t.className = ""; }, Math.max(2000, Math.min(4500, 1400 + msg.length * 35)));
 };
@@ -16083,11 +16084,12 @@ function rdHTML(){
   const mine = rdMine(), all = Object.values(RIDES).filter(r => r.st === "open" && r.p !== RB.me.id && !(RB.blockP || {})[r.p]);
   const by = k => all.filter(r => r.k === k).sort((a, c) => (rdDist(a) ?? 1e9) - (rdDist(c) ?? 1e9) || c.ts - a.ts);
   const needs = by("need"), gives = by("give"), negs = Object.values(NEG).sort((a, c) => c.ts - a.ts);
-  let h = `<div id="rdbox"><p class="small">${T("rdIntro")}</p>`;
+  const live = negs.filter(g => g.st === "deal" && ["tinjau", "jemput", "tiba", "jalan"].includes(g.ph));   /* v101: perjalanan yang sedang berjalan selalu paling atas */
+  let h = `<div id="rdbox">` + (live.length ? `<div class="rdnow"><h3>🚗 ${T("rdNowT")}</h3>${live.map(negCard).join("")}</div><!--/rdnow--><details class="rdmore"><summary>${T("rdMoreT")}</summary>` : `<p class="small">${T("rdIntro")}</p>`);
   if (mine){ const og = negs.filter(g => g.rid === mine.id);
     h += `<h3>${T("rdMineT")}</h3>${rdCard(mine)}<button class="b no wide" data-act="rdcancel">✕ ${T("rdCancel")}</button>` + (og.length ? `<h4>${T("rdOffersT")} (${og.length})</h4>` + jfRank(og).map(negCard).join("") : `<p class="small">⏳ ${T("rdNoOffers")}</p>`); }
   else h += `<div class="rdnew"><button class="b wide" data-act="rdform" data-k="need">🙋 ${T("rdNeedBtn")}</button><button class="b sec wide" data-act="rdform" data-k="give">🚗 ${T("rdGiveBtn")}</button></div>`;
-  const other = negs.filter(g => !mine || g.rid !== mine.id);
+  const other = negs.filter(g => (!mine || g.rid !== mine.id) && !live.includes(g));
   if (other.length) h += `<h3>${T("rdMyNegT")}</h3>` + other.map(negCard).join("");
   h += `<div class="seg rdseg" role="tablist"><button class="chip ${RDTAB === "need" ? "on" : ""}" role="tab" aria-selected="${RDTAB === "need"}" data-act="rdtab" data-k="need">🙋 ${T("rdTabNeed")} (${needs.length})</button><button class="chip ${RDTAB === "give" ? "on" : ""}" role="tab" aria-selected="${RDTAB === "give"}" data-act="rdtab" data-k="give">🚗 ${T("rdTabGive")} (${gives.length})</button></div>`;
   const L = RDTAB === "need" ? needs : gives;
@@ -16095,7 +16097,7 @@ function rdHTML(){
   if (!navigator.onLine && !(MESH && RB.mesh)) h += `<div class="tip warn small">${T("rdOffline")}</div>`;
   h += `<label class="setchk"><input type="checkbox" id="rdalert" ${RB.rdAlert ? "checked" : ""}> <span>${T("rdAlertOpt")}</span></label>` +
     `<details class="prstuck"><summary>🛡️ ${T("rdSafeT")}</summary><ul class="lnul"><li>${T("rdS1")}</li><li>${T("rdS2")}</li><li>${T("rdS3")}</li><li>${T("rdS4")}</li><li>${T("rdS5")}</li></ul></details>` +
-    `<p class="small rdlegal">${T("rdLegal")}</p></div>`;
+    `<p class="small rdlegal">${T("rdLegal")}</p>` + (live.length ? `</details>` : "") + `</div>`;
   return h;
 }
 function rdRefresh(){ const b = $("#rdbox"); if (b && view === "ride"){ const y = window.scrollY; b.outerHTML = rdHTML(); window.scrollTo(0, y); } }
@@ -20684,6 +20686,20 @@ Object.assign(UI.id, {sosNeedBg:"{p} minta tolong di dekat Anda"}); Object.assig
 
 (function(){ const o = nbListHTML; nbListHTML = function(){ let h = o.apply(this, arguments); Object.entries(NBSOS).forEach(([p, x]) => { if (+x.ot > 0) h = h.replace(`data-act="sosopen2" data-p="${esc(p)}">🙋</button>`, `data-act="sosopen2" data-p="${esc(p)}">🙋</button><small class="sosot">🚶 ${T("sosOt").replace("{n}", x.ot)}</small>`); }); return h; }; })();
 Object.assign(UI.id, {sosOt:"{n} penolong menuju"}); Object.assign(UI.en, {sosOt:"{n} helpers on the way"});
+
+/* ================= v101: halaman Tumpangan — yang sedang terjadi di atas, baris status ringkas ================= */
+(function(){ const o = rdHTML; rdHTML = function(){ let h = o.apply(this, arguments); const take = re => { const m = h.match(re); if (!m) return ""; h = h.replace(m[0], ""); return m[0]; };
+  const bug = take(/<button class="chip sm rdbug" data-act="rdbug">[^<]*<\/button>/), net = take(/<div id="rdnet"[\s\S]*?<\/div>/), map = take(/<div class="nbset"><button class="chip" data-act="nmopen">[\s\S]*?<\/div>/), tip = take(/<div class="tip small dnstip">[\s\S]*?<\/div>/);
+  const live = h.includes('class="rdnow"');
+  const top = `<div class="rdtop">${net}<div class="rdtools">${map.replace(/^<div class="nbset">|<\/div>$/g, "")}${bug}</div></div>` + (live ? "" : tip);
+  return live ? h.replace(/(<div class="rdnow">[\s\S]*?<!--\/rdnow-->)/, "$1" + top) : h.replace(/(<div id="rdbox"[^>]*>)/, "$1" + top); }; })();
+/* kartu perjalanan: langkah utama tahap ini dulu (kode, tombol tahap), peta & tombol tambahan (kontak, bunyikan, bagikan) di bawah */
+(function(){ const o = phPanel; phPanel = function(g){ const h = o.apply(this, arguments); if (!h || !/tjmap|rdcomm/.test(h)) return h;
+  try { const t = document.createElement("template"); t.innerHTML = h; const map = t.content.querySelector(".tjmap"), comm = t.content.querySelector(".rdcomm");
+    const host = (map || comm).parentNode; if (map){ const nx = map.nextElementSibling; host.appendChild(map); if (nx && nx.matches("p.small") && /🚗|📍/.test(nx.textContent) && nx.textContent.length < 90) host.appendChild(nx); }
+    if (comm) comm.parentNode.appendChild(comm); return t.innerHTML; } catch(e){ return h; } }; })();
+Object.assign(UI.id, {rdNowT:"Perjalanan sekarang", rdMoreT:"Papan tumpangan & order lain"}); Object.assign(UI.en, {rdNowT:"Current trip", rdMoreT:"Ride board & other orders"});
+
 
 applyLang();
 /* ---------- semua tombol ---------- */
