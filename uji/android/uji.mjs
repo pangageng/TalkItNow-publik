@@ -68,7 +68,8 @@ const countNotif = re => (notifs().match(re) || []).length;
     await A.ev(`NBSCAN = Date.now(); await cellSub(); view = "ride"; render(); return 1;`); await sl(5000);
     const n0 = countNotif(/Uji Peer/g);
     const tPost = Date.now();
-    await B.evaluate(() => { RDSV = "barang"; ovPlain(rdFormHTML("need")); }); await sl(500);
+    await B.evaluate(() => { ovPlain(rdFormHTML("need")); }); await sl(500);
+    await B.evaluate(() => { const r = document.querySelector('input[name="rdsv"][value="barang"]'); if (r){ r.click(); r.dispatchEvent(new Event("change", {bubbles:true})); } }); await sl(400);
     await B.type("#rdto", "Uji tujuan otomatis"); await B.type("#rdpr", "10000");
     await B.evaluate(() => document.querySelector("form[data-rdform]").requestSubmit()); await sl(1500);
     ok("4_orderTerpasang", await B.evaluate(() => !!rdMine()));
@@ -84,6 +85,8 @@ const countNotif = re => (notifs().match(re) || []).length;
     const tAcc = Date.now();
     const deal = await wait(() => B.evaluate(() => Object.values(NEG).some(g => g.st === "deal")), 90000, 2000);
     ok("4_pemesanLangsungSepakat", deal, ((Date.now() - tAcc) / 1000).toFixed(0) + " detik");
+    if (!deal){ LOG.push("DIAG A " + await A.ev(`return JSON.stringify({neg:Object.values(NEG).map(g => [g.n, g.st, g.take]), obx:OBX.length, ov:!!$("#ktov"), sv:(Object.values(RIDES).find(r => r.n === "Uji Peer") || {}).sv});`));
+      LOG.push("DIAG B " + await B.evaluate(() => JSON.stringify({neg:Object.values(NEG).map(g => [g.n, g.st]), ibs:RB.ibS, ibp:IBP, mine:!!rdMine()}))); }
     const dealA = await wait(() => A.ev(`return Object.values(NEG).some(g => g.n === "Uji Peer" && g.st === "deal");`), 90000, 2000);
     ok("4_pengemudiTahuOrderDiterima", dealA, ((Date.now() - tAcc) / 1000).toFixed(0) + " detik");
     snap("sepakat");
@@ -93,7 +96,8 @@ const countNotif = re => (notifs().match(re) || []).length;
     await B.evaluate(async () => { const g = Object.values(NEG).find(g => g.st === "deal"); await negSend(g.other, "rdx", {rid:g.rid, a:"ph", ph:"tinjau"}); });
     const bg = await wait(() => countNotif(/Uji Peer|TalkItNow · /g) > n1, 60000, 3000);
     ok("5_kabarMasukSaatAplikasiDitutup", bg); snap("latar");
-    adb("shell am start -n id.talkitnow.app/.MainActivity"); await sl(3000);
+    adb("shell input keyevent KEYCODE_WAKEUP"); adb("shell am start -W -n id.talkitnow.app/.MainActivity"); await sl(4000);
+    ok("5_aplikasiKembaliDepan", /id\.talkitnow\.app/.test(adb("shell dumpsys activity activities").split("\n").filter(l => /mResumedActivity|topResumedActivity/.test(l)).join(" ")));
     /* bersihkan order uji */
     await B.evaluate(() => { const m = rdMine(); if (m){ m.st = "x"; rdPost(m); rdSave(); } }).catch(() => {});
   } catch(e){ ok("4_skenarioDuaHP", false, e.message); }

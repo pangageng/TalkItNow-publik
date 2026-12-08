@@ -1432,7 +1432,7 @@ html.dark .fuout.bad{color:#eb7a7a}
 
 /* v74 — pemberitahuan kecil di atas, tidak menutupi kolom ketik */
 #tnote{position:fixed;left:50%;top:calc(max(10px, env(safe-area-inset-top)) + 64px);transform:translate(-50%,-14px);opacity:0;pointer-events:none;z-index:60;max-width:min(92vw,520px);width:max-content;background:rgba(27,27,27,.92);color:#fff;border-radius:20px;padding:8px 14px;font-size:14px;line-height:1.35;box-shadow:0 3px 12px rgba(0,0,0,.25);transition:opacity .2s,transform .2s;text-align:center}
-#tnote.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#tnote.show{opacity:1;transform:translate(-50%,0);pointer-events:none}#tnote.show button,#tnote.show a{pointer-events:auto}   /* pesan singkat tidak lagi menghalangi tombol di bawahnya */
 body.incall #tnote{z-index:10002}
 body.wide #tnote{left:calc(50% + 146px)}
 @media (prefers-reduced-motion:reduce){#tnote{transition:none}}
