@@ -1,0 +1,43 @@
+name: Uji Android sungguhan
+# Menjalankan APK di emulator Android (WebView, layanan latar, pemberitahuan, kamera asli Android)
+# lalu menguji alur utama bersama "HP kedua" (Chrome) lewat server sungguhan.
+on:
+  push:
+    branches: ['uji-*']
+  workflow_dispatch:
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nyalakan KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - run: gradle assembleDebug -Pemu --no-daemon
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: cd uji/android && npm i --no-audit --no-fund ws@8 puppeteer-core@23
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          force-avd-creation: true
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-front emulated -camera-back emulated
+          script: bash uji/android/jalankan.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hasil-uji-android
+          path: uji/android/hasil

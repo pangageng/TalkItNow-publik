@@ -1,0 +1,115 @@
+// Uji di HP Android (emulator) + HP kedua (Chrome) lewat server TalkItNow sungguhan.
+// Lokasi uji di tengah Samudra Atlantik supaya tidak terlihat pengguna sungguhan.
+import WebSocket from "ws";
+import puppeteer from "puppeteer-core";
+import { execSync } from "node:child_process";
+import fs from "node:fs";
+
+const LA = -40.1234, LO = -25.4567, SITE = "https://talkitnow.pangageng.workers.dev";
+const R = {}, LOG = [], sl = ms => new Promise(r => setTimeout(r, ms));
+const ok = (k, v, info) => { R[k] = !!v; console.log((v ? "✅ " : "❌ ") + k + (info ? "  — " + String(info).slice(0, 300) : "")); };
+const adb = c => { try { return execSync("adb " + c, {encoding:"utf8", stdio:["ignore", "pipe", "pipe"]}); } catch(e){ return String(e.stdout || "") + String(e.stderr || ""); } };
+let shot = 0; const snap = name => { try { const b = execSync("adb exec-out screencap -p", {maxBuffer:50e6}); fs.writeFileSync(`hasil/${String(++shot).padStart(2, "0")}-${name}.png`, b); } catch(e){} };
+
+/* ---------- sambungan CDP ke WebView aplikasi ---------- */
+async function cdp(){
+  let t = null; for (let i = 0; i < 20 && !t; i++){ try { const L = await (await fetch("http://localhost:9222/json/list")).json(); t = L.find(x => x.type === "page" && /index|talkitnow|appassets|localhost|file/.test(x.url)) || L.find(x => x.type === "page"); } catch(e){} if (!t) await sl(1500); }
+  if (!t) throw new Error("WebView tidak bisa disambung");
+  const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r, j) => { ws.on("open", r); ws.on("error", j); });
+  let id = 0; const pend = new Map();
+  ws.on("message", m => { const j = JSON.parse(m); if (j.id && pend.has(j.id)){ pend.get(j.id)(j); pend.delete(j.id); return; }
+    if (j.method === "Runtime.exceptionThrown") LOG.push("ERROR " + JSON.stringify(j.params.exceptionDetails).slice(0, 600));
+    if (j.method === "Runtime.consoleAPICalled" && j.params.type === "error") LOG.push("console " + JSON.stringify(j.params.args.map(a => a.value || a.description)).slice(0, 300)); });
+  const send = (method, params = {}) => new Promise(r => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({id:i, method, params})); });
+  await send("Runtime.enable");
+  const ev = async (body, arg) => { const r = await send("Runtime.evaluate", {expression:`(async (A) => { ${body} })(${JSON.stringify(arg === undefined ? null : arg)})`, awaitPromise:true, returnByValue:true});
+    if (r.result && r.result.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 400)); return r.result && r.result.result ? r.result.result.value : undefined; };
+  return {ev, url:t.url};
+}
+const wait = async (f, ms, step = 1000) => { const t0 = Date.now(); while (Date.now() - t0 < ms){ try { if (await f()) return true; } catch(e){} await sl(step); } return false; };
+const notifs = () => adb("shell dumpsys notification --noredact");
+const chanInfo = name => { const d = notifs(); const m = d.match(new RegExp("NotificationChannel\\{mId='" + name + "'[^}]*\\}")); return m ? m[0] : ""; };
+const countNotif = re => (notifs().match(re) || []).length;
+
+(async () => {
+  let A; try { A = await cdp(); ok("0_tersambungKeWebView", true, A.url); } catch(e){ ok("0_tersambungKeWebView", false, e.message); fs.writeFileSync("hasil/hasil.json", JSON.stringify(R, null, 1)); process.exit(1); }
+  snap("buka");
+  /* 1. dasar: versi, jembatan Android */
+  const base = await A.ev(`return {v:APP_VER, b:["TINTools", "TINMesh", "TINKantuk", "TINLens", "TINApp", "TINCompass"].filter(k => !!window[k]), online:navigator.onLine};`);
+  ok("1_aplikasiTerbuka", base && base.v, JSON.stringify(base));
+  ok("1_jembatanAndroidLengkap", base && base.b.length >= 4, base && base.b.join(","));
+  ok("1_kameraDepanAda", await A.ev(`try { return TINKantuk.available(); } catch(e){ return false; }`));
+  await A.ev(`RB.me.name = "Uji Android"; RB.mesh = false; RB.nbVis = "no"; saveRB(); await dmKeys(); auxTick(); return 1;`);
+  const pos = await wait(() => A.ev(`await ambilPos(); return !!lastPos && Math.abs(lastPos.latitude - (${LA})) < .01;`), 30000, 3000);
+  ok("1_lokasiGPS", pos, await A.ev(`return lastPos ? lastPos.latitude + "," + lastPos.longitude : "kosong";`));
+
+  /* 2. pemberitahuan tumpangan bersuara */
+  await A.ev(`notifyMsg(T("rdT"), "Uji bunyi tumpangan"); return 1;`); await sl(1500);
+  const ch = chanInfo("tumpangan");
+  ok("2_saluranTumpangan", /mImportance=4/.test(ch) && /mSound=content/.test(ch), ch.slice(0, 300));
+  ok("2_pemberitahuanMuncul", /Uji bunyi tumpangan/.test(notifs()));
+
+  /* 3. layanan latar menyala untuk pengemudi tanpa kontak/grup */
+  await A.ev(`RB.drvOn = 1; saveRB(); standbyLast = ""; await standbyCfg(); siagaOn = false; return 1;`);
+  const svc = await wait(() => /Siaga/.test(adb("shell dumpsys activity services id.talkitnow.app")), 20000, 2000);
+  ok("3_layananLatarBerjalan", svc);
+
+  /* 4. HP kedua (Chrome) memasang order barang; HP Android (pengemudi) diberi tahu & mengambil */
+  let br, B;
+  try {
+    br = await puppeteer.launch({executablePath:"/usr/bin/google-chrome", headless:"new", args:["--no-sandbox", "--use-fake-ui-for-media-stream"]});
+    const ctx = await br.createBrowserContext(); B = await ctx.newPage();
+    await ctx.overridePermissions(SITE, ["geolocation", "notifications"]); await B.setGeolocation({latitude:LA + .002, longitude:LO + .002, accuracy:10});
+    await B.emulate({viewport:{width:412, height:860, deviceScaleFactor:2, isMobile:true, hasTouch:true}, userAgent:"Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36"});
+    B.on("pageerror", e => LOG.push("PEER ERROR " + e.message));
+    await B.goto(SITE + "/", {waitUntil:"load", timeout:60000}); await sl(4000);
+    ok("4_hpKeduaTerbuka", await B.evaluate(() => typeof APP_VER !== "undefined" && APP_VER));
+    await B.evaluate(async () => { RB.me.name = "Uji Peer"; RB.mesh = false; RB.nbVis = "no"; saveRB(); await dmKeys(); auxTick(); await ambilPos(); NBSCAN = Date.now(); await cellSub(); view = "ride"; render(); });
+    await A.ev(`NBSCAN = Date.now(); await cellSub(); view = "ride"; render(); return 1;`); await sl(5000);
+    const n0 = countNotif(/Uji Peer/g);
+    const tPost = Date.now();
+    await B.evaluate(() => { RDSV = "barang"; ovPlain(rdFormHTML("need")); }); await sl(500);
+    await B.type("#rdto", "Uji tujuan otomatis"); await B.type("#rdpr", "10000");
+    await B.evaluate(() => document.querySelector("form[data-rdform]").requestSubmit()); await sl(1500);
+    ok("4_orderTerpasang", await B.evaluate(() => !!rdMine()));
+    const seen = await wait(() => A.ev(`return Object.values(RIDES).some(r => r.n === "Uji Peer" && r.st === "open");`), 60000, 2000);
+    ok("4_orderSampaiKeHPAndroid", seen, ((Date.now() - tPost) / 1000).toFixed(0) + " detik");
+    const nf = await wait(() => countNotif(/Uji Peer/g) > n0, 20000, 2000);
+    ok("4_pengemudiDiberiTahuBerbunyi", nf);
+    snap("order-masuk");
+    /* ambil */
+    await A.ev(`render(); return 1;`); await sl(800);
+    const tk = await A.ev(`const r = Object.values(RIDES).find(r => r.n === "Uji Peer" && r.st === "open"); if (!r) return "tak ada order"; const b = document.querySelector('[data-act="rdtake"][data-id="' + r.id + '"]'); if (!b) return "tak ada tombol Ambil"; b.click(); return "ok";`);
+    ok("4_tombolAmbilDitekan", tk === "ok", tk); await sl(3000); snap("ambil");
+    const tAcc = Date.now();
+    const deal = await wait(() => B.evaluate(() => Object.values(NEG).some(g => g.st === "deal")), 90000, 2000);
+    ok("4_pemesanLangsungSepakat", deal, ((Date.now() - tAcc) / 1000).toFixed(0) + " detik");
+    const dealA = await wait(() => A.ev(`return Object.values(NEG).some(g => g.n === "Uji Peer" && g.st === "deal");`), 90000, 2000);
+    ok("4_pengemudiTahuOrderDiterima", dealA, ((Date.now() - tAcc) / 1000).toFixed(0) + " detik");
+    snap("sepakat");
+    /* 5. aplikasi di latar: kabar tetap masuk sebagai pemberitahuan */
+    adb("shell input keyevent KEYCODE_HOME"); await sl(4000);
+    const n1 = countNotif(/Uji Peer|TalkItNow · /g);
+    await B.evaluate(async () => { const g = Object.values(NEG).find(g => g.st === "deal"); await negSend(g.other, "rdx", {rid:g.rid, a:"ph", ph:"tinjau"}); });
+    const bg = await wait(() => countNotif(/Uji Peer|TalkItNow · /g) > n1, 60000, 3000);
+    ok("5_kabarMasukSaatAplikasiDitutup", bg); snap("latar");
+    adb("shell am start -n id.talkitnow.app/.MainActivity"); await sl(3000);
+    /* bersihkan order uji */
+    await B.evaluate(() => { const m = rdMine(); if (m){ m.st = "x"; rdPost(m); rdSave(); } }).catch(() => {});
+  } catch(e){ ok("4_skenarioDuaHP", false, e.message); }
+  /* 6. sensor kantuk: layanan kamera depan berjalan tanpa crash */
+  const kt = await A.ev(`window.__kt = []; const o = window.kantukIn; window.kantukIn = s => { window.__kt.push(JSON.parse(s).st); return o(s); }; KT.lanjut = 0; return TINKantuk.start(ktCfg("cek", 0));`);
+  ok("6_sensorKantukMulai", kt === "ok", kt);
+  const ktRes = await wait(() => A.ev(`return window.__kt.some(s => /cek_ok|cek_gagal/.test(s));`), 40000, 2000);
+  ok("6_sensorKantukMenilai", ktRes, await A.ev(`return window.__kt.join(",");`)); snap("kantuk");
+  await A.ev(`TINKantuk.stop(); return 1;`); await sl(2000);
+  ok("6_sensorKantukBerhenti", !/Kantuk/.test(adb("shell dumpsys activity services id.talkitnow.app").split("ServiceRecord").filter(x => /Kantuk/.test(x) && /isForeground=true/.test(x)).join("")));
+  /* 7. halaman utama dibuka satu per satu: tanpa galat */
+  for (const v of ["home", "ride", "kantuk", "jalan", "hub"]){ await A.ev(`view = ${JSON.stringify(v)}; render(); return 1;`, null).catch(e => LOG.push("ERROR render " + v + " " + e.message)); await sl(1500); snap("hal-" + v); }
+  await A.ev(`view = "home"; RB.drvOn = 0; saveRB(); render(); return 1;`);
+  ok("9_tanpaGalatJS", !LOG.some(l => /^ERROR|PEER ERROR/.test(l)), LOG.filter(l => /ERROR/.test(l)).slice(0, 5).join(" || "));
+  fs.writeFileSync("hasil/hasil.json", JSON.stringify(R, null, 1)); fs.writeFileSync("hasil/log.txt", LOG.join("\n"));
+  if (br) await br.close();
+  const bad = Object.entries(R).filter(([k, v]) => !v); console.log(bad.length ? "GAGAL: " + bad.map(x => x[0]).join(", ") : "SEMUA LULUS (" + Object.keys(R).length + ")");
+  process.exit(bad.length ? 1 : 0);
+})().catch(e => { console.error(e); fs.writeFileSync("hasil/hasil.json", JSON.stringify(R, null, 1)); process.exit(2); });
