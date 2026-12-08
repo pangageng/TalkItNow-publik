@@ -77,8 +77,9 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   ok("2_langkahFoto", await A.evaluate(() => JF.step === "cap" && !!document.querySelector(".jfprev[src]") && !!JF.cap.pt));
   ok("2_kirimTerkunciTanpaCek", await A.evaluate(() => $('[data-act="jfsend"]').disabled && /manual/.test($("#jfbox").textContent)));
   await A.evaluate(() => { const c = $("#jfmanok"); c.checked = true; c.dispatchEvent(new Event("change", {bubbles:true})); }); await sl(100);
-  await tap(A, '[data-act="jfhd"][data-v="90"]');
-  ok("2_arahTerpilih", await A.evaluate(() => JF.cap.hd === 90 && !!document.querySelector('.jfdir.on[data-v="90"]')));
+  /* v96: arah tidak dipilih dari 8 tombol lagi — diatur di peta bila kompas tidak ada */
+  await tap(A, '[data-act="jfhdfix"]'); await sl(300); await A.evaluate(() => { JF.hdTmp = 75; }); await tap(A, '[data-act="jfhrot"][data-v="15"]'); await tap(A, '#rdpick [data-act="rpok"]'); await sl(200);
+  ok("2_arahTerpilih", await A.evaluate(() => JF.cap.hd === 90 && !document.querySelector('.jfdir') && /Menghadap Timur \(90°\)/.test($("#jfbox").textContent)));
   ok("2_kirimAktif", await A.evaluate(() => !$('[data-act="jfsend"]').disabled));
   await tap(A, '[data-act="jfsend"]'); await sl(2500);
   ok("2_terunggahKeServer", DB.prepare("SELECT COUNT(*) AS c FROM jf WHERE pid = ?").get(aid).c === 1);

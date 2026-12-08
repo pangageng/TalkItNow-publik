@@ -1877,6 +1877,23 @@ html.dark [data-act="tjend"]::after,html.dark [data-act="tjnoshow"]::after,html.
 .rwme{font-size:.82em;background:var(--pri);color:#fff;border-radius:8px;padding:1px 6px}
 .rwold{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.rwsteps{padding-left:20px;line-height:1.5}
 .rwdone{border:2px solid #1b7f3b;border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--card)}
+.jfhdbox .jfhdnow{font-weight:700;display:flex;align-items:center;gap:8px;margin:6px 0}
+.jfhdar{font-style:normal;display:inline-block;color:var(--pri);font-size:20px}
+.jffig8{opacity:.85}
+.jfharr{position:absolute;width:120px;height:120px;pointer-events:none;z-index:4;display:flex;align-items:flex-start;justify-content:center}
+.jfharr i{font-style:normal;font-size:34px;color:#ffb020;text-shadow:0 0 3px #000,0 0 6px #000;line-height:1}
+.jfharr span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:20px;background:#fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.jfhdrot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+.jfhdrot b{flex:1;text-align:center;font-size:14px}
+.jfhdtip{margin:0 0 4px}
+.rdphopt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;margin:8px 0;min-height:56px}
+.rdphopt small{font-weight:400;opacity:.85;font-size:12px}
+.rdphopt[disabled]{opacity:.55}
+.rdjfgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.rdjfit{border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:4px;display:flex;flex-direction:column;gap:4px;font:inherit;text-align:left}
+.rdjfit img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:#0002}
+.rdjfit small{font-size:11px}
+.rdphc{display:block;font-size:11px;opacity:.8}
 </style>
 </head>
 <body>
@@ -4023,7 +4040,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "95";
+const APP_VER = "96";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -16422,7 +16439,7 @@ rdSubmit = async function(f){
   const r = {id:Math.random().toString(36).slice(2, 12), p:RB.me.id, n:RB.me.name || "", pk:(RB.me.dk || {}).pub || "", lg:trSrc(), k,
     fr:{t:$("#rdfr").value.trim(), la:RDF.fr ? rnd(RDF.fr.la) : null, lo:RDF.fr ? rnd(RDF.fr.lo) : null},
     to:{t:to, la:RDF.to ? +RDF.to.la.toFixed(4) : null, lo:RDF.to ? +RDF.to.lo.toFixed(4) : null}, km:RDF.km, mn:RDF.mn,
-    at, ppl:+$("#rdppl").value || 1, vt, pr:$("#rdpr").value.trim(), note:$("#rdnote").value.trim(), wo:wo ? 1 : 0, fph:(window.RDPH || {}).f || "", tph:(window.RDPH || {}).t || "", pf:myPf(), ts:Date.now(), st:"open"};
+    at, ppl:+$("#rdppl").value || 1, vt, pr:$("#rdpr").value.trim(), note:$("#rdnote").value.trim(), wo:wo ? 1 : 0, fph:(window.RDPH || {}).f || "", tph:(window.RDPH || {}).t || "", fphc:(window.RDPHC || {}).f || "", tphc:(window.RDPHC || {}).t || "", fsv:(window.RDSVA || {}).f ? 1 : 0, tsv:(window.RDSVA || {}).t ? 1 : 0, pf:myPf(), ts:Date.now(), st:"open"};
   RB.rdLast = {fr:r.fr.t, to:r.to.t}; saveRB();
   RIDES[r.id] = Object.assign({}, r, {seen:Date.now()}); rdSave();
   NBSCAN = Date.now(); try { await cellSub(); } catch(e){} rdPost(r);
@@ -16765,8 +16782,10 @@ document.addEventListener("click", async e => { const el = e.target.closest && e
 /* simpan id foto pada iklan yang masuk & tampilkan tombolnya di kartu */
 const phOk = x => /^[0-9a-f]{32}$/.test(String(x || "")) ? x : "";
 (function(){ const o = rdIn; rdIn = function(x){ o.apply(this, arguments); const r = x && RIDES[x.id]; if (r){ r.fph = phOk(x.fph); r.tph = phOk(x.tph); rdSave(); if (view === "ride") rdRefresh(); } }; })();
-const phBtns = r => (r.fph ? `<button class="chip sm" data-act="phv" data-id="${r.fph}" data-cap="${esc(T("rdPhF") + " · " + (r.fr.t || T("rdHere")))}">📷 ${T("rdPhFS")}</button>` : "") +
-  (r.tph ? `<button class="chip sm" data-act="phv" data-id="${r.tph}" data-cap="${esc(T("rdPhT") + " · " + r.to.t)}">📷 ${T("rdPhTS")}</button>` : "");
+const phBtns = r => (r.fph ? `<button class="chip sm" data-act="phv" data-id="${r.fph}" data-cap="${esc(T("rdPhF") + " · " + (r.fr.t || T("rdHere")) + (r.fphc ? " · " + r.fphc : ""))}">📷 ${T("rdPhFS")}</button>` : "") +
+  (r.tph ? `<button class="chip sm" data-act="phv" data-id="${r.tph}" data-cap="${esc(T("rdPhT") + " · " + r.to.t + (r.tphc ? " · " + r.tphc : ""))}">📷 ${T("rdPhTS")}</button>` : "") +
+  (r.fsv && r.fr && r.fr.la != null ? `<button class="chip sm" data-act="rdsvo" data-la="${r.fr.la}" data-lo="${r.fr.lo}">👀 ${T("rdpSvF")}</button>` : "") +
+  (r.tsv && r.to && r.to.la != null ? `<button class="chip sm" data-act="rdsvo" data-la="${r.to.la}" data-lo="${r.to.lo}">👀 ${T("rdpSvT")}</button>` : "");
 (function(){ const o = rdCard; rdCard = function(r){ const h = o.apply(this, arguments), b = phBtns(r); return b ? h.replace(`<div class="rdacts">`, `<div class="rdphs">${b}</div><div class="rdacts">`) : h; }; })();
 (function(){ const o = negCard; negCard = function(g){ const h = o.apply(this, arguments), r = RIDES[g.rid], b = r && g.st !== "no" ? phBtns(r) : ""; return b ? h.replace(/<\/div>$/, `<div class="rdphs">${b}</div></div>`) : h; }; })();
 
@@ -19346,7 +19365,7 @@ async function jfDashFix(p){
     const r = await jfAutoBlur(cv); if (!JF.run) return;
     if (!r){ R.sk++; R.msg = T("jfBlurSkip"); return; }
     jfPixel(cv, r.b); const pt = {la:+here.lat.toFixed(6), lo:+here.lon.toFixed(6), hd, m:"d", km:kmAdd};
-    if (await jfQueue(cv, pt)){ R.n++; R.km += kmAdd; R.msg = ""; (R.mine = R.mine || []).push({la:pt.la, lo:pt.lo, hd, ts:Date.now()}); }
+    if (await jfQueue(wmStamp(cv, {hd, la:pt.la, lo:pt.lo, ts:Date.now()}), pt)){ R.n++; R.km += kmAdd; R.msg = ""; (R.mine = R.mine || []).push({la:pt.la, lo:pt.lo, hd, ts:Date.now()}); }
   } finally { JF.busy = false; if (view === "jalan") jfRefresh(); }
 }
 
@@ -19419,7 +19438,7 @@ document.addEventListener("click", async e => {
 /* foto saya: catat id dari server agar bisa dihapus sendiri */
 (function(){ const o = dirPost; dirPost = async function(path, body){ const r = await o.apply(this, arguments); if (path === "tp/fotojalan/kirim" && r && r.ok && r.j && r.j.id){ const s = jfSet(); s.mine = (s.mine || []).concat(r.j.id).slice(-2000); saveRB(); } return r; }; })();
 /* tombol kembali dari layar mode dasbor / foto: kembali ke menu Foto jalan */
-SUPKB.push({id:"fotojalan", tp:"layanan", k:"foto jalan street view kontribusi kontributor dasbor dashboard kamera jalan sempit gambar jalan lencana", q:"Bagaimana menyumbang foto jalan?", a:"Beranda → Alat → 📷 Foto jalan. Pilih 📷 Ambil foto jalan (kamera/galeri, tentukan titik & arah) atau 🚗 Mode dasbor (aplikasi Android: HP di dasbor memotret otomatis saat jalan). Wajah & tulisan berangka dikaburkan di HP sebelum diunggah. Foto diunggah lewat Wi-Fi. ≥ 20 foto → lencana kontributor & diunggulkan di daftar tawaran tumpangan.", go:["Foto jalan", "cat:jalan"]});
+SUPKB.push({id:"fotojalan", tp:"layanan", k:"foto jalan street view kontribusi kontributor dasbor dashboard kamera jalan sempit gambar jalan lencana", q:"Bagaimana menyumbang foto jalan?", a:"Beranda → Alat → 📷 Foto jalan. Pilih 📷 Ambil foto jalan (kamera/galeri; arah hadap, tempat & waktu dicap otomatis di foto) atau 🚗 Mode dasbor (aplikasi Android: HP di dasbor memotret otomatis saat jalan). Wajah & tulisan berangka dikaburkan di HP sebelum diunggah. Foto diunggah lewat Wi-Fi. ≥ 20 foto → lencana kontributor & diunggulkan di daftar tawaran tumpangan.", go:["Foto jalan", "cat:jalan"]});
 
 Object.assign(UI.id, {
  jfPh:"foto", jfBadgeT:"Kontributor foto jalan", jfHdNone:"Arah tidak tahu",
@@ -19965,6 +19984,191 @@ Object.assign(UI.en, {
  rwStuckT:"If stuck", rwStuck1:"«App not installed» → make sure TalkItNow was uninstalled first.", rwStuck2:"«Blocked by Play Protect» → tap «Install anyway».", rwStuck3:"Data didn't return → use the same @ID & password as the backup.",
  rwNewT:"New in version {v}", rwNewImp:"This update contains important fixes — install it soon.", rwNewNone:"Small fixes & stability improvements.", rwNewMany:"Includes {n} updates since your version.", rwGo:"Update now", rwLater:"Later",
  rwDoneT:"Now on version {v} — what changed:"
+});
+
+
+/* ================= v96 (§105): cap arah otomatis · foto jemput/tujuan 4 pilihan ================= */
+const WM_AB = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+const wmHdTxt = hd => hd != null && hd >= 0 ? T("wmFace").replace("{d}", cardinal(hd)).replace("{n}", Math.round(hd) % 360) + " · " + WM_AB[Math.round(hd / 45) % 8] : T("wmNoHd");
+/* cap pada salinan kanvas: mawar arah + panah, tulisan arah, tempat, waktu, TalkItNow. Kanvas asli tidak diubah (bisa dicap ulang). */
+function wmStamp(src, o){
+  o = o || {}; const w = src.width, h = src.height, c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d"); x.drawImage(src, 0, 0);
+  const bh = Math.max(64, Math.round(Math.min(w, h) * .16)), y0 = h - bh, r = bh * .38, cx = bh * .5, cy = y0 + bh / 2;
+  x.fillStyle = "rgba(0,0,0,.6)"; x.fillRect(0, y0, w, bh);
+  const has = o.hd != null && o.hd >= 0;
+  /* mawar arah: lingkaran, U/N di atas, garis 8 arah */
+  x.strokeStyle = "rgba(255,255,255,.85)"; x.lineWidth = Math.max(1.5, r * .07); x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.stroke();
+  for (let i = 0; i < 8; i++){ const a = i * Math.PI / 4, l = i % 2 ? .78 : .7; x.beginPath(); x.moveTo(cx + Math.sin(a) * r * l, cy - Math.cos(a) * r * l); x.lineTo(cx + Math.sin(a) * r, cy - Math.cos(a) * r); x.stroke(); }
+  x.fillStyle = "#fff"; x.font = `bold ${Math.round(r * .42)}px sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("N", cx, cy - r * .5);
+  if (has){ x.save(); x.translate(cx, cy); x.rotate(o.hd * Math.PI / 180); x.fillStyle = "#ffb020"; x.strokeStyle = "#000"; x.lineWidth = Math.max(1, r * .04);
+    x.beginPath(); x.moveTo(0, -r * .95); x.lineTo(r * .3, r * .15); x.lineTo(0, -r * .05); x.lineTo(-r * .3, r * .15); x.closePath(); x.fill(); x.stroke(); x.restore(); }
+  else { x.fillStyle = "rgba(255,255,255,.85)"; x.font = `bold ${Math.round(r * .7)}px sans-serif`; x.fillText("?", cx, cy + r * .1); }
+  /* tulisan */
+  const tx = bh * 1.02, fs = Math.round(bh * .2); x.textAlign = "left"; x.textBaseline = "alphabetic";
+  const fit = (s, f, wt) => { x.font = `${wt || ""} ${f}px sans-serif`; let t = String(s || ""); while (t.length > 3 && x.measureText(t).width > w - tx - 8) t = t.slice(0, -2); return t === String(s || "") ? t : t + "…"; };
+  x.fillStyle = has ? "#ffd166" : "#fff"; x.fillText(fit(wmHdTxt(o.hd), fs, "bold"), tx, y0 + bh * .34);
+  const pl = o.t || (o.la != null ? "📍 " + (+o.la).toFixed(5) + ", " + (+o.lo).toFixed(5) : "");
+  x.fillStyle = "#fff"; if (pl) x.fillText(fit(pl, Math.round(fs * .82)), tx, y0 + bh * .6);
+  const d = new Date(o.ts || Date.now()), dt = d.toLocaleDateString(uiId() ? "id-ID" : "en-GB", {day:"numeric", month:"short", year:"numeric"}) + " " + d.toLocaleTimeString(uiId() ? "id-ID" : "en-GB", {hour:"2-digit", minute:"2-digit"});
+  x.fillStyle = "rgba(255,255,255,.8)"; x.fillText(fit("🗓️ " + dt + " · TalkItNow", Math.round(fs * .72)), tx, y0 + bh * .86);
+  return c;
+}
+window.wmStamp = wmStamp;
+
+/* ---------- Foto jalan: arah tidak lagi dipilih — dicap otomatis dari kompas ---------- */
+function jfStampPrev(){ jfRefresh(); }
+jfCapHTML = function(){
+  const c = JF.cap || {}, ok = c.img && c.pt && (c.auto || c.manOk), has = c.hd != null && c.hd >= 0;
+  return `<div id="jfbox" class="jfbox"><h3>📷 ${T("jfCapT")}</h3>` +
+    (c.img ? `<img class="jfprev" src="${c.img}" alt="${esc(T("jfCapT"))}">` : `<div class="jfprev jfwait">⏳ ${T("jfBlurIng")}</div>`) +
+    `<div class="jfstep"><b>1. ${T("jfS1")}</b>` + (c.img ? (c.auto ? `<p class="jfok">✓ ${T("jfAutoOk").replace("{n}", c.nb || 0)}</p><button class="b sec" data-act="jfred">✏️ ${T("jfRedMore")}</button>`
+      : `<p class="jfwarn">${T(jfCan() ? "jfAutoFail" : "jfManual")}</p><button class="b sec" data-act="jfred">✏️ ${T("jfRedOpen")}</button><label class="jfchk"><input type="checkbox" id="jfmanok"${c.manOk ? " checked" : ""}> ${T("jfManOk")}</label>`) : "") + `</div>` +
+    `<div class="jfstep"><b>2. ${T("jfS2")}</b>` + (c.pt ? `<p>📍 ${esc(c.pt.t || (c.pt.la.toFixed(5) + ", " + c.pt.lo.toFixed(5)))}${c.pt.acc ? ` <small>(± ${Math.round(c.pt.acc)} m)</small>` : ""}</p>` : `<p class="jfwarn">${T("jfNoPt")}</p>`) +
+      `<button class="b sec" data-act="jfpt">🗺️ ${T(c.pt ? "jfPtChg" : "jfPtPick")}</button></div>` +
+    `<div class="jfstep jfhdbox"><b>🧭 ${T("jfS3")}</b>` +
+      (has ? `<p class="jfhdnow"><i class="jfhdar" style="transform:rotate(${c.hd}deg)" aria-hidden="true">▲</i> ${esc(wmHdTxt(c.hd))}</p><p class="small">${T(c.hdMan ? "jfHdMan" : "jfHdStamped")}</p>`
+        : `<p class="small">${T(c.cam ? "jfHdWait" : "jfHdGal")}</p>`) +
+      (c.img ? `<button class="chip" data-act="jfhdfix">${has ? "↻ " + T("jfHdWrong") : "🧭 " + T("jfHdSet")}</button>` : "") +
+      (c.cam ? `<p class="small jffig8">💡 ${T("jfFig8")}</p>` : "") + `</div>` +
+    `<button class="b wide jfmain" data-act="jfsend"${ok ? "" : " disabled"}>📤 ${T("jfSend")}</button>` +
+    (ok ? "" : `<p class="small jfsub">${T("jfSendNeed")}</p>`) +
+    `<button class="b sec wide jfgap" data-act="jfcancel">✕ ${T("rdcCancel")}</button></div>`;
+};
+jfCapStart = async function(cam){
+  if (cam){ try { compassStart(); } catch(e){} }
+  const f = await phPick(cam); if (!f){ if (cam) try { compassStop(); } catch(e){} return; }
+  const hd0 = cam && heading != null ? Math.round(heading) % 360 : null;
+  JF.step = "cap"; JF.cap = {cam, hd:hd0, ts:cam ? Date.now() : (f.lastModified || Date.now())}; jfRefresh(); window.scrollTo(0, 0);
+  let c; try { c = await phCanvas(f, 1280); } catch(x){ toast(T("phBad")); JF.step = "menu"; JF.cap = null; try { compassStop(); } catch(e){} return jfRefresh(); }
+  JF.cap.raw = c;
+  if (cam){ const p = lastPos && Date.now() - lastPosT < 60000 ? lastPos : await ambilPos();
+    if (p && JF.cap) JF.cap.pt = {la:+p.latitude.toFixed(6), lo:+p.longitude.toFixed(6), acc:p.accuracy, t:""};
+    if (p) wmPlace(p.latitude, p.longitude).then(n => { const c2 = JF.cap; if (n && c2 && c2.pt && !c2.pt.t && Math.abs(c2.pt.la - p.latitude) < 1e-5){ c2.pt.t = n; jfRefresh(); } });
+    if (hd0 == null) setTimeout(() => { if (JF.cap && JF.cap.hd == null && heading != null){ JF.cap.hd = Math.round(heading) % 360; jfStampPrev(); } try { compassStop(); } catch(e){} }, 1500);
+    else { try { compassStop(); } catch(e){} } }
+  const r = await jfAutoBlur(c); if (!JF.cap) return;
+  if (r){ jfPixel(c, r.b); JF.cap.auto = 1; JF.cap.nb = r.b.length; }
+  JF.cap.cv = c; jfStampPrev();
+};
+/* titik berubah / disensor ulang / arah diubah → cap ulang pratinjau */
+(function(){ const o = jfRefresh; jfRefresh = function(){ const c = JF.cap; if (c && c.cv && JF.step === "cap"){ const k = [c.hd, c.pt && c.pt.la, c.pt && c.pt.lo, c.pt && c.pt.t].join("|");
+  if (k !== c.wmK || c.wmCv !== c.cv){ c.wmK = k; c.wmCv = c.cv; c.img = wmStamp(c.cv, {hd:c.hd, t:c.pt && c.pt.t, la:c.pt && c.pt.la, lo:c.pt && c.pt.lo, ts:c.ts}).toDataURL("image/jpeg", 0.6); } } return o.apply(this, arguments); }; })();
+/* nama tempat untuk cap (foto kamera): dari alamat terdekat, bila ada internet */
+async function wmPlace(la, lo){ if (!navigator.onLine) return ""; try { const j = await (await fetch(`${SITE}/geo/balik?la=${(+la).toFixed(5)}&lo=${(+lo).toFixed(5)}&hl=${uiId() ? "id" : "en"}`)).json(); return j.s || (j.n || "").split(",").slice(0, 2).join(","); } catch(e){ return ""; } }
+
+/* arah di peta: ketuk ke arah yang difoto, atau putar panah — tanpa nama arah mata angin */
+function jfHdMapOpen(){ const c = JF.cap; if (!c) return; JF.hdTmp = c.hd != null && c.hd >= 0 ? c.hd : 0;
+  rpOpen("jfh"); const p = c.pt || (lastPos ? {la:lastPos.latitude, lo:lastPos.longitude} : null); if (p){ RP.lat = p.la; RP.lon = p.lo; RP.z = 18; }
+  const pk = $("#rdpick"); if (!pk) return; const hb = pk.querySelector(".lchead b"); if (hb) hb.textContent = T("jfHdMapT");
+  const pin = pk.querySelector(".rppin"); if (pin) pin.hidden = true; const q = pk.querySelector(".rpq"); if (q) q.hidden = true;
+  const ok = pk.querySelector('[data-act="rpok"]'); if (ok) ok.textContent = "✓ " + T("jfHdUse");
+  pk.querySelector(".rpbar").insertAdjacentHTML("afterbegin", `<p class="small jfhdtip">${T("jfHdMapD")}</p><div class="jfhdrot"><button class="b sec" data-act="jfhrot" data-v="-15" aria-label="${esc(T("jfHdRotL"))}">⟲ 15°</button><b id="jfhdval" aria-live="polite"></b><button class="b sec" data-act="jfhrot" data-v="15" aria-label="${esc(T("jfHdRotR"))}">⟳ 15°</button></div>`);
+  const m = $("#rpmap"); let d0 = null;
+  m.addEventListener("pointerdown", e => { d0 = {x:e.clientX, y:e.clientY}; });
+  m.addEventListener("pointerup", e => { if (!d0 || Math.hypot(e.clientX - d0.x, e.clientY - d0.y) > 8 || e.target.closest(".lcbtn")) return; const a = jfHdAnchor(); if (!a) return;
+    const r = m.getBoundingClientRect(), dx = e.clientX - r.left - a.x, dy = e.clientY - r.top - a.y; if (Math.hypot(dx, dy) < 12) return;
+    JF.hdTmp = Math.round((Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360); jfHdDraw(); });
+  rpDraw(); }
+function jfHdAnchor(){ const c = JF.cap, p = c && c.pt; if (!p) return {x:RP.w / 2, y:RP.h / 2}; const z = RP.z, a = lmPx(RP.lat, RP.lon, z), q = lmPx(p.la, p.lo, z); return {x:q.x - a.x + RP.w / 2, y:q.y - a.y + RP.h / 2}; }
+function jfHdDraw(){ const mk = $("#rpmk"); if (!mk || RP.which !== "jfh") return; const o = $("#jfharr"); if (o) o.remove(); const a = jfHdAnchor();
+  mk.insertAdjacentHTML("beforeend", `<div id="jfharr" class="jfharr" style="left:${a.x.toFixed(0)}px;top:${a.y.toFixed(0)}px;transform:translate(-50%,-50%) rotate(${JF.hdTmp}deg)" aria-hidden="true"><i>▲</i><span>📷</span></div>`);
+  const v = $("#jfhdval"); if (v) v.textContent = wmHdTxt(JF.hdTmp); }
+(function(){ const o = rpDraw; rpDraw = function(){ const r = o.apply(this, arguments); jfHdDraw(); return r; }; })();
+
+/* kirim: foto dicap dulu, lalu masuk antrean (arah tetap disimpan sebagai data untuk peta) */
+window.addEventListener("click", async e => { const el = e.target.closest && e.target.closest('[data-act="jfsend"],[data-act="jfhdfix"],[data-act="jfhrot"],[data-act="rpok"]'); if (!el) return; const a = el.dataset.act;
+  if (a === "rpok" && RP.which !== "jfh") return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  if (a === "jfhdfix") return jfHdMapOpen();
+  if (a === "jfhrot"){ JF.hdTmp = ((JF.hdTmp || 0) + +el.dataset.v + 360) % 360; return jfHdDraw(); }
+  if (a === "rpok"){ if (JF.cap){ JF.cap.hd = JF.hdTmp; JF.cap.hdMan = 1; } rpClose(); return jfRefresh(); }
+  const c = JF.cap; if (!c || !c.cv || !c.pt || !(c.auto || c.manOk)) return; el.disabled = true;
+  const ok = await jfQueue(wmStamp(c.cv, {hd:c.hd, t:c.pt.t, la:c.pt.la, lo:c.pt.lo, ts:c.ts}), {la:c.pt.la, lo:c.pt.lo, hd:c.hd == null ? -1 : c.hd, m:"m", km:0});
+  JF.step = "menu"; JF.cap = null; toast(ok ? "✓ " + T(jfSet().wifi && onCell() ? "jfQdWifi" : "jfQd") : "⚠️ " + T("phUpFail")); jfRefresh(); }, true);
+(function(){ const o = window.tinBack; if (typeof o !== "function") return; window.tinBack = tinBack = function(){
+  if ($("#rdphsh")){ $("#rdphsh").remove(); return 1; }
+  if ($("#rdpick") && RP.which === "jfh"){ rpClose(); return 1; }
+  return o.apply(this, arguments); }; })();
+
+/* ---------- Foto tempat jemput / tujuan: 4 pilihan ---------- */
+window.RDPHC = {f:"", t:""}; window.RDSVA = {f:0, t:0};
+(function(){ const o = rdFormHTML; rdFormHTML = function(){ window.RDPHC = {f:"", t:""}; window.RDSVA = {f:0, t:0}; return o.apply(this, arguments); }; })();
+const rdPtOf = k => RDF[k === "f" ? "fr" : "to"];
+function rdphSlot(k, html){ const s = $(k === "f" ? "#rdphf" : "#rdpht"); if (s) s.innerHTML = html; }
+const rdphDelBtn = k => `<button class="chip" type="button" data-act="rdphdel" data-k="${k}" aria-label="${esc(T("phDel"))}">✕</button>`;
+function rdphSheet(k){ const o = $("#rdphsh"); if (o) o.remove(); const p = rdPtOf(k), lab = T(k === "f" ? "rdPhF" : "rdPhT");
+  document.body.insertAdjacentHTML("beforeend", `<div id="rdphsh" class="jfdlg" role="dialog" aria-modal="true" aria-label="${esc(lab)}"><div class="jfdbox"><div class="phvhd"><b>📷 ${esc(lab)}</b><button class="b sec" data-act="rdphx">${T("close")}</button></div>` +
+    `<button class="b wide rdphopt" data-act="rdphgo" data-k="${k}" data-v="cam">📷 ${T("rdpCam")}<small>${T("rdpCamD")}</small></button>` +
+    `<button class="b sec wide rdphopt" data-act="rdphgo" data-k="${k}" data-v="gal">🖼️ ${T("rdpGal")}<small>${T("rdpGalD")}</small></button>` +
+    `<button class="b sec wide rdphopt" data-act="rdphgo" data-k="${k}" data-v="jf"${p ? "" : " disabled"}>🛣️ ${T("rdpJf")}<small>${T(p ? "rdpJfD" : "rdpNeedPt")}</small></button>` +
+    `<button class="b sec wide rdphopt" data-act="rdphgo" data-k="${k}" data-v="sv"${p ? "" : " disabled"}>👀 ${T("rdpSv")}<small>${T(p ? "rdpSvD" : "rdpNeedPt")}</small></button>` +
+    `<div id="rdphjf"></div></div></div>`); }
+async function rdphJfList(k){ const box = $("#rdphjf"), p = rdPtOf(k); if (!box || !p) return;
+  if (!navigator.onLine){ box.innerHTML = `<p class="small">${T("phNoNet")}</p>`; return; } box.innerHTML = `<p class="small">⏳ …</p>`;
+  const L = (await jfNear(+(+p.la).toFixed(3), +(+p.lo).toFixed(3), .004)).map(x => Object.assign({}, x, {dd:distBear({lat:p.la, lon:p.lo}, {lat:x.la, lon:x.lo})[0]}))
+    .filter(x => x.dd <= 150 && phOk(x.ph) && (x.dn || 0) < 3).sort((a, b) => a.dd - b.dd || (b.ts || 0) - (a.ts || 0)).slice(0, 8);
+  JF.rdL = L;
+  box.innerHTML = L.length ? `<p class="small"><b>${T("rdpJfPick")}</b></p><div class="rdjfgrid">` + L.map((x, i) => `<button class="rdjfit" data-act="rdphjf" data-k="${k}" data-i="${i}"><img src="${phURL(x.ph)}" alt="${esc(T("jfViewT"))}" loading="lazy"><small>${fmtDist(x.dd)} · ${x.hd >= 0 ? `<i style="display:inline-block;transform:rotate(${x.hd}deg)">▲</i>` : "●"} · © ${esc(x.nm || T("jfAnon"))}</small></button>`).join("") + `</div>`
+    : `<p class="jfwarn">${T("rdpJfNone")}</p>`; }
+async function rdphTake(k, cam){ const p = rdPtOf(k);
+  if (cam){ try { compassStart(); } catch(e){} }
+  const f = await phPick(cam); const hd = cam && heading != null ? Math.round(heading) % 360 : null; if (cam) try { compassStop(); } catch(e){}
+  if (!f) return; let c; try { c = await phCanvas(f, 960); } catch(x){ toast(T("phBad")); return; }
+  if (cam){ const lp = !p && lastPos ? {la:lastPos.latitude, lo:lastPos.longitude} : null; c = wmStamp(c, {hd, t:p && p.t, la:(p || lp || {}).la, lo:(p || lp || {}).lo, ts:Date.now()}); }
+  rdphSlot(k, `<span class="small">⏳ ${T("phUping")}</span>`);
+  try { window.RDPH[k] = await phUp(await phBlob(c, 0.68), 3); window.RDPHC[k] = ""; window.RDSVA[k] = 0;
+    rdphSlot(k, `<img class="phthumb" src="${c.toDataURL("image/jpeg", 0.5)}" alt="${esc(T(k === "f" ? "rdPhF" : "rdPhT"))}">${rdphDelBtn(k)}`); }
+  catch(x){ window.RDPH[k] = ""; rdphSlot(k, `<button class="b sec" type="button" data-act="rdph" data-k="${k}">📷 ${T(k === "f" ? "rdPhF" : "rdPhT")}</button><small>⚠️ ${T(navigator.onLine ? "phUpFail" : "phNoNet")}</small>`); } }
+window.addEventListener("click", async e => { const el = e.target.closest && e.target.closest('[data-act="rdph"],[data-act="rdphgo"],[data-act="rdphjf"],[data-act="rdphx"],[data-act="rdphdel"],[data-act="rdsvo"]'); if (!el) return; const a = el.dataset.act, k = el.dataset.k;
+  if (a === "rdphdel"){ if (k){ window.RDPHC[k] = ""; window.RDSVA[k] = 0; } return; }      /* lanjut ke penghapus bawaan */
+  e.stopImmediatePropagation(); e.preventDefault();
+  if (a === "rdsvo") return jfOpenSV(+el.dataset.la, +el.dataset.lo, -1);
+  if (a === "rdph") return rdphSheet(k);
+  if (a === "rdphx"){ const o = $("#rdphsh"); if (o) o.remove(); return; }
+  if (a === "rdphgo"){ if (el.disabled) return; const v = el.dataset.v;
+    if (v === "jf") return rdphJfList(k);
+    $("#rdphsh") && $("#rdphsh").remove();
+    if (v === "sv"){ window.RDPH[k] = ""; window.RDPHC[k] = ""; window.RDSVA[k] = 1; rdphSlot(k, `<button class="chip on" type="button" data-act="rdph" data-k="${k}">👀 ${T("rdpSvOn")} ✎</button>${rdphDelBtn(k)}`); return; }
+    return rdphTake(k, v === "cam"); }
+  if (a === "rdphjf"){ const x = (JF.rdL || [])[+el.dataset.i]; if (!x) return; $("#rdphsh") && $("#rdphsh").remove();
+    window.RDPH[k] = x.ph; window.RDSVA[k] = 0; window.RDPHC[k] = ("© " + (x.nm || T("jfAnon")) + " · CC BY-SA 4.0").replace(/[<>"]/g, "").slice(0, 70);
+    rdphSlot(k, `<img class="phthumb" src="${phURL(x.ph)}" alt="${esc(T(k === "f" ? "rdPhF" : "rdPhT"))}"><small class="rdphc">${esc(window.RDPHC[k])}</small>${rdphDelBtn(k)}`); }
+}, true);
+/* data masuk: kredit foto kontributor & tanda Street View */
+const phCred = s => String(s || "").replace(/[<>"]/g, "").slice(0, 70);
+(function(){ const o = rdIn; rdIn = function(x){ o.apply(this, arguments); const r = x && RIDES[x.id]; if (r){ r.fphc = r.fph ? phCred(x.fphc) : ""; r.tphc = r.tph ? phCred(x.tphc) : ""; r.fsv = x.fsv ? 1 : 0; r.tsv = x.tsv ? 1 : 0; rdSave(); if (view === "ride") rdRefresh(); } }; })();
+Object.assign(UI.id, {
+ wmFace:"Menghadap {d} ({n}°)", wmNoHd:"Arah tidak diketahui",
+ jfS3:"Arah hadap foto", jfHdStamped:"Diambil dari kompas HP dan sudah tercap di foto.", jfHdMan:"Diatur di peta — sudah tercap di foto.",
+ jfHdWait:"Membaca kompas… Bila tetap kosong, foto tetap bisa dikirim.", jfHdGal:"Foto dari galeri: arah belum diketahui. Boleh dilewati.",
+ jfHdWrong:"Arah salah?", jfHdSet:"Tunjukkan arah di peta (tidak wajib)",
+ jfFig8:"Arah meleset? Gerakkan HP membentuk angka 8 di udara 2–3 kali, lalu foto ulang.",
+ jfHdMapT:"Arah hadap foto", jfHdMapD:"Ketuk peta di bagian jalan/bangunan yang Anda foto — panah akan menunjuk ke sana. Atau putar dengan tombol.",
+ jfHdRotL:"Putar kiri 15 derajat", jfHdRotR:"Putar kanan 15 derajat", jfHdUse:"Pakai arah ini",
+ jfCamD:"Kamera atau galeri. Arah hadap, tempat & waktu dicap otomatis di foto.",
+ rdpCam:"Ambil foto sekarang", rdpCamD:"Arah hadap, tempat & waktu dicap otomatis di foto.",
+ rdpGal:"Pilih dari galeri", rdpGalD:"Foto yang sudah ada di HP.",
+ rdpJf:"Foto jalan terdekat", rdpJfD:"Pakai foto sumbangan pengguna di sekitar titik (≤ 150 m), nama penyumbang dicantumkan.",
+ rdpSv:"Lampirkan Street View", rdpSvD:"Tanpa screenshot: pengemudi/penumpang cukup menekan tombol untuk membuka Street View titik ini di Google Maps.",
+ rdpNeedPt:"Tentukan titiknya di peta dulu.", rdpJfPick:"Pilih foto yang paling mirip dengan titik Anda:", rdpJfNone:"Belum ada foto jalan di sekitar titik ini. Pakai kamera atau Street View.",
+ rdpSvOn:"Street View terlampir", rdpSvF:"Street View jemput", rdpSvT:"Street View tujuan"
+});
+Object.assign(UI.en, {
+ wmFace:"Facing {d} ({n}°)", wmNoHd:"Direction unknown",
+ jfS3:"Photo facing", jfHdStamped:"Taken from the phone compass and stamped on the photo.", jfHdMan:"Set on the map — stamped on the photo.",
+ jfHdWait:"Reading the compass… If it stays empty, you can still send the photo.", jfHdGal:"Gallery photo: direction unknown. You may skip this.",
+ jfHdWrong:"Wrong direction?", jfHdSet:"Show the direction on the map (optional)",
+ jfFig8:"Direction off? Move the phone in a figure 8 in the air 2–3 times, then retake.",
+ jfHdMapT:"Photo facing", jfHdMapD:"Tap the map on the road/building you photographed — the arrow will point there. Or rotate with the buttons.",
+ jfHdRotL:"Rotate left 15 degrees", jfHdRotR:"Rotate right 15 degrees", jfHdUse:"Use this direction",
+ jfCamD:"Camera or gallery. Facing direction, place & time are stamped on the photo.",
+ rdpCam:"Take a photo now", rdpCamD:"Facing direction, place & time are stamped on the photo.",
+ rdpGal:"Pick from gallery", rdpGalD:"A photo already on your phone.",
+ rdpJf:"Nearby street photo", rdpJfD:"Use a user-contributed photo near the point (≤ 150 m), credited to its contributor.",
+ rdpSv:"Attach Street View", rdpSvD:"No screenshot needed: the driver/passenger taps a button to open Street View of this point in Google Maps.",
+ rdpNeedPt:"Set the point on the map first.", rdpJfPick:"Pick the photo that best matches your point:", rdpJfNone:"No street photos near this point yet. Use the camera or Street View.",
+ rdpSvOn:"Street View attached", rdpSvF:"Pickup Street View", rdpSvT:"Destination Street View"
 });
 
 

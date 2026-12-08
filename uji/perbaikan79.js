@@ -96,11 +96,11 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   /* 3. foto titik jemput & tujuan */
   await A.evaluate(() => closeShow()); await A.evaluate(() => { ovPlain(rdFormHTML("need")); RDF.to = {la:-7.8888, lo:112.665, t:"Alun-alun Tumpang"}; $("#rdto").value = "Alun-alun Tumpang"; rdRoute(); }); await sl(900);
   ok("3_tombolFotoTitik", await A.evaluate(() => !!document.querySelector('[data-act="rdph"][data-k="f"]') && !!document.querySelector('[data-act="rdph"][data-k="t"]')));
-  await A.click('[data-act="rdph"][data-k="f"]'); await sl(900); await A.click('[data-act="rdph"][data-k="t"]'); await sl(900);
+  await A.click('[data-act="rdph"][data-k="f"]'); await sl(200); await A.click('#rdphsh [data-act="rdphgo"][data-v="cam"]'); await sl(900); await A.click('[data-act="rdph"][data-k="t"]'); await sl(200); await A.click('#rdphsh [data-act="rdphgo"][data-v="cam"]'); await sl(900);
   ok("3_terunggahKeduanya", await A.evaluate(() => /^[0-9a-f]{32}$/.test(RDPH.f) && /^[0-9a-f]{32}$/.test(RDPH.t) && document.querySelectorAll(".phslot .phthumb").length === 2));
   await A.click('#rdpht [data-act="rdphdel"]'); await sl(100);
   ok("3_hapusFoto", await A.evaluate(() => RDPH.t === "" && !!document.querySelector('#rdpht [data-act="rdph"]')));
-  await A.click('[data-act="rdph"][data-k="t"]'); await sl(900);
+  await A.click('[data-act="rdph"][data-k="t"]'); await sl(200); await A.click('#rdphsh [data-act="rdphgo"][data-v="cam"]'); await sl(900);
   await A.evaluate(() => document.querySelector("form[data-rdform]").requestSubmit()); await sl(2500);
   await C.evaluate(() => { view = "ride"; render(); }); await sl(300);
   const fids = await A.evaluate(() => { const m = rdMine(); return [m.fph, m.tph]; });
