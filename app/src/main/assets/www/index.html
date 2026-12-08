@@ -1907,7 +1907,7 @@ html.dark [data-act="tjend"]::after,html.dark [data-act="tjnoshow"]::after,html.
 .ktwarn .b{max-width:420px;font-size:20px;min-height:64px}
 @keyframes ktfl{50%{background:#7a0000}}
 @media (prefers-reduced-motion:reduce){.ktwarn.kt3{animation:none}}
-.rdnet{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;justify-content:space-between;padding:6px 10px;margin:0 0 8px;border-radius:10px;background:var(--card);border:1px solid var(--line)}.rdnet.ok{border-color:#2f9e44}.rdnet.no{border-color:#e8590c}.rnbg{flex-basis:100%}</style>
+.rdnet{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;justify-content:space-between;padding:6px 10px;margin:0 0 8px;border-radius:10px;background:var(--card);border:1px solid var(--line)}.rdnet.ok{border-color:#2f9e44}.rdnet.no{border-color:#e8590c}.rnbg{flex-basis:100%}.rdtake{font-weight:800;background:#2f9e44;border-color:#2f9e44;color:#fff}</style>
 </head>
 <body>
 <header>
@@ -4053,7 +4053,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "98";
+const APP_VER = "99";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -20271,7 +20271,7 @@ window.addEventListener("change", e => { const t = e.target; if (!t || t.id !== 
   ktOpen({then:() => { const c = $("#pfdrvon"); if (c){ c.checked = true; c.dataset.kt = "1"; c.dispatchEvent(new Event("change", {bubbles:true})); } }}); }, true);
 /* perjalanan selesai/batal → sensor berhenti bila tidak ada perjalanan berpenumpang lain */
 (function(){ const o = phSet; phSet = function(g, ph){ const r = o.apply(this, arguments);
-  if (KT.run && !["tiba", "jalan"].includes(ph) && !ktDrivingTrips().length){ try { TINKantuk.stop(); } catch(e){} setTimeout(() => { try { if (KT.run && !TINKantuk.running()) KT.run = 0; } catch(e){ KT.run = 0; } }, 3000); }
+  if (KT.run && !KT.solo && !["tiba", "jalan"].includes(ph) && !ktDrivingTrips().length){ try { TINKantuk.stop(); } catch(e){} setTimeout(() => { try { if (KT.run && !TINKantuk.running()) KT.run = 0; } catch(e){ KT.run = 0; } }, 3000); }
   if (KT.run && ["tiba", "jalan"].includes(ph) && g && amDriver(g) && ktNeed(g)) setTimeout(ktTell, 0);
   return r; }; })();
 /* mode dasbor (kamera belakang) mengalah pada sensor kantuk (kamera depan) */
@@ -20378,6 +20378,113 @@ async function rideBgCfg(c){ if (!rideBg()) return; c.on = true; if (!c.site) Ob
   c.lbl = Object.assign({}, c.lbl || {}, {rdNear:T("rdAlertT"), rdUpd:(c.lbl || {}).rdUpd || T("rdT")}); }
 Object.assign(UI.id, {rnOk:"Tersambung · diperiksa {t}", rnWait:"Menyambung ke server…", rnOff:"Tidak ada internet — pesan akan dikirim saat tersambung", rnOut:"{n} pesan menunggu terkirim", rnPull:"Periksa sekarang", rnPulled:"Sudah diperiksa", rnBgOff:"Pemberitahuan saat aplikasi ditutup belum aktif.", rnBgOn:"Aktifkan"});
 Object.assign(UI.en, {rnOk:"Connected · checked {t}", rnWait:"Connecting to the server…", rnOff:"No internet — messages will be sent once connected", rnOut:"{n} messages waiting to send", rnPull:"Check now", rnPulled:"Checked", rnBgOff:"Notifications while the app is closed are off.", rnBgOn:"Turn on"});
+
+
+/* ================= v99 (§89 & §109): ✅ Ambil order langsung · 😴 sensor kantuk pribadi ================= */
+/* ---------- 1. Ambil langsung di harga pemesan (tanpa tawar-menawar) ---------- */
+const prNum = s => +String(s || "").replace(/[^\d]/g, "") || 0;
+(function(){ const o = rdCard; rdCard = function(r){ const h = o.apply(this, arguments);
+  if (!r || r.k !== "need" || r.p === RB.me.id || r.st !== "open" || !prNum(r.pr)) return h;
+  const mineNeg = Object.values(NEG).some(g => g.rid === r.id && ["open", "deal"].includes(g.st)); if (mineNeg) return h;
+  return h.replace(/<button class="b" data-act="rdoffer" data-id="([^"]+)">[^<]*<\/button>/, (m, id) => `<button class="b rdtake" data-act="rdtake" data-id="${id}">✅ ${T("tkBtn").replace("{p}", rdPr(r.pr))}</button><button class="b sec" data-act="rdoffer" data-id="${id}">💬 ${T("tkNego")}</button>`); }; })();
+async function rdTake(id){ const r = RIDES[id]; if (!r || r.st !== "open") return toast(T("tkGone"));
+  const ok = await negSend(r.p, "rdo", {rid:r.id, pr:r.pr, note:"", take:1, lg:trSrc(), post:{id:r.id, p:r.p, n:r.n, k:r.k, fr:r.fr, to:r.to, at:r.at, ppl:r.ppl, pr:r.pr, ts:r.ts, st:r.st}});
+  if (ok === false){ toast(T("rdSendFail")); return; }
+  const g = negPush(r.id, r.p, "me", r.pr, "", r.n); g.lg = r.lg || ""; g.take = 1; rdSave(); toast("✅ " + T("tkSent")); if (view === "ride") render(); }
+window.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="rdtake"]'); if (!el) return; e.stopImmediatePropagation(); e.preventDefault();
+  const r = RIDES[el.dataset.id]; if (!r) return;
+  if (ktNeed({rid:r.id})){ if (!ktCan()) return ktOpen({}); if (!ktFresh()) return ktOpen({then:() => rdTake(r.id)}); }
+  el.disabled = true; rdTake(r.id); }, true);
+/* pemesan: pengemudi pertama yang mengambil di harganya → langsung sepakat (bisa dimatikan); yang lain diberi tahu "sudah diambil" */
+async function tkAuto(rid, f){ const r = RIDES[rid], g = NEG[negKey(rid, f)]; if (!g || !r || r.p !== RB.me.id) return;
+  if (r.st !== "open" || Object.values(NEG).some(x => x.rid === rid && x !== g && x.st === "deal")){ if (g.st === "open"){ g.st = "no"; rdSave(); negSend(f, "rdr", {rid, took:1}); } return; }
+  if (RB.rdAtk === 0 || prNum((g.hist[g.hist.length - 1] || {}).pr) !== prNum(r.pr)) return;
+  g.st = "deal"; g.pr = r.pr; g.ts = Date.now(); g.auto = 1; r.st = "done"; rdSave();   /* dikunci dulu: pengambil kedua yang datang bersamaan tidak ikut sepakat */
+  await negSend(f, "rda", {rid, pr:r.pr}); rdPost(r);
+  Object.values(NEG).filter(x => x.rid === r.id && x !== g && x.st === "open").forEach(x => { negSend(x.other, "rdr", {rid:r.id, took:1}); x.st = "no"; });
+  rdSave(); const s = "✅ " + T("tkGot").replace("{p}", g.n); toast(s); notifyMsg(T("rdT"), s); if (view === "ride") render(); }
+PMX.unshift((f, env, x) => {
+  if (x.t === "rdo" && x.d && x.d.take && x.d.rid){ setTimeout(() => tkAuto(String(x.d.rid), f), 0); return false; }
+  if (x.t === "rdr" && x.d && x.d.took && x.d.rid){ const g = NEG[negKey(String(x.d.rid), f)]; if (g){ g.st = "no"; g.ts = Date.now(); rdSave(); toast("ℹ️ " + T("tkLost")); if (view === "ride") render(); } return true; }
+  return false; });
+(function(){ const o = rdFormHTML; rdFormHTML = function(k){ const h = o.apply(this, arguments); if (k !== "need") return h;
+  return h.replace(/(<button class="b wide" type="submit")/, `<label class="setchk"><input type="checkbox" id="rdatk"${RB.rdAtk === 0 ? "" : " checked"}> <span>${T("tkAutoOpt")}</span></label>$1`); }; })();
+document.addEventListener("change", e => { if (e.target && e.target.id === "rdatk"){ RB.rdAtk = e.target.checked ? 1 : 0; saveRB(); } });
+
+/* ---------- 2. Sensor kantuk pribadi (tanpa order) — alat di Beranda ---------- */
+CATS.push({k:"kantuk", ic:"😴", id:"Sensor kantuk", en:"Drowsiness sensor"});
+(function(){ const o = catVisible; catVisible = function(c){ return c.k === "kantuk" || o.apply(this, arguments); }; })();
+REEL_OFF.push("kantuk"); BAR_OFF.push("kantuk"); HOME_TOOL.push("kantuk");
+RB.ktRest = RB.ktRest == null ? 120 : RB.ktRest;
+function kpHTML(){ const s = KT.sum, on = KT.run && KT.solo;
+  const restSel = [0, 60, 90, 120, 180, 240].map(m => `<option value="${m}"${+RB.ktRest === m ? " selected" : ""}>${m ? T("kpEvery").replace("{h}", m % 60 ? (m / 60).toFixed(1).replace(".", ",") : m / 60) : T("kpNoRest")}</option>`).join("");
+  const sos = (RB.ktSosTo || []).filter(p => RB.ct && RB.ct[p]);
+  return `<div id="kpbox" class="jfbox"><h3>😴 ${T("kpT")}</h3>` +
+    (on ? `<p class="ktpill on">😴 ${T("kpOn").replace("{t}", fmtDur(Date.now() - KT.soloT))}</p><button class="b wide sec" data-act="kzrest">☕ ${T("kpRested")}</button><button class="b wide" data-act="kzstop">⏹️ ${T("kpStop")}</button>`
+        : `<p>${T("kpD")}</p><button class="b wide jfmain" data-act="kzgo"${ktCan() ? "" : " disabled"}>▶️ ${T("kpGo")}</button>${ktCan() ? "" : `<p class="small jfwarn">${T("ktWeb")}</p>`}`) +
+    `<div class="jfstep"><label class="flab" for="kprest">${T("kpRestL")}</label><select id="kprest" class="tin1">${restSel}</select>` +
+    `<label class="setchk"><input type="checkbox" id="kpsos"${RB.ktSos ? " checked" : ""}> <span>${T("kpSos")}</span></label>` +
+    (RB.ktSos ? `<p class="small">${sos.length ? "👥 " + sos.map(p => esc(nameOfP(p))).join(", ") : T("kpSosNone")} <button class="chip" data-act="kzsospick">${T("kpSosPick")}</button></p>` : "") + `</div>` +
+    (s ? `<div class="tip small">📋 ${T("kpSum").replace("{t}", fmtDur(s.ms)).replace("{a}", s.l1).replace("{b}", s.l2).replace("{c}", s.l3)}${s.l3 || s.l2 > 1 ? "<br><b>" + T("kpSumWarn") + "</b>" : ""}</div>` : "") +
+    `<p class="small ktdisc">ℹ️ ${T("ktDisc")} ${T("kpHeat")}</p></div>`; }
+const fmtDur = ms => { const m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60); return h ? `${h} ${T("kpH")} ${m % 60} ${T("kpM")}` : `${m} ${T("kpM")}`; };
+function kpRefresh(){ const b = $("#kpbox"); if (b && view === "kantuk") b.outerHTML = kpHTML(); }
+(function(){ const o = render; render = function(){ const r = o.apply(this, arguments);
+  if (view === "kantuk"){ const app = $("#app"); if (app && !$("#kpbox")){ const lb = app.querySelector(".lbar"); if (lb) lb.remove(); app.insertAdjacentHTML("beforeend", kpHTML()); } }
+  return r; }; })();
+setInterval(() => { if (view === "kantuk" && KT.solo) kpRefresh(); }, 30000);
+/* konfigurasi layanan: ditambah pengingat istirahat (menit) & kalimatnya */
+(function(){ const o = ktCfg; ktCfg = function(m, lanjut){ const c = JSON.parse(o.apply(this, arguments)); c.rest = +RB.ktRest || 0; c.t4 = T("kpV4"); return JSON.stringify(c); }; })();
+function kpStart(){ KT.solo = 1; KT.soloT = Date.now(); KT.sum = null; KT.cnt = {l1:0, l2:0, l3:0}; KT.l3T = []; kpRefresh(); }
+function kpEnd(){ if (!KT.solo) return; KT.sum = Object.assign({ms:Date.now() - KT.soloT}, KT.cnt || {l1:0, l2:0, l3:0}); KT.solo = 0; RB.ktLast = KT.sum; saveRB(); kpRefresh(); }
+window.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act^="kz"]'); if (!el) return; e.stopImmediatePropagation(); e.preventDefault(); const a = el.dataset.act;
+  if (a === "kzgo") return ktOpen({lanjut:1, then:kpStart});
+  if (a === "kzstop"){ if (!ktDrivingTrips().length){ try { TINKantuk.stop(); } catch(x){} } kpEnd(); return; }
+  if (a === "kzrest"){ try { TINKantuk.restReset && TINKantuk.restReset(); } catch(x){} toast("☕ " + T("kpRestOk")); return; }
+  if (a === "kzsospick") return kpSosPick();
+  if (a === "kzrestnear"){ const p = posNow(); window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(T("kpRestQ"))}${p ? `&center=${p.la.toFixed(5)},${p.lo.toFixed(5)}` : ""}`, "_blank"); return; }
+}, true);
+document.addEventListener("change", e => { const t = e.target; if (!t) return;
+  if (t.id === "kprest"){ RB.ktRest = +t.value; saveRB(); if (KT.run) try { TINKantuk.start(ktCfg("jalan", 0)); } catch(x){} }
+  if (t.id === "kpsos"){ RB.ktSos = t.checked ? 1 : 0; saveRB(); kpRefresh(); } });
+function kpSosPick(){ const C = Object.keys(RB.ct || {}); if (!C.length) return toast(T("shareNoCt"));
+  ovPlain(`<h2>👥 ${T("kpSosPick")}</h2><p class="small">${T("kpSosD")}</p><form data-kpsos="1"><div class="shlist">${C.map(p => `<label class="setchk"><input type="checkbox" name="kps" value="${esc(p)}"${(RB.ktSosTo || []).includes(p) ? " checked" : ""}> <span>${esc(nameOfP(p))}</span></label>`).join("")}</div><button class="b wide" type="submit">✓ ${T("kpSave")}</button></form>`); }
+document.addEventListener("submit", e => { const f = e.target; if (!f || !f.dataset || !f.dataset.kpsos) return; e.preventDefault();
+  RB.ktSosTo = [...f.querySelectorAll('input[name="kps"]:checked')].map(i => i.value); saveRB(); closeShow(); kpRefresh(); }, true);
+/* hitung peringatan, kabari kontak bila alarm "BANGUN" ≥ 2 kali dalam 30 menit, ringkasan saat berhenti */
+(function(){ const o = window.kantukIn; window.kantukIn = function(s){ let x = {}; try { x = JSON.parse(s); } catch(e){}
+  if (KT.solo && KT.cnt && /^l[123]$/.test(x.st)) KT.cnt[x.st]++;
+  if (x.st === "l3"){ KT.l3T = (KT.l3T || []).filter(t => Date.now() - t < 30 * 60000).concat(Date.now());
+    if (RB.ktSos && KT.l3T.length >= 2 && Date.now() - (KT.sosT || 0) > 30 * 60000){ KT.sosT = Date.now(); kpSosSend(); } }
+  const r = o.apply(this, arguments);
+  if (x.st === "off" && KT.solo) kpEnd();
+  if (x.st === "cek_ok" && x.m === "jalan" && view === "kantuk") setTimeout(kpRefresh, 1000);
+  return r; }; })();
+async function kpSosSend(){ const to = (RB.ktSosTo || []).filter(p => RB.ct && RB.ct[p]); if (!to.length) return; await ambilPos().catch(() => null); const p = posNow();
+  const t = T("kpSosMsg").replace("{p}", RB.me.name || T("unnamed")) + (p ? ` https://www.google.com/maps/search/?api=1&query=${p.la.toFixed(5)},${p.lo.toFixed(5)}` : "");
+  for (const c of to) try { await dmSend(c, "msg", t); } catch(e){} toast("📨 " + T("kpSosSent").replace("{n}", to.length)); }
+/* peringatan "berhenti & istirahat": tombol tempat istirahat terdekat */
+(function(){ const o = ktWarn; ktWarn = function(lv){ o.apply(this, arguments); if (lv >= 2){ const w = $("#ktwarn .b"); if (w) w.insertAdjacentHTML("beforebegin", `<button class="b wide" data-act="kzrestnear">⛽ ${T("kpRestNear")}</button>`); } }; })();
+Object.assign(UI.id, {
+ tkBtn:"Ambil {p}", tkNego:"Tawar", tkSent:"Order diambil — menunggu penumpang", tkGone:"Order ini sudah tidak tersedia.", tkGot:"{p} mengambil order Anda di harga Anda — sepakat. Tinjau pengemudi.",
+ tkLost:"Order sudah diambil pengemudi lain.", tkAutoOpt:"Langsung sepakat dengan pengemudi pertama yang mengambil di harga saya (bisa dibatalkan di tahap Tinjau)",
+ kpT:"Sensor kantuk", kpD:"Untuk perjalanan jauh atau menyetir sendiri, tanpa order. HP di dudukan, kamera depan menghadap wajah.", kpGo:"Mulai (cek 10 detik)", kpOn:"Aktif · {t}", kpStop:"Berhenti",
+ kpRested:"Saya sudah istirahat", kpRestOk:"Pengingat istirahat dihitung ulang.", kpRestL:"Pengingat istirahat", kpEvery:"Tiap {h} jam menyetir", kpNoRest:"Tanpa pengingat",
+ kpSos:"Kabari kontak bila alarm BANGUN berbunyi 2 kali dalam 30 menit", kpSosPick:"Pilih kontak", kpSosNone:"Belum ada kontak dipilih.", kpSosD:"Mereka menerima pesan beserta lokasi Anda — hanya saat alarm berulang.",
+ kpSosMsg:"⚠️ Sensor kantuk TalkItNow: {p} tampak tertidur 2 kali dalam 30 menit saat menyetir. Mohon telepon dan minta berhenti istirahat. Lokasi:", kpSosSent:"Kontak dikabari ({n})",
+ kpSum:"Ringkasan: menyetir {t} · tanda lelah {a} · ajakan istirahat {b} · alarm BANGUN {c}", kpSumWarn:"Istirahatlah lebih lama sebelum melanjutkan.", kpH:"jam", kpM:"menit",
+ kpHeat:"Kamera menyala terus membuat HP hangat & boros baterai — sebaiknya sambil dicas.", kpV4:"Sudah waktunya istirahat. Berhentilah di tempat aman lima belas menit.", kpRestNear:"Tempat istirahat terdekat", kpSave:"Simpan", kpRestQ:"SPBU rest area"
+});
+Object.assign(UI.en, {
+ tkBtn:"Take {p}", tkNego:"Negotiate", tkSent:"Order taken — waiting for the passenger", tkGone:"This order is no longer available.", tkGot:"{p} took your order at your price — agreed. Review the driver.",
+ tkLost:"The order was taken by another driver.", tkAutoOpt:"Agree right away with the first driver who takes it at my price (you can still cancel at Review)",
+ kpT:"Drowsiness sensor", kpD:"For long trips or driving yourself, no order needed. Phone in its holder, front camera facing your face.", kpGo:"Start (10-second check)", kpOn:"On · {t}", kpStop:"Stop",
+ kpRested:"I've rested", kpRestOk:"Rest reminder restarted.", kpRestL:"Rest reminder", kpEvery:"Every {h} h of driving", kpNoRest:"No reminder",
+ kpSos:"Tell my contacts if the WAKE UP alarm sounds twice within 30 minutes", kpSosPick:"Choose contacts", kpSosNone:"No contacts chosen yet.", kpSosD:"They get a message with your location — only when the alarm repeats.",
+ kpSosMsg:"⚠️ TalkItNow drowsiness sensor: {p} seemed to fall asleep twice within 30 minutes while driving. Please call and ask them to stop and rest. Location:", kpSosSent:"Contacts told ({n})",
+ kpSum:"Summary: drove {t} · fatigue signs {a} · rest prompts {b} · WAKE UP alarms {c}", kpSumWarn:"Rest longer before you continue.", kpH:"h", kpM:"min",
+ kpHeat:"A constantly-on camera warms the phone & drains the battery — best while charging.", kpV4:"Time for a break. Stop somewhere safe for fifteen minutes.", kpRestNear:"Nearest rest stop", kpSave:"Save", kpRestQ:"gas station rest area"
+});
 
 
 applyLang();

@@ -78,6 +78,17 @@ public class Kantuk extends Service {
     final ArrayDeque<long[]> win = new ArrayDeque<>();      // [waktu, terpejam?1:0, lama bingkai ms]
     final ArrayDeque<Long> longBlinks = new ArrayDeque<>(), l1Hist = new ArrayDeque<>();
     long cdL1 = 0, cdL2 = 0, lastEmit = 0; boolean alarm = false, nfSent = false; int micro = 0;
+    int restMin = 0; long restAt = 0;      // v99: pengingat istirahat terjadwal (menit menyetir)
+    final Runnable restLoop = new Runnable() { @Override public void run() {
+        long now = System.currentTimeMillis();
+        if ("jalan".equals(mode) && restAt > 0 && now >= restAt) {
+            restAt = now + restMin * 60000L;
+            String t = cfg.optString("t4", "Sudah waktunya istirahat. Berhentilah di tempat aman lima belas menit.");
+            if (tone != null) tone.startTone(ToneGenerator.TONE_PROP_BEEP2, 500); buzz(new long[]{0, 400, 200, 400}, -1); say(t); notifyHigh(t);
+            emit("rest");
+        }
+        ui.postDelayed(this, 60000);
+    } };
 
     /* ================= jembatan halaman ================= */
     public static class Bridge {
@@ -102,6 +113,8 @@ public class Kantuk extends Service {
         @JavascriptInterface public void stop() { act.stopService(new Intent(act, Kantuk.class)); }
         @JavascriptInterface public void quiet() { Kantuk k = inst; if (k != null) k.ui.post(k::alarmOff); }
         @JavascriptInterface public boolean running() { return inst != null; }
+        /** v99: pengemudi menekan "Saya sudah istirahat" → pengingat istirahat dihitung ulang */
+        @JavascriptInterface public void restReset() { Kantuk k = inst; if (k != null) k.ui.post(() -> k.restAt = k.restMin > 0 ? System.currentTimeMillis() + k.restMin * 60000L : 0); }
     }
 
     static void emit(JSONObject o) {
@@ -133,6 +146,9 @@ public class Kantuk extends Service {
         if (tts == null) tts = new TextToSpeech(this, s -> { if (s == TextToSpeech.SUCCESS) { ttsOk = true; try { tts.setLanguage(Locale.forLanguageTag(cfg.optString("lang", "id"))); } catch (Exception e) { } } });
         if (fresh || "cek".equals(m)) resetScore(!"jalan".equals(m) || base < 0);
         if (fresh) openCam();
+        int rm = Math.max(0, cfg.optInt("rest", 0));
+        if (rm != restMin || fresh) { restMin = rm; restAt = rm > 0 ? System.currentTimeMillis() + rm * 60000L : 0; }
+        ui.removeCallbacks(restLoop); ui.postDelayed(restLoop, 60000);
         emit("cek".equals(m) ? "cal" : "on");
         return START_NOT_STICKY;
     }
@@ -306,7 +322,7 @@ public class Kantuk extends Service {
     }
 
     @Override public void onDestroy() {
-        alarm = false; ui.removeCallbacks(loop);
+        alarm = false; ui.removeCallbacks(loop); ui.removeCallbacks(restLoop);
         try { if (vib != null) vib.cancel(); } catch (Exception e) { }
         try { if (ses != null) ses.close(); } catch (Exception e) { } try { if (cam != null) cam.close(); } catch (Exception e) { } try { if (ir != null) ir.close(); } catch (Exception e) { }
         try { det.close(); } catch (Exception e) { } try { if (tts != null) tts.shutdown(); } catch (Exception e) { } try { if (tone != null) tone.release(); } catch (Exception e) { }

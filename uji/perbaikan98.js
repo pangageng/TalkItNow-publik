@@ -108,7 +108,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
     return c.on === true && !!c.inbox && Array.isArray(c.cells) && c.cells.length > 0 && Array.isArray(c.ll) && /butuh tumpangan/.test(c.lbl.rdNear) && Object.keys(RB.ct || {}).length === 0 && bgWant(); }));
   ok("6_tanpaTumpangan_tidakMenyala", await A.evaluate(async () => { window.TINTools = {standby(s){ window.__sb = s; }}; Object.keys(NEG).forEach(k => delete NEG[k]); RIDES.__x = 1; delete RIDES.__x; RB.ct = {}; RB.drvOn = 0; RB.rdAlert = false;
     const m = rdMine(); if (m) m.st = "x"; standbyLast = ""; await standbyCfg(); const c = JSON.parse(window.__sb || "{}"); return !c.on; }));
-  ok("9_riwayat", await A.evaluate(async () => { const j = await (await fetch("/riwayat.json")).json(); return j.r[0].v === +APP_VER && j.r[0].k === 1; }));
+  ok("9_riwayat", await A.evaluate(async () => { const j = await (await fetch("/riwayat.json")).json(); return j.r[0].v === +APP_VER && j.r.find(x => x.v === 98).k === 1; }));
   ok("9_tanpaGalat", log.filter(l => /ERROR/.test(l)).length === 0);
   console.log(JSON.stringify(R, null, 1)); console.log(log.slice(0, 15).join("\n"));
   const bad2 = Object.entries(R).filter(([k, v]) => v !== true); console.log(bad2.length ? "GAGAL: " + bad2.map(x => x[0]).join(", ") : "SEMUA LULUS (" + Object.keys(R).length + ")");

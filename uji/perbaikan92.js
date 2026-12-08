@@ -76,7 +76,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   ok("1_labelLayananLatar", await A.evaluate(() => { const s = JSON.stringify({a:T("nRdUpd"), b:T("nCtReq")}); return /pembaruan tumpangan/.test(s) && /\{p\}/.test(s); }));
   ok("1_pesanMasihSampai", await C.evaluate(async () => { await new Promise(r => setTimeout(r, 1500)); return true; }));
   /* 2. pembaruan macet */
-  await A.evaluate(() => { updV = 99; view = "home"; render(); }); await sl(200);
+  await A.evaluate(() => { updV = +APP_VER + 1; view = "home"; render(); }); await sl(200);
   await tap(A, "[data-act=appupd]"); await sl(600);
   await A.evaluate(() => { const b = document.querySelector('[data-act="rwgo"]'); if (b) b.click(); }); await sl(200);   /* v95: kartu «Apa yang baru» dulu */
   await A.evaluate(() => window.updErr("macet:wifi")); await sl(100);
@@ -85,7 +85,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await tap(A, '[data-act="updretry"]'); await sl(700);
   ok("2_cobaLagi", await A.evaluate(() => window.__upd.join("") === "ucu" && !$("#updhelp")));
   await A.evaluate(() => window.updErr("macet:antre")); await sl(50); await tap(A, '[data-act="updstop"]'); await sl(100);
-  ok("2_batal", await A.evaluate(() => window.__upd.slice(-1)[0] === "c" && !$("#updhelp") && /Versi 99|99/.test($("[data-act=appupd]").textContent)));
+  ok("2_batal", await A.evaluate(() => window.__upd.slice(-1)[0] === "c" && !$("#updhelp") && $("[data-act=appupd]").textContent.includes(String(+APP_VER + 1))));
   ok("2_kemajuanMenghapusPeringatan", await A.evaluate(() => { window.updErr("macet:lambat"); window.updProg("12"); return !$("#updhelp"); }));
   ok("2_gagalBiasaTetap", await A.evaluate(() => { window.updErr("unduh"); return !$("#updhelp"); }));
   /* 3. laporan masalah + catatan teknis (opsional) */
