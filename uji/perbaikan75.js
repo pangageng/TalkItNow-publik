@@ -35,7 +35,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
       /* v97: sensor kantuk tiruan — dianggap sudah aktif agar alur lama tetap teruji */
       window.TINKantuk = {available:() => true, start:() => "ok", stop(){}, quiet(){}, running:() => true}; document.addEventListener("DOMContentLoaded", () => setTimeout(() => { try { KT.run = 1; KT.okTs = Date.now(); } catch(e){} }, 0));
       const rf = window.fetch.bind(window);
-      window.fetch = async (u, o) => { u = String(u); if (u.includes("/berkas") || u.includes("/dir/")) return rf(u.replace(/^https:\/\/talkitnow\.pangageng\.workers\.dev/, ""), o); if (u.startsWith("data:")) return rf(u, o); return {ok:true, json: async () => ({v:0})}; };
+      window.fetch = async (u, o) => { u = String(u); if (u.includes("/berkas") || u.includes("/dir/") || u.includes("/relay/")) return rf(u.replace(/^https:\/\/talkitnow\.pangageng\.workers\.dev/, ""), o); if (u.startsWith("data:")) return rf(u, o); return {ok:true, json: async () => ({v:0})}; };
       class FakeWS { constructor(url){ this.room = new URL(url).searchParams.get("r"); this.readyState = 0; (window.__wss = window.__wss || []).push(this);
           setTimeout(async () => { if (this.readyState === 3 || window.__off){ if (window.__off){ this.readyState = 3; window.__wss = (window.__wss || []).filter(x => x !== this); setTimeout(() => this.onclose && this.onclose(), 50); } return; } this.readyState = 1; this.onopen && this.onopen(); const h = await window.__hist(this.room); if (h && this.onmessage) this.onmessage({data:h}); }, 30); }
         send(m){ if (window.__off) return; window.__relay(this.room, m); } close(){ this.readyState = 3; window.__wss = (window.__wss || []).filter(x => x !== this); } }
@@ -98,7 +98,8 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   /* B menawarkan tumpangan; C menyalakan pemberitahuan */
   await C.evaluate(() => { RB.rdAlert = true; saveRB(); view = "home"; render(); window.__t = []; const ot = toast; toast = m => { window.__t.push(m); return ot(m); }; });
   await A.evaluate(() => { view = "home"; render(); window.__t = []; const ot = toast; toast = m => { window.__t.push(m); return ot(m); }; });
-  await B.click('[data-act="rdform"][data-k="need"]').catch(() => B.evaluate(() => ovPlain(rdFormHTML("need")))); await sl(200);
+  await B.evaluate(() => { const d = document.querySelector(".rdmore"); if (d) d.open = true; });   /* v101: saat ada perjalanan berjalan, pasang order lain ada di "Papan tumpangan & order lain" */
+  await B.evaluate(() => { const d = document.querySelector(".rdmore"); if (d) d.open = true; const b = document.querySelector('[data-act="rdform"][data-k="need"]'); if (b) b.click(); else ovPlain(rdFormHTML("need")); }); await sl(300);
   await B.evaluate(() => { $("#rdto").value = "Bandara Abdulrachman Saleh"; }); await B.click('form[data-rdform] button[type="submit"]'); await sl(2500);
   ok("6_pemberitahuanBilaDinyalakan", await C.evaluate(() => window.__t.some(t => /butuh tumpangan ke Bandara/.test(t))));
   ok("6_tidakMenggangguBilaMati", await A.evaluate(() => !window.__t.some(t => /butuh tumpangan/.test(t))));
@@ -108,7 +109,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   ok("7_batal_hilangDariPapan", await B.evaluate(() => !rdMine()) && await A.evaluate(() => !Object.values(RIDES).some(r => r.st === "open" && /Bandara/.test(r.to.t))));
   /* blokir */
   await C.evaluate(() => { view = "ride"; render(); }); await A.evaluate(() => { view = "ride"; render(); }); await sl(300);
-  await A.click('[data-act="rdform"][data-k="give"]'); await sl(200); await A.evaluate(() => { $("#rdto").value = "Batu"; }); await A.click('form[data-rdform] button[type="submit"]'); await sl(2500);
+  await A.evaluate(() => { const d = document.querySelector(".rdmore"); if (d) d.open = true; document.querySelector('[data-act="rdform"][data-k="give"]').click(); }); await sl(300); await A.evaluate(() => { $("#rdto").value = "Batu"; }); await A.click('form[data-rdform] button[type="submit"]'); await sl(2500);
   await C.evaluate(() => { RDTAB = "give"; rdRefresh(); }); await sl(200);
   ok("8_tawaranTumpangan_tabMenawarkan", await C.evaluate(() => /Batu/.test($("#rdlist").textContent) && !!document.querySelector('#rdlist [data-act="rdoffer"]') && /Minta ikut/.test($("#rdlist").textContent)));
   await C.click('#rdlist [data-act="rdblock"]'); await sl(300);

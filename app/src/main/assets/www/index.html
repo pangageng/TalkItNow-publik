@@ -1842,7 +1842,7 @@ html.dark .jfbadge{background:#3a2616;color:#ffc89a}
 /* v92 */
 .updhelp{border:2px solid #c96a00;background:var(--card);border-radius:12px;padding:10px 12px;margin:8px 0}
 .updhelp p{margin:4px 0 8px}.updhb{display:flex;flex-wrap:wrap;gap:6px}.updhb .b{min-height:48px;flex:1 1 140px}
-.rdbug{margin:0}.rdtop{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}.rdtools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rdtools .setchk{margin:0}.rdnow{border:2px solid var(--pri);border-radius:14px;padding:8px 10px;margin:0 0 10px}.rdmore>summary{font-weight:700;padding:10px 0;cursor:pointer}.rdnet{margin:0}
+html{scroll-padding-top:calc(env(safe-area-inset-top) + 130px)}.rdbug{margin:0}.rdtop{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}.rdtools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rdtools .setchk{margin:0}.rdnow{border:2px solid var(--pri);border-radius:14px;padding:8px 10px;margin:0 0 10px}.rdmore>summary{font-weight:700;padding:10px 0;cursor:pointer}.rdnet{margin:0}
 .diagtx{word-break:break-word;font-family:monospace;font-size:12px}
 [data-act="tjend"],[data-act="tjnoshow"],[data-act="rdcancel"],[data-act="rdrej"],[data-act="rdblock"]{position:relative;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 [data-act="tjend"]::after,[data-act="tjnoshow"]::after,[data-act="rdcancel"]::after,[data-act="rdrej"]::after,[data-act="rdblock"]::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:0;background:rgba(0,0,0,.35)}
@@ -16085,7 +16085,7 @@ function rdHTML(){
   const by = k => all.filter(r => r.k === k).sort((a, c) => (rdDist(a) ?? 1e9) - (rdDist(c) ?? 1e9) || c.ts - a.ts);
   const needs = by("need"), gives = by("give"), negs = Object.values(NEG).sort((a, c) => c.ts - a.ts);
   const live = negs.filter(g => g.st === "deal" && ["tinjau", "jemput", "tiba", "jalan"].includes(g.ph));   /* v101: perjalanan yang sedang berjalan selalu paling atas */
-  let h = `<div id="rdbox">` + (live.length ? `<div class="rdnow"><h3>🚗 ${T("rdNowT")}</h3>${live.map(negCard).join("")}</div><!--/rdnow--><details class="rdmore"><summary>${T("rdMoreT")}</summary>` : `<p class="small">${T("rdIntro")}</p>`);
+  let h = `<div id="rdbox">` + (live.length ? `<div class="rdnow"><h3>🚗 ${T("rdNowT")}</h3>${live.map(negCard).join("")}</div><!--/rdnow--><details class="rdmore"${mine ? " open" : ""}><summary>${T("rdMoreT")}</summary>` : `<p class="small">${T("rdIntro")}</p>`);
   if (mine){ const og = negs.filter(g => g.rid === mine.id);
     h += `<h3>${T("rdMineT")}</h3>${rdCard(mine)}<button class="b no wide" data-act="rdcancel">✕ ${T("rdCancel")}</button>` + (og.length ? `<h4>${T("rdOffersT")} (${og.length})</h4>` + jfRank(og).map(negCard).join("") : `<p class="small">⏳ ${T("rdNoOffers")}</p>`); }
   else h += `<div class="rdnew"><button class="b wide" data-act="rdform" data-k="need">🙋 ${T("rdNeedBtn")}</button><button class="b sec wide" data-act="rdform" data-k="give">🚗 ${T("rdGiveBtn")}</button></div>`;
@@ -20698,6 +20698,9 @@ Object.assign(UI.id, {sosOt:"{n} penolong menuju"}); Object.assign(UI.en, {sosOt
   try { const t = document.createElement("template"); t.innerHTML = h; const map = t.content.querySelector(".tjmap"), comm = t.content.querySelector(".rdcomm");
     const host = (map || comm).parentNode; if (map){ const nx = map.nextElementSibling; host.appendChild(map); if (nx && nx.matches("p.small") && /🚗|📍/.test(nx.textContent) && nx.textContent.length < 90) host.appendChild(nx); }
     if (comm) comm.parentNode.appendChild(comm); return t.innerHTML; } catch(e){ return h; } }; })();
+/* lipatan (details) yang sedang dibuka tetap terbuka saat halaman Tumpangan diperbarui oleh pesan masuk */
+(function(){ const o = rdRefresh; rdRefresh = function(){ const b = $("#rdbox"); const op = b ? [...b.querySelectorAll("details")].filter(d => d.open).map(d => (d.querySelector("summary") || {}).textContent || "") : [];
+  const r = o.apply(this, arguments); if (op.length){ const n = $("#rdbox"); if (n) n.querySelectorAll("details").forEach(d => { if (op.includes((d.querySelector("summary") || {}).textContent || "")) d.open = true; }); } return r; }; })();
 Object.assign(UI.id, {rdNowT:"Perjalanan sekarang", rdMoreT:"Papan tumpangan & order lain"}); Object.assign(UI.en, {rdNowT:"Current trip", rdMoreT:"Ride board & other orders"});
 
 
