@@ -1894,6 +1894,19 @@ html.dark [data-act="tjend"]::after,html.dark [data-act="tjnoshow"]::after,html.
 .rdjfit img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:#0002}
 .rdjfit small{font-size:11px}
 .rdphc{display:block;font-size:11px;opacity:.8}
+.ktbox .ktrun{text-align:center;padding:10px 0}
+.ktcnt{font-size:64px;font-weight:800;color:var(--pri);line-height:1.1}
+.ktres{font-size:17px;font-weight:700}
+.ktdisc{opacity:.8;margin-top:12px}
+.ktpill{display:inline-block;margin:6px 0;padding:4px 10px;border-radius:999px;background:#1b7f3b;color:#fff;font-size:13px;font-weight:700}
+.ktneed{border-left:4px solid #d9480f}
+.ktpaxw{border-left:4px solid #c92a2a;font-weight:700}
+.ktwarn{position:fixed;inset:0;z-index:1400;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;color:#fff}
+.ktwarn.kt1{background:rgba(230,119,0,.94)}.ktwarn.kt2{background:rgba(201,42,42,.95)}.ktwarn.kt3{background:#c92a2a;animation:ktfl 1s infinite}
+.ktwarn b{font-size:30px}.ktwarn p{font-size:18px;max-width:420px}.ktwbig{font-size:72px}
+.ktwarn .b{max-width:420px;font-size:20px;min-height:64px}
+@keyframes ktfl{50%{background:#7a0000}}
+@media (prefers-reduced-motion:reduce){.ktwarn.kt3{animation:none}}
 </style>
 </head>
 <body>
@@ -4040,7 +4053,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "96";
+const APP_VER = "97";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -19821,7 +19834,7 @@ document.addEventListener("click", async e => { const el = e.target.closest && e
   if (a === "othcard" && x) othCardOpen(x, g);
 }, true);
 /* Pemesan saja: mulai hanya setelah pemesan membenarkan; selesai hanya setelah pemesan menyatakan sampai. Wali: selesai wajib kode serah */
-window.addEventListener("click", async e => { const el = e.target.closest && e.target.closest('[data-act="tjstart"],[data-act="tjend"]'); if (!el) return; const g = NEG[el.dataset.k]; if (!g || !amDriver(g) || !g.oth) return;
+window.addEventListener("click", async e => { const el = e.target.closest && e.target.closest('[data-act="tjstart"],[data-act="tjend"]'); if (!el) return; if (el.dataset.act === "tjstart" && window.ktGateStart && ktGateStart(e, el)) return; const g = NEG[el.dataset.k]; if (!g || !amDriver(g) || !g.oth) return;
   const a = el.dataset.act;
   if (a === "tjstart" && g.oth.m === "pemesan" && g.ph === "tiba"){ e.stopImmediatePropagation(); e.preventDefault(); if (g.pcOk !== 1){ toast("⏳ " + T("othPcWait")); return; } glog(g, "codeok"); await rx(g, "ph", {ph:"jalan"}); phSet(g, "jalan"); rdSave(); rdRefresh(); return; }
   if (a === "tjend" && g.ph === "jalan"){
@@ -20169,6 +20182,142 @@ Object.assign(UI.en, {
  rdpSv:"Attach Street View", rdpSvD:"No screenshot needed: the driver/passenger taps a button to open Street View of this point in Google Maps.",
  rdpNeedPt:"Set the point on the map first.", rdpJfPick:"Pick the photo that best matches your point:", rdpJfNone:"No street photos near this point yet. Use the camera or Street View.",
  rdpSvOn:"Street View attached", rdpSvF:"Pickup Street View", rdpSvT:"Destination Street View"
+});
+
+
+/* ================= v97 (§106): sensor kantuk — kamera depan menilai mata pengemudi ================= */
+const KT = {run:0, okTs:0, st:"", then:null, tm:null, nfT:0, lv:0};
+const ktCan = () => { try { return !!window.TINKantuk && TINKantuk.available(); } catch(e){ return false; } };
+const ktNeed = g => { const r = g && RIDES[g.rid]; return !!r && !["barang", "beli", "makan"].includes(r.sv || "orang"); };
+const ktFresh = () => KT.run || Date.now() - KT.okTs < 30 * 60000;
+const ktDrivingTrips = () => Object.values(NEG).filter(g => amDriver(g) && ktNeed(g) && ["tiba", "jalan"].includes(g.ph));
+function ktCfg(m, lanjut){ return JSON.stringify({m, lanjut:lanjut ? 1 : 0, lang:uiId() ? "id-ID" : "en-US", t1:T("ktV1"), t2:T("ktV2"), t3:T("ktV3"), tn:T("ktNotif")}); }
+
+/* ---------- dialog cek 10 detik (satu halaman, satu tombol utama) ---------- */
+function ktOpen(o){ o = o || {}; KT.then = o.then || null; KT.lanjut = o.lanjut ? 1 : 0; const x = $("#ktov"); if (x) x.remove();
+  document.body.insertAdjacentHTML("beforeend", `<div id="ktov" class="jfdlg" role="dialog" aria-modal="true" aria-label="${esc(T("ktT"))}"><div class="jfdbox ktbox" id="ktbox"></div></div>`); ktDraw(ktCan() ? "intro" : "web"); }
+function ktDraw(s, why){ const b = $("#ktbox"); if (!b) return; KT.ui = s;
+  const head = `<div class="phvhd"><b>😴 ${T("ktT")}</b><button class="b sec" data-act="ktx">${T("close")}</button></div>`;
+  const disc = `<p class="small ktdisc">ℹ️ ${T("ktDisc")}</p>`;
+  if (s === "web") b.innerHTML = head + `<p>${T("ktWeb")}</p><a class="b wide" href="${SITE}/unduh/TalkItNow.apk">⬇️ ${T("ktWebDl")}</a>` + disc;
+  else if (s === "intro") b.innerHTML = head + `<p>${T(KT.lanjut ? "ktWhyTrip" : "ktWhyOn")}</p><ol class="jfsteps"><li>${T("ktS1")}</li><li>${T("ktS2")}</li><li>${T("ktS3")}</li></ol>` +
+    `<label class="jfchk"><input type="checkbox" id="ktpax"${RB.ktPax === 0 ? "" : " checked"}> ${T("ktPax")}</label>` +
+    `<button class="b wide jfmain" data-act="ktgo">▶️ ${T("ktGo")}</button>` + disc;
+  else if (s === "run") b.innerHTML = head + `<div class="ktrun"><div class="ktcnt" id="ktcnt" aria-live="polite">10</div><p id="ktmsg" aria-live="polite">${T("ktLook")}</p></div>`;
+  else if (s === "ok") b.innerHTML = head + `<p class="jfok ktres">✅ ${T(KT.lanjut ? "ktOkTrip" : "ktOk")}</p>`;
+  else b.innerHTML = head + `<p class="jfwarn ktres">⚠️ ${T("ktNo_" + (why || "wajah"))}</p><button class="b wide jfmain" data-act="ktgo">🔁 ${T("ktAgain")}</button>` +
+    (why === "kamera" || why === "lambat" ? `<details class="ktskipd"><summary>${T("ktSkipQ")}</summary><p class="small">${T("ktSkipD")}</p><button class="b sec wide" data-act="ktskip">${T("ktSkip")}</button></details>` : "") + disc; }
+function ktClose(){ clearInterval(KT.tm); const x = $("#ktov"); if (x) x.remove(); }
+function ktGo(){ if (!ktCan()) return ktDraw("web"); const c = $("#ktpax"); if (c){ RB.ktPax = c.checked ? 1 : 0; saveRB(); }
+  if (JF.run){ jfDashStop(); toast("😴 " + T("ktDashOff")); }
+  let r = "gagal"; try { r = TINKantuk.start(ktCfg("cek", KT.lanjut)); } catch(e){}
+  if (r === "izin") return ktDraw("no", "izin"); if (r !== "ok") return ktDraw("no", "kamera");
+  ktDraw("run"); KT.t0 = Date.now(); clearInterval(KT.tm);
+  KT.tm = setInterval(() => { const n = Math.max(0, 10 - Math.floor((Date.now() - KT.t0) / 1000)), c = $("#ktcnt"); if (c) c.textContent = n;
+    if (Date.now() - KT.t0 > 22000 && KT.ui === "run"){ clearInterval(KT.tm); try { TINKantuk.stop(); } catch(e){} ktDraw("no", "lambat"); } }, 250); }
+
+/* ---------- kabar dari layanan sensor ---------- */
+window.kantukIn = s => { let x; try { x = JSON.parse(s); } catch(e){ return; } KT.st = x.st; diagLog && diagLog("kt:" + x.st);
+  const msg = $("#ktmsg");
+  if (x.st === "cal" && msg) msg.textContent = T("ktLook");
+  else if (x.st === "nf"){ if (msg) msg.textContent = "📱 " + T("ktNf"); else if (KT.run && Date.now() - KT.nfT > 60000){ KT.nfT = Date.now(); toast("😴 " + T("ktNf")); } }
+  else if (x.st === "on" && msg && KT.ui === "run") msg.textContent = T("ktLook");
+  else if (x.st === "cek_ok"){ clearInterval(KT.tm); KT.okTs = Date.now(); if (x.m === "jalan"){ KT.run = 1; ktTell(); }
+    if ($("#ktov")){ ktDraw("ok"); const t = KT.then; KT.then = null; setTimeout(() => { ktClose(); if (t) t(); }, 900); }
+    if (view === "ride") rdRefresh(); }
+  else if (x.st === "cek_gagal"){ clearInterval(KT.tm); if ($("#ktov")) ktDraw("no", x.why || "wajah"); }
+  else if (x.st === "izin"){ clearInterval(KT.tm); if ($("#ktov")) ktDraw("no", "izin"); }
+  else if (/^(gagal_kamera|kamera_dipakai|tanpa_kamera|gagal_latar)$/.test(x.st)){ clearInterval(KT.tm); const was = KT.run; KT.run = 0;
+    if ($("#ktov")) ktDraw("no", "kamera"); else if (was) toast("⚠️ " + T("ktNo_kamera")); if (view === "ride") rdRefresh(); }
+  else if (x.st === "off"){ KT.run = 0; KT.lv = 0; ktWarnOff(); if (view === "ride") rdRefresh(); }
+  else if (x.st === "l1" || x.st === "l2" || x.st === "l3"){ KT.lv = +x.st[1]; ktWarn(KT.lv); if (KT.lv >= 2 && RB.ktPax !== 0) ktDrivingTrips().forEach(g => rx(g, "kt", {lv:KT.lv}).catch(() => {})); }
+  else if (x.st === "ok3"){ KT.lv = 0; ktWarnOff(); }
+};
+/* peringatan di layar (suara, getar & alarm datang dari layanan HP — tetap jalan walau aplikasi lain di depan) */
+function ktWarn(lv){ ktWarnOff(); document.body.insertAdjacentHTML("beforeend", `<div id="ktwarn" class="ktwarn kt${lv}" role="alertdialog" aria-live="assertive"><div class="ktwbig">${lv === 3 ? "⏰" : "😴"}</div><b>${T("ktW" + lv)}</b><p>${T("ktW" + lv + "D")}</p>` +
+    (lv === 3 ? `<button class="b wide" data-act="ktawake">✋ ${T("ktAwake")}</button>` : `<button class="b sec wide" data-act="ktwx">${T("ktOkRest")}</button>`) + `</div>`); }
+function ktWarnOff(){ const w = $("#ktwarn"); if (w) w.remove(); }
+/* penumpang diberi tahu: sensor aktif (sekali per perjalanan) */
+function ktTell(){ ktDrivingTrips().forEach(g => { if (g.ktSent) return; g.ktSent = 1; rx(g, "kt", {on:1}).catch(() => {}); }); rdSave(); }
+PMX.unshift((f, env, x) => { if (x.t !== "rdx" || !x.d || x.d.a !== "kt") return false; const g = NEG[negKey(String(x.d.rid), f)]; if (!g) return true;
+  if (x.d.on){ g.ktOn = 1; g.ktSkip = 0; } if (x.d.skip){ g.ktSkip = 1; glog(g, "ktskip"); } if (+x.d.lv >= 2){ g.ktLv = +x.d.lv; g.ktLvT = Date.now(); glog(g, "ktlv", String(x.d.lv)); try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch(e){} toast("😴 " + T("ktPaxW")); }
+  rdSave(); if (view === "ride") rdRefresh(); return true; });
+
+/* ---------- gerbang: menerima order & mulai perjalanan berpenumpang ---------- */
+window.ktGateStart = (e, el) => { const g = NEG[el.dataset.k]; if (!g || !amDriver(g) || !ktNeed(g) || g.ph !== "tiba") return false;
+  if (KT.run) return false; if (el.dataset.kt === "1"){ delete el.dataset.kt; return false; }
+  e.stopImmediatePropagation(); e.preventDefault(); const k = el.dataset.k, code = ($("#tjcode") || {}).value || "";
+  ktOpen({lanjut:1, then:() => { if (KT.skip){ g.ktSkipMe = 1; glog(g, "ktskip"); rx(g, "kt", {skip:1}).catch(() => {}); rdSave(); } const c = $("#tjcode"); if (c && !c.value) c.value = code; const b = document.querySelector(`[data-act="tjstart"][data-k="${k}"]`); if (b){ b.dataset.kt = "1"; b.click(); } }}); return true; };
+window.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="rdacc"],[data-act="rdoffer"],[data-act^="kt"]'); if (!el) return; const a = el.dataset.act;
+  if (a === "rdoffer"){ const r = RIDES[el.dataset.id]; if (r && r.k === "need" && r.p !== RB.me.id && ktNeed({rid:r.id}) && !ktCan()){ e.stopImmediatePropagation(); e.preventDefault(); ktOpen({}); } return; }
+  if (a === "rdacc"){ const g = NEG[el.dataset.k]; if (!g || !amDriver(g) || !ktNeed(g) || ktFresh() || el.dataset.kt === "1"){ if (el.dataset.kt === "1") delete el.dataset.kt; return; }
+    e.stopImmediatePropagation(); e.preventDefault(); const k = el.dataset.k;
+    ktOpen({then:() => { const b = document.querySelector(`[data-act="rdacc"][data-k="${k}"]`); if (b){ b.dataset.kt = "1"; b.click(); } }}); return; }
+  e.stopImmediatePropagation(); e.preventDefault();
+  if (a === "ktx"){ if (KT.ui === "run"){ try { TINKantuk.stop(); } catch(x){} } KT.then = null; return ktClose(); }
+  if (a === "ktgo") return ktGo();
+  if (a === "ktskip"){ KT.skip = 1; diagLog && diagLog("kt:lewati"); const t = KT.then; KT.then = null; ktClose(); if (t) t(); KT.skip = 0; return; }
+  if (a === "ktcek") return ktOpen({lanjut:1});
+  if (a === "ktawake"){ try { TINKantuk.quiet(); } catch(x){} return ktWarnOff(); }
+  if (a === "ktwx") return ktWarnOff();
+}, true);
+/* "Sedang menerima order" dinyalakan → cek 10 detik dulu (aplikasi Android) */
+window.addEventListener("change", e => { const t = e.target; if (!t || t.id !== "pfdrvon" || !t.checked) return;
+  if (!ktCan()){ toast("ℹ️ " + T("ktWebNote")); return; }
+  if (ktFresh() || t.dataset.kt === "1"){ delete t.dataset.kt; return; }
+  e.stopImmediatePropagation(); t.checked = false;
+  ktOpen({then:() => { const c = $("#pfdrvon"); if (c){ c.checked = true; c.dataset.kt = "1"; c.dispatchEvent(new Event("change", {bubbles:true})); } }}); }, true);
+/* perjalanan selesai/batal → sensor berhenti bila tidak ada perjalanan berpenumpang lain */
+(function(){ const o = phSet; phSet = function(g, ph){ const r = o.apply(this, arguments);
+  if (KT.run && !["tiba", "jalan"].includes(ph) && !ktDrivingTrips().length){ try { TINKantuk.stop(); } catch(e){} setTimeout(() => { try { if (KT.run && !TINKantuk.running()) KT.run = 0; } catch(e){ KT.run = 0; } }, 3000); }
+  if (KT.run && ["tiba", "jalan"].includes(ph) && g && amDriver(g) && ktNeed(g)) setTimeout(ktTell, 0);
+  return r; }; })();
+/* mode dasbor (kamera belakang) mengalah pada sensor kantuk (kamera depan) */
+(function(){ const o = jfDashStart; jfDashStart = function(){ if (KT.run){ toast("😴 " + T("ktDashNo")); return; } return o.apply(this, arguments); }; })();
+/* panel perjalanan: status sensor untuk pengemudi & penumpang */
+(function(){ const o = phPanel; phPanel = function(g){ let h = o.apply(this, arguments); if (!g || !ktNeed(g) || !["tiba", "jalan"].includes(g.ph)) return h; let add = "";
+  if (amDriver(g)) add = KT.run ? `<p class="ktpill on">😴 ${T("ktOn")}</p>` : g.ktSkipMe && g.ph === "jalan" ? `<div class="tip small ktneed">⚠️ ${T("ktSkipOn")} <button class="b sec" data-act="ktcek">▶️ ${T("ktCekBtn")}</button></div>` : KT.run ? `<p class="ktpill on">😴 ${T("ktOn")}</p>` : `<div class="tip small ktneed">😴 ${T(g.ph === "tiba" ? "ktNeedStart" : "ktOff")} <button class="b sec" data-act="ktcek">▶️ ${T("ktCekBtn")}</button></div>`;
+  else { if (g.ktOn) add = `<p class="ktpill on">😴 ${T("ktPaxOn")}</p>`; else if (g.ktSkip) add = `<div class="tip small ktneed">⚠️ ${T("ktPaxSkip")}</div>`; if (g.ktLv && Date.now() - (g.ktLvT || 0) < 20 * 60000) add += `<div class="tip ktpaxw">⚠️ ${T("ktPaxW")}<br><small>${T("ktPaxWD")}</small></div>`; }
+  if (!add) return h; const i = h.indexOf('<label class="flab" for="tjcode">'), j = h.indexOf('<div class="rdacts">'), at = i >= 0 ? i : j >= 0 ? j : h.lastIndexOf("</div>");
+  return h.slice(0, at) + add + h.slice(at); }; })();
+SUPKB.push({id:"kantuk", tp:"perjalanan", k:"kantuk ngantuk lelah tidur sensor mata kamera depan fatigue microsleep istirahat pengemudi wajib", q:"Apa itu sensor kantuk?", a:"Wajib untuk pengemudi di semua perjalanan berpenumpang (aplikasi Android). Sebelum menyalakan «Sedang menerima order», menerima order, atau mulai mengantar: cek 10 detik dengan kamera depan (HP di dudukan, lihat ke depan, mata terbuka). Selama perjalanan kamera depan menilai mata & kepala di HP — tidak ada gambar yang disimpan atau dikirim. Peringatan: tanda lelah (bunyi & suara), berhenti istirahat (suara tegas), mata terpejam ≥ 1,5 detik (alarm keras sampai mata terbuka). Penumpang melihat «Sensor kantuk aktif» dan diberi tahu bila peringatan tegas muncul (bisa dimatikan pengemudi). Alat bantu, bukan alat medis: bila mengantuk, berhenti & istirahat."});
+Object.assign(UI.id, {
+ ktT:"Cek sensor kantuk (10 detik)", ktDisc:"Alat bantu, bukan alat medis — tidak menjamin Anda tidak mengantuk. Penilaian di HP, tidak ada gambar yang disimpan atau dikirim.",
+ ktWeb:"Sensor kantuk wajib untuk mengantar penumpang dan hanya ada di aplikasi Android (perlu kamera depan & penilaian di HP). Order barang/belanja/makanan tetap bisa dari situs.", ktWebDl:"Unduh aplikasi Android",
+ ktWebNote:"Order penumpang hanya bisa diantar dari aplikasi Android (sensor kantuk wajib).",
+ ktWhyOn:"Sebelum menerima order penumpang, pastikan sensor kantuk bisa melihat mata Anda.", ktWhyTrip:"Sebelum mulai mengantar, sensor kantuk dinyalakan dan menemani selama perjalanan.",
+ ktS1:"Pasang HP di dudukan, kamera depan menghadap wajah.", ktS2:"Lihat ke depan seperti menyetir, mata terbuka biasa.", ktS3:"Lepas kacamata hitam; pastikan wajah cukup terang.",
+ ktPax:"Beri tahu penumpang bila peringatan tegas muncul", ktGo:"Mulai cek 10 detik", ktLook:"Lihat ke depan… tahan sebentar.", ktNf:"Wajah tidak terlihat — atur posisi HP.",
+ ktOk:"Lolos. Anda bisa menerima order.", ktOkTrip:"Lolos. Sensor kantuk aktif selama perjalanan.", ktAgain:"Ulangi cek",
+ ktNo_wajah:"Wajah tidak terlihat jelas. Arahkan kamera depan ke wajah, jarak ± 40–70 cm.", ktNo_mata:"Mata tidak terbaca terbuka. Lepas kacamata hitam, tambah cahaya, lalu ulangi.",
+ ktNo_lambat:"Pengecekan terlalu lama. Tutup aplikasi kamera lain lalu ulangi.", ktNo_izin:"Izinkan akses kamera untuk TalkItNow, lalu tekan Ulangi.", ktNo_kamera:"Kamera depan tidak bisa dipakai (mungkin sedang dipakai aplikasi lain). Tutup aplikasi itu lalu ulangi.",
+ ktDashOff:"Mode dasbor dihentikan — sensor kantuk diutamakan.", ktDashNo:"Sensor kantuk sedang aktif — mode dasbor tidak bisa dipakai bersamaan.",
+ ktV1:"Tanda lelah. Buka jendela, minum air, dan bersiaplah berhenti.", ktV2:"Anda tampak mengantuk. Berhentilah di tempat aman dan istirahat lima belas menit.", ktV3:"Bangun! Mata terpejam terlalu lama.",
+ ktNotif:"Sensor kantuk aktif — kamera depan menilai mata, tidak ada yang direkam.",
+ ktW1:"Tanda lelah", ktW1D:"Buka jendela, minum air, bersiap berhenti di tempat aman.", ktW2:"Berhenti & istirahat", ktW2D:"Menepilah di tempat aman dan istirahat ± 15 menit. Kabari penumpang.",
+ ktW3:"BANGUN!", ktW3D:"Mata terpejam terlalu lama. Pelankan kendaraan dan menepi.", ktAwake:"Saya sudah bangun", ktOkRest:"Mengerti",
+ ktOn:"Sensor kantuk aktif", ktOff:"Sensor kantuk mati — nyalakan lagi.", ktNeedStart:"Wajib sebelum mulai: cek sensor kantuk 10 detik.", ktCekBtn:"Cek sekarang",
+ ktPaxOn:"Sensor kantuk pengemudi aktif", ktPaxSkip:"Sensor kantuk tidak berjalan di HP pengemudi (kendala HP). Bila pengemudi tampak lelah, ajak berhenti.",
+ ktSkipQ:"Sensor tetap tidak bisa jalan di HP ini?", ktSkipD:"Hanya untuk kendala HP (kamera rusak/terlalu lambat). Penumpang diberi tahu sensor tidak aktif. Mohon laporkan lewat 🐞 agar diperbaiki.", ktSkip:"Lanjut tanpa sensor (kendala HP)", ktSkipOn:"Sensor kantuk tidak aktif (kendala HP) — coba nyalakan lagi.", ktPaxW:"Pengemudi tampak mengantuk — ajak berhenti untuk istirahat.", ktPaxWD:"Bila tidak aman, gunakan tombol darurat."
+});
+Object.assign(UI.en, {
+ ktT:"Drowsiness sensor check (10 seconds)", ktDisc:"An aid, not a medical device — it can't guarantee you're alert. Judged on the phone; no images are stored or sent.",
+ ktWeb:"The drowsiness sensor is required to carry passengers and only exists in the Android app (front camera & on-phone analysis). Goods/shopping/food orders still work from the website.", ktWebDl:"Download the Android app",
+ ktWebNote:"Passenger orders can only be driven from the Android app (drowsiness sensor required).",
+ ktWhyOn:"Before accepting passenger orders, make sure the drowsiness sensor can see your eyes.", ktWhyTrip:"Before starting the trip, the drowsiness sensor turns on and stays on during the ride.",
+ ktS1:"Put the phone in its holder, front camera facing your face.", ktS2:"Look ahead as if driving, eyes normally open.", ktS3:"Remove sunglasses; make sure your face is lit.",
+ ktPax:"Tell the passenger when a strong warning appears", ktGo:"Start 10-second check", ktLook:"Look ahead… hold still.", ktNf:"Face not visible — adjust the phone.",
+ ktOk:"Passed. You can accept orders.", ktOkTrip:"Passed. Drowsiness sensor on for the trip.", ktAgain:"Check again",
+ ktNo_wajah:"Face not clearly visible. Point the front camera at your face, ± 40–70 cm away.", ktNo_mata:"Eyes not read as open. Remove sunglasses, add light, then retry.",
+ ktNo_lambat:"The check took too long. Close other camera apps and retry.", ktNo_izin:"Allow camera access for TalkItNow, then tap Check again.", ktNo_kamera:"The front camera can't be used (another app may be using it). Close that app and retry.",
+ ktDashOff:"Dashboard mode stopped — the drowsiness sensor comes first.", ktDashNo:"The drowsiness sensor is on — dashboard mode can't run at the same time.",
+ ktV1:"Signs of fatigue. Open a window, drink water, and get ready to stop.", ktV2:"You look drowsy. Stop somewhere safe and rest for fifteen minutes.", ktV3:"Wake up! Your eyes were closed too long.",
+ ktNotif:"Drowsiness sensor on — the front camera checks your eyes, nothing is recorded.",
+ ktW1:"Signs of fatigue", ktW1D:"Open a window, drink water, get ready to stop somewhere safe.", ktW2:"Stop & rest", ktW2D:"Pull over somewhere safe and rest ± 15 minutes. Tell your passenger.",
+ ktW3:"WAKE UP!", ktW3D:"Your eyes were closed too long. Slow down and pull over.", ktAwake:"I'm awake", ktOkRest:"Got it",
+ ktOn:"Drowsiness sensor on", ktOff:"Drowsiness sensor off — turn it back on.", ktNeedStart:"Required before starting: 10-second drowsiness check.", ktCekBtn:"Check now",
+ ktPaxOn:"Driver's drowsiness sensor on", ktPaxSkip:"The drowsiness sensor isn't running on the driver's phone (phone issue). If the driver looks tired, suggest stopping.",
+ ktSkipQ:"Sensor still can't run on this phone?", ktSkipD:"Only for phone issues (broken/too slow camera). The passenger is told the sensor is off. Please report via 🐞 so it gets fixed.", ktSkip:"Continue without the sensor (phone issue)", ktSkipOn:"Drowsiness sensor off (phone issue) — try turning it on again.", ktPaxW:"The driver looks drowsy — suggest stopping to rest.", ktPaxWD:"If it's unsafe, use the emergency button."
 });
 
 

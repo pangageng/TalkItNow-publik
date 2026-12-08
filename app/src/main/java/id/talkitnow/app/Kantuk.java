@@ -1,0 +1,318 @@
+package id.talkitnow.app;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ServiceInfo;
+import android.graphics.ImageFormat;
+import android.hardware.camera2.CameraCaptureSession;
+import android.hardware.camera2.CameraCharacteristics;
+import android.hardware.camera2.CameraDevice;
+import android.hardware.camera2.CameraManager;
+import android.hardware.camera2.CaptureRequest;
+import android.media.AudioManager;
+import android.media.Image;
+import android.media.ImageReader;
+import android.media.ToneGenerator;
+import android.os.Build;
+import android.os.Handler;
+import android.os.HandlerThread;
+import android.os.IBinder;
+import android.os.Looper;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.speech.tts.TextToSpeech;
+import android.view.Surface;
+import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
+
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.face.Face;
+import com.google.mlkit.vision.face.FaceDetection;
+import com.google.mlkit.vision.face.FaceDetector;
+import com.google.mlkit.vision.face.FaceDetectorOptions;
+
+import org.json.JSONObject;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * v97 (§106) Sensor kantuk: kamera depan menilai mata & kepala pengemudi di HP (ML Kit, tanpa internet).
+ * Tidak ada gambar yang disimpan atau dikirim — setiap bingkai langsung dibuang setelah dinilai.
+ * Mode "cek": 10 detik memastikan wajah terlihat & mata terbuka (syarat menerima order / mulai jalan).
+ * Mode "jalan": terus menilai selama perjalanan; peringatan bertingkat:
+ *   l1 = tanda lelah (bunyi pendek + getar + suara), l2 = berhenti & istirahat (suara tegas, berulang),
+ *   l3 = mata terpejam ≥ 1,5 detik / kepala jatuh (alarm keras + getar terus sampai mata terbuka).
+ * Alat bantu, bukan alat medis.
+ */
+public class Kantuk extends Service {
+    static Kantuk inst;
+    static WebView web;
+    static final String CH = "kantuk", CH2 = "kantuk_awas";
+
+    Handler ui, bg; HandlerThread bgT;
+    CameraDevice cam; CameraCaptureSession ses; ImageReader ir; FaceDetector det;
+    TextToSpeech tts; boolean ttsOk = false; ToneGenerator tone; Vibrator vib;
+    JSONObject cfg = new JSONObject();
+    String mode = "cek";
+    int sensorOri = 270; volatile boolean busy = false; long lastF = 0, t0 = 0;
+
+    // penilaian
+    final List<Float> calib = new ArrayList<>();
+    float thr = 0.3f, base = -1f;
+    int frames = 0, faceFrames = 0, openFrames = 0;
+    long closedSince = 0, lastFace = 0, lastOpen = 0, openSince = 0;
+    final ArrayDeque<long[]> win = new ArrayDeque<>();      // [waktu, terpejam?1:0, lama bingkai ms]
+    final ArrayDeque<Long> longBlinks = new ArrayDeque<>(), l1Hist = new ArrayDeque<>();
+    long cdL1 = 0, cdL2 = 0, lastEmit = 0; boolean alarm = false, nfSent = false; int micro = 0;
+
+    /* ================= jembatan halaman ================= */
+    public static class Bridge {
+        final Activity act;
+        Bridge(Activity a, WebView w) { act = a; web = w; }
+        @JavascriptInterface public boolean available() {
+            try { CameraManager cm = (CameraManager) act.getSystemService(Context.CAMERA_SERVICE);
+                for (String id : cm.getCameraIdList()) { Integer f = cm.getCameraCharacteristics(id).get(CameraCharacteristics.LENS_FACING); if (f != null && f == CameraCharacteristics.LENS_FACING_FRONT) return true; }
+            } catch (Exception e) { }
+            return false;
+        }
+        /** cfg JSON: m ("cek"|"jalan"), lanjut (1: setelah cek lolos langsung mode jalan), lang, t1, t2, t3, tn (teks notifikasi) */
+        @JavascriptInterface public String start(String cfg) {
+            if (act.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                act.runOnUiThread(() -> act.requestPermissions(new String[]{Manifest.permission.CAMERA}, 11));
+                return "izin";
+            }
+            Intent i = new Intent(act, Kantuk.class).putExtra("cfg", cfg == null ? "{}" : cfg);
+            try { if (Build.VERSION.SDK_INT >= 26) act.startForegroundService(i); else act.startService(i); } catch (Exception e) { return "gagal"; }
+            return "ok";
+        }
+        @JavascriptInterface public void stop() { act.stopService(new Intent(act, Kantuk.class)); }
+        @JavascriptInterface public void quiet() { Kantuk k = inst; if (k != null) k.ui.post(k::alarmOff); }
+        @JavascriptInterface public boolean running() { return inst != null; }
+    }
+
+    static void emit(JSONObject o) {
+        WebView w = web; if (w == null) return;
+        String s = o.toString();
+        w.post(() -> w.evaluateJavascript("window.kantukIn&&window.kantukIn(" + JSONObject.quote(s) + ")", null));
+    }
+    void emit(String st) { try { JSONObject o = new JSONObject().put("st", st).put("m", mode).put("pc", Math.round(perclos() * 100)).put("ms", micro); if (base >= 0) o.put("b", Math.round(base * 100)); emit(o); } catch (Exception e) { } }
+
+    /* ================= layanan ================= */
+    @Override public IBinder onBind(Intent i) { return null; }
+
+    @Override public void onCreate() {
+        super.onCreate(); inst = this; ui = new Handler(Looper.getMainLooper());
+        bgT = new HandlerThread("kantuk"); bgT.start(); bg = new Handler(bgT.getLooper());
+        vib = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+        try { tone = new ToneGenerator(AudioManager.STREAM_ALARM, 100); } catch (Exception e) { tone = null; }
+        det = FaceDetection.getClient(new FaceDetectorOptions.Builder()
+            .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
+            .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL)
+            .setMinFaceSize(0.2f).build());
+    }
+
+    @Override public int onStartCommand(Intent i, int flags, int id) {
+        try { cfg = new JSONObject(i != null && i.getStringExtra("cfg") != null ? i.getStringExtra("cfg") : "{}"); } catch (Exception e) { cfg = new JSONObject(); }
+        String m = cfg.optString("m", "cek");
+        boolean fresh = cam == null;
+        mode = m; foreground();
+        if (tts == null) tts = new TextToSpeech(this, s -> { if (s == TextToSpeech.SUCCESS) { ttsOk = true; try { tts.setLanguage(Locale.forLanguageTag(cfg.optString("lang", "id"))); } catch (Exception e) { } } });
+        if (fresh || "cek".equals(m)) resetScore(!"jalan".equals(m) || base < 0);
+        if (fresh) openCam();
+        emit("cek".equals(m) ? "cal" : "on");
+        return START_NOT_STICKY;
+    }
+
+    void foreground() {
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT >= 26) {
+            nm.createNotificationChannel(new NotificationChannel(CH, "Sensor kantuk", NotificationManager.IMPORTANCE_LOW));
+            NotificationChannel c2 = new NotificationChannel(CH2, "Peringatan kantuk", NotificationManager.IMPORTANCE_HIGH); c2.setBypassDnd(true); nm.createNotificationChannel(c2);
+        }
+        PendingIntent pi = PendingIntent.getActivity(this, 11, new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH) : new Notification.Builder(this);
+        b.setSmallIcon(R.drawable.ic_stat).setContentTitle("😴 TalkItNow").setContentText(cfg.optString("tn", "Sensor kantuk aktif — kamera depan menilai mata, tidak ada yang direkam."))
+         .setOngoing(true).setContentIntent(pi);
+        Notification n = b.build();
+        try {
+            if (Build.VERSION.SDK_INT >= 30) startForeground(12, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA); else startForeground(12, n);
+        } catch (Exception e) { emit("gagal_latar"); stopSelf(); }
+    }
+
+    void resetScore(boolean recal) {
+        frames = 0; faceFrames = 0; openFrames = 0; t0 = System.currentTimeMillis(); closedSince = 0; lastFace = t0; lastOpen = t0; nfSent = false;
+        win.clear(); longBlinks.clear();
+        if (recal) { calib.clear(); base = -1f; thr = 0.3f; }
+    }
+
+    int rotation() {
+        int r = 0;
+        try { WindowManager wm = (WindowManager) getSystemService(WINDOW_SERVICE); int d = wm.getDefaultDisplay().getRotation(); r = d == Surface.ROTATION_90 ? 90 : d == Surface.ROTATION_180 ? 180 : d == Surface.ROTATION_270 ? 270 : 0; } catch (Exception e) { }
+        return (sensorOri + r) % 360;     // kamera depan
+    }
+
+    void openCam() {
+        try {
+            CameraManager cm = (CameraManager) getSystemService(CAMERA_SERVICE); String fid = null;
+            for (String c : cm.getCameraIdList()) { CameraCharacteristics ch = cm.getCameraCharacteristics(c); Integer f = ch.get(CameraCharacteristics.LENS_FACING);
+                if (f != null && f == CameraCharacteristics.LENS_FACING_FRONT) { fid = c; Integer so = ch.get(CameraCharacteristics.SENSOR_ORIENTATION); if (so != null) sensorOri = so; break; } }
+            if (fid == null) { emit("tanpa_kamera"); stopSelf(); return; }
+            ir = ImageReader.newInstance(640, 480, ImageFormat.YUV_420_888, 2);
+            ir.setOnImageAvailableListener(r -> {
+                Image im; try { im = r.acquireLatestImage(); } catch (Exception e) { return; }
+                if (im == null) return;
+                long now = System.currentTimeMillis();
+                if (busy || now - lastF < 180) { im.close(); return; }   // ± 5 bingkai per detik: cukup & hemat baterai
+                busy = true; long dt = lastF == 0 ? 200 : Math.min(1000, now - lastF); lastF = now;
+                InputImage in;
+                try { in = InputImage.fromMediaImage(im, rotation()); } catch (Exception e) { im.close(); busy = false; return; }
+                det.process(in)
+                    .addOnSuccessListener(L -> judge(L, now, dt))
+                    .addOnCompleteListener(t -> { try { im.close(); } catch (Exception e) { } busy = false; });
+            }, bg);
+            if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) { emit("izin"); stopSelf(); return; }
+            cm.openCamera(fid, new CameraDevice.StateCallback() {
+                @Override public void onOpened(CameraDevice d) {
+                    cam = d;
+                    try {
+                        d.createCaptureSession(Arrays.asList(ir.getSurface()), new CameraCaptureSession.StateCallback() {
+                            @Override public void onConfigured(CameraCaptureSession s) {
+                                ses = s;
+                                try { CaptureRequest.Builder rb = d.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW); rb.addTarget(ir.getSurface()); s.setRepeatingRequest(rb.build(), null, bg); }
+                                catch (Exception e) { emit("gagal_kamera"); }
+                            }
+                            @Override public void onConfigureFailed(CameraCaptureSession s) { emit("gagal_kamera"); }
+                        }, bg);
+                    } catch (Exception e) { emit("gagal_kamera"); }
+                }
+                @Override public void onDisconnected(CameraDevice d) { try { d.close(); } catch (Exception e) { } cam = null; emit("kamera_dipakai"); }
+                @Override public void onError(CameraDevice d, int err) { try { d.close(); } catch (Exception e) { } cam = null; emit("kamera_dipakai"); }
+            }, bg);
+        } catch (Exception e) { emit("gagal_kamera"); }
+    }
+
+    float perclos() {
+        long tot = 0, cl = 0; for (long[] w : win) { tot += w[2]; if (w[1] == 1) cl += w[2]; }
+        return tot < 1 ? 0f : (float) cl / tot;
+    }
+
+    /** dinilai di utas latar; peringatan dijalankan di utas utama */
+    void judge(List<Face> L, long now, long dt) {
+        frames++;
+        Face f = null; for (Face x : L) if (f == null || x.getBoundingBox().width() > f.getBoundingBox().width()) f = x;
+        Float le = f == null ? null : f.getLeftEyeOpenProbability(), re = f == null ? null : f.getRightEyeOpenProbability();
+        if (f == null || le == null || re == null) {
+            if (now - lastFace > 4000 && !nfSent) { nfSent = true; emit("nf"); }
+            if ("cek".equals(mode)) checkDone(now);
+            return;
+        }
+        faceFrames++; lastFace = now; if (nfSent) { nfSent = false; emit("on"); }
+        float eye = (le + re) / 2f, pitch = f.getHeadEulerAngleX();
+        // kalibrasi 10 detik pertama (mata pengemudi sendiri: sipit / berkacamata tetap adil)
+        if (base < 0) {
+            if (eye > 0.25f) calib.add(eye);
+            if (now - t0 >= 10000 && calib.size() >= 15) {
+                List<Float> c = new ArrayList<>(calib); Collections.sort(c); base = c.get(c.size() / 2);
+                thr = Math.max(0.12f, Math.min(0.4f, base * 0.45f));
+            }
+        }
+        if (eye >= thr) openFrames++;
+        if ("cek".equals(mode)) { checkDone(now); return; }
+        boolean closed = eye < thr || pitch < -25f;
+        win.addLast(new long[]{now, closed ? 1 : 0, dt}); while (!win.isEmpty() && now - win.peekFirst()[0] > 60000) win.pollFirst();
+        while (!longBlinks.isEmpty() && now - longBlinks.peekFirst() > 60000) longBlinks.pollFirst();
+        while (!l1Hist.isEmpty() && now - l1Hist.peekFirst() > 900000) l1Hist.pollFirst();
+        if (closed) { if (closedSince == 0) closedSince = now; openSince = 0; }
+        else {
+            if (closedSince > 0) { long d = now - closedSince; if (d >= 400) longBlinks.addLast(now); openSince = now; }
+            closedSince = 0; lastOpen = now; if (openSince == 0) openSince = now;
+            if (alarm && now - openSince >= 800) ui.post(() -> { if (alarm){ alarmOff(); emit("ok3"); } });   // mata terbuka ± 1 detik → alarm berhenti
+        }
+        long run = closedSince == 0 ? 0 : now - closedSince;
+        if (run >= 1500 && !alarm) { micro++; ui.post(this::alarmOn); emit("l3"); return; }
+        boolean enough = now - t0 > 30000;
+        float pc = perclos();
+        if (enough && now > cdL2 && (pc > 0.20f || longBlinks.size() >= 5 || l1Hist.size() >= 2 || micro > 0 && now - t0 > 0 && pc > 0.12f)) {
+            cdL2 = now + 180000; cdL1 = now + 120000; l1Hist.clear();
+            ui.post(() -> warn(2)); emit("l2"); return;
+        }
+        if (enough && now > cdL1 && (pc > 0.12f || longBlinks.size() >= 3)) {
+            cdL1 = now + 120000; l1Hist.addLast(now);
+            ui.post(() -> warn(1)); emit("l1"); return;
+        }
+        if (now - lastEmit > 5000) { lastEmit = now; emit("on"); }
+    }
+
+    void checkDone(long now) {
+        if (now - t0 < 10000) return;
+        boolean ok = frames >= 15 && faceFrames >= frames * 0.6 && openFrames >= faceFrames * 0.6 && base >= 0.45f;
+        String why = frames < 15 ? "lambat" : faceFrames < frames * 0.6 ? "wajah" : (openFrames < faceFrames * 0.6 || base < 0.45f) ? "mata" : "";
+        if (ok && cfg.optInt("lanjut", 0) == 1) { mode = "jalan"; resetScore(false); try { emit(new JSONObject().put("st", "cek_ok").put("m", "jalan").put("b", Math.round(base * 100))); } catch (Exception e) { } return; }
+        try { emit(new JSONObject().put("st", ok ? "cek_ok" : "cek_gagal").put("why", why).put("m", "cek").put("b", Math.round(Math.max(base, 0) * 100))); } catch (Exception e) { }
+        ui.post(this::stopSelf);
+    }
+
+    /* ================= peringatan ================= */
+    void say(String t) { if (ttsOk && t != null && !t.isEmpty()) try { tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, "kantuk"); } catch (Exception e) { } }
+    void buzz(long[] p, int rep) {
+        if (vib == null) return;
+        try { if (Build.VERSION.SDK_INT >= 26) vib.vibrate(VibrationEffect.createWaveform(p, rep)); else vib.vibrate(p, rep); } catch (Exception e) { }
+    }
+    void notifyHigh(String t) {
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            PendingIntent pi = PendingIntent.getActivity(this, 12, new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE);
+            Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH2) : new Notification.Builder(this);
+            b.setSmallIcon(R.drawable.ic_stat).setContentTitle("😴 TalkItNow").setContentText(t).setAutoCancel(true).setContentIntent(pi).setCategory(Notification.CATEGORY_ALARM);
+            nm.notify(13, b.build());
+        } catch (Exception e) { }
+    }
+    void warn(int lv) {
+        if (lv == 1) { if (tone != null) tone.startTone(ToneGenerator.TONE_PROP_BEEP2, 400); buzz(new long[]{0, 300, 150, 300}, -1); say(cfg.optString("t1", "Tanda lelah. Buka jendela, minum air, dan bersiaplah berhenti.")); }
+        else { if (tone != null) tone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 900); buzz(new long[]{0, 600, 200, 600, 200, 600}, -1);
+            String t = cfg.optString("t2", "Anda tampak mengantuk. Berhentilah di tempat aman dan istirahat lima belas menit."); say(t); notifyHigh(t); }
+    }
+    final Runnable loop = new Runnable() { @Override public void run() {
+        if (!alarm) return;
+        if (tone != null) tone.startTone(ToneGenerator.TONE_CDMA_EMERGENCY_RINGBACK, 900);
+        ui.postDelayed(this, 1000);
+    } };
+    void alarmOn() {
+        if (alarm) return; alarm = true;
+        try { AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE); int mx = am.getStreamMaxVolume(AudioManager.STREAM_ALARM); if (am.getStreamVolume(AudioManager.STREAM_ALARM) < mx * 0.8) am.setStreamVolume(AudioManager.STREAM_ALARM, (int) (mx * 0.9), 0); } catch (Exception e) { }
+        buzz(new long[]{0, 800, 200}, 0); ui.post(loop);
+        notifyHigh(cfg.optString("t3", "BANGUN! Mata terpejam terlalu lama."));
+        ui.postDelayed(() -> { if (alarm) say(cfg.optString("t3", "Bangun! Mata terpejam terlalu lama.")); }, 1200);
+    }
+    void alarmOff() {
+        if (!alarm) return; alarm = false; ui.removeCallbacks(loop);
+        try { if (tone != null) tone.stopTone(); } catch (Exception e) { } try { if (vib != null) vib.cancel(); } catch (Exception e) { }
+        say(cfg.optString("t2", "Berhentilah di tempat aman dan istirahat."));
+        cdL2 = System.currentTimeMillis() + 180000;
+    }
+
+    @Override public void onDestroy() {
+        alarm = false; ui.removeCallbacks(loop);
+        try { if (vib != null) vib.cancel(); } catch (Exception e) { }
+        try { if (ses != null) ses.close(); } catch (Exception e) { } try { if (cam != null) cam.close(); } catch (Exception e) { } try { if (ir != null) ir.close(); } catch (Exception e) { }
+        try { det.close(); } catch (Exception e) { } try { if (tts != null) tts.shutdown(); } catch (Exception e) { } try { if (tone != null) tone.release(); } catch (Exception e) { }
+        try { bgT.quitSafely(); } catch (Exception e) { }
+        cam = null; inst = null;
+        emit("off");
+        super.onDestroy();
+    }
+}

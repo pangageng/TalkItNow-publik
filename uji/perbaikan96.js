@@ -134,7 +134,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await A.evaluate(() => { document.body.insertAdjacentHTML("beforeend", phBtns({to:{la:-7.97, lo:112.63, t:"S"}, fr:{la:1, lo:2}, tsv:1}).replace("<button", '<button id="svt"')); }); await tap(A, "#svt"); await sl(100);
   ok("8_bukaStreetView", await A.evaluate(() => window.__open.length === 1 && /map_action=pano/.test(window.__open[0]) && /-7\.970000,112\.630000/.test(window.__open[0])));
   ok("8_kreditDisaring", await A.evaluate(() => phCred('<img src=x onerror=1>"x"') === "img src=x onerror=1x"));
-  ok("9_riwayat", await A.evaluate(async () => { const j = await (await fetch("/riwayat.json")).json(); return j.r[0].v === +APP_VER && APP_VER === "96"; }));
+  ok("9_riwayat", await A.evaluate(async () => { const j = await (await fetch("/riwayat.json")).json(); return j.r[0].v === +APP_VER; }));
   ok("9_tanpaGalat", log.filter(l => /ERROR/.test(l)).length === 0);
   console.log(JSON.stringify(R, null, 1)); console.log(log.slice(0, 15).join("\n"));
   const bad2 = Object.entries(R).filter(([k, v]) => v !== true); console.log(bad2.length ? "GAGAL: " + bad2.map(x => x[0]).join(", ") : "SEMUA LULUS (" + Object.keys(R).length + ")");

@@ -125,6 +125,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(callAudio, "TINCall");
         web.addJavascriptInterface(new Tools(this), "TINTools");
         web.addJavascriptInterface(new Listen(this, web), "TINListen");
+        web.addJavascriptInterface(new Kantuk.Bridge(this, web), "TINKantuk");   // v97: sensor kantuk
         if (android.os.Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
         handleIntent(getIntent());
         web.loadUrl("https://" + HOST + "/assets/www/index.html");
@@ -217,5 +218,5 @@ public class MainActivity extends Activity {
     protected void onPause() { visible = false; super.onPause(); }
 
     @Override
-    protected void onDestroy() { alive = false; visible = false; mesh.detach(this); speak.shutdown(); compass.stop(); callAudio.end(); super.onDestroy(); }
+    protected void onDestroy() { alive = false; visible = false; if (Kantuk.web == web) Kantuk.web = null; mesh.detach(this); speak.shutdown(); compass.stop(); callAudio.end(); super.onDestroy(); }
 }
