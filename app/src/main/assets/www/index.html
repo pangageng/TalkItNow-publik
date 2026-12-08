@@ -1856,6 +1856,19 @@ html.dark [data-act="tjend"]::after,html.dark [data-act="tjnoshow"]::after,html.
 .plmini p{margin:3px 0}.plmh{display:flex;justify-content:space-between;align-items:center;gap:8px}.plpt{margin:4px 0;padding-left:18px}
 .svride{font-weight:700}
 .plto{border-left:4px solid #d9480f}
+/* v94 untuk orang lain */
+.othbox{border:1px solid var(--line);border-radius:12px;padding:6px 10px;margin:10px 0;background:var(--card)}
+.othbox summary{min-height:44px;line-height:44px;font-weight:700;cursor:pointer}
+.othm{display:flex;flex-direction:column;gap:2px}.othkl{max-height:220px;overflow:auto;border:1px dashed var(--line);border-radius:10px;padding:4px 8px}
+.othwarn{color:#a14b00;font-weight:600}html.dark .othwarn{color:#ffb878}
+.othtag{display:inline-block;margin:4px 0;padding:2px 8px;border-radius:10px;background:#eef3ff;color:#23408e;font-size:.88em}html.dark .othtag{background:#1d2a48;color:#b9c9ff}
+.othlock{color:var(--mut)}
+.othdrv{border-top:1px dashed var(--line);margin-top:10px;padding-top:6px}
+.othp{border:2px solid #23408e;border-radius:12px;padding:8px 10px;margin:8px 0;background:var(--card)}html.dark .othp{border-color:#6f8fe0}
+.othsd{font-size:1.15em;background:#fff8d6;color:#5a4300;border-radius:10px;padding:8px;margin:6px 0}html.dark .othsd{background:#3a3214;color:#ffe9a0}
+.othph img{width:100%;max-height:44vh;object-fit:contain;border-radius:10px;background:#000;min-height:80px}
+.othcard{border:2px solid #222;border-radius:12px;padding:12px;max-width:360px}.ocn{font-size:1.6em;font-weight:800;margin:0}.ocqr{width:140px;height:140px;image-rendering:pixelated}
+@media print{body *{visibility:hidden}#othcardp,#othcardp *{visibility:visible}#othcardp{position:absolute;left:0;top:0}}
 </style>
 </head>
 <body>
@@ -4002,7 +4015,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "93";
+const APP_VER = "94";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -19642,6 +19655,235 @@ Object.assign(UI.en, {
  plAlsoLay:"Also show in Find Services as", plNoLay:"No — only a place name on the map", plAlsoLayD:"For businesses/public facilities. Homes & alleys: «No». No need to enter it twice.",
  plLayNew:"Also added to Find Services.", plLayDup:"Already in Find Services — linked, not added twice.",
  plRideHere:"Book a ride here", plClosedWarn:"closed now, check first", plSoonWarn:"closing soon"
+});
+
+/* ============================================================
+   v94 — §99 pesan tumpangan untuk orang lain (anak, orang tua, siapa pun)
+   - formulir: penumpang (nama panggilan, usia, HP, ciri, kebutuhan), kata sandi keluarga, mode Wali (penyerah & penerima)
+     atau Pemesan saja, "hanya pengemudi kenalan saya"
+   - iklan umum hanya membawa tanda tanpa nama (usia, HP, mode); data penumpang hanya ke pengemudi yang sepakat
+   - pengemudi: bersedia & memenuhi syarat untuk anak/lansia pendamping; kata sandi diucapkan saat menjemput
+   - Wali: tautan jemput (penyerah) & serah (penerima) tanpa aplikasi; Selesai wajib kode serah dari penerima
+   - Pemesan saja: pengemudi mengirim foto tersandi ke pemesan → "✓ Benar, itu dia" / "✓ Sudah sampai"
+   - pemesan diberi tahu bila lokasi pengemudi tidak terkirim > 2 menit; kartu penumpang (tanpa kode)
+   ============================================================ */
+const OTHU = ["anak", "remaja", "dewasa", "lansia", "lp"], OTHHP = ["app", "hp", "none"], OTH_SENS = u => u === "anak" || u === "lp";
+const b64r = n => b64u(crypto.getRandomValues(new Uint8Array(n)));
+const exOth = rid => ((RB.rdEx || {})[rid] || {}).oth || null;
+const othPub = o => ({u:o.u, hp:o.hp, m:o.m, kn:o.dirs && o.dirs.length ? 1 : 0});
+const uTx = u => T("othU_" + u), hpTx = h => T("othHp_" + h);
+
+/* ---------- syarat pengemudi untuk anak / lansia pendamping (pernyataan sendiri + data aplikasi) ---------- */
+function kidReq(){ const pf = myPf(), rt = rtOf(RB.me.id), t = trustOf(pf, rt, true).s, age = (Date.now() - (+RB.me.c0 || Date.now())) / 86400000, warn = rt && rt.wn;
+  const L = [["will", !!RB.me.drvKid], ["age", age >= 30], ["prof", t >= 70], ["warn", !warn]]; return {ok:L.every(x => x[1]), L}; }
+
+/* ---------- formulir order ---------- */
+function othFormHTML(){
+  const ct = Object.entries(RB.ct || {}).filter(([p, c]) => c && c.n).slice(0, 40);
+  return `<details class="othbox" id="othbox"><summary>👪 ${T("othT")}</summary><label class="jfchk"><input type="checkbox" id="rdoth"> ${T("othOn")}</label><div id="othf" hidden>` +
+    `<label class="flab" for="othn">${T("othN")} *</label><input id="othn" class="tin1" maxlength="30" placeholder="${esc(T("othNPh"))}">` +
+    `<div class="rdgrid"><label class="flab" for="othu">${T("othUL")}</label>${rdSel("othu", OTHU.map(u => [u, uTx(u)]), "dewasa")}<label class="flab" for="othhp">${T("othHpL")}</label>${rdSel("othhp", OTHHP.map(h => [h, hpTx(h)]), "app")}</div>` +
+    `<label class="flab" for="othc">${T("othC")}</label><input id="othc" class="tin1" maxlength="80" placeholder="${esc(T("othCPh"))}">` +
+    `<label class="flab" for="othkh">${T("othKh")}</label><input id="othkh" class="tin1" maxlength="80" placeholder="${esc(T("othKhPh"))}">` +
+    `<label class="flab" for="othsd">🔑 ${T("othSd")}</label><input id="othsd" class="tin1" maxlength="20" autocomplete="off" placeholder="${esc(T("othSdPh"))}"><p class="small">${T("othSdD")}</p>` +
+    `<label class="flab">${T("othML")}</label><div class="othm" role="radiogroup"><label class="jfchk"><input type="radio" name="othm" value="wali" checked> <span><b>${T("othMW")}</b><br><small>${T("othMWD")}</small></span></label><label class="jfchk"><input type="radio" name="othm" value="pemesan"> <span><b>${T("othMP")}</b><br><small>${T("othMPD")}</small></span></label></div>` +
+    `<div id="othwali"><div class="rdgrid"><label class="flab" for="othsn">${T("othSn")}</label><input id="othsn" class="tin1" maxlength="30"><label class="flab" for="othst">${T("othTel")}</label><input id="othst" class="tin1" inputmode="tel" maxlength="20"></div>` +
+    `<div class="rdgrid"><label class="flab" for="othrn">${T("othRn")}</label><input id="othrn" class="tin1" maxlength="30"><label class="flab" for="othrt">${T("othTel")}</label><input id="othrt" class="tin1" inputmode="tel" maxlength="20"></div></div>` +
+    `<label class="jfchk"><input type="checkbox" id="othkn"> ${T("othKn")}</label><div id="othkl" class="othkl" hidden>${ct.length ? ct.map(([p, c]) => `<label class="jfchk"><input type="checkbox" name="othkp" value="${esc(p)}"> ${esc(c.n)}</label>`).join("") : `<p class="small">${T("othKnNone")}</p>`}</div>` +
+    `<p class="small othwarn" id="othwarn" hidden></p><p class="small">${T("othHonest")}</p></div></details>`;
+}
+(function(){ const o = rdFormHTML; rdFormHTML = function(k){ const h = o.apply(this, arguments); return k === "need" ? h.replace(`<label class="flab" for="rdnote">`, othFormHTML() + `<label class="flab" for="rdnote">`) : h; }; })();
+function othSync(){ const on = $("#rdoth") && $("#rdoth").checked, f = $("#othf"); if (!f) return; f.hidden = !on; if (!on) return;
+  const m = (document.querySelector('input[name="othm"]:checked') || {}).value || "wali", u = $("#othu").value, kn = $("#othkn").checked, w = $("#othwarn");
+  $("#othwali").hidden = m !== "wali"; $("#othkl").hidden = !kn;
+  const msg = OTH_SENS(u) && m === "pemesan" ? T("othWarnPem") : OTH_SENS(u) ? T("othWarnSens") : $("#othhp").value === "none" ? T("othWarnNone") : "";
+  w.hidden = !msg; w.textContent = msg ? "⚠️ " + msg : ""; }
+document.addEventListener("change", e => { if (e.target && e.target.closest && e.target.closest("#othbox")) othSync(); });
+function othRead(){ if (!$("#rdoth") || !$("#rdoth").checked) return null; const v = id => (($(id) || {}).value || "").trim();
+  return {nm:v("#othn"), u:v("#othu"), hp:v("#othhp"), c:v("#othc"), kh:v("#othkh"), sd:v("#othsd"), m:(document.querySelector('input[name="othm"]:checked') || {}).value || "wali",
+    sn:v("#othsn"), st:v("#othst").replace(/[^\d+]/g, ""), rn:v("#othrn"), rt:v("#othrt").replace(/[^\d+]/g, ""), dirs:$("#othkn").checked ? [...document.querySelectorAll('input[name="othkp"]:checked')].map(i => i.value).slice(0, 5) : []}; }
+function othCheck(o){ const need = (id, key) => { const el = $(id); if (el) el.focus(); toast("⚠️ " + T(key)); return false; };
+  if (!o.nm) return need("#othn", "othNeedN");
+  if ((o.hp === "none" || o.m === "pemesan") && o.sd.length < 3) return need("#othsd", "othNeedSd");
+  if (o.m === "wali" && OTH_SENS(o.u)){ if (!o.sn || o.st.length < 6) return need(o.sn ? "#othst" : "#othsn", "othNeedS"); if (!o.rn || o.rt.length < 6) return need(o.rn ? "#othrt" : "#othrn", "othNeedR"); }
+  if (o.m === "pemesan" && OTH_SENS(o.u) && !o.dirs.length) return need("#othkn", "othNeedKn");
+  if ($("#othkn").checked && !o.dirs.length) return need("#othkn", "othNeedKn2");
+  return true; }
+let OTHX = null;
+(function(){ const o = rdSubmit; rdSubmit = async function(f){ OTHX = null;
+  if (f && f.dataset.rdform === "need"){ const x = othRead(); if (x){ if (!othCheck(x)) return; OTHX = x; } }
+  return o.apply(this, arguments); }; })();
+(function(){ const o = rdExtra; rdExtra = function(k){ const x = o.apply(this, arguments); if (OTHX && k === "need"){ x.oth = othPub(OTHX); if (OTHX.dirs.length) x.dirs = OTHX.dirs.slice(); window.RDEX = Object.assign(window.RDEX || {}, {oth:OTHX}); } return x; }; })();
+/* hanya kenalan: dikirim langsung ke kontak terpilih, tidak disiarkan */
+(function(){ const o = pubPost; pubPost = function(type, obj){
+  if (type === "rd" && obj && Array.isArray(obj.dirs) && obj.dirs.length){ if (obj.p === RB.me.id){ obj.dirs.forEach(d => { const key = obj.id + obj.st + d; if (DIRSENT.has(key)) return; DIRSENT.add(key); const post = Object.assign({}, obj); delete post.dirs; delete post.dir; negSend(d, "rdd", {post}); }); } return; }
+  return o.apply(this, arguments); }; })();
+
+/* ---------- iklan masuk: tanda "untuk orang lain" & syarat pengemudi ---------- */
+(function(){ const o = rdIn; rdIn = function(x){ o.apply(this, arguments); const r = x && RIDES[x.id]; if (!r) return; const q = x.oth;
+  r.oth = q && typeof q === "object" && OTHU.includes(q.u) ? {u:q.u, hp:OTHHP.includes(q.hp) ? q.hp : "app", m:q.m === "pemesan" ? "pemesan" : "wali", kn:q.kn ? 1 : 0} : null; rdSave(); }; })();
+const othBadge = q => q ? `<div class="othtag">👪 ${T("othTag")} · ${esc(uTx(q.u))} · ${esc(hpTx(q.hp))} · ${q.m === "pemesan" ? T("othMP") : T("othMW")}</div>` : "";
+(function(){ const o = rdCard; rdCard = function(r){ let h = o.apply(this, arguments); if (!r || !r.oth) return h; const mine = r.p === RB.me.id;
+  h = h.replace(/(<div class="rdacts">)/, othBadge(r.oth) + "$1");
+  if (!mine && OTH_SENS(r.oth.u) && !kidReq().ok) h = h.replace(/<button[^>]*data-act="rdoffer"[^>]*>[\s\S]*?<\/button>/g, `<span class="small othlock">🔒 ${T("othLock")}</span>`);
+  return h; }; })();
+/* profil pengemudi: bersedia mengantar anak & lansia pendamping */
+(function(){ const o = drvXHTML; drvXHTML = function(){ const h = o.apply(this, arguments), q = kidReq();
+  return h + `<div class="othdrv"><label class="jfchk"><input type="checkbox" id="pfkid"${RB.me.drvKid ? " checked" : ""}> 👪 ${T("othDrvWill")}</label><ul class="small">${q.L.map(([k, v]) => `<li>${v ? "✅" : "⬜"} ${T("othReq_" + k)}</li>`).join("")}</ul><p class="small">${T("othDrvD")}</p></div>`; }; })();
+document.addEventListener("change", e => { if (e.target && e.target.id === "pfkid"){ RB.me.drvKid = e.target.checked ? 1 : 0; saveRB(); toast("✓ " + T("pfSaved")); } });
+
+/* ---------- setelah sepakat: data penumpang hanya ke pengemudi, kode serah, tautan ---------- */
+(function(){ const o = phInit; phInit = function(g){ const r = o.apply(this, arguments); if (!r || amDriver(g)) return r; const x = exOth(g.rid); if (!x) return r;
+  rx(g, "oth", {nm:x.nm, u:x.u, hp:x.hp, c:x.c, kh:x.kh, sd:x.sd, m:x.m, sn:x.sn, st:x.st, rn:x.rn, rt:x.rt, tel:RB.me.phone || ""});
+  if (x.m === "wali" && x.rn){ x.code2 = String(1000 + Math.floor(Math.random() * 9000)); sha(g.rid + "|s|" + x.code2).then(h => rx(g, "code2", {h})); }
+  if (x.m === "wali"){ x.jt = x.jt || {t:b64r(16), w:b64r(16)}; if (x.rn) x.ts2 = x.ts2 || {t:b64r(16), w:b64r(16)}; }
+  glog(g, "oth", x.nm); rdSave(); saveRB(); setTimeout(othPublish, 500); return r; }; })();
+const othSan = d => { const s = (v, n) => String(v == null ? "" : v).replace(/[<>]/g, "").slice(0, n);
+  return {nm:s(d.nm, 30), u:OTHU.includes(d.u) ? d.u : "dewasa", hp:OTHHP.includes(d.hp) ? d.hp : "app", c:s(d.c, 80), kh:s(d.kh, 80), sd:s(d.sd, 20), m:d.m === "pemesan" ? "pemesan" : "wali", sn:s(d.sn, 30), st:s(d.st, 20).replace(/[^\d+]/g, ""), rn:s(d.rn, 30), rt:s(d.rt, 20).replace(/[^\d+]/g, ""), tel:s(d.tel, 20).replace(/[^\d+]/g, "")}; };
+PMX.unshift((f, env, x) => {
+  if (x.t !== "rdx" || !x.d || !["oth", "code2", "pcph", "pcok", "drph", "drok"].includes(x.d.a)) return false;
+  const g = NEG[negKey(String(x.d.rid), f)]; if (!g) return true; const d = x.d, drv = amDriver(g), them = g.n || nameOfP(f);
+  if (d.a === "oth" && drv){ g.oth = othSan(d); glog(g, "oth", g.oth.nm); notifyMsg(T("rdT"), "👪 " + T("othGotN").replace("{n}", g.oth.nm)); }
+  if (d.a === "code2" && drv && /^[0-9a-f]{64}$/.test(d.h || "")) g.ch2 = d.h;
+  if (d.a === "pcph" && !drv && /^[0-9a-f]{32}$/.test(d.id || "")){ g.pcph = {id:d.id, k:String(d.k || ""), w:d.w === "drop" ? "drop" : "pick", ts:Date.now()}; const s = "📷 " + T(g.pcph.w === "drop" ? "othPhDrop" : "othPhPick").replace("{p}", them); toast(s); notifyMsg(T("rdT"), s); }
+  if (d.a === "pcok" && drv){ g.pcOk = d.ok ? 1 : -1; glog(g, d.ok ? "pcok" : "pcno"); toast(d.ok ? "✅ " + T("othPcOk") : "⛔ " + T("othPcNo")); }
+  if (d.a === "drok" && drv){ g.dropOk = 1; glog(g, "drok"); toast("✅ " + T("othDropOk")); }
+  rdSave(); if (view === "ride") rdRefresh(); return true; });
+
+/* ---------- foto tersandi pengemudi → pemesan (kunci hanya di dua HP) ---------- */
+async function encUp(c){ const key = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12)), k = await crypto.subtle.importKey("raw", key, "AES-GCM", false, ["encrypt"]);
+  const raw = new Uint8Array(await (await phBlob(c, 0.7)).arrayBuffer()), ct = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, k, raw)), all = new Uint8Array(12 + ct.length); all.set(iv); all.set(ct, 12);
+  const id = await phUp(new Blob([all]), 14); return {id, k:b64u(key)}; }
+async function encGet(id, k64){ const r = await fetch(phURL(id)); if (!r.ok) return null; const all = new Uint8Array(await r.arrayBuffer()), k = await crypto.subtle.importKey("raw", ub64u(k64), "AES-GCM", false, ["decrypt"]);
+  try { const raw = await crypto.subtle.decrypt({name:"AES-GCM", iv:all.slice(0, 12)}, k, all.slice(12)); return URL.createObjectURL(new Blob([raw], {type:"image/jpeg"})); } catch(e){ return null; } }
+
+/* ---------- panel perjalanan ---------- */
+(function(){ const o = phPanel; phPanel = function(g){ let h = o.apply(this, arguments); const drv = amDriver(g), x = drv ? g.oth : exOth(g.rid); if (!x || ["selesai", "batal"].includes(g.ph) && !drv) return h;
+  const k = esc(negKey(g.rid, g.other)), B = (act, lab, cls) => `<button class="b ${cls || ""}" data-act="${act}" data-k="${k}">${lab}</button>`, tel = (n, t) => t ? `<a class="chip" href="tel:${esc(t)}">📞 ${esc(n || t)}</a>` : "";
+  let box = `<div class="othp"><b>👪 ${esc(x.nm)}</b> · ${esc(uTx(x.u))} · ${esc(hpTx(x.hp))}${x.c ? `<br>👕 ${esc(x.c)}` : ""}${x.kh ? `<br>ℹ️ ${esc(x.kh)}` : ""}`;
+  if (drv){
+    box += x.m === "wali" ? `<p class="small">${T("othDrvWali")}</p><div class="rdacts">${tel(T("othSn") + ": " + x.sn, x.st)}${tel(T("othRn") + ": " + x.rn, x.rt)}${tel(T("othBooker"), x.tel)}</div>` : `<p class="small">${T("othDrvPem")}</p><div class="rdacts">${tel(T("othBooker"), x.tel)}</div>`;
+    if (g.ph === "tiba" && x.sd) box += `<div class="othsd">🔑 ${T("othSaySd")} <b>${esc(x.sd)}</b></div>`;
+    if (x.m === "pemesan" && g.ph === "tiba") box += `<div class="rdacts">${B("othph", "📷 " + T("othSendPh"))}</div><p class="small">${g.pcOk === 1 ? "✅ " + T("othPcOk") : g.pcOk === -1 ? "⛔ " + T("othPcNo") : "⏳ " + T("othPcWait")}</p>`;
+    if (x.m === "pemesan" && g.ph === "jalan") box += `<div class="rdacts">${B("othph2", "📷 " + T("othSendPh2"))}</div><p class="small">${g.dropOk ? "✅ " + T("othDropOk") : "⏳ " + T("othDropWait")}</p>`;
+    if (x.m === "wali" && g.ph === "jalan" && g.ch2) box += `<label class="flab" for="tjcode2">🔢 ${T("othCode2")}</label><input id="tjcode2" class="tin1" inputmode="numeric" maxlength="4" autocomplete="off" data-k="${k}">${g.c2ok ? ` <span class="small">✅ ${T("log_code2ok")}</span>` : ""}` +
+      `<details class="small othabs"><summary>${T("othAbsT")}</summary><ol><li>${T("othAbs1")}</li><li>${T("othAbs2")}</li><li>${T("othAbs3")}</li></ol></details>`;
+  } else {
+    if (x.jt) box += `<div class="rdacts">${B("othlk", "🔗 " + T("othLinkS").replace("{p}", esc(x.sn || T("othSn"))), "sec")}${x.ts2 ? B("othlk2", "🔗 " + T("othLinkR").replace("{p}", esc(x.rn || T("othRn"))), "sec") : ""}</div>` +
+      `<p class="small">${x.fs ? "✅ " + T("othSDone") : "⏳ " + T("othSWait")}${x.ts2 ? " · " + (x.fr ? "✅ " + T("othRDone") : "⏳ " + T("othRWait")) : ""}</p>`;
+    if (x.hp === "none" || OTH_SENS(x.u)) box += `<div class="rdacts">${B("othcard", "🪪 " + T("othCard"), "sec")}</div>`;
+    if (g.pcph) box += `<div class="othph" data-ph="${esc(g.pcph.id)}"><p>${T(g.pcph.w === "drop" ? "othPhDropQ" : "othPhPickQ")}</p><img id="othimg" alt="${esc(T("othPhAlt"))}"><div class="rdacts">` +
+      (g.pcph.w === "drop" ? (g.dropMe ? `<span class="small">✅ ${T("othDropOk")}</span>` : B("othdrok", "✅ " + T("othDropYes"))) : (g.pcMe ? `<span class="small">${g.pcMe === 1 ? "✅ " + T("othPcOk") : "⛔ " + T("othPcNo")}</span>` : B("othpcok", "✅ " + T("othPcYes")) + B("othpcno", "⛔ " + T("othPcNoBtn"), "no"))) + `</div></div>`;
+  }
+  box += `</div>`;
+  const i = h.indexOf('<div class="rdacts">'); return i >= 0 ? h.slice(0, i) + box + h.slice(i) : h.replace(/<\/div>$/, box + "</div>"); }; })();
+setInterval(() => { const im = document.getElementById("othimg"); if (!im || im.src) return; const w = im.closest(".othph"), g = Object.values(NEG).find(n => n.pcph && n.pcph.id === (w && w.dataset.ph)); if (!g || g._lo) return; g._lo = 1;
+  encGet(g.pcph.id, g.pcph.k).then(u => { g._lo = 0; const i = document.getElementById("othimg"); if (i && u) i.src = u; }); }, 700);
+
+/* ---------- tombol ---------- */
+document.addEventListener("click", async e => { const el = e.target.closest && e.target.closest('[data-act^="oth"]'); if (!el || !el.dataset.k) return; e.stopPropagation(); e.preventDefault();
+  const g = NEG[el.dataset.k]; if (!g) return; const a = el.dataset.act, x = exOth(g.rid);
+  if (a === "othph" || a === "othph2"){ const f = await phPick(true); if (!f) return; let c; try { c = await phCanvas(f, 720); } catch(x){ toast(T("phBad")); return; }
+    toast("⏳ " + T("phUping")); try { const u = await encUp(c); await rx(g, "pcph", {id:u.id, k:u.k, w:a === "othph2" ? "drop" : "pick"}); glog(g, a === "othph2" ? "drph" : "pcph"); rdSave(); toast("✓ " + T("othPhSent")); } catch(x){ toast("⚠️ " + T(navigator.onLine ? "phUpFail" : "phNoNet")); } return; }
+  if (a === "othpcok" || a === "othpcno"){ const ok = a === "othpcok"; g.pcMe = ok ? 1 : -1; glog(g, ok ? "pcok" : "pcno"); await rx(g, "pcok", {ok:ok ? 1 : 0}); rdSave(); rdRefresh(); if (!ok) toast("⛔ " + T("othPcNoTip")); return; }
+  if (a === "othdrok"){ g.dropMe = 1; glog(g, "drok"); await rx(g, "drok", {}); rdSave(); rdRefresh(); return; }
+  if ((a === "othlk" || a === "othlk2") && x){ const tk = a === "othlk" ? x.jt : x.ts2, to = a === "othlk" ? x.st : x.rt; if (!tk) return; await othPublish();
+    const url = SITE + "/j?t=" + tk.t, txt = T(a === "othlk" ? "othMsgS" : "othMsgR").replace("{n}", x.nm) + "\n" + url;
+    if (to) location.href = "https://wa.me/" + to.replace(/^0/, "62").replace(/[^\d]/g, "") + "?text=" + encodeURIComponent(txt); else if (navigator.share) navigator.share({text:txt}).catch(() => {}); else { try { await navigator.clipboard.writeText(txt); toast("📋 " + T("tjCopied")); } catch(x){} }
+    return; }
+  if (a === "othcard" && x) othCardOpen(x, g);
+}, true);
+/* Pemesan saja: mulai hanya setelah pemesan membenarkan; selesai hanya setelah pemesan menyatakan sampai. Wali: selesai wajib kode serah */
+window.addEventListener("click", async e => { const el = e.target.closest && e.target.closest('[data-act="tjstart"],[data-act="tjend"]'); if (!el) return; const g = NEG[el.dataset.k]; if (!g || !amDriver(g) || !g.oth) return;
+  const a = el.dataset.act;
+  if (a === "tjstart" && g.oth.m === "pemesan" && g.ph === "tiba"){ e.stopImmediatePropagation(); e.preventDefault(); if (g.pcOk !== 1){ toast("⏳ " + T("othPcWait")); return; } glog(g, "codeok"); await rx(g, "ph", {ph:"jalan"}); phSet(g, "jalan"); rdSave(); rdRefresh(); return; }
+  if (a === "tjend" && g.ph === "jalan"){
+    if (g.oth.m === "pemesan" && !g.dropOk){ e.stopImmediatePropagation(); e.preventDefault(); toast("⏳ " + T("othDropWait")); return; }
+    if (g.oth.m === "wali" && g.ch2 && !g.c2ok){ e.stopImmediatePropagation(); e.preventDefault(); glog(g, "code2bad"); rdSave(); toast("⚠️ " + T("othCode2Bad")); return; } }
+}, true);
+/* kode serah dicek saat diketik (klik Selesai harus diputuskan seketika) */
+document.addEventListener("input", async e => { const i = e.target; if (!i || i.id !== "tjcode2") return; const g = NEG[i.dataset.k]; if (!g || !g.ch2) return; const c = i.value.trim(); if (c.length !== 4) return;
+  if (await sha(g.rid + "|s|" + c) === g.ch2 && !g.c2ok){ g.c2ok = 1; glog(g, "code2ok"); rdSave(); toast("✅ " + T("log_code2ok")); } });
+
+/* ---------- tautan jemput/serah: diperbarui pemesan, dibaca penyerah/penerima ---------- */
+let OTHPUB = 0;
+async function othPublish(){ if (!navigator.onLine) return; OTHPUB = Date.now();
+  for (const g of Object.values(NEG)){ if (amDriver(g) || !g.ph) continue; const x = exOth(g.rid); if (!x || !x.jt) continue;
+    const v = g.veh || {}, base = {pn:x.nm, dn:g.n || nameOfP(g.other), vh:v.mk || "", cl:v.cl || "", pl:v.pl || "", ph:g.ph, la:g.dl ? +g.dl.la.toFixed(5) : null, lo:g.dl ? +g.dl.lo.toFixed(5) : null, ts:g.dl ? g.dl.ts : Date.now(), tel:RB.me.phone || ""};
+    const end = ["selesai", "batal"].includes(g.ph);
+    for (const [tk, d, fk] of [[x.jt, Object.assign({k:"jemput", code:g.code || ""}, base), "fs"], [x.ts2, Object.assign({k:"serah", code:x.code2 || ""}, base), "fr"]]){ if (!tk) continue;
+      try { const r = await dirPost("tp/jl/set", {t:tk.t, w:tk.w, d:end ? Object.assign(d, {code:""}) : d}); const f = (r.j || {}).f || {};
+        const flag = fk === "fs" ? f.s : f.r; if (flag && !x[fk]){ x[fk] = flag; glog(g, fk === "fs" ? "oth_s" : "oth_r"); toast("✅ " + T(fk === "fs" ? "othSDone" : "othRDone")); saveRB(); rdSave(); if (view === "ride") rdRefresh(); } } catch(e){} } } }
+setInterval(() => { if (Object.values(NEG).some(g => !amDriver(g) && g.ph && !["selesai", "batal"].includes(g.ph) && exOth(g.rid))) othPublish(); }, 20000);
+/* lokasi pengemudi tidak terkirim > 2 menit → beri tahu pemesan */
+function othGapTick(){ const now = Date.now(); Object.values(NEG).forEach(g => { if (amDriver(g) || !exOth(g.rid) || !["jemput", "tiba", "jalan"].includes(g.ph) || !g.dl) return;
+  if (now - g.dl.ts > 120000 && (!g.dlWarn || now - g.dlWarn > 300000)){ g.dlWarn = now; glog(g, "dlgap"); rdSave(); const s = "⚠️ " + T("othGap").replace("{p}", g.n || nameOfP(g.other)); toast(s); notifyMsg(T("rdT"), s); } }); }
+setInterval(othGapTick, 30000);
+
+/* ---------- kartu penumpang (dibawa anak/orang tua; tanpa kode jemput/serah) ---------- */
+function othCardOpen(x, g){ const r = RIDES[g.rid] || {};
+  const tel = RB.me.phone || "", q = tel ? qrCanvas("tel:" + tel) : null;
+  ovPlain(`<h2>🪪 ${T("othCard")}</h2><div class="othcard" id="othcardp"><p class="ocn">${esc(x.nm)}</p><p>${T("othCardTo")}: <b>${esc(x.rn || (r.to && r.to.t) || "")}</b></p>` +
+    (tel ? `<p>${T("othCardTel")}: <b>${esc(tel)}</b></p>` : "") + (x.kh ? `<p>ℹ️ ${esc(x.kh)}</p>` : "") +
+    `<p class="small">${T("othCardHelp")}</p>${q ? `<img src="${q.toDataURL()}" alt="QR" class="ocqr">` : ""}<p class="small">${T("othCardNoCode")}</p></div>` +
+    `<div class="rdacts"><button class="b" data-act="othprint">🖨️ ${T("othPrint")}</button></div>`); }
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest('[data-act="othprint"]')){ e.preventDefault(); try { window.print(); } catch(x){} } }, true);
+
+Object.assign(UI.id, {
+ othT:"Pesan untuk orang lain (anak, orang tua, siapa pun)", othOn:"Penumpangnya bukan saya", othN:"Nama panggilan penumpang", othNPh:"mis. Dek Raka, Mbah Sri",
+ othUL:"Usia", othU_anak:"Anak (< 12 th)", othU_remaja:"Remaja (12–17)", othU_dewasa:"Dewasa", othU_lansia:"Lansia mandiri", othU_lp:"Lansia / butuh pendamping",
+ othHpL:"HP penumpang", othHp_app:"Punya TalkItNow", othHp_hp:"HP tanpa TalkItNow", othHp_none:"Tanpa HP",
+ othC:"Ciri pakaian hari ini", othCPh:"mis. kaos merah, tas biru", othKh:"Kebutuhan khusus (opsional)", othKhPh:"mis. mudah bingung, pakai tongkat",
+ othSd:"Kata sandi keluarga", othSdPh:"mis. Melati", othSdD:"Ajarkan ke penumpang: naik hanya bila pengemudi menyebut sandi ini. Sandi hanya dikirim ke pengemudi yang sudah sepakat. Wajib untuk penumpang tanpa HP & mode Pemesan saja.",
+ othML:"Cara serah terima", othMW:"Wali", othMWD:"Ada penyerah di titik jemput & penerima di tujuan (dapat tautan tanpa aplikasi). Paling aman.", othMP:"Pemesan saja", othMPD:"Hanya Anda & pengemudi yang memegang HP. Anda membenarkan lewat foto saat jemput & tiba.",
+ othSn:"Penyerah", othRn:"Penerima", othTel:"Nomor HP", othKn:"Hanya pengemudi kenalan saya (tidak disiarkan ke umum)", othKnNone:"Belum ada kontak. Tambahkan pengemudi langganan sebagai kontak dulu.",
+ othHonest:"TalkItNow tidak memverifikasi identitas pengemudi. Untuk anak kecil, utamakan pengemudi yang dikenal keluarga.",
+ othWarnSens:"Anak < 12 th / lansia pendamping: penyerah & penerima wajib diisi.", othWarnPem:"Anak < 12 th / lansia pendamping dengan mode Pemesan saja hanya bisa dengan pengemudi kenalan Anda.", othWarnNone:"Penumpang tanpa HP: kata sandi wajib & siapkan kartu penumpang.",
+ othNeedN:"Isi nama panggilan penumpang.", othNeedSd:"Isi kata sandi keluarga (minimal 3 huruf).", othNeedS:"Isi nama & nomor penyerah.", othNeedR:"Isi nama & nomor penerima.", othNeedKn:"Untuk anak/lansia pendamping tanpa penyerah & penerima, pilih pengemudi kenalan.", othNeedKn2:"Pilih minimal satu pengemudi kenalan.",
+ othTag:"Untuk orang lain", othLock:"Khusus pengemudi yang bersedia mengantar anak & lansia dan memenuhi syarat (Profil saya → mode pengemudi).",
+ othDrvWill:"Saya bersedia mengantar anak & lansia (order untuk orang lain)", othDrvD:"Syarat terlihat di atas. Kesediaan ini pernyataan Anda sendiri.",
+ othReq_will:"Menyatakan bersedia", othReq_age:"Akun berumur ≥ 30 hari", othReq_prof:"Profil & kendaraan lengkap (kepercayaan ≥ 70)", othReq_warn:"Tanpa peringatan aktif",
+ othGotN:"Data penumpang {n} diterima", othDrvWali:"Di titik jemput: minta 4 angka dari penyerah. Di tujuan: Selesai hanya dengan kode serah dari penerima.", othDrvPem:"Di titik jemput & tujuan: kirim foto penumpang ke pemesan, tunggu pemesan membenarkan.",
+ othBooker:"Pemesan", othSaySd:"Ucapkan kata sandi ke penumpang:", othSendPh:"Foto penumpang ke pemesan", othSendPh2:"Foto tiba di tujuan ke pemesan", othPhSent:"Foto terkirim (tersandi).",
+ othPcWait:"Menunggu pemesan membenarkan penumpang", othPcOk:"Pemesan membenarkan: itu penumpangnya", othPcNo:"Pemesan: BUKAN penumpangnya — jangan berangkat", othDropWait:"Menunggu pemesan menyatakan sudah sampai", othDropOk:"Pemesan menyatakan sudah sampai",
+ othCode2:"Kode serah dari penerima", othCode2Bad:"Kode serah salah — minta penerima menunjukkan 4 angka di tautannya.",
+ othAbsT:"Penerima tidak ada di tujuan?", othAbs1:"Jangan tinggalkan penumpang. Telepon penerima, lalu pemesan (tombol di atas).", othAbs2:"Tunggu di titik aman; waktu tunggu sesuai kesepakatan.", othAbs3:"Bila tetap tidak ada: antar kembali / ke titik yang dipilih pemesan, catat di catatan kejadian.",
+ othLinkS:"Kirim tautan jemput ke {p}", othLinkR:"Kirim tautan serah ke {p}", othSWait:"Penyerah belum menekan diserahkan", othSDone:"Penyerah: sudah diserahkan", othRWait:"Penerima belum menekan diterima", othRDone:"Penerima: sudah diterima",
+ othMsgS:"Tautan jemput untuk {n} (TalkItNow). Tunjukkan 4 angka di halaman ini kepada pengemudi saat dijemput:", othMsgR:"Tautan serah terima untuk {n} (TalkItNow). Setelah {n} Anda terima, tunjukkan 4 angka di halaman ini kepada pengemudi:",
+ othCard:"Kartu penumpang", othPhPick:"{p} mengirim foto penumpang — benarkan sebelum berangkat", othPhDrop:"{p} mengirim foto tiba di tujuan", othPhPickQ:"Apakah ini penumpang yang Anda pesankan?", othPhDropQ:"Penumpang sudah sampai di tujuan?",
+ othPhAlt:"Foto dari pengemudi", othPcYes:"Benar, itu dia", othPcNoBtn:"Bukan", othPcNoTip:"Hubungi pengemudi & penumpang sekarang. Bila darurat, tekan 🆘.", othDropYes:"Sudah sampai",
+ othGap:"Lokasi {p} tidak terkirim lebih dari 2 menit — telepon pengemudi bila ragu.",
+ othCardTo:"Diantar ke", othCardTel:"Nomor keluarga", othCardHelp:"Bila terpisah atau butuh bantuan, tunjukkan kartu ini dan minta orang dewasa menelepon nomor di atas. Pindai QR untuk menelepon.", othCardNoCode:"Kartu ini sengaja tidak memuat kode jemput maupun kode serah.", othPrint:"Cetak",
+ log_oth:"Data penumpang (untuk orang lain) dikirim/diterima", log_pcph:"Foto penumpang dikirim ke pemesan", log_drph:"Foto tiba dikirim ke pemesan", log_pcok:"Pemesan membenarkan penumpang", log_pcno:"Pemesan: bukan penumpangnya", log_drok:"Pemesan menyatakan sudah sampai",
+ log_code2ok:"Kode serah cocok", log_code2bad:"Kode serah salah", log_oth_s:"Penyerah: sudah diserahkan", log_oth_r:"Penerima: sudah diterima", log_dlgap:"Lokasi pengemudi tidak terkirim > 2 menit"
+});
+Object.assign(UI.en, {
+ othT:"Book for someone else (child, elder, anyone)", othOn:"The passenger isn't me", othN:"Passenger's nickname", othNPh:"e.g. Raka, Grandma Sri",
+ othUL:"Age", othU_anak:"Child (< 12)", othU_remaja:"Teen (12–17)", othU_dewasa:"Adult", othU_lansia:"Independent elder", othU_lp:"Elder / needs a companion",
+ othHpL:"Passenger's phone", othHp_app:"Has TalkItNow", othHp_hp:"Phone without TalkItNow", othHp_none:"No phone",
+ othC:"Clothes today", othCPh:"e.g. red shirt, blue bag", othKh:"Special needs (optional)", othKhPh:"e.g. easily confused, uses a cane",
+ othSd:"Family password", othSdPh:"e.g. Jasmine", othSdD:"Teach the passenger: get in only if the driver says this password. Sent only to the agreed driver. Required for passengers without a phone & Booker-only mode.",
+ othML:"Handover", othMW:"Guardian", othMWD:"A hander at pickup & a receiver at the destination (get links, no app needed). Safest.", othMP:"Booker only", othMPD:"Only you & the driver hold phones. You confirm by photo at pickup & arrival.",
+ othSn:"Hander", othRn:"Receiver", othTel:"Phone number", othKn:"Only drivers I know (not broadcast)", othKnNone:"No contacts yet. Add your regular driver as a contact first.",
+ othHonest:"TalkItNow does not verify drivers' identity. For young children, prefer a driver the family knows.",
+ othWarnSens:"Child < 12 / elder needing a companion: hander & receiver are required.", othWarnPem:"Child < 12 / elder needing a companion with Booker-only mode only works with a driver you know.", othWarnNone:"Passenger without a phone: password required & prepare the passenger card.",
+ othNeedN:"Enter the passenger's nickname.", othNeedSd:"Enter a family password (at least 3 letters).", othNeedS:"Enter the hander's name & number.", othNeedR:"Enter the receiver's name & number.", othNeedKn:"For a child/elder without hander & receiver, choose a driver you know.", othNeedKn2:"Choose at least one driver you know.",
+ othTag:"For someone else", othLock:"Only for drivers willing to carry children & elders who meet the requirements (My profile → driver mode).",
+ othDrvWill:"I'm willing to carry children & elders (orders for someone else)", othDrvD:"Requirements are shown above. This is your own statement.",
+ othReq_will:"Declared willing", othReq_age:"Account ≥ 30 days old", othReq_prof:"Complete profile & vehicle (trust ≥ 70)", othReq_warn:"No active warnings",
+ othGotN:"Passenger details for {n} received", othDrvWali:"At pickup: ask the hander for the 4 digits. At the destination: Finish only with the receiver's handover code.", othDrvPem:"At pickup & destination: send a photo of the passenger to the booker, wait for confirmation.",
+ othBooker:"Booker", othSaySd:"Say the password to the passenger:", othSendPh:"Photo of passenger to booker", othSendPh2:"Arrival photo to booker", othPhSent:"Photo sent (encrypted).",
+ othPcWait:"Waiting for the booker to confirm the passenger", othPcOk:"Booker confirmed: that's the passenger", othPcNo:"Booker: NOT the passenger — don't leave", othDropWait:"Waiting for the booker to confirm arrival", othDropOk:"Booker confirmed arrival",
+ othCode2:"Handover code from the receiver", othCode2Bad:"Wrong handover code — ask the receiver to show the 4 digits on their link.",
+ othAbsT:"Receiver not at the destination?", othAbs1:"Don't leave the passenger. Call the receiver, then the booker (buttons above).", othAbs2:"Wait at a safe spot; waiting time as agreed.", othAbs3:"If still absent: take them back / to the booker's chosen point, note it in the event log.",
+ othLinkS:"Send pickup link to {p}", othLinkR:"Send handover link to {p}", othSWait:"Hander hasn't confirmed yet", othSDone:"Hander: handed over", othRWait:"Receiver hasn't confirmed yet", othRDone:"Receiver: received",
+ othMsgS:"Pickup link for {n} (TalkItNow). Show the 4 digits on this page to the driver at pickup:", othMsgR:"Handover link for {n} (TalkItNow). After you've received {n}, show the 4 digits on this page to the driver:",
+ othCard:"Passenger card", othPhPick:"{p} sent a photo of the passenger — confirm before leaving", othPhDrop:"{p} sent an arrival photo", othPhPickQ:"Is this the passenger you booked for?", othPhDropQ:"Has the passenger arrived?",
+ othPhAlt:"Photo from the driver", othPcYes:"Yes, that's them", othPcNoBtn:"No", othPcNoTip:"Call the driver & passenger now. In an emergency, press 🆘.", othDropYes:"Arrived",
+ othGap:"{p}'s location hasn't arrived for over 2 minutes — call the driver if unsure.",
+ othCardTo:"Going to", othCardTel:"Family number", othCardHelp:"If separated or in need of help, show this card and ask an adult to call the number above. Scan the QR to call.", othCardNoCode:"This card intentionally contains no pickup or handover code.", othPrint:"Print",
+ log_oth:"Passenger details (for someone else) sent/received", log_pcph:"Passenger photo sent to booker", log_drph:"Arrival photo sent to booker", log_pcok:"Booker confirmed the passenger", log_pcno:"Booker: not the passenger", log_drok:"Booker confirmed arrival",
+ log_code2ok:"Handover code matched", log_code2bad:"Wrong handover code", log_oth_s:"Hander: handed over", log_oth_r:"Receiver: received", log_dlgap:"Driver location missing > 2 minutes"
 });
 
 

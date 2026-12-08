@@ -86,6 +86,27 @@ export class Room extends DurableObject {
 // Penyimpanan berkas sementara (video & dokumen obrolan). Isinya SUDAH TERKUNCI di HP pengirim (AES-GCM);
 // kuncinya hanya ada di dalam pesan grup, jadi perantara tidak bisa membukanya. Dihapus otomatis setelah 14 hari.
 const FILE_MAX = 17 * 1024 * 1024, CHUNK = 1900000;
+const JPAGE = `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>TalkItNow — Jemput & serah</title>
+<style>body{font:17px/1.45 system-ui,sans-serif;margin:0;background:#f4f7f8;color:#162024}main{max-width:520px;margin:auto;padding:16px}h1{font-size:1.25em;margin:.2em 0}.c{background:#fff;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.12)}.code{font-size:3em;font-weight:800;letter-spacing:.15em;text-align:center;margin:.1em 0}.big{display:block;width:100%;min-height:56px;font-size:1.1em;font-weight:700;border:0;border-radius:12px;background:#1d6e78;color:#fff;margin:8px 0;text-align:center;line-height:56px;text-decoration:none}.sec{background:#e6ecee;color:#162024}.sos{background:#b3261e}.ok{color:#14632d;font-weight:700}.mut{color:#5b6b70;font-size:.9em}.pill{display:inline-block;padding:2px 10px;border-radius:10px;background:#e6f2f3;font-weight:600}</style></head>
+<body><main><h1 id="h">TalkItNow</h1><div id="b" class="c">Memuat… / Loading…</div><p class="mut">Halaman ini hanya untuk orang yang menerima tautan. Jangan dibagikan. · This page is only for the person who received the link. Don't share it.</p></main>
+<script>
+const q=new URLSearchParams(location.search),t=q.get("t")||"",E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const PH={tinjau:"Pengemudi meninjau / reviewing",jemput:"Pengemudi menuju titik jemput / on the way",tiba:"Pengemudi sudah tiba / has arrived",jalan:"Dalam perjalanan / on the trip",selesai:"Selesai / finished",batal:"Dibatalkan / cancelled"};
+async function api(op,b){const r=await fetch("/dir/tp/jl/"+op,{method:"POST",body:JSON.stringify(Object.assign({t},b||{}))});return r.json();}
+async function load(){let j;try{j=await api("d");}catch(e){return;}const b=document.getElementById("b");
+if(!j||!j.d){b.innerHTML="Tautan tidak berlaku atau perjalanan sudah selesai. · This link has expired.";return;}
+const d=j.d,f=j.f||{},jemput=d.k==="jemput";document.getElementById("h").textContent=jemput?"🚗 Jemput "+(d.pn||""):"🏁 Serah terima "+(d.pn||"");
+const done=jemput?f.s:f.r;
+b.innerHTML=\`<p><span class="pill">\${E(PH[d.ph]||d.ph||"")}</span></p>\`+
+\`<p>Pengemudi / driver: <b>\${E(d.dn)}</b><br>\${E(d.vh||"")} · <b>\${E(d.cl||"")}</b> · Pelat / plate: <b>\${E(d.pl||"—")}</b></p>\`+
+(d.la!=null?\`<p>📍 <a href="https://www.google.com/maps/search/?api=1&query=\${d.la},\${d.lo}" target="_blank" rel="noopener">Posisi pengemudi / driver location</a> <span class="mut">(\${E(new Date(d.ts).toLocaleTimeString())})</span></p>\`:"")+
+\`<div class="c" style="background:#fffbe6"><p>\${jemput?"Saat pengemudi tiba, cocokkan pelat & nama, lalu <b>tunjukkan 4 angka ini</b> kepada pengemudi. Penumpang naik hanya bila pengemudi menyebut <b>kata sandi keluarga</b>.<br><span class=mut>When the driver arrives, check the plate & name, then show these 4 digits. The passenger only gets in if the driver says the family password.</span>":"Setelah penumpang <b>Anda terima dengan selamat</b>, tunjukkan 4 angka ini kepada pengemudi. Perjalanan baru bisa selesai dengan kode ini.<br><span class=mut>After you have safely received the passenger, show these 4 digits to the driver. The trip can only end with this code.</span>"}</p><div class="code">\${E(d.code||"----")}</div></div>\`+
+(done?\`<p class="ok">✓ \${jemput?"Sudah diserahkan / handed over":"Sudah diterima / received"}</p>\`:\`<button class="big" id="okb">✓ \${jemput?"Sudah saya serahkan / I handed over":"Sudah saya terima / I received"}</button>\`)+
+(d.tel?\`<a class="big sec" href="tel:\${E(d.tel)}">📞 Telepon pemesan / call the booker</a>\`:"")+\`<a class="big sos" href="tel:112">🆘 112</a>\`;
+const ok=document.getElementById("okb");if(ok)ok.onclick=async()=>{ok.disabled=true;try{await api("ok",{f:jemput?"s":"r"});}catch(e){}load();};}
+load();setInterval(load,8000);
+</script></body></html>
+`;
 export class Berkas extends DurableObject {
   async fetch(req) {
     const sql = this.ctx.storage.sql;
@@ -301,6 +322,25 @@ export class Direktori extends DurableObject {
       const la = +b.la, lo = +b.lo, r = Math.min(Math.max(+b.r || .01, .001), .05); if (!Number.isFinite(la) || !Number.isFinite(lo)) return Response.json({ r: [] });
       const L = []; for (const x of sql.exec("SELECT * FROM jf WHERE la BETWEEN ? AND ? AND lo BETWEEN ? AND ? ORDER BY ts DESC LIMIT 400", la - r, la + r, lo - r, lo + r)) if (!jfHide(x)) L.push(jfOut(x));
       return Response.json({ r: L.slice(0, 250) });
+    }
+    /* v94: tautan jemput/serah — ditulis pemesan (dengan kunci tulis), dibaca pemegang tautan; kedaluwarsa 24 jam */
+    if (op.startsWith("jl/")) {
+      sql.exec("CREATE TABLE IF NOT EXISTS jl (t TEXT PRIMARY KEY, wh TEXT, d TEXT, f TEXT, ts INTEGER)");
+      sql.exec("DELETE FROM jl WHERE ts < ?", now - 24 * 3600000);
+      const t = String(b.t || ""); if (!/^[A-Za-z0-9_-]{20,40}$/.test(t)) return Response.json({ err: "data" }, { status: 400 });
+      const row = one("SELECT * FROM jl WHERE t = ?", t);
+      if (op === "jl/set") {
+        const w = String(b.w || ""), d = JSON.stringify(b.d || {}); if (!/^[A-Za-z0-9_-]{20,40}$/.test(w) || d.length > 3000) return Response.json({ err: "data" }, { status: 400 });
+        const wh = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("jl|" + w)))].map(v => v.toString(16).padStart(2, "0")).join("");
+        if (row && row.wh !== wh) return Response.json({ err: "kunci" }, { status: 403 });
+        if (b.del) { sql.exec("DELETE FROM jl WHERE t = ?", t); return Response.json({ ok: 1 }); }
+        if (row) sql.exec("UPDATE jl SET d = ?, ts = ? WHERE t = ?", d, now, t); else sql.exec("INSERT INTO jl (t, wh, d, f, ts) VALUES (?, ?, ?, '{}', ?)", t, wh, d, now);
+        return Response.json({ ok: 1, f: row ? JSON.parse(row.f || "{}") : {} });
+      }
+      if (!row) return Response.json({});
+      if (op === "jl/d") return Response.json({ d: JSON.parse(row.d || "{}"), f: JSON.parse(row.f || "{}") });
+      if (op === "jl/ok") { const f = JSON.parse(row.f || "{}"), k = b.f === "r" ? "r" : "s"; if (!f[k]) f[k] = now; sql.exec("UPDATE jl SET f = ? WHERE t = ?", JSON.stringify(f), t); return Response.json({ ok: 1, f }); }
+      return Response.json({ err: "op" }, { status: 404 });
     }
     if (op === "fotojalan/saya") { const p = str(b.p, 40); return Response.json(okS(p, 40) ? jfStat(p) : { n: 0, km: 0 }); }
     /* v82: halaman peninjau khusus pemilik — kunci ADMIN_KEY dipasang sebagai Secret di Cloudflare (tidak pernah di kode) */
@@ -835,6 +875,8 @@ export default {
       return Response.json([{ relation: ["delegate_permission/common.handle_all_urls"], target: { namespace: "android_app", package_name: "id.talkitnow.app",
         sha256_cert_fingerprints: ["92:78:FA:05:3B:0D:84:C3:4E:4A:70:4D:F2:BA:A7:95:A3:16:F6:87:8E:0A:15:99:92:10:35:6C:EE:C7:46:E6"] } }]);
     }
+    /* v94: halaman tautan jemput / serah untuk penyerah & penerima (tanpa memasang aplikasi) */
+    if (u.pathname === "/j" || u.pathname === "/j/") return new Response(JPAGE, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
     // tautan undangan grup: …/gabung#g=… → halaman aplikasi yang sama
     if (["/gabung", "/gabung/", "/telpon", "/telpon/", "/profil", "/profil/", "/pasang", "/pasang/"].includes(u.pathname)) return env.ASSETS.fetch(new Request(new URL("/", u), req));
     return env.ASSETS.fetch(req);
