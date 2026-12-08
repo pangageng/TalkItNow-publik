@@ -1907,7 +1907,12 @@ html.dark [data-act="tjend"]::after,html.dark [data-act="tjnoshow"]::after,html.
 .ktwarn .b{max-width:420px;font-size:20px;min-height:64px}
 @keyframes ktfl{50%{background:#7a0000}}
 @media (prefers-reduced-motion:reduce){.ktwarn.kt3{animation:none}}
-.rdnet{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;justify-content:space-between;padding:6px 10px;margin:0 0 8px;border-radius:10px;background:var(--card);border:1px solid var(--line)}.rdnet.ok{border-color:#2f9e44}.rdnet.no{border-color:#e8590c}.rnbg{flex-basis:100%}.rdtake{font-weight:800;background:#2f9e44;border-color:#2f9e44;color:#fff}</style>
+.rdnet{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;justify-content:space-between;padding:6px 10px;margin:0 0 8px;border-radius:10px;background:var(--card);border:1px solid var(--line)}.rdnet.ok{border-color:#2f9e44}.rdnet.no{border-color:#e8590c}.rnbg{flex-basis:100%}.rdtake{font-weight:800;background:#2f9e44;border-color:#2f9e44;color:#fff}.dncell{position:absolute;border:1px solid;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:11px;font-weight:700}.dncell span{background:rgba(255,255,255,.85);color:#111;border-radius:6px;padding:0 4px}
+.dng{background:rgba(47,158,68,.22);border-color:#2f9e44}.dny{background:rgba(250,176,5,.18);border-color:#f08c00}.dnr{background:rgba(224,49,49,.2);border-color:#e03131}
+.nmpin{position:absolute;transform:translate(-50%,-100%);font-size:24px;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}.nmpin i{font-style:normal;font-size:13px;position:absolute;right:-10px;top:-6px}
+.nmcard{min-height:44px}.nmleg{opacity:.8;margin:4px 0}.hlpset{gap:8px}.ttband{position:fixed;left:8px;right:8px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:900;display:flex;flex-direction:column;gap:6px}
+.ttpill{background:var(--card);border:2px solid #2f9e44;border-radius:12px;padding:8px 10px;box-shadow:0 2px 8px rgba(0,0,0,.25);font-size:14px}.ttpill.alarm{border-color:#e03131;background:#fff0f0;color:#111}
+.trbox{margin:8px 0}.dnstip{border-left:4px solid #2f9e44}</style>
 </head>
 <body>
 <header>
@@ -4053,7 +4058,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "99";
+const APP_VER = "100";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -8735,7 +8740,7 @@ function pubHandle(type, b, via){
   if (!o || Date.now() - (o.ts || 0) > (type === "pm" ? 86400000 : 600000)) return;
   if (type === "pm") return pmIn(o);
   if (!o.p || o.p === RB.me.id || (RB.blockP || {})[o.p]) return;
-  if (type === "nb"){ NB[o.p] = Object.assign(NB[o.p] || {}, {n:o.n || "", pk:o.pk || "", la:o.la, lo:o.lo, acc:o.acc, ts:o.ts, via}); if (view === "hub" && HUBTAB === "nb") nbRefresh(); floatShow(); }
+  if (type === "nb"){ NB[o.p] = Object.assign(NB[o.p] || {}, {n:o.n || "", pk:o.pk || "", la:o.la, lo:o.lo, acc:o.acc, ts:o.ts, via, r:o.r === "d" ? "d" : "u", lg:String(o.lg || "").slice(0, 8), ch:o.ch ? 1 : 0}); if (view === "hub" && HUBTAB === "nb") nbRefresh(); floatShow(); }
   else if (type === "sos") sosIn(o, via);
 }
 /* ---------- sinyal "saya di sini" ---------- */
@@ -8743,6 +8748,8 @@ async function nbBeacon(){
   if (RB.nbVis !== "all" && RB.nbVis !== "ct") return;
   const p = await ambilPos(); if (!p) return;
   const o = {p:RB.me.id, n:RB.me.name || "", pk:(RB.me.dk || {}).pub || "", la:+p.latitude.toFixed(3), lo:+p.longitude.toFixed(3), acc:Math.max(100, Math.round(p.accuracy)), ts:Date.now()};
+  if (RB.nbVis === "all"){ if (jfPrivate(p.latitude, p.longitude)) return; o.la = +(Math.round(p.latitude / .003) * .003).toFixed(4); o.lo = +(Math.round(p.longitude / .003) * .003).toFixed(4); o.acc = Math.max(300, o.acc); }
+  o.r = RB.drvOn ? "d" : "u"; o.lg = trSrc(); if (RB.pubChat) o.ch = 1;
   if (RB.nbVis === "all"){ await cellSub(); pubPost("nb", o); }
   else Object.keys(RB.ct).forEach(c => { if (RB.ct[c].pk) pmSend(c, {t:"nbp", d:o, mid:Math.random().toString(36).slice(2, 12)}, true); });
 }
@@ -8798,7 +8805,7 @@ async function sosBeat(){
   if (RB.sos.r){
     const ap = RB.sos.prec === "exact" ? exact : {la:Math.round(p.latitude / .003) * .003, lo:Math.round(p.longitude / .003) * .003, acc:Math.max(300, Math.round(p.accuracy))};
     await cellSub();
-    pubPost("sos", {p:RB.me.id, n:RB.me.name || "", pk:(RB.me.dk || {}).pub || "", la:+ap.la.toFixed(4), lo:+ap.lo.toFixed(4), acc:ap.acc, r:RB.sos.r, ts:Date.now()});
+    pubPost("sos", {p:RB.me.id, n:RB.me.name || "", pk:(RB.me.dk || {}).pub || "", la:+ap.la.toFixed(4), lo:+ap.lo.toFixed(4), acc:ap.acc, r:RB.sos.r, ot:Object.keys(RB.sosAllow || {}).length, ts:Date.now()});
   }
   Object.keys(RB.sosAllow || {}).forEach(h => pmSend(h, {t:"hl", d:exact, mid:Math.random().toString(36).slice(2, 12)}, true));
 }
@@ -20347,7 +20354,7 @@ async function inboxPull(why){ if (!navigator.onLine || !RB.me.id || IBP.busy) r
   try { const room = await roomOf("user|" + RB.me.id), r = await fetch(`${SITE}/relay/ambil?r=${room}&s=${RB.ibS || 0}`, {cache:"no-store"});
     if (r.ok){ const j = await r.json(); if (j && Array.isArray(j.L)){ j.L.forEach(l => { try { meLine(l); } catch(e){} }); if (typeof j.s === "number"){ RB.ibS = j.s; saveRB(); } IBP.ok = Date.now(); } } } catch(e){}
   IBP.t = Date.now(); IBP.busy = 0; const s = $("#rdnet"); if (s) s.outerHTML = rdNetHTML(); }
-const rideBg = () => !!rdMine() || !!RB.drvOn || !!RB.rdAlert || Object.values(NEG).some(n => n.st === "open" || n.st === "deal" && !["selesai", "batal"].includes(n.ph || ""));
+const rideBg = () => !!rdMine() || !!RB.drvOn || !!RB.rdAlert || !!RB.helper || !!RB.ttpOn || Object.values(NEG).some(n => n.st === "open" || n.st === "deal" && !["selesai", "batal"].includes(n.ph || ""));
 setInterval(() => { if (document.hidden) return; const fast = view === "ride" || rideBg(); if (Date.now() - IBP.t >= (fast ? 15000 : 60000)) inboxPull("rutin"); }, 5000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) inboxPull("buka"); });
 window.addEventListener("online", () => setTimeout(() => inboxPull("online"), 1200));
@@ -20374,7 +20381,7 @@ function rideChime(){ try { navigator.vibrate && navigator.vibrate([250, 120, 25
 
 /* 5) layanan latar Android juga berjalan untuk pengguna tumpangan (bukan hanya yang punya grup/kontak) + order baru sekitar saat aplikasi tertutup */
 async function rideBgCfg(c){ if (!rideBg()) return; c.on = true; if (!c.site) Object.assign(c, {me:RB.me.id, name:RB.me.name || "", site:SITE, inbox:await roomOf("user|" + RB.me.id)});
-  if ((RB.drvOn || RB.rdAlert) && lastPos){ c.cells = []; for (const k of cellsNear(lastPos.latitude, lastPos.longitude, 6).slice(0, 9)) c.cells.push(await roomOf("cell|" + k)); c.ll = [+lastPos.latitude.toFixed(2), +lastPos.longitude.toFixed(2)]; c.rdKm = 5; }
+  if ((RB.drvOn || RB.rdAlert || RB.helper) && lastPos){ c.cells = []; for (const k of cellsNear(lastPos.latitude, lastPos.longitude, 6).slice(0, 9)) c.cells.push(await roomOf("cell|" + k)); c.ll = [+lastPos.latitude.toFixed(2), +lastPos.longitude.toFixed(2)]; c.rdKm = 5; }
   c.lbl = Object.assign({}, c.lbl || {}, {rdNear:T("rdAlertT"), rdUpd:(c.lbl || {}).rdUpd || T("rdT")}); }
 Object.assign(UI.id, {rnOk:"Tersambung · diperiksa {t}", rnWait:"Menyambung ke server…", rnOff:"Tidak ada internet — pesan akan dikirim saat tersambung", rnOut:"{n} pesan menunggu terkirim", rnPull:"Periksa sekarang", rnPulled:"Sudah diperiksa", rnBgOff:"Pemberitahuan saat aplikasi ditutup belum aktif.", rnBgOn:"Aktifkan"});
 Object.assign(UI.en, {rnOk:"Connected · checked {t}", rnWait:"Connecting to the server…", rnOff:"No internet — messages will be sent once connected", rnOut:"{n} messages waiting to send", rnPull:"Check now", rnPulled:"Checked", rnBgOff:"Notifications while the app is closed are off.", rnBgOn:"Turn on"});
@@ -20486,6 +20493,197 @@ Object.assign(UI.en, {
  kpHeat:"A constantly-on camera warms the phone & drains the battery — best while charging.", kpV4:"Time for a break. Stop somewhere safe for fifteen minutes.", kpRestNear:"Nearest rest stop", kpSave:"Save", kpRestQ:"gas station rest area"
 });
 
+
+/* ================= v100 (§110 & §112): peta Sekitar · kepadatan pengemudi · titik ramai · titip keselamatan · penolong ================= */
+const C5 = .0045, cell5 = (la, lo) => Math.floor(la / C5) + ":" + Math.floor(lo / C5), cell5C = k => { const [a, b] = k.split(":").map(Number); return {la:(a + .5) * C5, lo:(b + .5) * C5}; };
+const atHome = () => !!lastPos && jfPrivate(lastPos.latitude, lastPos.longitude);
+/* ---------- 1. kehadiran pengemudi tanpa identitas (untuk hitungan per petak) ---------- */
+const DP = {}; let DPK = "", DPKT = 0;
+function dpKey(){ if (!DPK || Date.now() - DPKT > 3600e3){ DPK = "d" + Math.random().toString(36).slice(2, 12); DPKT = Date.now(); } return DPK; }
+async function dpBeat(){ if (!RB.drvOn || RB.dpOff || !lastPos || atHome() || !navigator.onLine && !(MESH && RB.mesh)) return;
+  const o = {p:dpKey(), c:cell5(lastPos.latitude, lastPos.longitude), ts:Date.now()}; DP[o.p] = o; await cellSub(); pubPost("dp", o); }
+setInterval(dpBeat, 120000); setTimeout(dpBeat, 8000);
+/* ---------- 2. penolong siaga (sukarela) ---------- */
+const HLV = {};
+async function hpBeat(){ if (!RB.helper || !lastPos || atHome() || !hlpHours()) return;
+  const o = {p:RB.me.id, n:RB.me.name || "", pk:(RB.me.dk || {}).pub || "", la:+(Math.round(lastPos.latitude / .003) * .003).toFixed(4), lo:+(Math.round(lastPos.longitude / .003) * .003).toFixed(4), hn:RB.hlpN || 0, ts:Date.now()};
+  NBSCAN = Date.now(); await cellSub(); pubPost("hp", o); }
+const hlpHours = () => { const h = RB.hlpH || "all"; if (h === "all") return true; const n = new Date().getHours(); return h === "day" ? n >= 6 && n < 22 : n >= 22 || n < 6; };
+setInterval(hpBeat, 120000); setTimeout(hpBeat, 9000);
+(function(){ const o = pubHandle; pubHandle = function(type, b, via){
+  if (type !== "dp" && type !== "hp") return o.apply(this, arguments);
+  let x; try { x = JSON.parse(new TextDecoder().decode(ub64u(b))); } catch(e){ return; } if (!x || !x.p || Date.now() - (x.ts || 0) > 600000) return;
+  if (type === "dp"){ if (/^d[a-z0-9]{6,12}$/.test(x.p) && /^-?\d+:-?\d+$/.test(String(x.c))) DP[x.p] = {c:String(x.c), ts:x.ts}; return; }
+  if (x.p === RB.me.id || (RB.blockP || {})[x.p]) return; HLV[x.p] = {n:String(x.n || "").slice(0, 40), pk:x.pk || "", la:x.la, lo:x.lo, hn:+x.hn || 0, ts:x.ts, via}; }; })();
+(function(){ const o = pkOfP; pkOfP = function(pid){ return o.apply(this, arguments) || (HLV[pid] || {}).pk || ""; }; })();
+setInterval(() => { const now = Date.now(); Object.keys(DP).forEach(k => { if (now - DP[k].ts > 600000) delete DP[k]; }); Object.keys(HLV).forEach(k => { if (now - HLV[k].ts > 600000) delete HLV[k]; }); }, 60000);
+/* ---------- 3. kepadatan per petak ± 500 m (§112) ---------- */
+function dens(){ const M = {}, g = k => M[k] = M[k] || {d:0, o:0};
+  Object.values(DP).forEach(x => g(x.c).d++);
+  Object.values(RIDES).forEach(r => { if (r.k === "need" && r.st === "open" && r.fr && r.fr.la != null && Date.now() - (r.ts || 0) < 30 * 60000) g(cell5(r.fr.la, r.fr.lo)).o++; });
+  Object.entries(M).forEach(([k, v]) => { v.k = k; v.c = v.o >= 1 && v.d <= v.o ? "g" : v.d >= 3 && v.d > 2 * v.o + 2 ? "r" : "y"; }); return M; }
+const densLab = v => v.d >= 3 ? String(v.d) : "<3";
+function densTip(){ if (!RB.drvOn || !lastPos) return ""; const M = dens(), me = M[cell5(lastPos.latitude, lastPos.longitude)]; if (!me || me.c !== "r") return "";
+  const best = Object.values(M).filter(v => v.c === "g").map(v => Object.assign({}, v, cell5C(v.k))).map(v => Object.assign(v, {r:relTo(v.la, v.lo)})).filter(v => v.r.m <= 3000).sort((a, b) => a.r.m - b.r.m)[0];
+  return best ? `<div class="tip small dnstip">🟢 ${T("dnTip").replace("{d}", best.r.d).replace("{a}", best.r.a).replace("{o}", best.o)} <button class="chip" data-act="dngo" data-la="${best.la.toFixed(5)}" data-lo="${best.lo.toFixed(5)}">🧭 ${T("dnGo")}</button></div>` : ""; }
+/* ---------- 4. peta Sekitar (orang yang menampilkan diri, tawaran tumpangan, kepadatan) ---------- */
+function nbMapOpen(){ NBSCAN = Date.now(); cellSub(); rpOpen("nbmap"); const pk = $("#rdpick"); if (!pk) return;
+  const hb = pk.querySelector(".lchead b"); if (hb) hb.textContent = "🗺️ " + T("nmT");
+  ["rppin", "rpq"].forEach(c => { const e = pk.querySelector("." + c); if (e) e.hidden = true; });
+  const ok = pk.querySelector('[data-act="rpok"]'); if (ok) ok.remove();
+  pk.querySelector(".rpbar").insertAdjacentHTML("afterbegin", `<div id="nmcard" class="nmcard" aria-live="polite"><p class="small">${T("nmHint")}</p></div><p class="small nmleg">🚗 ${T("nmDrv")} · 🙋 ${T("nmUser")} · 💬 ${T("nmChat")} · 🟥🟨🟩 ${T("nmDens")}</p>`);
+  const m = $("#rpmap"); let d0 = null; m.addEventListener("pointerdown", e => { d0 = {x:e.clientX, y:e.clientY}; });
+  m.addEventListener("pointerup", e => { if (!d0 || Math.hypot(e.clientX - d0.x, e.clientY - d0.y) > 8 || e.target.closest(".lcbtn")) return; const r = m.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    let best = null, bd = 28; (RP.mk || []).forEach(k => { const d = Math.hypot(k.x - x, k.y - y); if (d < bd){ bd = d; best = k; } }); nmCard(best); });
+  rpDraw(); }
+function nmCard(k){ const c = $("#nmcard"); if (!c) return; if (!k){ c.innerHTML = `<p class="small">${T("nmHint")}</p>`; return; }
+  if (k.t === "p"){ const x = NB[k.id] || {}, r = relTo(x.la, x.lo);
+    c.innerHTML = `<p><b>${x.r === "d" ? "🚗" : "🙋"} ${esc(x.n || nameOfP(k.id))}</b> <small>±${r.d} ${r.a}${x.lg ? " · " + esc(String(x.lg).toUpperCase()) : ""}${x.ch ? " · 💬" : ""}</small></p><button class="b" data-act="nbchat" data-p="${esc(k.id)}">💬 ${T("nmMsg")}</button>`; }
+  else if (k.t === "r"){ const r = RIDES[k.id] || {}; c.innerHTML = `<p><b>${r.k === "need" ? "🙋 " + T("nmNeed") : "🚗 " + T("nmGive")}</b> ${esc(r.n || "")} → ${esc((r.to || {}).t || "")} ${r.pr ? "· " + esc(rdPr(r.pr)) : ""}</p><button class="b" data-act="nmride">${T("nmOpenRide")}</button>`; }
+  else { const v = dens()[k.id] || {d:0, o:0}; c.innerHTML = `<p><b>${{g:"🟩 " + T("dnG"), y:"🟨 " + T("dnY"), r:"🟥 " + T("dnR")}[v.c || "y"]}</b><br><small>${T("dnCell").replace("{d}", densLab(v)).replace("{o}", v.o)}</small></p>`; } }
+(function(){ const o = rpDraw; rpDraw = function(){ const r = o.apply(this, arguments); if (RP.which !== "nbmap") return r; const mk = $("#rpmk"); if (!mk) return r;
+  const z = RP.z, c = lmPx(RP.lat, RP.lon, z), scr = (la, lo) => { const q = lmPx(la, lo, z); return {x:q.x - c.x + RP.w / 2, y:q.y - c.y + RP.h / 2}; }, L = []; let h = "";
+  if (z >= 13) Object.values(dens()).forEach(v => { const b = cell5C(v.k), a = scr(b.la + C5 / 2, b.lo - C5 / 2), d = scr(b.la - C5 / 2, b.lo + C5 / 2), m = scr(b.la, b.lo);
+    h += `<div class="dncell dn${v.c}" style="left:${a.x.toFixed(0)}px;top:${a.y.toFixed(0)}px;width:${(d.x - a.x).toFixed(0)}px;height:${(d.y - a.y).toFixed(0)}px"><span>${densLab(v)}🚗 · ${v.o}🙋</span></div>`; L.push({t:"c", id:v.k, x:m.x, y:m.y}); });
+  Object.entries(NB).forEach(([p, x]) => { if (x.la == null || Date.now() - x.ts > 15 * 60000) return; const q = scr(x.la, x.lo); h += `<span class="nmpin" style="left:${q.x}px;top:${q.y}px">${x.r === "d" ? "🚗" : "🙋"}${x.ch ? "<i>💬</i>" : ""}</span>`; L.push({t:"p", id:p, x:q.x, y:q.y}); });
+  Object.values(RIDES).forEach(rr => { if (rr.st !== "open" || rr.p === RB.me.id || !rr.fr || rr.fr.la == null) return; const q = scr(rr.fr.la, rr.fr.lo); h += `<span class="nmpin nmride ${rr.k}" style="left:${q.x}px;top:${q.y}px">${rr.k === "need" ? "📣" : "🚙"}</span>`; L.push({t:"r", id:rr.id, x:q.x, y:q.y}); });
+  mk.insertAdjacentHTML("afterbegin", h); RP.mk = L.reverse(); return r; }; })();
+setInterval(() => { if ($("#rdpick") && RP.which === "nbmap") rpDraw(); }, 20000);
+/* ---------- 5. ☕ istirahat & titip keselamatan (§110 no. 3) ---------- */
+let TTP = null;   /* titipan saya: {id, mn, end, guards:{pid:{n,ok}}, asked:[], st} */
+try { TTP = JSON.parse(localStorage.getItem("tin_ttp") || "null"); } catch(e){ TTP = null; }
+const ttpSave = () => { try { localStorage.setItem("tin_ttp", JSON.stringify(TTP)); } catch(e){} if (!!TTP !== !!RB.ttpOn){ RB.ttpOn = TTP ? 1 : 0; saveRB(); } };
+const GRD = {};   /* titipan yang saya jaga: {pid:{id, n, la, lo, end, st}} */
+function hlpNear(){ return Object.entries(HLV).map(([p, x]) => Object.assign({p}, x, {r:relTo(x.la, x.lo)})).filter(x => Date.now() - x.ts < 5 * 60000 && x.r.m <= 5000).sort((a, b) => a.r.m - b.r.m || b.hn - a.hn); }
+function ttpOpen(){ const L = hlpNear();
+  ovPlain(`<h2>☕ ${T("ttT")}</h2><p class="small">${T("ttD")}</p><div class="nbset">${[15, 30, 60].map(m => `<button class="chip${m === 30 ? " on" : ""}" data-act="ttmn" data-v="${m}">${m} ${T("kpM")}</button>`).join("")}</div>` +
+    `<p class="small">${L.length ? "🛟 " + T("ttNear").replace("{n}", Math.min(3, L.length)) + ": " + L.slice(0, 3).map(x => `${esc(x.n)} (±${x.r.d}${x.hn ? " · 🛟" + x.hn : ""})`).join(", ") : "⚠️ " + T("ttNone")}</p>` +
+    `<button class="b wide jfmain" data-act="ttgo">☕ ${T("ttGo")}</button><p class="small">${T("ttPriv")}</p>`); TTP_MN = 30; }
+let TTP_MN = 30;
+async function ttpStart(){ const L = hlpNear().slice(0, 3); const p = await ambilPos().catch(() => null);
+  TTP = {id:Math.random().toString(36).slice(2, 10), mn:TTP_MN, t0:Date.now(), end:Date.now() + TTP_MN * 60000, guards:{}, asked:L.map(x => x.p), st:"on"}; ttpSave();
+  const ap = p ? {la:+(Math.round(p.latitude / .003) * .003).toFixed(4), lo:+(Math.round(p.longitude / .003) * .003).toFixed(4)} : {};
+  for (const x of L) pmSend(x.p, {t:"tq", d:Object.assign({id:TTP.id, mn:TTP.mn}, ap), mid:Math.random().toString(36).slice(2, 12)}, true);
+  closeShow(); toast("☕ " + T(L.length ? "ttAsked" : "ttAlone").replace("{n}", L.length)); floatShow && floatShow(); }
+const ttpGuards = () => TTP ? Object.keys(TTP.guards).filter(p => TTP.guards[p].ok) : [];
+async function ttpSendLoc(kind){ if (!TTP) return; const p = await ambilPos().catch(() => null); if (!p) return;
+  const d = {id:TTP.id, la:+p.latitude.toFixed(5), lo:+p.longitude.toFixed(5), end:TTP.end}; ttpGuards().forEach(g => pmSend(g, {t:kind, d, mid:Math.random().toString(36).slice(2, 12)}, true)); }
+function ttpEnd(ok){ if (!TTP) return; const gs = ttpGuards(); gs.forEach(g => pmSend(g, {t:"te", d:{id:TTP.id, ok:ok ? 1 : 0}, mid:Math.random().toString(36).slice(2, 12)}, true));
+  const was = TTP; TTP = null; ttpSave(); stopRing(); const a = $("#ttask"); if (a) a.remove();
+  if (ok && gs.length) ovPlain(`<h2>🙏 ${T("ttThanksT")}</h2><p>${T("ttThanksD")}</p>${gs.map(g => `<label class="setchk"><input type="checkbox" name="ttc" value="${esc(g)}" checked> <span>🛟 ${esc(was.guards[g].n || nameOfP(g))}</span></label>`).join("")}<button class="b wide" data-act="ttconf" data-id="${was.id}">✓ ${T("ttConf")}</button>`);
+  floatShow && floatShow(); }
+let TTR = null; function stopRing(){ clearInterval(TTR); TTR = null; }
+function ttpAsk(){ if ($("#ttask")) return; document.body.insertAdjacentHTML("beforeend", `<div id="ttask" class="ktwarn kt2" role="alertdialog" aria-live="assertive"><div class="ktwbig">☕</div><b>${T("ttAskT")}</b><p>${T("ttAskD")}</p><button class="b wide" data-act="ttok">✅ ${T("ttOk")}</button><button class="b sec wide" data-act="ttmore">⏱️ ${T("ttMore")}</button></div>`);
+  rideChime(); try { navigator.vibrate && navigator.vibrate([400, 200, 400]); } catch(e){} notifyMsg(T("rdT"), "☕ " + T("ttAskT")); }
+setInterval(() => { if (!TTP || TTP.st === "done") return; const now = Date.now();
+  if (now >= TTP.end && TTP.st === "on"){ TTP.st = "ask"; TTP.askT = now; ttpSave(); ttpAsk(); }
+  else if (TTP.st === "ask" && now - TTP.askT > 5 * 60000){ TTP.st = "alarm"; ttpSave(); stopRing(); TTR = setInterval(() => { rideChime(); try { navigator.vibrate && navigator.vibrate([600, 200, 600]); } catch(e){} }, 2500);
+    ttpSendLoc("tx"); (RB.ktSosTo || []).filter(p => RB.ct && RB.ct[p]).forEach(async c => { const p = posNow(); try { await dmSend(c, "msg", T("ttSosMsg").replace("{p}", RB.me.name || "") + (p ? ` https://www.google.com/maps/search/?api=1&query=${p.la.toFixed(5)},${p.lo.toFixed(5)}` : "")); } catch(e){} }); }
+  else if (TTP.st === "on" && now - (TTP.locT || 0) > 5 * 60000 && ttpGuards().length){ TTP.locT = now; ttpSendLoc("tl"); }
+  if (TTP && TTP.st === "on" && !ttpGuards().length && now - TTP.t0 > 3 * 60000 && !TTP.noneT){ TTP.noneT = 1; ttpSave(); toast("⚠️ " + T("ttNoGuard")); } }, 10000);
+/* pesan titipan (kalimat siap — tampil dalam bahasa masing-masing) */
+PMX.unshift((f, env, x) => { if (!x || !["tq", "ta", "tl", "tx", "te", "tc"].includes(x.t) || !x.d) return false; const d = x.d, n = env.n || nameOfP(f);
+  if (x.t === "tq"){ if (!RB.helper) return true; GRD[f] = {id:String(d.id), n, la:d.la, lo:d.lo, mn:+d.mn || 30, st:"ask", ts:Date.now()}; const r = relTo(d.la, d.lo);
+    const s = "☕ " + T("tgAsk").replace("{p}", n).replace("{d}", r.d).replace("{m}", GRD[f].mn); toast(s); notifyMsg(T("rdT"), s); floatShow && floatShow(); return true; }
+  if (x.t === "ta"){ if (TTP && TTP.id === d.id){ TTP.guards[f] = {n, ok:d.ok ? 1 : 0}; ttpSave(); if (d.ok){ toast("🛟 " + T("ttGuardOk").replace("{p}", n)); ttpSendLoc("tl"); } } return true; }
+  const g = GRD[f]; if (!g || g.id !== String(d.id)) return true;
+  if (x.t === "tl"){ Object.assign(g, {la:d.la, lo:d.lo, end:d.end, st:"on", ts:Date.now()}); }
+  else if (x.t === "tx"){ Object.assign(g, {la:d.la, lo:d.lo, st:"alarm", ts:Date.now()}); const s = "⚠️ " + T("tgAlarm").replace("{p}", n); toast(s); notifyMsg(T("rdT"), s); rideChime(); }
+  else if (x.t === "te"){ g.st = "done"; toast("✅ " + T("tgDone").replace("{p}", n)); setTimeout(() => { delete GRD[f]; floatShow && floatShow(); }, 60000); }
+  else if (x.t === "tc"){ RB.hlpN = (RB.hlpN || 0) + 1; saveRB(); toast("🛟 " + T("tgConf").replace("{p}", n).replace("{n}", RB.hlpN)); }
+  floatShow && floatShow(); return true; });
+/* pita melayang: titipan saya / yang saya jaga */
+(function(){ const o = window.floatShow; if (typeof o !== "function") return; window.floatShow = floatShow = function(){ const r = o.apply(this, arguments); const f = $("#float") || $(".floatbar"); let h = "";
+  if (TTP && TTP.st !== "done"){ const left = Math.max(0, Math.round((TTP.end - Date.now()) / 60000)); h += `<div class="ttpill">☕ ${T("ttPill").replace("{m}", left).replace("{n}", ttpGuards().length)} <button class="chip" data-act="ttok">✅ ${T("ttOkShort")}</button></div>`; }
+  Object.entries(GRD).forEach(([p, g]) => { const rr = relTo(g.la, g.lo);
+    h += `<div class="ttpill ${g.st === "alarm" ? "alarm" : ""}">🛟 ${esc(g.n)} · ${g.st === "ask" ? T("tgPend").replace("{m}", g.mn) : g.st === "alarm" ? "⚠️ " + T("tgNoAns") : g.st === "done" ? "✅" : "±" + rr.d}` +
+      (g.st === "ask" ? ` <button class="chip on" data-act="tgyes" data-p="${esc(p)}">${T("tgYes")}</button><button class="chip" data-act="tgno" data-p="${esc(p)}">${T("tgNo")}</button>` : g.st === "on" || g.st === "alarm" ? ` <button class="chip" data-act="tgnav" data-p="${esc(p)}">🧭</button>` : "") + `</div>`; });
+  const old = $("#ttband"); if (old) old.remove(); if (h) document.body.insertAdjacentHTML("beforeend", `<div id="ttband" class="ttband" role="status">${h}</div>`); return r; }; })();
+setInterval(() => { if (TTP || Object.keys(GRD).length) floatShow(); }, 30000);
+/* ---------- 6. turun di titik ramai & lanjut dari sini (§112) ---------- */
+function crowdNear(la, lo){ return Object.values(dens()).filter(v => v.d >= 3).map(v => Object.assign({}, v, cell5C(v.k))).map(v => Object.assign(v, {m:distM(la, lo, v.la, v.lo)})).filter(v => v.m <= 3000).sort((a, b) => b.d - a.d || a.m - b.m).slice(0, 3); }
+(function(){ const o = phPanel; phPanel = function(g){ let h = o.apply(this, arguments); if (!g || amDriver(g)) return h; const r = RIDES[g.rid] || {}; let add = "";
+  if (g.ph === "jalan"){ const base = r.to && r.to.la != null ? r.to : posNow() ? {la:posNow().la, lo:posNow().lo} : null;
+    if (base){ const L = crowdNear(base.la, base.lo); add = `<details class="trbox"><summary>📍 ${T("trT")}</summary>` + (L.length ? L.map(v => `<div class="hrow"><span class="hrt"><b>🚗 ${v.d} ${T("trDrv")}</b><small>${fmtD(v.m)} ${T("trFromDst")}</small></span><button class="chip" data-act="trask" data-k="${esc(negKey(g.rid, g.other))}" data-la="${v.la.toFixed(5)}" data-lo="${v.lo.toFixed(5)}">🙏 ${T("trAsk")}</button></div>`).join("") : `<p class="small">${T("trNone")}</p>`) + `</details>`; } }
+  if (g.ph === "selesai") add = `<button class="b sec wide" data-act="lanjut" data-k="${esc(negKey(g.rid, g.other))}">🔁 ${T("ljBtn")}</button>`;
+  if (!add) return h; const at = h.lastIndexOf("</div>"); return at > 0 ? h.slice(0, at) + add + h.slice(at) : h + add; }; })();
+(function(){ const o = phPanel; phPanel = function(g){ let h = o.apply(this, arguments); if (!g || !amDriver(g) || !g.trq || g.ph !== "jalan") return h;
+  const add = `<div class="tip small">📍 ${T("trDrvSee").replace("{p}", esc(g.n || ""))} <button class="chip" data-act="dngo" data-la="${g.trq.la}" data-lo="${g.trq.lo}">🧭 ${T("dnGo")}</button></div>`; const at = h.lastIndexOf("</div>"); return at > 0 ? h.slice(0, at) + add + h.slice(at) : h + add; }; })();
+PMX.unshift((f, env, x) => { if (x.t !== "rdx" || !x.d || x.d.a !== "turun") return false; const g = NEG[negKey(String(x.d.rid), f)]; if (!g) return true;
+  g.trq = {la:+x.d.la, lo:+x.d.lo, ts:Date.now()}; glog(g, "turun"); rdSave(); const s = "📍 " + T("trDrvSee").replace("{p}", g.n || ""); toast(s); notifyMsg(T("rdT"), s); if (view === "ride") rdRefresh(); return true; });
+/* ---------- 7. pengaman: penguntit berulang ---------- */
+const STK = {}; function stkTick(){ if (!lastPos) return; const me = {la:lastPos.latitude, lo:lastPos.longitude};
+  Object.entries(NB).forEach(([p, x]) => { if ((RB.ct || {})[p] || x.la == null || Date.now() - x.ts > 5 * 60000) return; if (distM(me.la, me.lo, x.la, x.lo) > 450) return;
+    const s = STK[p] = STK[p] || {L:[], warned:0}; if (!s.L.some(q => distM(q.la, q.lo, me.la, me.lo) < 600)) s.L.push({la:me.la, lo:me.lo, ts:Date.now()}); s.L = s.L.filter(q => Date.now() - q.ts < 2 * 3600e3);
+    if (s.L.length >= 3 && !s.warned){ s.warned = 1; ovPlain(`<h2>⚠️ ${T("skT")}</h2><p>${T("skD").replace("{p}", esc(x.n || nameOfP(p)))}</p><button class="b wide" data-act="skhide">🙈 ${T("skHide")}</button><button class="b sec wide" data-act="skblock" data-p="${esc(p)}">⛔ ${T("skBlock")}</button>`); } }); }
+setInterval(stkTick, 60000);
+/* ---------- 8. tombol & pintu masuk ---------- */
+(function(){ const o = nbTabHTML; nbTabHTML = function(){ const h = o.apply(this, arguments);
+  const hl = `<div class="nbset hlpset"><button class="b sec" data-act="nmopen">🗺️ ${T("nmT")}</button><button class="b sec" data-act="ttopen">☕ ${T("ttBtn")}</button></div>` +
+    `<label class="setchk"><input type="checkbox" id="hlpon"${RB.helper ? " checked" : ""}> <span>🛟 ${T("hlOn")}${RB.hlpN ? " · " + T("hlN").replace("{n}", RB.hlpN) : ""}</span></label>` +
+    (RB.helper ? `<div class="nbset"><span class="small">${T("hlHours")}</span> ${[["all", T("hlAll")], ["day", T("hlDay")], ["night", T("hlNight")]].map(([v, l]) => `<button class="chip${(RB.hlpH || "all") === v ? " on" : ""}" data-act="hlph" data-v="${v}">${l}</button>`).join("")}</div><p class="small">${T("hlD")}</p>` : "");
+  return hl + h; }; })();
+(function(){ const o = rdHTML; rdHTML = function(){ const h = o.apply(this, arguments); const add = `<div class="nbset"><button class="chip" data-act="nmopen">🗺️ ${T("nmT")}</button>${RB.drvOn ? `<label class="setchk small"><input type="checkbox" id="dpoff"${RB.dpOff ? " checked" : ""}> ${T("dnOff")}</label>` : ""}</div>` + densTip();
+  return h.replace(/(<div id="rdnet"[\s\S]*?<\/div>)/, "$1" + add); }; })();
+(function(){ const o = ktWarn; ktWarn = function(lv){ o.apply(this, arguments); if (lv >= 2){ const w = $("#ktwarn .b"); if (w) w.insertAdjacentHTML("beforebegin", `<button class="b wide sec" data-act="ttopen">☕ ${T("ttBtn")}</button>`); } }; })();
+(function(){ const o = kpHTML; kpHTML = function(){ return o.apply(this, arguments).replace(/(<div class="jfstep">)/, `<button class="b wide sec" data-act="ttopen">☕ ${T("ttBtn")}</button>$1`); }; })();
+window.addEventListener("click", async e => { const el = e.target.closest && e.target.closest('[data-act^="tt"],[data-act^="tg"],[data-act^="nm"],[data-act="dngo"],[data-act="trask"],[data-act="lanjut"],[data-act="hlph"],[data-act^="sk"]'); if (!el) return;
+  e.stopImmediatePropagation(); e.preventDefault(); const a = el.dataset.act, p = el.dataset.p;
+  if (a === "nmopen") return nbMapOpen();
+  if (a === "nmride"){ rpClose(); view = "ride"; render(); return; }
+  if (a === "dngo"){ window.open(`https://www.google.com/maps/dir/?api=1&destination=${el.dataset.la},${el.dataset.lo}`, "_blank"); return; }
+  if (a === "ttopen"){ ktWarnOff && ktWarnOff(); return ttpOpen(); }
+  if (a === "ttmn"){ TTP_MN = +el.dataset.v; el.parentNode.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === el)); return; }
+  if (a === "ttgo") return ttpStart();
+  if (a === "ttok") return ttpEnd(true);
+  if (a === "ttmore"){ if (TTP){ TTP.end = Date.now() + 15 * 60000; TTP.st = "on"; ttpSave(); stopRing(); } const x = $("#ttask"); if (x) x.remove(); floatShow(); return; }
+  if (a === "ttconf"){ [...document.querySelectorAll('input[name="ttc"]:checked')].forEach(i => pmSend(i.value, {t:"tc", d:{id:el.dataset.id}, mid:Math.random().toString(36).slice(2, 12)}, true)); closeShow(); toast("🙏 " + T("ttConfSent")); return; }
+  if (a === "tgyes" || a === "tgno"){ const g = GRD[p]; if (!g) return; await pmSend(p, {t:"ta", d:{id:g.id, ok:a === "tgyes" ? 1 : 0}, mid:Math.random().toString(36).slice(2, 12)}, true); if (a === "tgyes") g.st = "wait"; else delete GRD[p]; floatShow(); return; }
+  if (a === "tgnav"){ const g = GRD[p]; if (g && g.la != null) window.open(`https://www.google.com/maps/dir/?api=1&destination=${g.la},${g.lo}`, "_blank"); return; }
+  if (a === "trask"){ const g = NEG[el.dataset.k]; if (!g) return; await negSend(g.other, "rdx", {rid:g.rid, a:"turun", la:+el.dataset.la, lo:+el.dataset.lo}); glog(g, "turun"); rdSave(); toast("📍 " + T("trSent")); return; }
+  if (a === "lanjut"){ const g = NEG[el.dataset.k], r = g && RIDES[g.rid]; if (!r) return; RB.rdLast = Object.assign({}, RB.rdLast || {}, {fr:(r.to || {}).t || "", to:""}); saveRB();
+    ovPlain(rdFormHTML("need")); setTimeout(() => { if (r.to && r.to.la != null) RDF.fr = {la:r.to.la, lo:r.to.lo, t:r.to.t}; const fi = $("#rdfr"); if (fi) fi.value = (r.to || {}).t || ""; const i = $("#rdto"); if (i) i.focus(); }, 80); return; }
+  if (a === "hlph"){ RB.hlpH = el.dataset.v; saveRB(); render(); return; }
+  if (a === "skhide"){ RB.nbVis = "no"; saveRB(); closeShow(); toast("🙈 " + T("skHidden")); return; }
+  if (a === "skblock"){ RB.blockP = RB.blockP || {}; RB.blockP[p] = 1; delete NB[p]; saveRB(); closeShow(); toast("⛔ " + T("skBlocked")); return; }
+}, true);
+document.addEventListener("change", e => { const t = e.target; if (!t) return;
+  if (t.id === "hlpon"){ RB.helper = t.checked ? 1 : 0; saveRB(); if (RB.helper) hpBeat(); render(); }
+  if (t.id === "dpoff"){ RB.dpOff = t.checked ? 1 : 0; saveRB(); } });
+Object.assign(UI.id, {
+ nmT:"Peta sekitar", nmHint:"Ketuk tanda di peta untuk melihat detail. Posisi orang dibulatkan ± 300 m.", nmDrv:"pengemudi", nmUser:"pengguna", nmChat:"di obrolan sekitar", nmDens:"kepadatan pengemudi", nmMsg:"Kirim pesan", nmNeed:"Butuh tumpangan", nmGive:"Menawarkan tumpangan", nmOpenRide:"Buka di Tumpangan",
+ dnG:"Strategis — banyak order, sedikit pengemudi", dnY:"Seimbang", dnR:"Padat pengemudi", dnCell:"Petak ± 500 m · pengemudi siaga: {d} · order 30 menit terakhir: {o}", dnTip:"Petak ±{d} ke arah {a} lebih sepi pengemudi ({o} order).", dnGo:"Arahkan", dnOff:"Jangan hitung saya di peta kepadatan",
+ ttBtn:"Istirahat & titip keselamatan", ttT:"Istirahat & titip keselamatan", ttD:"Penolong terdekat diminta menjaga selama Anda istirahat. Waktu habis → HP bertanya «Sudah lanjut?»; tidak dijawab 5 menit → alarm, lalu penjaga & kontak Anda dikabari beserta lokasi.",
+ ttNear:"{n} penolong terdekat akan ditanya", ttNone:"Belum ada penolong siaga di dekat Anda. Titipan tetap berjalan: alarm & kabar ke kontak pilihan Anda (Sensor kantuk → Pilih kontak).", ttGo:"Mulai istirahat", ttPriv:"Penjaga melihat lokasi tepat Anda hanya selama titipan ini.",
+ ttAsked:"Meminta {n} penolong menjaga…", ttAlone:"Istirahat dimulai — belum ada penolong di dekat Anda.", ttGuardOk:"{p} bersedia menjaga Anda.", ttNoGuard:"Belum ada penolong yang menjawab. Alarm & kontak pilihan tetap aktif.",
+ ttAskT:"Sudah lanjut?", ttAskD:"Waktu istirahat habis. Tekan «Sudah lanjut» bila Anda baik-baik saja.", ttOk:"Sudah lanjut, saya baik", ttOkShort:"Sudah lanjut", ttMore:"Tambah 15 menit", ttPill:"Istirahat · sisa {m} mnt · penjaga {n}",
+ ttSosMsg:"⚠️ TalkItNow: {p} tidak menjawab setelah waktu istirahat habis. Mohon telepon. Lokasi:", ttThanksT:"Terima kasih penjaga", ttThanksD:"Konfirmasi penolong yang menjaga Anda — menambah lencana 🛟 mereka.", ttConf:"Konfirmasi", ttConfSent:"Terima kasih terkirim",
+ tgAsk:"{p} (±{d}) istirahat {m} menit dan meminta Anda menjaganya.", tgPend:"minta dijaga {m} mnt", tgYes:"Bersedia", tgNo:"Tidak bisa", tgNoAns:"tidak menjawab!", tgAlarm:"{p} tidak menjawab setelah istirahat — cek lokasinya atau telepon.", tgDone:"{p} sudah lanjut dengan selamat.", tgConf:"{p} mengonfirmasi penjagaan Anda · lencana 🛟 {n}",
+ trT:"Turun dekat titik ramai pengemudi", trDrv:"pengemudi siaga", trFromDst:"dari tujuan", trAsk:"Minta turun di sini", trNone:"Belum ada titik ramai (≥ 3 pengemudi) dalam 3 km.", trSent:"Permintaan turun dikirim ke pengemudi.", trDrvSee:"{p} minta turun di titik ramai pengemudi.",
+ ljBtn:"Lanjut dari sini (order baru)", hlOn:"Siap jadi penolong terdekat (sukarela)", hlN:"lencana {n}", hlHours:"Jam siaga:", hlAll:"Kapan saja", hlDay:"06–22", hlNight:"22–06",
+ hlD:"Anda bisa diminta menjaga orang yang istirahat atau dipanggil saat SOS di dekat Anda. Selalu boleh menolak. Penolong bukan pengganti polisi/ambulans.",
+ skT:"Ada yang terus berada di dekat Anda", skD:"{p} berada di dekat Anda di 3 tempat berbeda dalam 2 jam terakhir. Bila Anda tidak mengenalnya, sembunyikan posisi dan blokir.", skHide:"Sembunyikan posisi saya", skBlock:"Blokir orang ini", skHidden:"Posisi Anda tidak lagi ditampilkan.", skBlocked:"Diblokir."
+});
+Object.assign(UI.en, {
+ nmT:"Nearby map", nmHint:"Tap a mark on the map for details. People's positions are rounded to ± 300 m.", nmDrv:"driver", nmUser:"user", nmChat:"in nearby chat", nmDens:"driver density", nmMsg:"Send a message", nmNeed:"Needs a ride", nmGive:"Offering a ride", nmOpenRide:"Open in Rides",
+ dnG:"Strategic — many orders, few drivers", dnY:"Balanced", dnR:"Crowded with drivers", dnCell:"± 500 m cell · waiting drivers: {d} · orders in last 30 min: {o}", dnTip:"Cell ±{d} to the {a} has fewer drivers ({o} orders).", dnGo:"Navigate", dnOff:"Don't count me on the density map",
+ ttBtn:"Rest & ask for a safety watch", ttT:"Rest & ask for a safety watch", ttD:"The nearest helpers are asked to watch over you while you rest. When time is up → the phone asks «Continuing?»; no answer in 5 min → alarm, then watchers & your contacts get your location.",
+ ttNear:"{n} nearest helpers will be asked", ttNone:"No helpers on standby near you yet. The watch still runs: alarm & message to your chosen contacts (Drowsiness sensor → Choose contacts).", ttGo:"Start resting", ttPriv:"Watchers see your exact location only during this watch.",
+ ttAsked:"Asking {n} helpers to watch…", ttAlone:"Rest started — no helpers near you yet.", ttGuardOk:"{p} will watch over you.", ttNoGuard:"No helper answered yet. Alarm & chosen contacts stay active.",
+ ttAskT:"Continuing?", ttAskD:"Rest time is up. Tap «I'm fine, continuing» if you're OK.", ttOk:"I'm fine, continuing", ttOkShort:"Continuing", ttMore:"Add 15 minutes", ttPill:"Resting · {m} min left · watchers {n}",
+ ttSosMsg:"⚠️ TalkItNow: {p} didn't answer after their rest time ended. Please call. Location:", ttThanksT:"Thank your watchers", ttThanksD:"Confirm the helpers who watched over you — it adds to their 🛟 badge.", ttConf:"Confirm", ttConfSent:"Thanks sent",
+ tgAsk:"{p} (±{d}) is resting {m} minutes and asks you to watch over them.", tgPend:"asks for a {m} min watch", tgYes:"Accept", tgNo:"Can't", tgNoAns:"not answering!", tgAlarm:"{p} didn't answer after resting — check their location or call.", tgDone:"{p} continued safely.", tgConf:"{p} confirmed your watch · 🛟 badge {n}",
+ trT:"Drop off near a driver hotspot", trDrv:"waiting drivers", trFromDst:"from destination", trAsk:"Ask to drop off here", trNone:"No hotspot (≥ 3 drivers) within 3 km yet.", trSent:"Drop-off request sent to the driver.", trDrvSee:"{p} asks to be dropped off at a driver hotspot.",
+ ljBtn:"Continue from here (new order)", hlOn:"Ready to be a nearby helper (voluntary)", hlN:"badge {n}", hlHours:"Standby hours:", hlAll:"Anytime", hlDay:"06–22", hlNight:"22–06",
+ hlD:"You may be asked to watch over someone resting or be called for an SOS near you. You can always decline. Helpers don't replace police/ambulance.",
+ skT:"Someone keeps being near you", skD:"{p} was near you at 3 different places in the last 2 hours. If you don't know them, hide your position and block.", skHide:"Hide my position", skBlock:"Block this person", skHidden:"Your position is no longer shown.", skBlocked:"Blocked."
+});
+(function(){ const o = rideBgCfg; rideBgCfg = async function(c){ await o.apply(this, arguments); if (!c.on) return; c.helper = RB.helper ? 1 : 0;
+  c.lbl = Object.assign({}, c.lbl || {}, {tq:"☕ " + T("tgAsk").replace("{d}", "").replace("{m}", "").replace(/\s*\(±\)\s*/, " "), tx:"⚠️ " + T("tgAlarm"), sosNear:"🆘 " + T("sosNeedBg")}); }; })();
+Object.assign(UI.id, {sosNeedBg:"{p} minta tolong di dekat Anda"}); Object.assign(UI.en, {sosNeedBg:"{p} needs help near you"});
+
+(function(){ const o = nbListHTML; nbListHTML = function(){ let h = o.apply(this, arguments); Object.entries(NBSOS).forEach(([p, x]) => { if (+x.ot > 0) h = h.replace(`data-act="sosopen2" data-p="${esc(p)}">🙋</button>`, `data-act="sosopen2" data-p="${esc(p)}">🙋</button><small class="sosot">🚶 ${T("sosOt").replace("{n}", x.ot)}</small>`); }); return h; }; })();
+Object.assign(UI.id, {sosOt:"{n} penolong menuju"}); Object.assign(UI.en, {sosOt:"{n} helpers on the way"});
 
 applyLang();
 /* ---------- semua tombol ---------- */

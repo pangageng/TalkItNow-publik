@@ -164,7 +164,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   const lg = await A.evaluate(() => (document.querySelector(".tjlog") || {}).textContent || "");
   ok("6_catatanKejadian", /Sepakat/.test(lg) && /Uji bayar/.test(lg) && /Datang jemput/.test(lg) && /Kode jemput cocok/.test(lg));
   /* 7. lapor + peringatan publik (≥2 pelapor) + tanggapan */
-  await A.click('[data-act="tjlap"]'); await sl(200);
+  await A.evaluate(() => document.querySelector('[data-act="tjlap"]').click()); await sl(200);   /* v100: klik langsung — pesan singkat (toast) bisa menutupi tombol */
   await A.select("#lpwhy", "plat"); await A.evaluate(() => document.querySelector("form[data-tjlap]").requestSubmit()); await sl(800);
   ok("7_laporTersimpan", DB.prepare("SELECT COUNT(*) AS c FROM lr").get().c === 1);
   const cpid = await pid(C);

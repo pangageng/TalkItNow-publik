@@ -1208,7 +1208,7 @@ public class Siaga extends Service {
         return cv;
     }
     static final java.util.Set<String> CHAT_T = new java.util.HashSet<>(java.util.Arrays.asList("msg", "img", "voice", "loc", "file", "vid", "video", "ring"));
-    static final java.util.Set<String> RIDE_T = new java.util.HashSet<>(java.util.Arrays.asList("rdo", "rdc", "rda", "rdr", "rdq", "rdm", "rdintro", "rdd"));
+    static final java.util.Set<String> RIDE_T = new java.util.HashSet<>(java.util.Arrays.asList("rdo", "rdc", "rda", "rdr", "rdq", "rdm", "rdintro", "rdd", "tq", "tx"));
     static final java.util.Set<String> RIDE_A = new java.util.HashSet<>(java.util.Arrays.asList("ph", "uji", "jfq", "restq", "brk", "stop", "lost", "struk", "paid", "recv", "re"));
     /** v92: 0 = sinyal (tanpa pemberitahuan), 1 = obrolan, 2 = kabar penting non-obrolan (tumpangan, permintaan kontak/lokasi). */
     static int pmKind(JSONObject in, String k) {
@@ -1224,6 +1224,7 @@ public class Siaga extends Service {
         JSONObject lbl = c.optJSONObject("lbl"); if (lbl == null) lbl = new JSONObject();
         String t = in == null ? "" : in.optString("t"), key = t.equals("ctreq") || "ct".equals(k) ? "ctReq" : t.equals("lreq") || "lq".equals(k) ? "lreq" : "rdUpd";
         String txt = lbl.optString(key, "🚗 {p}").replace("{p}", name);
+        if (t.equals("tq") || t.equals("tx")) { postRide(this, "TalkItNow · 🛟", lbl.optString(t, t.equals("tq") ? "☕ {p}" : "⚠️ {p}").replace("{p}", name)); return; }   // v100: titip keselamatan
         if (key.equals("rdUpd")) { postRide(this, "TalkItNow · 🚗", txt); return; }
         post("TalkItNow", txt, false, "TalkItNow");
     }
@@ -1251,9 +1252,25 @@ public class Siaga extends Service {
     }
     /** v98: order baru di petak sekitar saat aplikasi tertutup (hanya bila "Sedang menerima order"/kabar order sekitar menyala) */
     final Map<String, Long> rdSeen = new java.util.concurrent.ConcurrentHashMap<>();
+    /** v100: penolong siaga diberi tahu SOS di dekatnya walau aplikasi tertutup */
+    void sosCell(String[] p) {
+        try {
+            rdSeen.put(p[1], System.currentTimeMillis());
+            JSONObject c = cfg(this); if (c.optInt("helper") != 1 || MainActivity.visible) return;
+            JSONObject x = new JSONObject(new String(ub(p[2]), StandardCharsets.UTF_8));
+            if (x.optInt("end") == 1 || x.optString("p").equals(c.optString("me")) || System.currentTimeMillis() - x.optLong("ts") > 10 * 60000L) return;
+            String key = "sos:" + x.optString("p"); Long last = rdSeen.get(key); if (last != null && System.currentTimeMillis() - last < 15 * 60000L) return; rdSeen.put(key, System.currentTimeMillis());
+            org.json.JSONArray ll = c.optJSONArray("ll");
+            if (ll != null) { double la = ll.optDouble(0), lo = ll.optDouble(1), d = 111.2 * Math.hypot(x.optDouble("la") - la, (x.optDouble("lo") - lo) * Math.cos(Math.toRadians(la)));
+                if (d > x.optDouble("r", 2000) / 1000.0 + 1.5) return; }
+            postRide(this, "TalkItNow · 🆘", lbl1(c, "sosNear", "🆘 {p}").replace("{p}", x.optString("n", "?")));
+        } catch (Exception e) { }
+    }
     void cellLine(String l) {
         try {
-            String[] p = l.split("\\|", 3); if (p.length < 3 || !p[0].equals("rd") || rdSeen.containsKey(p[1])) return;
+            String[] p = l.split("\\|", 3); if (p.length < 3 || rdSeen.containsKey(p[1])) return;
+            if (p[0].equals("sos")) { sosCell(p); return; }
+            if (!p[0].equals("rd")) return;
             rdSeen.put(p[1], System.currentTimeMillis()); if (rdSeen.size() > 500) rdSeen.clear();
             if (MainActivity.visible) return;
             JSONObject x = new JSONObject(new String(ub(p[2]), StandardCharsets.UTF_8)), c = cfg(this);
