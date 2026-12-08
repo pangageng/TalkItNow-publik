@@ -78,7 +78,14 @@ public class Kantuk extends Service {
     final ArrayDeque<long[]> win = new ArrayDeque<>();      // [waktu, terpejam?1:0, lama bingkai ms]
     final ArrayDeque<Long> longBlinks = new ArrayDeque<>(), l1Hist = new ArrayDeque<>();
     long cdL1 = 0, cdL2 = 0, lastEmit = 0; boolean alarm = false, nfSent = false; int micro = 0;
-    int restMin = 0; long restAt = 0;      // v99: pengingat istirahat terjadwal (menit menyetir)
+    int restMin = 0; long restAt = 0;
+    volatile int okFrames = 0, failFrames = 0; volatile String lastErr = ""; boolean cekDone = false;
+    /** v101: cek 10 detik tidak boleh menggantung — bila tidak ada bingkai yang berhasil dinilai, beri hasil "gagal" dengan alasannya */
+    final Runnable cekGuard = new Runnable() { @Override public void run() {
+        if (!"cek".equals(mode) || cekDone) return;
+        try { emit(new JSONObject().put("st", "cek_gagal").put("why", okFrames == 0 ? (failFrames > 0 ? "model" : "kamera") : "lambat").put("m", "cek").put("err", lastErr)); } catch (Exception e) { }
+        cekDone = true; stopSelf();
+    } };      // v99: pengingat istirahat terjadwal (menit menyetir)
     final Runnable restLoop = new Runnable() { @Override public void run() {
         long now = System.currentTimeMillis();
         if ("jalan".equals(mode) && restAt > 0 && now >= restAt) {
@@ -145,6 +152,7 @@ public class Kantuk extends Service {
         mode = m; foreground();
         if (tts == null) tts = new TextToSpeech(this, s -> { if (s == TextToSpeech.SUCCESS) { ttsOk = true; try { tts.setLanguage(Locale.forLanguageTag(cfg.optString("lang", "id"))); } catch (Exception e) { } } });
         if (fresh || "cek".equals(m)) resetScore(!"jalan".equals(m) || base < 0);
+        if ("cek".equals(m)) { cekDone = false; okFrames = 0; failFrames = 0; ui.removeCallbacks(cekGuard); ui.postDelayed(cekGuard, 16000); }
         if (fresh) openCam();
         int rm = Math.max(0, cfg.optInt("rest", 0));
         if (rm != restMin || fresh) { restMin = rm; restAt = rm > 0 ? System.currentTimeMillis() + rm * 60000L : 0; }
@@ -197,7 +205,8 @@ public class Kantuk extends Service {
                 InputImage in;
                 try { in = InputImage.fromMediaImage(im, rotation()); } catch (Exception e) { im.close(); busy = false; return; }
                 det.process(in)
-                    .addOnSuccessListener(L -> judge(L, now, dt))
+                    .addOnSuccessListener(L -> { okFrames++; judge(L, now, dt); })
+                    .addOnFailureListener(e -> { failFrames++; lastErr = String.valueOf(e.getMessage()); })
                     .addOnCompleteListener(t -> { try { im.close(); } catch (Exception e) { } busy = false; });
             }, bg);
             if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) { emit("izin"); stopSelf(); return; }
@@ -274,7 +283,8 @@ public class Kantuk extends Service {
     }
 
     void checkDone(long now) {
-        if (now - t0 < 10000) return;
+        if (now - t0 < 10000 || cekDone) return;
+        cekDone = true; ui.removeCallbacks(cekGuard);
         boolean ok = frames >= 15 && faceFrames >= frames * 0.6 && openFrames >= faceFrames * 0.6 && base >= 0.45f;
         String why = frames < 15 ? "lambat" : faceFrames < frames * 0.6 ? "wajah" : (openFrames < faceFrames * 0.6 || base < 0.45f) ? "mata" : "";
         if (ok && cfg.optInt("lanjut", 0) == 1) { mode = "jalan"; resetScore(false); try { emit(new JSONObject().put("st", "cek_ok").put("m", "jalan").put("b", Math.round(base * 100))); } catch (Exception e) { } return; }
@@ -322,7 +332,7 @@ public class Kantuk extends Service {
     }
 
     @Override public void onDestroy() {
-        alarm = false; ui.removeCallbacks(loop); ui.removeCallbacks(restLoop);
+        alarm = false; ui.removeCallbacks(loop); ui.removeCallbacks(restLoop); ui.removeCallbacks(cekGuard);
         try { if (vib != null) vib.cancel(); } catch (Exception e) { }
         try { if (ses != null) ses.close(); } catch (Exception e) { } try { if (cam != null) cam.close(); } catch (Exception e) { } try { if (ir != null) ir.close(); } catch (Exception e) { }
         try { det.close(); } catch (Exception e) { } try { if (tts != null) tts.shutdown(); } catch (Exception e) { } try { if (tone != null) tone.release(); } catch (Exception e) { }

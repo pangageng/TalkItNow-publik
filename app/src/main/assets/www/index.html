@@ -20215,7 +20215,7 @@ function ktDraw(s, why){ const b = $("#ktbox"); if (!b) return; KT.ui = s;
   else if (s === "run") b.innerHTML = head + `<div class="ktrun"><div class="ktcnt" id="ktcnt" aria-live="polite">10</div><p id="ktmsg" aria-live="polite">${T("ktLook")}</p></div>`;
   else if (s === "ok") b.innerHTML = head + `<p class="jfok ktres">✅ ${T(KT.lanjut ? "ktOkTrip" : "ktOk")}</p>`;
   else b.innerHTML = head + `<p class="jfwarn ktres">⚠️ ${T("ktNo_" + (why || "wajah"))}</p><button class="b wide jfmain" data-act="ktgo">🔁 ${T("ktAgain")}</button>` +
-    (why === "kamera" || why === "lambat" ? `<details class="ktskipd"><summary>${T("ktSkipQ")}</summary><p class="small">${T("ktSkipD")}</p><button class="b sec wide" data-act="ktskip">${T("ktSkip")}</button></details>` : "") + disc; }
+    (why === "kamera" || why === "lambat" || why === "model" ? `<details class="ktskipd"><summary>${T("ktSkipQ")}</summary><p class="small">${T("ktSkipD")}</p><button class="b sec wide" data-act="ktskip">${T("ktSkip")}</button></details>` : "") + disc; }
 function ktClose(){ clearInterval(KT.tm); const x = $("#ktov"); if (x) x.remove(); }
 function ktGo(){ if (!ktCan()) return ktDraw("web"); const c = $("#ktpax"); if (c){ RB.ktPax = c.checked ? 1 : 0; saveRB(); }
   if (JF.run){ jfDashStop(); toast("😴 " + T("ktDashOff")); }
@@ -20299,7 +20299,7 @@ Object.assign(UI.id, {
  ktPax:"Beri tahu penumpang bila peringatan tegas muncul", ktGo:"Mulai cek 10 detik", ktLook:"Lihat ke depan… tahan sebentar.", ktNf:"Wajah tidak terlihat — atur posisi HP.",
  ktOk:"Lolos. Anda bisa menerima order.", ktOkTrip:"Lolos. Sensor kantuk aktif selama perjalanan.", ktAgain:"Ulangi cek",
  ktNo_wajah:"Wajah tidak terlihat jelas. Arahkan kamera depan ke wajah, jarak ± 40–70 cm.", ktNo_mata:"Mata tidak terbaca terbuka. Lepas kacamata hitam, tambah cahaya, lalu ulangi.",
- ktNo_lambat:"Pengecekan terlalu lama. Tutup aplikasi kamera lain lalu ulangi.", ktNo_izin:"Izinkan akses kamera untuk TalkItNow, lalu tekan Ulangi.", ktNo_kamera:"Kamera depan tidak bisa dipakai (mungkin sedang dipakai aplikasi lain). Tutup aplikasi itu lalu ulangi.",
+ ktNo_lambat:"Pengecekan terlalu lama. Tutup aplikasi kamera lain lalu ulangi.", ktNo_izin:"Izinkan akses kamera untuk TalkItNow, lalu tekan Ulangi.", ktNo_model:"Penilai wajah di HP ini belum siap. Pastikan ada internet sebentar lalu ulangi.", ktNo_kamera:"Kamera depan tidak bisa dipakai (mungkin sedang dipakai aplikasi lain). Tutup aplikasi itu lalu ulangi.",
  ktDashOff:"Mode dasbor dihentikan — sensor kantuk diutamakan.", ktDashNo:"Sensor kantuk sedang aktif — mode dasbor tidak bisa dipakai bersamaan.",
  ktV1:"Tanda lelah. Buka jendela, minum air, dan bersiaplah berhenti.", ktV2:"Anda tampak mengantuk. Berhentilah di tempat aman dan istirahat lima belas menit.", ktV3:"Bangun! Mata terpejam terlalu lama.",
  ktNotif:"Sensor kantuk aktif — kamera depan menilai mata, tidak ada yang direkam.",
@@ -20318,7 +20318,7 @@ Object.assign(UI.en, {
  ktPax:"Tell the passenger when a strong warning appears", ktGo:"Start 10-second check", ktLook:"Look ahead… hold still.", ktNf:"Face not visible — adjust the phone.",
  ktOk:"Passed. You can accept orders.", ktOkTrip:"Passed. Drowsiness sensor on for the trip.", ktAgain:"Check again",
  ktNo_wajah:"Face not clearly visible. Point the front camera at your face, ± 40–70 cm away.", ktNo_mata:"Eyes not read as open. Remove sunglasses, add light, then retry.",
- ktNo_lambat:"The check took too long. Close other camera apps and retry.", ktNo_izin:"Allow camera access for TalkItNow, then tap Check again.", ktNo_kamera:"The front camera can't be used (another app may be using it). Close that app and retry.",
+ ktNo_lambat:"The check took too long. Close other camera apps and retry.", ktNo_izin:"Allow camera access for TalkItNow, then tap Check again.", ktNo_model:"The face checker on this phone isn't ready yet. Get online briefly, then retry.", ktNo_kamera:"The front camera can't be used (another app may be using it). Close that app and retry.",
  ktDashOff:"Dashboard mode stopped — the drowsiness sensor comes first.", ktDashNo:"The drowsiness sensor is on — dashboard mode can't run at the same time.",
  ktV1:"Signs of fatigue. Open a window, drink water, and get ready to stop.", ktV2:"You look drowsy. Stop somewhere safe and rest for fifteen minutes.", ktV3:"Wake up! Your eyes were closed too long.",
  ktNotif:"Drowsiness sensor on — the front camera checks your eyes, nothing is recorded.",

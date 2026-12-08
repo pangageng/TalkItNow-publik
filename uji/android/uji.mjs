@@ -108,6 +108,7 @@ const countNotif = re => (notifs().match(re) || []).length;
   ok("6_sensorKantukMulai", kt === "ok", kt);
   const ktRes = await wait(() => A.ev(`return window.__kt.some(s => /cek_ok|cek_gagal/.test(s));`), 40000, 2000);
   ok("6_sensorKantukMenilai", ktRes, await A.ev(`return window.__kt.join(",");`)); snap("kantuk");
+  /* 6b. sensor dengan wajah: kamera emulator tidak punya wajah, jadi penilai wajah diuji langsung dengan foto wajah buatan lewat TINLens */
   await A.ev(`TINKantuk.stop(); return 1;`); await sl(2000);
   ok("6_sensorKantukBerhenti", !/Kantuk/.test(adb("shell dumpsys activity services id.talkitnow.app").split("ServiceRecord").filter(x => /Kantuk/.test(x) && /isForeground=true/.test(x)).join("")));
   /* 7. halaman utama dibuka satu per satu: tanpa galat */

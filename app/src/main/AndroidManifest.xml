@@ -32,7 +32,7 @@
     <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent><intent><action android:name="android.speech.RecognitionService" /></intent></queries>
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <application android:label="TalkItNow" android:icon="@mipmap/ic_logo" android:roundIcon="@mipmap/ic_logo" android:allowBackup="true" android:supportsRtl="true" android:theme="@style/Tema">
-        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="ocr,ocr_japanese,ocr_chinese,ocr_korean,ica,face" />
+        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="ocr,ocr_japanese,ocr_chinese,ocr_korean,ica" />
         <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.foto" android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/foto" />
         </provider>
