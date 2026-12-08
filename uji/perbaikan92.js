@@ -92,7 +92,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   ok("3_tombolBugDiTumpangan", await A.evaluate(() => !!document.querySelector('#rdbox [data-act="rdbug"]')));
   await tap(A, '[data-act="rdbug"]'); await sl(300);
   ok("3_laporanMasalahTerbuka", await A.evaluate(() => view === "usul" && usulDraft.jenis === "fix" && $("#udiag") && $("#udiag").checked));
-  ok("3_catatanTanpaIsiPribadi", await A.evaluate(() => { const t = diagText(); return /v92/.test(t) && /halaman usul/.test(t) && !/Ani|Chiyo|-7\.9|112\./.test(t); }));
+  ok("3_catatanTanpaIsiPribadi", await A.evaluate(() => { const t = diagText(); return t.includes("v" + APP_VER) && /halaman usul/.test(t) && !/Ani|Chiyo|-7\.9|112\./.test(t); }));
   await A.evaluate(() => { const c = $("#udiag"); c.checked = false; c.dispatchEvent(new Event("change", {bubbles:true})); }); await sl(100);
   ok("3_bisaDimatikan", await A.evaluate(() => !$("#udiag").checked && !usulDraft.diag));
   await A.evaluate(() => { const c = $("#udiag"); c.checked = true; c.dispatchEvent(new Event("change", {bubbles:true})); $("#ujudul").value = "Tes"; $("#ukeb").value = "Notifikasi berulang"; }); await tap(A, '[data-act="usend"]'); await sl(500);

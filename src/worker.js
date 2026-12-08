@@ -197,6 +197,7 @@ export class Direktori extends DurableObject {
     /* v84: nama tempat tambahan pengguna (dibagi ke semua), dengan 👍/👎/🚩 */
     sql.exec("CREATE TABLE IF NOT EXISTS tpt (id TEXT PRIMARY KEY, pid TEXT, n TEXT, nl TEXT, c TEXT, la REAL, lo REAL, d TEXT, a TEXT, ph TEXT, ts INTEGER, up INTEGER DEFAULT 0, dn INTEGER DEFAULT 0, rp INTEGER DEFAULT 0)");
     sql.exec("CREATE TABLE IF NOT EXISTS tptv (id TEXT, pid TEXT, v INTEGER, PRIMARY KEY (id, pid))");
+    try { sql.exec("ALTER TABLE tpt ADD COLUMN lid TEXT"); } catch (e) {}   /* v93: tautan ke usaha Cari Layanan (satu tempat, dua fitur) */
     /* v86: katalog kendaraan bersama (seri/varian, pintu, kursi per baris, AC, tenaga, julukan) */
     sql.exec("CREATE TABLE IF NOT EXISTS vk (id TEXT PRIMARY KEY, pid TEXT, k TEXT, t TEXT, br TEXT, md TEXT, sr TEXT, vr TEXT, yf INTEGER, yt INTEGER, ft TEXT, dr INTEGER, rw TEXT, ac INTEGER, fac TEXT, al TEXT, s TEXT, ts INTEGER, up INTEGER DEFAULT 0, dn INTEGER DEFAULT 0, rp INTEGER DEFAULT 0)");
     sql.exec("CREATE TABLE IF NOT EXISTS vkv (id TEXT, pid TEXT, v INTEGER, PRIMARY KEY (id, pid))");
@@ -214,7 +215,7 @@ export class Direktori extends DurableObject {
     const jfStat = p => { let n = 0, km = 0; for (const r of sql.exec("SELECT km, up, dn, rp FROM jf WHERE pid = ?", p)) { if (jfHide(r)) continue; n++; km += r.km || 0; } return { n, km: Math.round(km * 10) / 10 }; };
     const TPC = ["rumah", "perum", "toko", "makan", "kantor", "sekolah", "ibadah", "sehat", "umum", "wisata", "lain"];
     const tptHide = r => (r.dn + r.rp * 2) >= 3 && (r.dn + r.rp * 2) > r.up * 2;
-    const tptOut = r => ({ id: r.id, n: r.n, c: r.c, la: r.la, lo: r.lo, d: r.d || "", a: r.a || "", ph: r.ph || "", up: r.up, dn: r.dn, ts: r.ts });
+    const tptOut = r => ({ id: r.id, n: r.n, c: r.c, la: r.la, lo: r.lo, d: r.d || "", a: r.a || "", ph: r.ph || "", up: r.up, dn: r.dn, ts: r.ts, lid: r.lid || "" });
     try { sql.exec("ALTER TABLE lr ADD COLUMN rv INTEGER DEFAULT 0"); } catch (e) {}
     const one = (q, ...a) => { for (const x of sql.exec(q, ...a)) return x; return null; };
     const str = (x, m) => String(x == null ? "" : x).trim().slice(0, m);
@@ -355,10 +356,11 @@ export class Direktori extends DurableObject {
       const n = str(b.n, 80).trim(), la = +b.la, lo = +b.lo, c = TPC.includes(b.c) ? b.c : "lain";
       if (n.length < 3 || !Number.isFinite(la) || !Number.isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) return Response.json({ err: "data" }, { status: 400 });
       const nl = n.toLowerCase(), dup = one("SELECT id FROM tpt WHERE nl = ? AND la BETWEEN ? AND ? AND lo BETWEEN ? AND ?", nl, la - .0008, la + .0008, lo - .0008, lo + .0008);
-      if (dup) return Response.json({ ok: 1, id: dup.id, dup: 1 });
+      const lid = /^[0-9a-z_-]{3,24}$/i.test(String(b.lid || "")) ? String(b.lid) : "";
+      if (dup) { if (lid) sql.exec("UPDATE tpt SET lid = ? WHERE id = ? AND (lid IS NULL OR lid = '')", lid, dup.id); return Response.json({ ok: 1, id: dup.id, dup: 1 }); }
       const today = (one("SELECT COUNT(*) AS c FROM tpt WHERE pid = ? AND ts > ?", b.pid, now - HOLD) || {}).c || 0; if (today >= 20) return Response.json({ err: "batas" }, { status: 429 });
       const id = crypto.randomUUID().replace(/-/g, "").slice(0, 12);
-      sql.exec("INSERT INTO tpt (id, pid, n, nl, c, la, lo, d, a, ph, ts) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", id, b.pid, n, nl, c, +la.toFixed(6), +lo.toFixed(6), str(b.d, 100), ["motor", "kecil", "besar"].includes(b.a) ? b.a : "", /^[0-9a-f]{32}$/.test(b.ph || "") ? b.ph : "", now);
+      sql.exec("INSERT INTO tpt (id, pid, n, nl, c, la, lo, d, a, ph, ts, lid) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", id, b.pid, n, nl, c, +la.toFixed(6), +lo.toFixed(6), str(b.d, 100), ["motor", "kecil", "besar"].includes(b.a) ? b.a : "", /^[0-9a-f]{32}$/.test(b.ph || "") ? b.ph : "", now, lid);
       return Response.json({ ok: 1, id });
     }
     if (op === "fotojalan/kirim") {

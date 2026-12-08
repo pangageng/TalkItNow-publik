@@ -1849,6 +1849,13 @@ html.dark .jfbadge{background:#3a2616;color:#ffc89a}
 html.dark [data-act="tjend"]::after,html.dark [data-act="tjnoshow"]::after,html.dark [data-act="rdcancel"]::after,html.dark [data-act="rdrej"]::after,html.dark [data-act="rdblock"]::after{background:rgba(255,255,255,.45)}
 .holding::after{width:100% !important;transition:width .9s linear}
 .heldok{outline:3px solid #1b7f3b;outline-offset:2px}
+/* v93 tempat bersama */
+.rplay{border-left:4px solid #d9480f}
+.plwarn{color:#a14b00}html.dark .plwarn{color:#ffb878}
+.plmini{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0}
+.plmini p{margin:3px 0}.plmh{display:flex;justify-content:space-between;align-items:center;gap:8px}.plpt{margin:4px 0;padding-left:18px}
+.svride{font-weight:700}
+.plto{border-left:4px solid #d9480f}
 </style>
 </head>
 <body>
@@ -3995,7 +4002,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "92";
+const APP_VER = "93";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -16306,7 +16313,7 @@ document.addEventListener("click", e => {
   if (a === "rpme"){ if (lastPos){ RP.lat = lastPos.latitude; RP.lon = lastPos.longitude; RP.z = Math.max(RP.z, 16); rpDraw(); rpName(); } else ambilPos().then(p => { if (p){ RP.lat = p.latitude; RP.lon = p.longitude; RP.z = 16; rpDraw(); rpName(); } }); return; }
   if (a === "rpres"){ const r = RP.res[+el.dataset.i]; if (!r) return; RP.lat = r.la; RP.lon = r.lo; RP.z = 17; $("#rpres").hidden = true; rpDraw(); RP.label = r.n.split(",").slice(0, 2).join(","); $("#rplab").textContent = RP.label; return; }
   if (a === "rpok"){ if (!RP.label && navigator.onLine && el.dataset.w !== "1"){ el.dataset.w = "1"; el.disabled = true; let n = 0; const iv = setInterval(() => { if (RP.label || ++n > 30){ clearInterval(iv); el.disabled = false; el.click(); } }, 100); return; } delete el.dataset.w; const w = RP.which, pt = {la:+RP.lat.toFixed(5), lo:+RP.lon.toFixed(5), t:RP.label || T("rpPoint").replace("{c}", RP.lat.toFixed(4) + ", " + RP.lon.toFixed(4))};
-    RDF[w] = pt; const i = $(w === "fr" ? "#rdfr" : "#rdto"); if (i) i.value = pt.t; rpClose(); rdRoute(); }
+    RDF[w] = pt; if (RP.sel && Math.abs(RP.sel.la - pt.la) < .0008 && Math.abs(RP.sel.lo - pt.lo) < .0008){ if (RP.sel.lid) pt.lid = RP.sel.lid; if (RP.sel.d && !pt.d) pt.d = RP.sel.d; } RP.sel = null; const i = $(w === "fr" ? "#rdfr" : "#rdto"); if (i) i.value = pt.t; rpClose(); rdRoute(); }
 }, true);
 /* ---------- jarak rute & panel ongkos ---------- */
 const straightKm = (a, b) => distBear({lat:a.la, lon:a.lo}, {lat:b.la, lon:b.lo})[0] / 1000;
@@ -18090,13 +18097,13 @@ window.addEventListener("submit", async e => { const f = e.target; if (!f || !f.
   const fav = (RB.fav || []).filter(x => (x.n + " " + (x.t || "")).toLowerCase().includes(ql)).map(x => ({n:x.n + (x.t && x.t !== x.n ? ", " + x.t : ""), la:x.la, lo:x.lo, k:"fav", c:x.c}));
   let usr = Object.values(TPTC).filter(p => p.n.toLowerCase().includes(ql)), osm = [];
   if (navigator.onLine){
-    const [a, b] = await Promise.all([dirPost("tp/tempat/cari", {q, la:+near.la.toFixed(3), lo:+near.lo.toFixed(3)}).catch(() => null),
+    window.LAYQ = typeof layFind === "function" ? layFind(q, near) : null; const [a, b] = await Promise.all([dirPost("tp/tempat/cari", {q, la:+near.la.toFixed(3), lo:+near.lo.toFixed(3)}).catch(() => null),
       fetch(`${SITE}/geo/cari?q=${encodeURIComponent(q)}&hl=${uiId() ? "id" : "en"}&la=${near.la.toFixed(3)}&lo=${near.lo.toFixed(3)}`).then(r => r.json()).catch(() => [])]);
     const L = (a && a.j && a.j.r) || []; tptKeep(L); usr = L.length ? L : usr; osm = Array.isArray(b) ? b : [];
   }
-  RP.res = fav.concat(usr.map(p => Object.assign({k:"usr"}, p)), osm.map(o => Object.assign({k:"osm"}, o)));
-  const row = (r, i) => r.k === "usr"
-    ? `<div class="rprow rpusr"><button class="rprowb" data-act="rpres" data-i="${i}">${tpcIc(r.c)} <b>${esc(r.n)}</b><small>👥 ${T("tpBy")}${r.d ? " · " + esc(r.d) : ""} · 👍 ${r.up || 0}${r.dn ? " · 👎 " + r.dn : ""}</small></button>` +
+  RP.res = typeof placeMerge === "function" ? placeMerge(fav, usr.map(p => Object.assign({k:"usr"}, p)), await (window.LAYQ || Promise.resolve([])), osm) : fav.concat(usr.map(p => Object.assign({k:"usr"}, p)), osm.map(o => Object.assign({k:"osm"}, o))); window.LAYQ = null;
+  const row = (r, i) => r.k === "lay" ? layRow(r, i) : r.k === "usr"
+    ? `<div class="rprow rpusr"><button class="rprowb" data-act="rpres" data-i="${i}">${tpcIc(r.c)} <b>${esc(r.n)}</b><small>${r.lay ? layLine(r.lay) + " · " : ""}👥 ${T("tpBy")}${r.d ? " · " + esc(r.d) : ""} · 👍 ${r.up || 0}${r.dn ? " · 👎 " + r.dn : ""}</small></button>` +
       `<span class="rpvote"><button class="chip sm" data-act="tpv" data-id="${esc(r.id)}" data-v="1" aria-label="${esc(T("tpUp"))}">👍</button><button class="chip sm" data-act="tpv" data-id="${esc(r.id)}" data-v="-1" aria-label="${esc(T("tpDn"))}">👎</button><button class="chip sm" data-act="tpv" data-id="${esc(r.id)}" data-v="-2" aria-label="${esc(T("tpRep"))}">🚩</button></span></div>`
     : `<button class="rprow" data-act="rpres" data-i="${i}">${r.k === "fav" ? (FAVC[r.c] || "⭐") : "📍"} ${esc(r.n)}</button>`;
   box.innerHTML = (RP.res.length ? RP.res.map(row).join("") : `<p class="small">${T(navigator.onLine ? "rpNone" : "rpNoNet")}</p>`) +
@@ -19537,6 +19544,104 @@ Object.assign(UI.en, {
  updWhy_antre:"The download is still queued in the phone's download manager (sometimes blocked by battery saver). Tap «Download in the browser».", updWhy_lambat:"The connection is very slow. Tap «Try again» or «Download in the browser».",
  diagChk:"📋 Include technical notes (version, page, last 50 events — no chat content, no location)", diagSee:"See the technical notes", rdBug:"Something odd? Report it",
  holdHint:"Press and hold «{b}» for ± 1 second to confirm."
+});
+
+/* ============================================================
+   v93 — §98 satu tempat untuk semua fitur (Cari Layanan ⇄ Tumpangan), anti double input
+   1. pencarian titik Tumpangan ikut menampilkan usaha Cari Layanan; tempat kembar (± 80 m, nama mirip) digabung
+   2. menambah nama tempat di peta bisa sekaligus menampilkannya di Cari Layanan (tidak diisi dua kali)
+   3. detail usaha: 🚗 Pesan tumpangan ke sini (tujuan, patokan, jam buka terisi)
+   4. kartu ringkas usaha di pemilih titik + peringatan ulasan buruk
+   ============================================================ */
+const PLM = 80;                                                     /* meter: dianggap tempat yang sama */
+const nmKey = s => String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+function nmLike(a, b){ a = nmKey(a); b = nmKey(b); if (!a || !b) return false; if (a === b || a.includes(b) || b.includes(a)) return true;
+  const A = new Set(a.split(" ").filter(w => w.length > 2)), B = b.split(" ").filter(w => w.length > 2); if (!A.size || !B.length) return false;
+  return B.filter(w => A.has(w)).length / Math.min(A.size, B.length) >= 0.6; }
+const plNear = (a, b) => a.la != null && b.la != null && distBear({lat:a.la, lon:a.lo}, {lat:b.la, lon:b.lo})[0] <= PLM;
+const LAYC = {};                                                    /* simpanan usaha yang pernah terlihat (untuk kartu ringkas) */
+async function layFind(q, near){
+  if (!navigator.onLine || !q) return [];
+  try { const r = await dirPost("lay/cari", {q, la:+near.la.toFixed(3), lo:+near.lo.toFixed(3), ar:"dekat", r:40, cc:typeof locC !== "undefined" ? locC : ""});
+    const L = ((r.j || {}).r || []).filter(x => x.la != null && x.lo != null).slice(0, 8); L.forEach(x => { LAYC[x.id] = x; }); return L; } catch(e){ return []; }
+}
+/* gabung: tempat tambahan pengguna yang menunjuk usaha yang sama → satu baris; OSM kembar dibuang */
+function placeMerge(fav, usr, lay, osm){
+  const U = usr.map(p => Object.assign({}, p)), Ly = [];
+  lay.forEach(x => { const u = U.find(p => (p.lid && p.lid === x.id) || (plNear(p, x) && nmLike(p.n, x.n)));
+    if (u){ u.lid = x.id; u.lay = x; } else Ly.push({k:"lay", id:x.id, n:x.n, la:x.la, lo:x.lo, d:x.d || "", lay:x}); });
+  const known = U.concat(Ly), O = osm.filter(o => !known.some(p => plNear(p, o) && nmLike(p.n, String(o.n || "").split(",")[0])));
+  return fav.concat(U, Ly, O.map(o => Object.assign({k:"osm"}, o)));
+}
+const layBad = x => x && x.rn >= 3 && x.av != null && x.av < 2.5;
+const layLine = x => `🛍️ ${esc(T("plLay"))}${x.av ? ` · ★ ${(+x.av).toFixed(1)} (${x.rn || 0})` : ""}${typeof jbBadge === "function" ? " " + jbBadge(x) : ""}${layBad(x) ? ` · <b class="plwarn">⚠️ ${T("plBad")}</b>` : ""}`;
+function layRow(r, i){ const x = r.lay || {};
+  return `<div class="rprow rplay"><button class="rprowb" data-act="rpres" data-i="${i}">${svIcOf(x)} <b>${esc(r.n)}</b><small>${layLine(x)}</small></button><span class="rpvote"><button class="chip sm" data-act="rplay" data-id="${esc(r.id)}" aria-label="${esc(T("plCard"))}">ℹ️ ${T("plCardS")}</button></span></div>`; }
+const svIcOf = x => (typeof SVIC !== "undefined" && SVIC[x && x.cat]) || "🛍️";
+/* kartu ringkas usaha di pemilih titik (tanpa menutup peta) */
+function layMini(x){ const o = $("#plmini"); if (o) o.remove(); const bar = $("#rdpick .rpbar"); if (!bar || !x) return;
+  const s = typeof jbStatus === "function" ? jbStatus(x) : null;
+  bar.insertAdjacentHTML("beforebegin", `<div id="plmini" class="plmini" role="region" aria-label="${esc(T("plCard"))}"><div class="plmh"><b>${svIcOf(x)} ${esc(x.n)}</b><button class="chip sm" data-act="plminix" aria-label="${esc(T("close"))}">✕</button></div>` +
+    `<p class="small">${layLine(x)}</p>${s ? `<p class="small">🕐 ${esc(s.tx)}</p>` : ""}${x.d ? `<p class="small">${esc(String(x.d).slice(0, 140))}</p>` : ""}` +
+    ((x.pt || []).length ? `<ul class="small plpt">${x.pt.slice(0, 2).map(p => `<li>✅ ${esc(uiId() ? p.tx : (p.en || p.tx))}</li>`).join("")}</ul>` : "") +
+    `<div class="rdacts"><button class="b sec" data-act="plopen" data-id="${esc(x.id)}">📄 ${T("plOpenFull")}</button></div></div>`); }
+
+/* ---------- 1. pencarian titik: tambah usaha Cari Layanan ---------- */
+window.LAYQ = null;
+
+/* ---------- 2. tambah nama tempat → sekaligus tampil di Cari Layanan ---------- */
+const TP2LAY = {makan:"makan", sehat:"klinik", toko:"lain", wisata:"lain"};
+const LAYCATS = ["", "hotel", "inap", "makan", "sewa", "alat", "paket", "pandu", "juru", "uang", "klinik", "wni", "lain"];
+document.addEventListener("click", e => { if (!(e.target.closest && e.target.closest('[data-act="tpadd"]'))) return;
+  setTimeout(() => { const f = $("#tpform"); if (!f || $("#tplay")) return; const sb = f.querySelector('.rdacts');
+    sb.insertAdjacentHTML("beforebegin", `<label class="flab" for="tplay">🛍️ ${T("plAlsoLay")}</label><select id="tplay" class="tin1">${LAYCATS.map(c => `<option value="${c}">${c ? (SVIC[c] || "") + " " + T("svC_" + c) : T("plNoLay")}</option>`).join("")}</select><p class="small">${T("plAlsoLayD")}</p>`);
+    const tc = $("#tpc"); const sync = () => { const s = $("#tplay"); if (s && !s.dataset.touched) s.value = TP2LAY[tc.value] || ""; }; if (tc){ tc.addEventListener("change", sync); sync(); }
+    $("#tplay").addEventListener("change", ev => { ev.target.dataset.touched = "1"; }); }, 0); }, true);
+/* simpan: usaha dibuat/ditautkan dulu, lalu tempat tambahan menyimpan tautannya */
+(function(){ const o = dirPost; dirPost = async function(path, body){
+  if (path === "tp/tempat/tambah" && body && !body.lid && $("#tplay") && $("#tplay").value){ const cat = $("#tplay").value;
+    try { const m = await o.call(this, "lay/cari", {la:body.la, lo:body.lo, mirip:1});   /* tanpa kata kunci: semua usaha di sekitar, lalu dicocokkan nama & jarak */ const L = ((m.j || {}).r || []).filter(x => x.la != null && plNear(x, body) && nmLike(x.n, body.n));
+      if (L.length){ body = Object.assign({}, body, {lid:L[0].id}); window.PLLINK = "dup"; }
+      else { const tpc = ($("#tpc") || {}).value || ""; const r = await o.call(this, "lay/tambah", Object.assign({cc:typeof locC !== "undefined" ? locC : "", cat, cx:cat === "lain" ? T("tpc_" + tpc) : "", n:body.n, d:body.d || "", mp:"", la:body.la, lo:body.lo, kt:""}, svAuth()));
+        if (r && r.ok && r.j && r.j.id){ body = Object.assign({}, body, {lid:r.j.id}); window.PLLINK = "new"; } } } catch(x){}
+  }
+  const r = await o.call(this, path, body);
+  if (path === "tp/tempat/tambah" && r && r.ok && window.PLLINK){ const k = window.PLLINK; window.PLLINK = ""; setTimeout(() => toast("🛍️ " + T(k === "new" ? "plLayNew" : "plLayDup")), 900);
+    if (r.j && r.j.id && TPTC[r.j.id]) { TPTC[r.j.id].lid = body.lid; tptSave(); } }
+  return r; }; })();
+
+/* ---------- 3. detail usaha → 🚗 Pesan tumpangan ke sini ---------- */
+function svRideBtn(){ const d = document.querySelector("#ov .svdock"); if (!d || d.querySelector('[data-act="svride"]') || !SVCUR || SVCUR.la == null) return;
+  d.insertAdjacentHTML("afterbegin", `<button class="b svride" data-act="svride">🚗 ${T("plRideHere")}</button>`); }
+new MutationObserver(() => svRideBtn()).observe(document.body, {childList:true, subtree:true});
+function rideTo(x){ try { closeShow(); } catch(e){} const pd = $("#rdpick"); if (pd) pd.remove();
+  view = "ride"; render(); ovPlain(rdFormHTML("need"));
+  RDF.to = {la:+(+x.la).toFixed(5), lo:+(+x.lo).toFixed(5), t:x.n, lid:x.id, d:String(x.d || "").slice(0, 100)}; const i = $("#rdto"); if (i) i.value = x.n;
+  const s = typeof jbStatus === "function" ? jbStatus(x) : null, f = document.querySelector("form[data-rdform]");
+  if (f) f.insertAdjacentHTML("afterbegin", `<div class="tip plto"><b>🛍️ ${esc(x.n)}</b>${s ? `<br>🕐 ${esc(s.tx)}${s.st === "closed" ? ` — <b>${T("plClosedWarn")}</b>` : s.st === "soon" ? ` — ${T("plSoonWarn")}` : ""}` : ""}${layBad(x) ? `<br><b class="plwarn">⚠️ ${T("plBad")}</b>` : ""}</div>`);
+  rdRoute(); }
+document.addEventListener("click", async e => { const el = e.target.closest && e.target.closest('[data-act="svride"],[data-act="rplay"],[data-act="plminix"],[data-act="plopen"]'); if (!el) return; e.stopPropagation(); e.preventDefault();
+  const a = el.dataset.act;
+  if (a === "svride"){ if (SVCUR) rideTo(SVCUR); return; }
+  if (a === "plminix"){ const o = $("#plmini"); if (o) o.remove(); return; }
+  if (a === "rplay"){ const x = LAYC[el.dataset.id]; const r = $("#rpres"); if (r) r.hidden = true; if (x){ RP.lat = x.la; RP.lon = x.lo; RP.z = 17; rpDraw(); RP.label = x.n; const l = $("#rplab"); if (l) l.textContent = x.n; RP.sel = {la:x.la, lo:x.lo, lid:x.id, d:x.d || "", lay:x}; layMini(x); } return; }
+  if (a === "plopen"){ const id = el.dataset.id; const pd = $("#rdpick"); if (pd) pd.remove(); try { closeShow(); } catch(x){} view = "svc"; render(); svOpen(id); return; }
+}, true);
+/* pilih hasil: ingat tempatnya (tautan usaha & patokan) untuk titik yang dipakai */
+document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="rpres"]'); if (!el) return; const r = RP.res && RP.res[+el.dataset.i]; RP.sel = r ? {la:r.la, lo:r.lo, lid:r.lid || (r.k === "lay" ? r.id : ""), d:r.d || "", lay:r.lay || null} : null;
+  setTimeout(() => { if (RP.sel && RP.sel.lay) layMini(RP.sel.lay); else { const o = $("#plmini"); if (o) o.remove(); } if (RP.sel && layBad(RP.sel.lay)) toast("⚠️ " + T("plBad")); }, 0); }, true);
+
+Object.assign(UI.id, {
+ plLay:"Cari Layanan", plBad:"Banyak ulasan buruk — periksa dulu", plCard:"Kartu tempat", plCardS:"Info", plOpenFull:"Buka kartu lengkap (ulasan, jam, keunggulan)",
+ plAlsoLay:"Tampilkan juga di Cari Layanan sebagai", plNoLay:"Tidak — hanya nama tempat di peta", plAlsoLayD:"Untuk usaha/fasilitas umum. Rumah & gang cukup «Tidak». Tidak perlu mengisi dua kali.",
+ plLayNew:"Juga ditambahkan ke Cari Layanan.", plLayDup:"Sudah ada di Cari Layanan — ditautkan, tidak dibuat dua kali.",
+ plRideHere:"Pesan tumpangan ke sini", plClosedWarn:"sedang tutup, pastikan dulu", plSoonWarn:"segera tutup"
+});
+Object.assign(UI.en, {
+ plLay:"Find Services", plBad:"Many bad reviews — check first", plCard:"Place card", plCardS:"Info", plOpenFull:"Open the full card (reviews, hours, highlights)",
+ plAlsoLay:"Also show in Find Services as", plNoLay:"No — only a place name on the map", plAlsoLayD:"For businesses/public facilities. Homes & alleys: «No». No need to enter it twice.",
+ plLayNew:"Also added to Find Services.", plLayDup:"Already in Find Services — linked, not added twice.",
+ plRideHere:"Book a ride here", plClosedWarn:"closed now, check first", plSoonWarn:"closing soon"
 });
 
 
