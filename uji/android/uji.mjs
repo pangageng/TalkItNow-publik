@@ -66,21 +66,22 @@ const countNotif = re => (notifs().match(re) || []).length;
     ok("4_hpKeduaTerbuka", await B.evaluate(() => typeof APP_VER !== "undefined" && APP_VER));
     await B.evaluate(async () => { RB.me.name = "Uji Peer"; RB.mesh = false; RB.nbVis = "no"; saveRB(); await dmKeys(); auxTick(); await ambilPos(); NBSCAN = Date.now(); await cellSub(); view = "ride"; render(); });
     await A.ev(`NBSCAN = Date.now(); await cellSub(); view = "ride"; render(); return 1;`); await sl(5000);
-    const n0 = countNotif(/Uji Peer/g);
+    const n0 = countNotif(/Uji tujuan otomatis/g);
     const tPost = Date.now();
     await B.evaluate(() => { ovPlain(rdFormHTML("need")); }); await sl(500);
     await B.evaluate(() => { const r = document.querySelector('input[name="rdsv"][value="barang"]'); if (r){ r.click(); r.dispatchEvent(new Event("change", {bubbles:true})); } }); await sl(400);
-    await B.type("#rdto", "Uji tujuan otomatis"); await B.type("#rdpr", "10000");
+    await B.type("#rdto", "Uji tujuan otomatis"); await B.type("#rdpr", "10000"); await B.evaluate(() => { const i = document.querySelector("#rdit"); if (i) i.value = "Paket uji otomatis"; });
     await B.evaluate(() => document.querySelector("form[data-rdform]").requestSubmit()); await sl(1500);
-    ok("4_orderTerpasang", await B.evaluate(() => !!rdMine()));
-    const seen = await wait(() => A.ev(`return Object.values(RIDES).some(r => r.n === "Uji Peer" && r.st === "open");`), 60000, 2000);
+    ok("4_orderTerpasang", await B.evaluate(() => !!rdMine()), await B.evaluate(() => (document.querySelector("#tnote") || {}).textContent || ""));
+    const myId = await B.evaluate(() => (rdMine() || {}).id || "");
+    const seen = await wait(() => A.ev(`const r = RIDES[A]; return !!r && r.st === "open";`, myId), 60000, 2000);
     ok("4_orderSampaiKeHPAndroid", seen, ((Date.now() - tPost) / 1000).toFixed(0) + " detik");
-    const nf = await wait(() => countNotif(/Uji Peer/g) > n0, 20000, 2000);
+    const nf = await wait(() => countNotif(/Uji tujuan otomatis/g) > n0, 20000, 2000);
     ok("4_pengemudiDiberiTahuBerbunyi", nf);
     snap("order-masuk");
     /* ambil */
     await A.ev(`render(); return 1;`); await sl(800);
-    const tk = await A.ev(`const r = Object.values(RIDES).find(r => r.n === "Uji Peer" && r.st === "open"); if (!r) return "tak ada order"; const b = document.querySelector('[data-act="rdtake"][data-id="' + r.id + '"]'); if (!b) return "tak ada tombol Ambil"; b.click(); return "ok";`);
+    const tk = await A.ev(`const r = RIDES[A]; if (!r) return "tak ada order"; const b = document.querySelector('[data-act="rdtake"][data-id="' + r.id + '"]'); if (!b) return "tak ada tombol Ambil"; b.click(); return "ok";`, myId);
     ok("4_tombolAmbilDitekan", tk === "ok", tk); await sl(3000); snap("ambil");
     const tAcc = Date.now();
     const deal = await wait(() => B.evaluate(() => Object.values(NEG).some(g => g.st === "deal")), 90000, 2000);
@@ -101,7 +102,8 @@ const countNotif = re => (notifs().match(re) || []).length;
     /* bersihkan order uji */
     await B.evaluate(() => { const m = rdMine(); if (m){ m.st = "x"; rdPost(m); rdSave(); } }).catch(() => {});
   } catch(e){ ok("4_skenarioDuaHP", false, e.message); }
-  /* 6. sensor kantuk: layanan kamera depan berjalan tanpa crash */
+  adb("shell input keyevent KEYCODE_WAKEUP"); adb("shell am start -W -n id.talkitnow.app/.MainActivity"); await sl(3000);
+  /* 6. sensor kantuk: layanan kamera depan berjalan tanpa crash (emulator tidak punya wajah → hasil "gagal" juga berarti sensor menilai) */
   const kt = await A.ev(`window.__kt = []; const o = window.kantukIn; window.kantukIn = s => { window.__kt.push(JSON.parse(s).st); return o(s); }; KT.lanjut = 0; return TINKantuk.start(ktCfg("cek", 0));`);
   ok("6_sensorKantukMulai", kt === "ok", kt);
   const ktRes = await wait(() => A.ev(`return window.__kt.some(s => /cek_ok|cek_gagal/.test(s));`), 40000, 2000);
