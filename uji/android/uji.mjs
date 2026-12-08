@@ -91,6 +91,28 @@ const countNotif = re => (notifs().match(re) || []).length;
     const dealA = await wait(() => A.ev(`return Object.values(NEG).some(g => g.n === "Uji Peer" && g.st === "deal");`), 90000, 2000);
     ok("4_pengemudiTahuOrderDiterima", dealA, ((Date.now() - tAcc) / 1000).toFixed(0) + " detik");
     snap("sepakat");
+    /* 4b. perjalanan penuh: tinjau → jemput → tiba → kode → jalan → selesai, dua HP lewat server */
+    const kB = await B.evaluate(() => { const g = Object.values(NEG).find(g => g.st === "deal"); return g ? negKey(g.rid, g.other) : ""; });
+    const kA = await A.ev(`const g = Object.values(NEG).find(g => g.n === "Uji Peer" && g.st === "deal"); return g ? negKey(g.rid, g.other) : "";`);
+    const phA = () => A.ev(`return (NEG[A] || {}).ph || "";`, kA), phB = () => B.evaluate(k => (NEG[k] || {}).ph || "", kB);
+    const clickA = act => A.ev(`view = "ride"; render(); const b = document.querySelector('[data-act="' + A[0] + '"][data-k="' + A[1] + '"]'); if (!b) return "tak ada " + A[0]; b.click(); return "ok";`, [act, kA]);
+    const clickB = act => B.evaluate(([act, k]) => { view = "ride"; render(); const b = document.querySelector(`[data-act="${act}"][data-k="${k}"]`); if (!b) return "tak ada " + act; b.click(); return "ok"; }, [act, kB]);
+    ok("4b_tahapTinjau", await wait(async () => (await phA()) === "tinjau" && (await phB()) === "tinjau", 30000), (await phA()) + "/" + (await phB()));
+    ok("4b_penumpangSetujui", (await clickB("tjgo")) === "ok");
+    ok("4b_pengemudiTahuJemput", await wait(async () => (await phA()) === "jemput", 60000), await phA());
+    ok("4b_pengemudiTiba", (await clickA("tjarr")) === "ok");
+    ok("4b_penumpangTahuTiba", await wait(async () => (await phB()) === "tiba", 60000), await phB());
+    const code = await B.evaluate(k => (NEG[k] || {}).code || "", kB);
+    await wait(() => A.ev(`return !!(NEG[A] || {}).ch;`, kA), 30000);
+    await A.ev(`view = "ride"; render(); await new Promise(r => setTimeout(r, 300)); const c = document.querySelector("#tjcode"); if (c){ c.value = A; c.dispatchEvent(new Event("input", {bubbles:true})); } return 1;`, code);
+    const st = await A.ev(`const b = document.querySelector('[data-act="tjstart"][data-k="' + A + '"]'); if (!b) return "tak ada tombol"; b.click(); return "ok";`, kA);
+    ok("4b_kodeJemputMulai", await wait(async () => (await phA()) === "jalan", 20000), st + " · " + await phA() + " · " + (await A.ev(`return $("#ktov") ? "dialog sensor" : "";`)));
+    ok("4b_penumpangTahuJalan", await wait(async () => (await phB()) === "jalan", 60000), await phB());
+    snap("jalan");
+    await A.ev(`view = "ride"; render(); const b = document.querySelector('[data-act="tjend"][data-k="' + A + '"]'); if (b){ b.dataset.sure = "1"; b.click(); } await new Promise(r => setTimeout(r, 1500)); const f = document.querySelector("form[data-tjend]"); if (f) f.requestSubmit(); return 1;`, kA);
+    ok("4b_selesai", await wait(async () => (await phA()) === "selesai", 20000), await phA());
+    ok("4b_penumpangTahuSelesai", await wait(async () => (await phB()) === "selesai", 60000), await phB());
+    snap("selesai");
     /* 5. aplikasi di latar: kabar tetap masuk sebagai pemberitahuan */
     adb("shell input keyevent KEYCODE_HOME"); await sl(4000);
     const n1 = countNotif(/Uji Peer|TalkItNow · /g);
@@ -108,7 +130,6 @@ const countNotif = re => (notifs().match(re) || []).length;
   ok("6_sensorKantukMulai", kt === "ok", kt);
   const ktRes = await wait(() => A.ev(`return window.__kt.some(s => /cek_ok|cek_gagal/.test(s));`), 40000, 2000);
   ok("6_sensorKantukMenilai", ktRes, await A.ev(`return window.__kt.join(",");`)); snap("kantuk");
-  /* 6b. sensor dengan wajah: kamera emulator tidak punya wajah, jadi penilai wajah diuji langsung dengan foto wajah buatan lewat TINLens */
   await A.ev(`TINKantuk.stop(); return 1;`); await sl(2000);
   ok("6_sensorKantukBerhenti", !/Kantuk/.test(adb("shell dumpsys activity services id.talkitnow.app").split("ServiceRecord").filter(x => /Kantuk/.test(x) && /isForeground=true/.test(x)).join("")));
   /* 7. halaman utama dibuka satu per satu: tanpa galat */
