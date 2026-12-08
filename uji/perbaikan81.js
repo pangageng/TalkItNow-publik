@@ -79,7 +79,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   ok("1_profilBayarFoto", /data-act="pfphadd" data-k="v"/.test(prof) && /data-act="pfphadd" data-k="s"/.test(prof) && /pfpay/.test(prof) && /CHIYO MOTOR/.test(prof) && /id="pfkml"/.test(prof));
   await C.evaluate(() => { document.body.insertAdjacentHTML("beforeend", `<div id="__p">${setPageHTML("prof")}</div>`); });
   await C.click('#__p [data-act="pfphadd"][data-k="v"]'); await sl(900);
-  await C.evaluate(() => document.querySelector('#__p [data-act="pfphadd"][data-k="s"]').click()); await sl(600);
+  await C.evaluate(() => document.querySelector('#__p [data-act="pfphadd"][data-k="s"]').click()); await C.waitForSelector("#redact", {timeout:8000}).catch(() => {});
   ok("1_stnkDitutupDulu", await C.evaluate(() => !!$("#redact")));
   await C.click('#redact [data-r="ok"]'); await sl(900);
   await C.evaluate(() => { const x = $("#__p"); if (x) x.remove(); });

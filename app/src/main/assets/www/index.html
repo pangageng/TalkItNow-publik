@@ -1869,6 +1869,14 @@ html.dark [data-act="tjend"]::after,html.dark [data-act="tjnoshow"]::after,html.
 .othph img{width:100%;max-height:44vh;object-fit:contain;border-radius:10px;background:#000;min-height:80px}
 .othcard{border:2px solid #222;border-radius:12px;padding:12px;max-width:360px}.ocn{font-size:1.6em;font-weight:800;margin:0}.ocqr{width:140px;height:140px;image-rendering:pixelated}
 @media print{body *{visibility:hidden}#othcardp,#othcardp *{visibility:visible}#othcardp{position:absolute;left:0;top:0}}
+/* v95 riwayat */
+.rwv{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0;background:var(--card)}.rwv.me{border:2px solid var(--pri)}
+.rwh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.rwh small{margin-left:auto;color:var(--mut)}
+.rwv ul,.rwnew,.rwdone ul{margin:6px 0 0;padding-left:20px;line-height:1.45}
+.rwk{font-size:.82em;background:#fdecea;color:#9b1c1c;border-radius:8px;padding:1px 6px}html.dark .rwk{background:#3c1e1c;color:#f3b1ab}
+.rwme{font-size:.82em;background:var(--pri);color:#fff;border-radius:8px;padding:1px 6px}
+.rwold{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.rwsteps{padding-left:20px;line-height:1.5}
+.rwdone{border:2px solid #1b7f3b;border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--card)}
 </style>
 </head>
 <body>
@@ -4015,7 +4023,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "94";
+const APP_VER = "95";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -19884,6 +19892,79 @@ Object.assign(UI.en, {
  othCardTo:"Going to", othCardTel:"Family number", othCardHelp:"If separated or in need of help, show this card and ask an adult to call the number above. Scan the QR to call.", othCardNoCode:"This card intentionally contains no pickup or handover code.", othPrint:"Print",
  log_oth:"Passenger details (for someone else) sent/received", log_pcph:"Passenger photo sent to booker", log_drph:"Arrival photo sent to booker", log_pcok:"Booker confirmed the passenger", log_pcno:"Booker: not the passenger", log_drok:"Booker confirmed arrival",
  log_code2ok:"Handover code matched", log_code2bad:"Wrong handover code", log_oth_s:"Hander: handed over", log_oth_r:"Receiver: received", log_dlgap:"Driver location missing > 2 minutes"
+});
+
+/* ============================================================
+   v95 — §101 riwayat pembaruan, "Apa yang baru", pasang versi sebelumnya
+   satu sumber: riwayat.json (ikut di aplikasi untuk tanpa internet; versi terbaru diambil dari situs)
+   ============================================================ */
+let RWLC = null;
+async function rwLoad(fresh){
+  if (fresh && navigator.onLine){ try { const r = await fetch(SITE + "/riwayat.json?t=" + Date.now(), {cache:"no-store"}); if (r.ok){ RWLC = await r.json(); return RWLC; } } catch(e){} }
+  if (RWLC) return RWLC;
+  try { const r = await fetch("riwayat.json"); if (r.ok) RWLC = await r.json(); } catch(e){}
+  return RWLC || {r:[]};
+}
+const rwTx = p => uiId() ? p[1] : (p[2] || p[1]);
+const rwVer = x => x.t ? "v" + x.t : "v" + x.v;
+function rwCard(x, mine){ return `<div class="rwv${mine ? " me" : ""}"><div class="rwh"><b>${esc(rwVer(x))}</b>${x.k ? ` <span class="rwk">🛡️ ${T("rwImp")}</span>` : ""}${mine ? ` <span class="rwme">${T("rwMine")}</span>` : ""}<small>${esc(x.d || "")}</small></div><ul>${(x.p || []).map(p => `<li><span aria-hidden="true">${esc(p[0])}</span> ${esc(rwTx(p))}</li>`).join("")}</ul></div>`; }
+async function rwOpen(){
+  ovPlain(`<h2>📜 ${T("rwT")}</h2><p class="small">${T("rwD")}</p><input id="rwq" class="tin1" type="search" placeholder="🔎 ${esc(T("rwFind"))}"><div id="rwl"><p class="small">…</p></div>` +
+    `<h3>⬇️ ${T("rwOldT")}</h3><div id="rwold"><p class="small">…</p></div>`);
+  const d = await rwLoad(true), L = d.r || [], me = +APP_VER;
+  const draw = q => { const s = String(q || "").toLowerCase().trim(); const M = s ? L.filter(x => rwVer(x).includes(s) || (x.p || []).some(p => rwTx(p).toLowerCase().includes(s))) : L;
+    const b = $("#rwl"); if (b) b.innerHTML = M.length ? M.map(x => rwCard(x, x.v === me)).join("") : `<p class="small">${T("rwNone")}</p>`; };
+  draw(""); const qi = $("#rwq"); if (qi) qi.addEventListener("input", () => draw(qi.value));
+  rwOldDraw();
+}
+async function rwOldDraw(){ const box = $("#rwold"); if (!box) return; let L = [];
+  if (navigator.onLine){ try { const r = await fetch(SITE + "/unduh/lama/daftar.json?t=" + Date.now(), {cache:"no-store"}); if (r.ok) L = ((await r.json()).r || []).filter(x => +x.v < +APP_VER || !window.TINApp); } catch(e){} }
+  const steps = `<ol class="rwsteps"><li>${T("rwS1")} <button class="chip sm" data-act="rwacct">🔐 ${T("rwS1b")}</button></li><li>${T("rwS2")}</li><li>${T("rwS3")}</li><li>${T("rwS4")}</li><li>${T("rwS5")}</li></ol><details class="small"><summary>${T("rwStuckT")}</summary><ul><li>${T("rwStuck1")}</li><li>${T("rwStuck2")}</li><li>${T("rwStuck3")}</li></ul></details>`;
+  box.innerHTML = `<p class="small">${T("rwOldD")}</p>` + (L.length ? `<div class="rwold">${L.map(x => `<a class="b sec" href="${esc(SITE + "/unduh/lama/" + x.f)}" download>⬇️ v${esc(x.v)}${x.mb ? ` · ${esc(x.mb)} MB` : ""}</a>`).join("")}</div>` : `<p class="small">${T(navigator.onLine ? "rwOldNone" : "phNoNet")}</p>`) + steps; }
+(function(){ const o = setPageHTML; setPageHTML = function(k){ const h = o.apply(this, arguments);
+  return k === "about" ? `<button class="tuentry" data-act="rwopen"><span class="tuic" aria-hidden="true">📜</span><span class="hrt"><b>${T("rwT")}</b><small>${T("rwSub").replace("{v}", APP_VER)}</small></span><span class="setgo">›</span></button>` + h : h; }; })();
+
+/* ---------- "Apa yang baru" sebelum memperbarui ---------- */
+async function rwNew(){ const d = await rwLoad(true), L = (d.r || []).filter(x => x.v > +APP_VER && !x.t);
+  const imp = L.some(x => x.k), pts = [].concat(...L.map(x => (x.p || []).map(p => [x.v, p]))).sort((a, b) => (b[1][0] === "🛡️") - (a[1][0] === "🛡️") || (b[1][0] === "🐞") - (a[1][0] === "🐞")).slice(0, 5);
+  ovPlain(`<h2>✨ ${T("rwNewT").replace("{v}", updV || (L[0] || {}).v || "")}</h2>` + (imp ? `<div class="tip warn">🛡️ ${T("rwNewImp")}</div>` : "") +
+    (pts.length ? `<ul class="rwnew">${pts.map(([v, p]) => `<li><span aria-hidden="true">${esc(p[0])}</span> ${esc(rwTx(p))} <small>v${v}</small></li>`).join("")}</ul>` : `<p class="small">${T("rwNewNone")}</p>`) +
+    (L.length > 1 ? `<p class="small">${T("rwNewMany").replace("{n}", L.length)}</p>` : "") +
+    `<button class="b wide jfmain" data-act="rwgo">⬇️ ${T("rwGo")}</button><button class="b sec wide jfgap" data-act="close">${T("rwLater")}</button><button class="chip sm" data-act="rwopen">📜 ${T("rwT")}</button>`); }
+window.addEventListener("click", e => { const el = e.target.closest && e.target.closest("[data-act=appupd]"); if (!el || el.dataset.go === "1" || !APPN || !(updV > +APP_VER) || /%/.test(el.textContent)) return;
+  e.stopImmediatePropagation(); e.preventDefault(); rwNew(); }, true);
+document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="rwgo"],[data-act="rwopen"]'); if (!el) return; e.stopPropagation(); e.preventDefault();
+  if (el.dataset.act === "rwopen") return rwOpen();
+  try { closeShow(); } catch(x){} try { APPN.update(SITE + "/unduh/TalkItNow.apk"); updBtnSet(T("updPct").replace("{p}", 0)); diagLog("upd:mulai"); } catch(x){ location.href = SITE + "/unduh/TalkItNow.apk"; } }, true);
+
+/* ---------- sesudah diperbarui: ringkasan sekali ---------- */
+setTimeout(async () => { const seen = +RB.verSeen || 0, me = +APP_VER; if (seen === me) return; RB.verSeen = me; saveRB(); if (!seen || seen > me) return;
+  const d = await rwLoad(false), L = (d.r || []).filter(x => x.v > seen && x.v <= me && !x.t); if (!L.length) return;
+  const box = `<div class="rwdone" id="rwdone" role="status"><b>✅ ${T("rwDoneT").replace("{v}", me)}</b><ul>${[].concat(...L.map(x => x.p || [])).slice(0, 4).map(p => `<li>${esc(p[0])} ${esc(rwTx(p))}</li>`).join("")}</ul><div class="rdacts"><button class="chip sm" data-act="rwopen">📜 ${T("rwT")}</button><button class="chip sm" data-act="rwdonex">✕ ${T("close")}</button></div></div>`;
+  const put = () => { if ($("#rwdone") || view !== "home") return; const app = $("#app"); if (app) app.insertAdjacentHTML("afterbegin", box); };
+  put(); window.RWDONE = box; }, 2500);
+(function(){ const o = render; render = function(){ const r = o.apply(this, arguments); if (window.RWDONE && view === "home" && !$("#rwdone")){ const app = $("#app"); if (app) app.insertAdjacentHTML("afterbegin", window.RWDONE); } return r; }; })();
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest('[data-act="rwacct"]')){ e.preventDefault(); e.stopPropagation(); try { closeShow(); } catch(x){} view = "lang"; setPg = "acct"; render(); window.scrollTo(0, 0); } }, true);
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest('[data-act="rwdonex"]')){ e.preventDefault(); window.RWDONE = null; const b = $("#rwdone"); if (b) b.remove(); } }, true);
+SUPKB.push({id:"riwayat", tp:"mulai", k:"riwayat pembaruan versi update changelog apa yang baru versi lama sebelumnya turun versi", q:"Apa saja yang berubah di tiap versi? Bisa pakai versi lama?", a:"Pengaturan → Tentang → 📜 Riwayat pembaruan: semua perubahan dari versi 1. Di bagian bawah ada ⬇️ Pasang versi sebelumnya (5 versi terakhir) beserta langkahnya — buat cadangan bersandi dulu karena aplikasi harus dihapus sebelum memasang versi lama.", go:["Riwayat pembaruan", "act:rwopen"]});
+
+Object.assign(UI.id, {
+ rwT:"Riwayat pembaruan", rwSub:"Versi Anda: {v} · semua perubahan sejak versi 1", rwD:"Setiap pembaruan berisi perbaikan & fitur dari masukan pengguna. 🐞 perbaikan · ✨ fitur · 🛡️ keamanan · ⚡ lebih ringan.",
+ rwFind:"Cari perubahan atau nomor versi", rwNone:"Tidak ditemukan.", rwImp:"Penting", rwMine:"versi Anda",
+ rwOldT:"Pasang versi sebelumnya", rwOldD:"Untuk yang ingin kembali ke versi sebelumnya. Semua versi tetap bisa saling berkirim pesan, lokasi, SOS, dan tumpangan.", rwOldNone:"Belum ada versi lama tersimpan — mulai versi ini, 5 versi terakhir disimpan di sini.",
+ rwS1:"Buat cadangan bersandi dulu (data kembali setelah dipasang ulang).", rwS1b:"Buka cadangan", rwS2:"Unduh berkas versi yang diinginkan di atas.", rwS3:"Hapus aplikasi TalkItNow (Android tidak mengizinkan memasang versi lebih lama di atas versi baru).", rwS4:"Buka berkas yang diunduh → Pasang.", rwS5:"Buka TalkItNow → Pulihkan dari cadangan dengan @ID & sandi.",
+ rwStuckT:"Kalau macet", rwStuck1:"«Aplikasi tidak terpasang» → pastikan TalkItNow sudah dihapus dulu.", rwStuck2:"«Diblokir Play Protect» → ketuk «Tetap pasang».", rwStuck3:"Data tidak kembali → pakai @ID & sandi yang sama saat membuat cadangan.",
+ rwNewT:"Yang baru di versi {v}", rwNewImp:"Pembaruan ini berisi perbaikan penting — sebaiknya segera dipasang.", rwNewNone:"Perbaikan kecil & peningkatan kestabilan.", rwNewMany:"Termasuk {n} pembaruan sejak versi Anda.", rwGo:"Perbarui sekarang", rwLater:"Nanti",
+ rwDoneT:"Sudah versi {v} — yang berubah:"
+});
+Object.assign(UI.en, {
+ rwT:"Update history", rwSub:"Your version: {v} · every change since version 1", rwD:"Each update brings fixes & features from user feedback. 🐞 fix · ✨ feature · 🛡️ safety · ⚡ lighter.",
+ rwFind:"Search changes or a version number", rwNone:"Nothing found.", rwImp:"Important", rwMine:"your version",
+ rwOldT:"Install an earlier version", rwOldD:"For those who want to go back. All versions can still exchange messages, locations, SOS and rides.", rwOldNone:"No earlier versions stored yet — from this version on, the last 5 are kept here.",
+ rwS1:"Make a password backup first (your data returns after reinstalling).", rwS1b:"Open backup", rwS2:"Download the version you want above.", rwS3:"Uninstall TalkItNow (Android won't install an older version over a newer one).", rwS4:"Open the downloaded file → Install.", rwS5:"Open TalkItNow → Restore from backup with your @ID & password.",
+ rwStuckT:"If stuck", rwStuck1:"«App not installed» → make sure TalkItNow was uninstalled first.", rwStuck2:"«Blocked by Play Protect» → tap «Install anyway».", rwStuck3:"Data didn't return → use the same @ID & password as the backup.",
+ rwNewT:"New in version {v}", rwNewImp:"This update contains important fixes — install it soon.", rwNewNone:"Small fixes & stability improvements.", rwNewMany:"Includes {n} updates since your version.", rwGo:"Update now", rwLater:"Later",
+ rwDoneT:"Now on version {v} — what changed:"
 });
 
 

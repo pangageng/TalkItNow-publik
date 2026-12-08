@@ -35,7 +35,17 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: |
           V=$(grep -o 'const APP_VER = "[0-9]*"' app/src/main/assets/www/index.html | grep -o '[0-9]*')
-          mkdir -p app/src/main/assets/www/unduh
+          mkdir -p app/src/main/assets/www/unduh app/src/main/assets/www/unduh/lama
+          # v95: simpan APK versi sebelumnya (5 terakhir) untuk "Pasang versi sebelumnya"
+          OLD=$(grep -o '[0-9]*' app/src/main/assets/www/unduh/versi.json 2>/dev/null | head -1 || true)
+          if [ -n "$OLD" ] && [ "$OLD" != "$V" ] && [ -f app/src/main/assets/www/unduh/TalkItNow.apk ]; then
+            cp app/src/main/assets/www/unduh/TalkItNow.apk "app/src/main/assets/www/unduh/lama/TalkItNow-v$OLD.apk"
+          fi
+          ( cd app/src/main/assets/www/unduh/lama && ls TalkItNow-v*.apk 2>/dev/null | sort -t v -k2 -n -r | tail -n +6 | xargs -r rm -f
+            printf '{"r":[' > daftar.json; first=1
+            for f in $(ls TalkItNow-v*.apk 2>/dev/null | sort -t v -k2 -n -r); do n=$(echo "$f" | grep -o '[0-9]*'); mb=$(( $(stat -c %s "$f") / 1048576 ))
+              [ $first = 1 ] || printf ',' >> daftar.json; first=0; printf '{"v":%s,"f":"%s","mb":%s}' "$n" "$f" "$mb" >> daftar.json; done
+            printf ']}' >> daftar.json )
           cp TalkItNow-uji-${{ github.run_number }}.apk app/src/main/assets/www/unduh/TalkItNow.apk
           cp TalkItNow-uji-${{ github.run_number }}-32bit.apk app/src/main/assets/www/unduh/TalkItNow-32bit.apk
           echo "{\"v\":$V}" > app/src/main/assets/www/unduh/versi.json

@@ -77,7 +77,8 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   ok("1_pesanMasihSampai", await C.evaluate(async () => { await new Promise(r => setTimeout(r, 1500)); return true; }));
   /* 2. pembaruan macet */
   await A.evaluate(() => { updV = 99; view = "home"; render(); }); await sl(200);
-  await tap(A, "[data-act=appupd]"); await sl(100);
+  await tap(A, "[data-act=appupd]"); await sl(600);
+  await A.evaluate(() => { const b = document.querySelector('[data-act="rwgo"]'); if (b) b.click(); }); await sl(200);   /* v95: kartu «Apa yang baru» dulu */
   await A.evaluate(() => window.updErr("macet:wifi")); await sl(100);
   ok("2_penyebabTampil", await A.evaluate(() => !!$("#updhelp") && /menunggu Wi-Fi/.test($("#updhelp").textContent) && !!document.querySelector('[data-act="updweb"]')));
   ok("2_tetapSaatRender", await A.evaluate(() => { render(); return !!$("#updhelp"); }));
