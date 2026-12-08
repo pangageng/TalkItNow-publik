@@ -3,7 +3,10 @@ name: Uji Android sungguhan
 # lalu menguji alur utama bersama "HP kedua" (Chrome) lewat server sungguhan.
 on:
   push:
-    branches: ['uji-*']
+    branches: ['uji-*', 'main']
+    paths-ignore:
+      - 'app/src/main/assets/www/unduh/**'
+      - 'uji/hasil-*.json'
   workflow_dispatch:
 jobs:
   uji:
