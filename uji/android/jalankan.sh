@@ -14,7 +14,7 @@ PID=$(adb shell pidof id.talkitnow.app | tr -d '\r'); echo "PID $PID"
 adb forward tcp:9222 localabstract:webview_devtools_remote_$PID
 node uji.mjs; RC=$?
 adb logcat -d > hasil/logcat.txt
-grep -E "FATAL EXCEPTION|AndroidRuntime: (Process|java)" -A 12 hasil/logcat.txt > hasil/crash.txt || true
+grep -B1 -A 14 "AndroidRuntime: Process: id.talkitnow.app" hasil/logcat.txt > hasil/crash.txt || true   # hanya crash aplikasi kita (bukan aplikasi bawaan emulator)
 adb shell dumpsys notification --noredact > hasil/notif.txt
 adb shell dumpsys activity services id.talkitnow.app > hasil/layanan.txt
 if [ -s hasil/crash.txt ]; then echo "APLIKASI CRASH:"; cat hasil/crash.txt; RC=1; fi
