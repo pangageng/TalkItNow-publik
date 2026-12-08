@@ -16,6 +16,9 @@ import com.google.mlkit.nl.translate.Translation;
 import com.google.mlkit.nl.translate.Translator;
 import com.google.mlkit.nl.translate.TranslatorOptions;
 import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.face.Face;
+import com.google.mlkit.vision.face.FaceDetection;
+import com.google.mlkit.vision.face.FaceDetectorOptions;
 import com.google.mlkit.vision.label.ImageLabel;
 import com.google.mlkit.vision.label.ImageLabeling;
 import com.google.mlkit.vision.label.defaults.ImageLabelerOptions;
@@ -133,6 +136,47 @@ public class Lens {
                 js2("labelOut", id, a.toString());
             })
             .addOnFailureListener(e -> js2("labelOut", id, "[]"));
+    }
+
+    /**
+     * v91: cari bagian yang harus dikaburkan pada foto jalan (di HP, tanpa internet setelah model siap):
+     * wajah (ML Kit face detection) + baris tulisan yang memuat angka (pelat, nomor rumah).
+     * Hasil: window.blurOut(id, {"ok":1,"b":[[x,y,w,h],...]}) dalam pecahan 0..1; gagal → {"ok":0} (foto tidak boleh diunggah).
+     */
+    @JavascriptInterface public void blur(String id, String dataUrl) {
+        Bitmap bm;
+        try {
+            byte[] b = Base64.decode(dataUrl.substring(dataUrl.indexOf(',') + 1), Base64.DEFAULT);
+            bm = BitmapFactory.decodeByteArray(b, 0, b.length);
+        } catch (Exception e) { js2("blurOut", id, "{\"ok\":0}"); return; }
+        if (bm == null) { js2("blurOut", id, "{\"ok\":0}"); return; }
+        final float W = bm.getWidth(), H = bm.getHeight();
+        final InputImage img = InputImage.fromBitmap(bm, 0);
+        final JSONArray a = new JSONArray();
+        FaceDetectorOptions fo = new FaceDetectorOptions.Builder()
+            .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE).setMinFaceSize(0.03f).build();
+        FaceDetection.getClient(fo).process(img)
+            .addOnFailureListener(e -> js2("blurOut", id, "{\"ok\":0}"))
+            .addOnSuccessListener(faces -> {
+                for (Face f : faces) box(a, f.getBoundingBox(), W, H, 0.35f);
+                recognizer("en").process(img)
+                    .addOnFailureListener(e -> js2("blurOut", id, "{\"ok\":0}"))
+                    .addOnSuccessListener(t -> {
+                        for (Text.TextBlock bl : t.getTextBlocks()) for (Text.Line ln : bl.getLines()) {
+                            String s = ln.getText();
+                            if (s != null && s.matches(".*\\d.*") && s.length() <= 24) box(a, ln.getBoundingBox(), W, H, 0.25f);
+                        }
+                        try { JSONObject o = new JSONObject(); o.put("ok", 1); o.put("b", a); o.put("f", faces.size()); js2("blurOut", id, o.toString()); }
+                        catch (Exception e) { js2("blurOut", id, "{\"ok\":0}"); }
+                    });
+            });
+    }
+
+    static void box(JSONArray a, Rect r, float W, float H, float pad) {
+        if (r == null) return;
+        float pw = r.width() * pad, ph = r.height() * pad;
+        float x = Math.max(0, r.left - pw), y = Math.max(0, r.top - ph), x2 = Math.min(W, r.right + pw), y2 = Math.min(H, r.bottom + ph);
+        try { JSONArray q = new JSONArray(); q.put(x / W); q.put(y / H); q.put((x2 - x) / W); q.put((y2 - y) / H); a.put(q); } catch (Exception e) { }
     }
 
     /** Terjemahkan teks pendek (mis. catatan alergi) tanpa internet bila paket sudah ada. Hasil: window.trOut(id, teks). */

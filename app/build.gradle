@@ -33,6 +33,7 @@ dependencies {
     // baca tulisan di foto (model diambil lewat layanan Google, APK tetap kecil) + terjemahan tanpa internet
     implementation 'com.google.android.gms:play-services-mlkit-text-recognition:19.0.1'
     implementation 'com.google.android.gms:play-services-mlkit-image-labeling:16.0.8'
+    implementation 'com.google.android.gms:play-services-mlkit-face-detection:17.1.0'   // v91: kaburkan wajah di foto jalan
     implementation 'com.google.android.gms:play-services-mlkit-text-recognition-japanese:16.0.1'
     implementation 'com.google.android.gms:play-services-mlkit-text-recognition-chinese:16.0.1'
     implementation 'com.google.android.gms:play-services-mlkit-text-recognition-korean:16.0.1'

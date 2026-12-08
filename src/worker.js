@@ -95,7 +95,7 @@ export class Berkas extends DurableObject {
       if (!buf.length || buf.length > FILE_MAX) return new Response("ukuran tidak sah", { status: 413 });
       sql.exec("DELETE FROM c");
       for (let i = 0, n = 0; i < buf.length; i += CHUNK, n++) sql.exec("INSERT INTO c (i, b) VALUES (?, ?)", n, buf.slice(i, i + CHUNK).buffer);
-      const hari = Math.min(Math.max(+new URL(req.url).searchParams.get("hari") || 14, 14), 120);   // agenda grup boleh disimpan lebih lama
+      const hari = Math.min(Math.max(+new URL(req.url).searchParams.get("hari") || 14, 14), 730);   // agenda grup 120 hari; v91 foto jalan kiriman pengguna ± 2 tahun
       await this.ctx.storage.setAlarm(Date.now() + hari * 24 * 3600 * 1000);
       return new Response("ok");
     }
@@ -206,6 +206,12 @@ export class Direktori extends DurableObject {
     sql.exec("CREATE TABLE IF NOT EXISTS da (pid TEXT PRIMARY KEY, c1 TEXT, ts INTEGER)");
     try { sql.exec("ALTER TABLE nl ADD COLUMN ok INTEGER"); } catch (e) {}
     sql.exec("CREATE TABLE IF NOT EXISTS kt (pid TEXT, c1 TEXT, vt TEXT, km REAL, pr REAL, cur TEXT, tm TEXT, ts INTEGER)");
+    /* v91: 📷 foto jalan kiriman pengguna (titik + arah hadap), dinilai 👍/👎/🚩, lisensi CC BY-SA, wajah & pelat dikaburkan di HP */
+    sql.exec("CREATE TABLE IF NOT EXISTS jf (id TEXT PRIMARY KEY, pid TEXT, nm TEXT, la REAL, lo REAL, hd INTEGER, ph TEXT, m TEXT, km REAL, ts INTEGER, up INTEGER DEFAULT 0, dn INTEGER DEFAULT 0, rp INTEGER DEFAULT 0)");
+    sql.exec("CREATE TABLE IF NOT EXISTS jfv (id TEXT, pid TEXT, v INTEGER, PRIMARY KEY (id, pid))");
+    const jfHide = r => (r.dn + r.rp * 2) >= 3 && (r.dn + r.rp * 2) > r.up * 2;
+    const jfOut = r => ({ id: r.id, nm: r.nm || "", la: r.la, lo: r.lo, hd: r.hd, ph: r.ph, m: r.m, ts: r.ts, up: r.up, dn: r.dn });
+    const jfStat = p => { let n = 0, km = 0; for (const r of sql.exec("SELECT km, up, dn, rp FROM jf WHERE pid = ?", p)) { if (jfHide(r)) continue; n++; km += r.km || 0; } return { n, km: Math.round(km * 10) / 10 }; };
     const TPC = ["rumah", "perum", "toko", "makan", "kantor", "sekolah", "ibadah", "sehat", "umum", "wisata", "lain"];
     const tptHide = r => (r.dn + r.rp * 2) >= 3 && (r.dn + r.rp * 2) > r.up * 2;
     const tptOut = r => ({ id: r.id, n: r.n, c: r.c, la: r.la, lo: r.lo, d: r.d || "", a: r.a || "", ph: r.ph || "", up: r.up, dn: r.dn, ts: r.ts });
@@ -245,6 +251,7 @@ export class Direktori extends DurableObject {
         const o = {}; if (n) { o.n = n; o.av = Math.round(s / n * 10) / 10; } if (c) o.c = c; if (b.full && L.length) o.L = L;
         if (frs.size >= 2) { o.w = W; o.wn = frs.size; const t = one("SELECT tx FROM lt WHERE to_ = ?", p); if (t) o.tg = t.tx; }
         if (one("SELECT pid FROM rs WHERE pid = ?", p)) o.rs = 1;
+        { const k = jfStat(p); if (k.n) o.jk = k; }
         { let cf = 0; for (const r of sql.exec("SELECT fr FROM nl WHERE to_ = ? AND ok = 1", p)) if (!held(r.fr)) cf++; if (cf) o.cf = cf; }
         if (Object.keys(o).length) out[p] = o; }
       return Response.json({ r: out });
@@ -289,6 +296,12 @@ export class Direktori extends DurableObject {
       let best = null; for (const r of sql.exec("SELECT * FROM tpt WHERE la BETWEEN ? AND ? AND lo BETWEEN ? AND ?", la - .0006, la + .0006, lo - .0006, lo + .0006)) { if (tptHide(r)) continue; if (!best || r.up - r.dn > best.up - best.dn) best = r; }
       return Response.json(best ? { r: tptOut(best) } : {});
     }
+    if (op === "fotojalan/dekat") {
+      const la = +b.la, lo = +b.lo, r = Math.min(Math.max(+b.r || .01, .001), .05); if (!Number.isFinite(la) || !Number.isFinite(lo)) return Response.json({ r: [] });
+      const L = []; for (const x of sql.exec("SELECT * FROM jf WHERE la BETWEEN ? AND ? AND lo BETWEEN ? AND ? ORDER BY ts DESC LIMIT 400", la - r, la + r, lo - r, lo + r)) if (!jfHide(x)) L.push(jfOut(x));
+      return Response.json({ r: L.slice(0, 250) });
+    }
+    if (op === "fotojalan/saya") { const p = str(b.p, 40); return Response.json(okS(p, 40) ? jfStat(p) : { n: 0, km: 0 }); }
     /* v82: halaman peninjau khusus pemilik — kunci ADMIN_KEY dipasang sebagai Secret di Cloudflare (tidak pernah di kode) */
     if (op === "admin/lapor" || op === "admin/putus") {
       const K = (this.env || {}).ADMIN_KEY || "";
@@ -348,6 +361,23 @@ export class Direktori extends DurableObject {
       sql.exec("INSERT INTO tpt (id, pid, n, nl, c, la, lo, d, a, ph, ts) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", id, b.pid, n, nl, c, +la.toFixed(6), +lo.toFixed(6), str(b.d, 100), ["motor", "kecil", "besar"].includes(b.a) ? b.a : "", /^[0-9a-f]{32}$/.test(b.ph || "") ? b.ph : "", now);
       return Response.json({ ok: 1, id });
     }
+    if (op === "fotojalan/kirim") {
+      const la = num(b.la, -90, 90), lo = num(b.lo, -180, 180), ph = String(b.ph || "");
+      if (la == null || lo == null || !/^[0-9a-f]{32}$/.test(ph) || b.blur !== 1 || b.lis !== "ccbysa") return Response.json({ err: "data" }, { status: 400 });
+      const today = (one("SELECT COUNT(*) AS c FROM jf WHERE pid = ? AND ts > ?", b.pid, now - HOLD) || {}).c || 0; if (today >= 300) return Response.json({ err: "batas" }, { status: 429 });
+      const hd = Number.isInteger(b.hd) && b.hd >= 0 && b.hd < 360 ? b.hd : -1, m = b.m === "d" ? "d" : "m", km = m === "d" ? (num(b.km, 0, .3) || 0) : 0;
+      const id = crypto.randomUUID().replace(/-/g, "").slice(0, 14);
+      sql.exec("INSERT INTO jf (id, pid, nm, la, lo, hd, ph, m, km, ts) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", id, b.pid, str(String(b.nm || "").replace(/[<>]/g, ""), 40), +la.toFixed(6), +lo.toFixed(6), hd, ph, m, km, now);
+      return Response.json(Object.assign({ ok: 1, id }, jfStat(b.pid)));
+    }
+    if (op === "fotojalan/nilai") {
+      const id = str(b.id, 20), v = [1, -1, -2].includes(+b.v) ? +b.v : 0; const r = id && one("SELECT * FROM jf WHERE id = ?", id); if (!r || !v) return Response.json({ err: "data" }, { status: 400 });
+      if (r.pid === b.pid) return Response.json({ err: "sendiri" }, { status: 400 });
+      sql.exec("INSERT OR REPLACE INTO jfv (id, pid, v) VALUES (?, ?, ?)", id, b.pid, v);
+      let up = 0, dn = 0, rp = 0; for (const x of sql.exec("SELECT pid, v FROM jfv WHERE id = ?", id)) { if (held(x.pid)) continue; if (x.v === 1) up++; else if (x.v === -1) dn++; else rp++; }
+      sql.exec("UPDATE jf SET up = ?, dn = ?, rp = ? WHERE id = ?", up, dn, rp, id); return Response.json({ ok: 1, up, dn });
+    }
+    if (op === "fotojalan/hapus") { sql.exec("DELETE FROM jf WHERE id = ? AND pid = ?", str(b.id, 20), b.pid); sql.exec("DELETE FROM jfv WHERE id = ?", str(b.id, 20)); return Response.json(Object.assign({ ok: 1 }, jfStat(b.pid))); }
     if (op === "pengemudi/aktif") {
       const la = +b.la, lo = +b.lo; if (!Number.isFinite(la) || !Number.isFinite(lo)) return Response.json({ err: "data" }, { status: 400 });
       sql.exec("INSERT OR REPLACE INTO da (pid, c1, ts) VALUES (?, ?, ?)", b.pid, cell(la, lo), now); sql.exec("DELETE FROM da WHERE ts < ?", now - 3600000); return Response.json({ ok: 1 });
