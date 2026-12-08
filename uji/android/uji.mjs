@@ -39,7 +39,7 @@ const countNotif = re => (notifs().match(re) || []).length;
   ok("1_aplikasiTerbuka", base && base.v, JSON.stringify(base));
   ok("1_jembatanAndroidLengkap", base && base.b.length >= 4, base && base.b.join(","));
   ok("1_kameraDepanAda", await A.ev(`try { return TINKantuk.available(); } catch(e){ return false; }`));
-  await A.ev(`RB.me.name = "Uji Android"; RB.mesh = false; RB.nbVis = "no"; saveRB(); await dmKeys(); auxTick(); return 1;`);
+  await A.ev(`RB.me.name = "Uji Android"; RB.mesh = false; RB.nbVis = "no"; saveRB(); await dmKeys(); auxTick(); try { closeShow(); } catch(e){} return 1;`);
   const pos = await wait(() => A.ev(`await ambilPos(); return !!lastPos && Math.abs(lastPos.latitude - (${LA})) < .01;`), 30000, 3000);
   ok("1_lokasiGPS", pos, await A.ev(`return lastPos ? lastPos.latitude + "," + lastPos.longitude : "kosong";`));
 
@@ -95,13 +95,13 @@ const countNotif = re => (notifs().match(re) || []).length;
     const kB = await B.evaluate(() => { const g = Object.values(NEG).find(g => g.st === "deal"); return g ? negKey(g.rid, g.other) : ""; });
     const kA = await A.ev(`const g = Object.values(NEG).find(g => g.n === "Uji Peer" && g.st === "deal"); return g ? negKey(g.rid, g.other) : "";`);
     const phA = () => A.ev(`return (NEG[A] || {}).ph || "";`, kA), phB = () => B.evaluate(k => (NEG[k] || {}).ph || "", kB);
-    const clickA = act => A.ev(`view = "ride"; render(); const b = document.querySelector('[data-act="' + A[0] + '"][data-k="' + A[1] + '"]'); if (!b) return "tak ada " + A[0]; b.click(); return "ok";`, [act, kA]);
+    const clickA = act => A.ev(`try { closeShow(); } catch(e){} view = "ride"; render(); const b = document.querySelector('[data-act="' + A[0] + '"][data-k="' + A[1] + '"]'); if (!b) return "tak ada " + A[0]; b.click(); return "ok";`, [act, kA]);
     const clickB = act => B.evaluate(([act, k]) => { view = "ride"; render(); const b = document.querySelector(`[data-act="${act}"][data-k="${k}"]`); if (!b) return "tak ada " + act; b.click(); return "ok"; }, [act, kB]);
     ok("4b_tahapTinjau", await wait(async () => (await phA()) === "tinjau" && (await phB()) === "tinjau", 30000), (await phA()) + "/" + (await phB()));
     ok("4b_penumpangSetujui", (await clickB("tjgo")) === "ok");
-    ok("4b_pengemudiTahuJemput", await wait(async () => (await phA()) === "jemput", 60000), await phA());
+    ok("4b_pengemudiTahuJemput", await wait(async () => (await phA()) === "jemput", 60000), await phA()); await A.ev(`try { closeShow(); } catch(e){} view = "ride"; render(); return 1;`); await sl(800); snap("tahap-" + await phA());
     ok("4b_pengemudiTiba", (await clickA("tjarr")) === "ok");
-    ok("4b_penumpangTahuTiba", await wait(async () => (await phB()) === "tiba", 60000), await phB());
+    ok("4b_penumpangTahuTiba", await wait(async () => (await phB()) === "tiba", 60000), await phB()); await A.ev(`try { closeShow(); } catch(e){} view = "ride"; render(); return 1;`); await sl(800); snap("tahap-" + await phA());
     const code = await B.evaluate(k => (NEG[k] || {}).code || "", kB);
     await wait(() => A.ev(`return !!(NEG[A] || {}).ch;`, kA), 30000);
     await A.ev(`view = "ride"; render(); await new Promise(r => setTimeout(r, 300)); const c = document.querySelector("#tjcode"); if (c){ c.value = A; c.dispatchEvent(new Event("input", {bubbles:true})); } return 1;`, code);
@@ -133,7 +133,7 @@ const countNotif = re => (notifs().match(re) || []).length;
   await A.ev(`TINKantuk.stop(); return 1;`); await sl(2000);
   ok("6_sensorKantukBerhenti", !/Kantuk/.test(adb("shell dumpsys activity services id.talkitnow.app").split("ServiceRecord").filter(x => /Kantuk/.test(x) && /isForeground=true/.test(x)).join("")));
   /* 7. halaman utama dibuka satu per satu: tanpa galat */
-  for (const v of ["home", "ride", "kantuk", "jalan", "hub"]){ await A.ev(`view = ${JSON.stringify(v)}; render(); return 1;`, null).catch(e => LOG.push("ERROR render " + v + " " + e.message)); await sl(1500); snap("hal-" + v); }
+  for (const v of ["home", "ride", "kantuk", "jalan", "hub"]){ await A.ev(`try { closeShow(); } catch(e){} view = ${JSON.stringify(v)}; render(); window.scrollTo(0, 0); return 1;`, null).catch(e => LOG.push("ERROR render " + v + " " + e.message)); await sl(1500); snap("hal-" + v); }
   await A.ev(`view = "home"; RB.drvOn = 0; saveRB(); render(); return 1;`);
   ok("9_tanpaGalatJS", !LOG.some(l => /^ERROR|PEER ERROR/.test(l)), LOG.filter(l => /ERROR/.test(l)).slice(0, 5).join(" || "));
   fs.writeFileSync("hasil/hasil.json", JSON.stringify(R, null, 1)); fs.writeFileSync("hasil/log.txt", LOG.join("\n"));
