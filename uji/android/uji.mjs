@@ -106,7 +106,7 @@ const countNotif = re => (notifs().match(re) || []).length;
     const clickB = act => B.evaluate(([act, k]) => { view = "ride"; render(); const b = document.querySelector(`[data-act="${act}"][data-k="${k}"]`); if (!b) return "tak ada " + act; b.click(); return "ok"; }, [act, kB]);
     ok("4b_tahapSepakat", await wait(async () => ["tinjau", "jemput"].includes(await phA()) && ["tinjau", "jemput"].includes(await phB()), 30000), (await phA()) + "/" + (await phB()));
     /* v105: penumpang yang sudah "Langsung sepakat" tidak perlu menyetujui lagi (HP kedua versi lama: tekan Datang jemput) */
-    const autoGo = await wait(async () => (await phB()) === "jemput", 12000); LOG.push("langsung jemput otomatis: " + autoGo); if (!autoGo) await clickB("tjgo");
+    const autoGo = await wait(async () => (await phB()) === "jemput" && (await phA()) === "jemput", 40000); ok("4b_langsungJemputTanpaMenunggu", autoGo, (await phA()) + "/" + (await phB())); LOG.push("langsung jemput otomatis: " + autoGo); if (!autoGo) await clickB("tjgo");
     ok("4b_pengemudiTahuJemput", await wait(async () => (await phA()) === "jemput", 60000), await phA()); await A.ev(`try { closeShow(); } catch(e){} view = "ride"; render(); return 1;`); await sl(800); snap("tahap-" + await phA());
     ok("4b_navigasiJemputTampil", await A.ev(`view = "ride"; render(); const b = document.querySelector('.rdnow [data-act="tjnav"]'), n = document.querySelector(".rdnow .nvbox"); return !!b && !!n && /Titik jemput/.test(n.textContent) && /Uji tujuan otomatis/.test(n.textContent);`)); snap("navigasi-jemput");
     ok("4b_pengemudiTiba", (await clickA("tjarr")) === "ok");
