@@ -1209,7 +1209,7 @@ public class Siaga extends Service {
     }
     static final java.util.Set<String> CHAT_T = new java.util.HashSet<>(java.util.Arrays.asList("msg", "img", "voice", "loc", "file", "vid", "video", "ring"));
     static final java.util.Set<String> RIDE_T = new java.util.HashSet<>(java.util.Arrays.asList("rdo", "rdc", "rda", "rdr", "rdq", "rdm", "rdintro", "rdd", "tq", "tx"));
-    static final java.util.Set<String> RIDE_A = new java.util.HashSet<>(java.util.Arrays.asList("ph", "uji", "jfq", "restq", "brk", "stop", "lost", "struk", "paid", "recv", "re"));
+    static final java.util.Set<String> RIDE_A = new java.util.HashSet<>(java.util.Arrays.asList("ph", "uji", "jfq", "restq", "brk", "stop", "lost", "struk", "paid", "recv", "re", "near"));
     /** v92: 0 = sinyal (tanpa pemberitahuan), 1 = obrolan, 2 = kabar penting non-obrolan (tumpangan, permintaan kontak/lokasi). */
     static int pmKind(JSONObject in, String k) {
         if ("s".equals(k)) return 0;

@@ -1624,7 +1624,7 @@ html.dark .rdtmsum{color:#a4b2b0}
 .tjstep li::before{content:counter(tj) ". "}
 .tjstep li.done{background:#e3f4ec;color:#0f5a3a}
 .tjstep li.on{background:#0f6d63;color:#fff;font-weight:700}
-.tjmap{position:relative;width:100%;max-width:360px;height:210px;margin:6px auto;overflow:hidden;border-radius:12px;background:#e8eeec}
+.tjmap{position:relative;width:100%;max-width:400px;height:300px;margin:6px auto;overflow:hidden;border-radius:12px;background:#e8eeec}
 .tjtiles{position:absolute;inset:0}.tjtiles img{position:absolute;width:256px;height:256px;max-width:none}
 .tjtiles.grid{background-image:linear-gradient(#d5dedb 1px,transparent 1px),linear-gradient(90deg,#d5dedb 1px,transparent 1px);background-size:32px 32px}
 .tjsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -1915,6 +1915,7 @@ html.dark [data-act="tjend"]::after,html.dark [data-act="tjnoshow"]::after,html.
 .trbox{margin:8px 0}.dnstip{border-left:4px solid #2f9e44}#ktov.ktlight .jfdbox{background:#fff;color:#111}#ktov.ktlight{background:rgba(255,255,255,.96)}.ktlive{margin:10px 0}.ktbar{height:14px;border-radius:7px;background:#ddd;overflow:hidden;margin:6px 0}.ktbar i{display:block;height:100%;background:#2f9e44;transition:width .3s}.kzlive{font-weight:700}.rdneg.ended{opacity:.95;border-left:4px solid #888}.rdneg.he-selesai{border-left-color:#2f9e44}.rdneg.he-batal,.rdneg.he-no{border-left-color:#c92a2a}.rdneg.he-exp{border-left-color:#868e96}.hestat{font-weight:700;margin:6px 0 2px}.hesub{opacity:.85}.rdhist{margin:14px 0}.rdhist>summary{font-weight:700;padding:10px 0;cursor:pointer}
 form[data-rdform="need"]:has(#rdga) label[for="rdppl"],form[data-rdform="need"]:has(#rdga) #rdppl{display:none}.rdloc{margin:8px 0}.rdloc .b{margin-top:6px}
 input.need{border-color:#e8590c!important;box-shadow:0 0 0 3px rgba(232,89,12,.25)}
+.nvbox{margin:8px 0;padding:10px;border-radius:12px;background:var(--card);border:2px solid var(--line)}.nvrow{display:flex;gap:10px;align-items:flex-start;padding:6px 0;opacity:.7}.nvrow.on{opacity:1}.nvrow.on b{font-size:1.15em}.nvrow small{display:block;opacity:.8}.nvrow b{display:block}.nvic{font-size:1.4em;line-height:1.2}.nvgo{font-size:1.1em;margin-top:6px}.nvhot{border-left:4px solid #2f9e44;font-weight:700}[data-hot="1"]{box-shadow:0 0 0 4px rgba(47,158,68,.45);animation:nvpulse 1.2s ease-in-out infinite}@keyframes nvpulse{50%{box-shadow:0 0 0 8px rgba(47,158,68,.15)}}
 </style>
 </head>
 <body>
@@ -4061,7 +4062,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "104";
+const APP_VER = "105";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -16013,7 +16014,8 @@ const rdDist = r => (lastPos && r.fr && r.fr.la != null) ? distBear({lat:lastPos
 const rdWhen = r => !r.at ? T("rdNow") : T("rdAt").replace("{t}", hm(r.at));
 const rdPr = p => p ? esc(p) : `<i>${T("rdNoPrice")}</i>`;
 /* tetap berlangganan petak sekitar selama papan dibuka / ada iklan aktif / pemberitahuan menyala */
-const rdLive = () => view === "ride" || !!rdMine() || !!RB.rdAlert || !!RB.drvOn || Object.values(NEG).some(n => n.st === "open");
+const rdAlertOn = () => RB.rdAlert === undefined || RB.rdAlert === null ? !!((RB.me || {}).veh || {}).t || !!RB.drvEver : !!RB.rdAlert;   /* v105: pengemudi (punya kendaraan / pernah mengambil order) otomatis diberi tahu */
+const rdLive = () => view === "ride" || !!rdMine() || rdAlertOn() || !!RB.drvOn || Object.values(NEG).some(n => n.st === "open");
 setInterval(() => { if (rdLive()){ NBSCAN = Date.now(); try { cellSub(); } catch(e){} } }, 30000);
 function rdPost(r){ const x = Object.assign({}, r); delete x.seen; delete x.mine; try { pubPost("rd", x); } catch(e){} }
 setInterval(() => { const m = rdMine(); if (m){ if (Date.now() - m.ts > RD_TTL){ m.st = "x"; rdPost(m); rdSave(); if (view === "ride") render(); } else rdPost(m); } }, 45000);
@@ -16030,12 +16032,12 @@ function rdIn(x, via){
   const old = RIDES[x.id], fresh = !old;
   RIDES[x.id] = {id:String(x.id).slice(0, 14), p:x.p, n:String(x.n || "").slice(0, 40), pk:x.pk || "", lg:x.lg || "", k:x.k,
     fr:{t:String((x.fr || {}).t || "").slice(0, 80), la:(x.fr || {}).la, lo:(x.fr || {}).lo}, to:{t:String((x.to || {}).t || "").slice(0, 80)},
-    at:+x.at || 0, ppl:Math.min(8, Math.max(1, +x.ppl || 1)), pr:String(x.pr || "").slice(0, 24), note:String(x.note || "").slice(0, 120),
+    at:+x.at || 0, ppl:Math.min(50, Math.max(1, +x.ppl || 1)), pr:String(x.pr || "").slice(0, 24), note:String(x.note || "").slice(0, 120),
     ts:x.ts, st:["open", "done", "x"].includes(x.st) ? x.st : "open", seen:Date.now(), via};
   if (x.pk){ NB[x.p] = Object.assign(NB[x.p] || {}, {n:x.n || "", pk:x.pk, ts:Date.now(), via:via || "net"}); }
   rdSave();
   if (view === "ride") rdRefresh();
-  if (fresh && x.k === "need" && x.st === "open" && (RB.rdAlert || RB.drvOn)){ const d = rdDist(RIDES[x.id]); if (d == null || d <= 5000){ toast("🚗 " + T("rdAlertT").replace("{p}", x.n || T("unnamed")).replace("{to}", RIDES[x.id].to.t)); notifyMsg(T("rdT"), T("rdAlertT").replace("{p}", x.n || "").replace("{to}", RIDES[x.id].to.t)); } }
+  if (fresh && x.k === "need" && x.st === "open" && x.p !== RB.me.id && (rdAlertOn() || RB.drvOn || (view === "ride" && !document.hidden))){ const d = rdDist(RIDES[x.id]); if (d == null || d <= 5000){ toast("🚗 " + T("rdAlertT").replace("{p}", x.n || T("unnamed")).replace("{to}", RIDES[x.id].to.t)); notifyMsg(T("rdT"), T("rdAlertT").replace("{p}", x.n || "").replace("{to}", RIDES[x.id].to.t)); } }
 }
 /* ---------- tawar-menawar (pesan pribadi terkunci berdua) ---------- */
 const negKey = (rid, other) => rid + ":" + other;
@@ -16098,7 +16100,7 @@ function rdHTML(){
   const L = RDTAB === "need" ? needs : gives;
   h += `<div id="rdlist">${L.length ? L.map(rdCard).join("") : `<p class="small cempty">${T(RDTAB === "need" ? "rdNoneNeed" : "rdNoneGive")}</p>`}</div>`;
   if (!navigator.onLine && !(MESH && RB.mesh)) h += `<div class="tip warn small">${T("rdOffline")}</div>`;
-  h += `<label class="setchk"><input type="checkbox" id="rdalert" ${RB.rdAlert ? "checked" : ""}> <span>${T("rdAlertOpt")}</span></label>` +
+  h += `<label class="setchk"><input type="checkbox" id="rdalert" ${rdAlertOn() ? "checked" : ""}> <span>${T("rdAlertOpt")}</span></label>` +
     `<details class="prstuck"><summary>🛡️ ${T("rdSafeT")}</summary><ul class="lnul"><li>${T("rdS1")}</li><li>${T("rdS2")}</li><li>${T("rdS3")}</li><li>${T("rdS4")}</li><li>${T("rdS5")}</li></ul></details>` +
     `<p class="small rdlegal">${T("rdLegal")}</p>` + (live.length ? `</details>` : "") + (ended.length ? `<details class="rdhist"><summary>🕘 ${T("heHistT")} (${ended.length})</summary><p class="small">${T("heHistD")}</p>${ended.map(negCard).join("")}</details>` : "") + `</div>`;
   return h;
@@ -16206,7 +16208,7 @@ Object.assign(UI.id, {
  rdGotOffer:"{p} menawar: {pr}", rdGotCounter:"{p} menawar balik: {pr}", rdDealT:"Sepakat dengan {p}", rdDealShort:"Sepakat", rdRejected:"{p} menolak tawaran", rdClosed:"Tawar-menawar selesai.",
  rdAccept:"Terima", rdCounter:"Tawar balik", rdReject:"Tolak", rdWaiting:"Menunggu jawaban", rdYou:"Anda",
  rdMsg:"Pesan", rdCall:"Telepon", rdProf:"Profil", rdShareLoc:"Bagikan lokasi terkini", rdBlocked:"Diblokir — iklannya tidak tampil lagi",
- rdAlertOpt:"Beri tahu saya bila ada yang butuh tumpangan ≤ 5 km (bawaan mati)", rdAlertT:"{p} butuh tumpangan ke {to}",
+ rdAlertOpt:"🔔 Beri tahu saya (dengan bunyi) bila ada yang butuh tumpangan ≤ 5 km — otomatis menyala bila Anda punya kendaraan di profil atau pernah mengambil order", rdAlertT:"{p} butuh tumpangan ke {to}",
  rdOffline:"Tanpa internet: iklan hanya sampai ke HP TalkItNow di dekat Anda (Bluetooth/Wi-Fi).",
  rdSafeT:"Keamanan", rdS1:"Lihat profilnya dulu (👤) dan bicarakan lewat 💬 sebelum berangkat.", rdS2:"Setelah sepakat, 📍 bagikan lokasi terkini ke keluarga/teman selama perjalanan.",
  rdS3:"Tombol 🆘 di kepala layar selalu siap.", rdS4:"Bila bahasa berbeda, pakai 🚗 Juru bahasa mobil.", rdS5:"Blokir (🚫) atau jangan lanjutkan bila ada yang mencurigakan.",
@@ -16229,7 +16231,7 @@ Object.assign(UI.en, {
  rdGotOffer:"{p} offers: {pr}", rdGotCounter:"{p} counters: {pr}", rdDealT:"Agreed with {p}", rdDealShort:"Agreed", rdRejected:"{p} declined the offer", rdClosed:"Negotiation closed.",
  rdAccept:"Accept", rdCounter:"Counter-offer", rdReject:"Decline", rdWaiting:"Waiting for a reply", rdYou:"You",
  rdMsg:"Message", rdCall:"Call", rdProf:"Profile", rdShareLoc:"Share live location", rdBlocked:"Blocked — their posts won't show",
- rdAlertOpt:"Notify me when someone ≤ 5 km needs a ride (off by default)", rdAlertT:"{p} needs a ride to {to}",
+ rdAlertOpt:"🔔 Notify me (with sound) when someone ≤ 5 km needs a ride — on automatically if you have a vehicle in your profile or have taken an order", rdAlertT:"{p} needs a ride to {to}",
  rdOffline:"No internet: posts only reach TalkItNow phones near you (Bluetooth/Wi-Fi).",
  rdSafeT:"Safety", rdS1:"Check their profile (👤) and talk via 💬 before leaving.", rdS2:"Once agreed, 📍 share your live location with family/friends during the trip.",
  rdS3:"The 🆘 button in the header is always ready.", rdS4:"If you speak different languages, use 🚗 Car interpreter.", rdS5:"Block (🚫) or don't continue if anything feels wrong.",
@@ -17381,7 +17383,7 @@ async function rtFull(pid){ const c = RTF[pid]; if (c && (c.p || Date.now() - c.
 
 /* ---------- peta kecil Tinjau / perjalanan ---------- */
 function tjMap(pts, routes, sel){
-  const W = 360, H = 210, P = pts.filter(p => p && p.la != null), all = P.concat((routes || []).flatMap(r => (r.g || []).map(q => ({la:q[0], lo:q[1]}))));
+  const W = 400, H = 300, P = pts.filter(p => p && p.la != null), all = P.concat((routes || []).flatMap(r => (r.g || []).map(q => ({la:q[0], lo:q[1]}))));
   if (!all.length) return "";
   let z = 17; for (; z > 3; z--){ const xs = all.map(p => lmPx(p.la, p.lo, z)), w = Math.max(...xs.map(q => q.x)) - Math.min(...xs.map(q => q.x)), h = Math.max(...xs.map(q => q.y)) - Math.min(...xs.map(q => q.y)); if (w < W - 50 && h < H - 50) break; }
   const xs = all.map(p => lmPx(p.la, p.lo, z)), cx = (Math.max(...xs.map(q => q.x)) + Math.min(...xs.map(q => q.x))) / 2, cy = (Math.max(...xs.map(q => q.y)) + Math.min(...xs.map(q => q.y))) / 2;
@@ -20359,7 +20361,7 @@ async function inboxPull(why){ if (!navigator.onLine || !RB.me.id || IBP.busy) r
   try { const room = await roomOf("user|" + RB.me.id), r = await fetch(`${SITE}/relay/ambil?r=${room}&s=${RB.ibS || 0}`, {cache:"no-store"});
     if (r.ok){ const j = await r.json(); if (j && Array.isArray(j.L)){ j.L.forEach(l => { try { meLine(l); } catch(e){} }); if (typeof j.s === "number"){ RB.ibS = j.s; saveRB(); } IBP.ok = Date.now(); } } } catch(e){}
   IBP.t = Date.now(); IBP.busy = 0; const s = $("#rdnet"); if (s) s.outerHTML = rdNetHTML(); }
-const rideBg = () => !!rdMine() || !!RB.drvOn || !!RB.rdAlert || !!RB.helper || !!RB.ttpOn || Object.values(NEG).some(n => !negEnd(n) && (n.st === "open" || n.st === "deal"));
+const rideBg = () => !!rdMine() || !!RB.drvOn || rdAlertOn() || !!RB.helper || !!RB.ttpOn || Object.values(NEG).some(n => !negEnd(n) && (n.st === "open" || n.st === "deal"));
 setInterval(() => { if (document.hidden) return; const fast = view === "ride" || rideBg(); if (Date.now() - IBP.t >= (fast ? 15000 : 60000)) inboxPull("rutin"); }, 5000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) inboxPull("buka"); });
 window.addEventListener("online", () => setTimeout(() => inboxPull("online"), 1200));
@@ -20386,7 +20388,7 @@ function rideChime(){ try { navigator.vibrate && navigator.vibrate([250, 120, 25
 
 /* 5) layanan latar Android juga berjalan untuk pengguna tumpangan (bukan hanya yang punya grup/kontak) + order baru sekitar saat aplikasi tertutup */
 async function rideBgCfg(c){ if (!rideBg()) return; c.on = true; if (!c.site) Object.assign(c, {me:RB.me.id, name:RB.me.name || "", site:SITE, inbox:await roomOf("user|" + RB.me.id)});
-  if ((RB.drvOn || RB.rdAlert || RB.helper) && lastPos){ c.cells = []; for (const k of cellsNear(lastPos.latitude, lastPos.longitude, 6).slice(0, 9)) c.cells.push(await roomOf("cell|" + k)); c.ll = [+lastPos.latitude.toFixed(2), +lastPos.longitude.toFixed(2)]; c.rdKm = 5; }
+  if ((RB.drvOn || rdAlertOn() || RB.helper) && lastPos){ c.cells = []; for (const k of cellsNear(lastPos.latitude, lastPos.longitude, 6).slice(0, 9)) c.cells.push(await roomOf("cell|" + k)); c.ll = [+lastPos.latitude.toFixed(2), +lastPos.longitude.toFixed(2)]; c.rdKm = 5; }
   c.lbl = Object.assign({}, c.lbl || {}, {rdNear:T("rdAlertT"), rdUpd:(c.lbl || {}).rdUpd || T("rdT")}); }
 Object.assign(UI.id, {rnOk:"Tersambung · diperiksa {t}", rnWait:"Menyambung ke server…", rnOff:"Tidak ada internet — pesan akan dikirim saat tersambung", rnOut:"{n} pesan menunggu terkirim", rnPull:"Periksa sekarang", rnPulled:"Sudah diperiksa", rnBgOff:"Pemberitahuan saat aplikasi ditutup belum aktif.", rnBgOn:"Aktifkan"});
 Object.assign(UI.en, {rnOk:"Connected · checked {t}", rnWait:"Connecting to the server…", rnOff:"No internet — messages will be sent once connected", rnOut:"{n} messages waiting to send", rnPull:"Check now", rnPulled:"Checked", rnBgOff:"Notifications while the app is closed are off.", rnBgOn:"Turn on"});
@@ -20798,6 +20800,75 @@ Object.assign(UI.id, {gjNeedNm:"Tulis nama Anda di kolom «Nama Anda» dulu — 
 Object.assign(UI.en, {gjNeedNm:"Type your name in the «Your name» box first — so the leader knows who is asking to join."});
 Object.assign(UI.id, {c1T:"Telepon", c1From:"Telepon dari {p}"});
 Object.assign(UI.en, {c1T:"Call", c1From:"Call from {p}"});
+/* ================= v105: pengemudi tahu ke mana — alamat jemput & tujuan, tombol navigasi, kabar menjelang & saat tiba ================= */
+/* yang pernah mengambil/menawar order penumpang dianggap pengemudi: kabar order sekitar menyala otomatis */
+window.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="rdtake"],[data-act="rdoffer"],[data-act="rdacc"]'); if (!el) return;
+  if (el.dataset.act === "rdacc"){ const g = NEG[el.dataset.k]; if (g) g.accMe = 1; return; }
+  const r = RIDES[el.dataset.id]; if (r && r.k === "need" && r.p !== RB.me.id && !RB.drvEver){ RB.drvEver = 1; saveRB(); } }, true);
+/* penumpang sudah setuju (Terima tawaran / Langsung sepakat): tidak perlu menyetujui kedua kali → pengemudi langsung berangkat menjemput */
+(function(){ const o = phInit; phInit = function(g){ const r = o.apply(this, arguments);
+  if (r && !amDriver(g) && (g.auto || g.accMe) && g.ph === "tinjau") setTimeout(async () => { if (g.ph !== "tinjau" || g.st !== "deal") return; glog(g, "autogo"); await rx(g, "ph", {ph:"jemput"}); phSet(g, "jemput"); rdSave(); if (view === "ride") rdRefresh(); }, 1500);
+  return r; }; })();
+/* alamat & navigasi */
+const navUrl = (p, txt) => p && p.la != null ? `https://www.google.com/maps/dir/?api=1&destination=${(+p.la).toFixed(6)},${(+p.lo).toFixed(6)}&travelmode=driving` : txt ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(txt)}&travelmode=driving` : "";
+function tjNavBox(g){ const {r, pick, dest} = exOf(g), R0 = RIDES[g.rid] || r || {}, ph = g.ph, drv = amDriver(g), k = esc(negKey(g.rid, g.other));
+  let frT = (R0.fr && R0.fr.t) || (pick && pick.t) || "", toT = (R0.to && R0.to.t) || g.rto || (dest && dest.t) || "";
+  const frD = (R0.fp || {}).d || "", toD = (R0.tp || {}).d || "";
+  const nm = (w, pt) => { const key = w + "Nm"; if (g[key]) return g[key]; if (pt && pt.la != null && !g[w + "Rq"] && typeof wmPlace === "function"){ g[w + "Rq"] = 1; wmPlace(pt.la, pt.lo).then(n => { if (n){ g[key] = String(n).slice(0, 80); rdSave(); if (view === "ride") rdRefresh(); } }).catch(() => {}); } return ""; };
+  if (!frT) frT = nm("pk", pick); if (!toT) toT = nm("ds", dest);
+  const me = posNow(), km = p => me && p && p.la != null ? straightKm(me, p) : null, kmTx = v => v == null ? "" : ` · ± ${v < 1 ? Math.round(v * 1000) + " m" : String(Math.round(v * 10) / 10).replace(".", ",") + " km"}`;
+  const toPick = ["tinjau", "jemput", "tiba"].includes(ph), goal = toPick ? pick : dest, goalT = toPick ? frT : toT;
+  const row = (ic, lab, t, d, p, on) => `<div class="nvrow${on ? " on" : ""}"><span class="nvic">${ic}</span><div><small>${lab}</small><b>${esc(t || T("nvNoAddr"))}</b>${d ? `<small>${esc(d)}</small>` : ""}${drv && on ? `<small>${kmTx(km(p)).replace(" · ", "")}</small>` : ""}</div></div>`;
+  let h = `<div class="nvbox">` + row("🟢", T("nvPick"), frT || (pick ? T("nvPin") : ""), frD, pick, toPick) + row("🏁", T("nvDest"), toT || (dest ? T("nvPin") : ""), toD, dest, !toPick);
+  const u = navUrl(goal, goalT);
+  if (drv && u && ["jemput", "tiba", "jalan"].includes(ph)) h += `<button class="b wide nvgo" data-act="tjnav" data-k="${k}">🧭 ${T(toPick ? "nvGoPick" : "nvGoDest")}</button><p class="small">${T("nvGoD")}</p>`;
+  else if (!drv && u && ph === "jalan") h += `<button class="b sec wide" data-act="tjnav" data-k="${k}">🗺️ ${T("nvSee")}</button>`;
+  return h + `</div>`; }
+(function(){ const o = phPanel; phPanel = function(g){ const h = o.apply(this, arguments); if (!g || !["tinjau", "jemput", "tiba", "jalan"].includes(g.ph)) return h;
+  const box = tjNavBox(g), i = h.indexOf("</ol>"); return i >= 0 ? h.slice(0, i + 5) + box + h.slice(i + 5) : box + h; }; })();
+window.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="tjnav"]'); if (!el) return; e.preventDefault(); e.stopImmediatePropagation();
+  const g = NEG[el.dataset.k]; if (!g) return; const {pick, dest} = exOf(g), R0 = RIDES[g.rid] || {}, toPick = ["tinjau", "jemput", "tiba"].includes(g.ph);
+  const u = navUrl(toPick ? pick : dest, toPick ? (R0.fr || {}).t : ((R0.to || {}).t || g.rto)); if (!u) return toast(T("nvNoAddr"));
+  window.open(u, "_blank"); }, true);
+/* kabar menjelang & saat tiba (dinilai dari lokasi pengemudi, dikirim ke kedua pihak) */
+const NEAR_TX = {p3:"nearPick", p0:"atPick", d1:"nearDest", d0:"atDest"};
+function nearSay(g, kind, mine){ const s = (kind[0] === "p" ? "🟢 " : "🏁 ") + T((mine ? "me_" : "") + NEAR_TX[kind]).replace("{p}", g.n || ""); toast(s); notifyMsg(T("rdT"), s); try { navigator.vibrate && navigator.vibrate([300, 120, 300]); } catch(e){} }
+async function drvNearTick(){ const L = Object.values(NEG).filter(g => g.st === "deal" && ["jemput", "jalan"].includes(g.ph) && amDriver(g)); if (!L.length) return;
+  const p = lastPos && Date.now() - (lastPosT || 0) < 20000 ? lastPos : await ambilPos().catch(() => null); if (!p) return; const me = {la:p.latitude, lo:p.longitude};
+  for (const g of L){ const {pick, dest} = exOf(g); g.nr = g.nr || {};
+    const fire = async kind => { if (g.nr[kind]) return; g.nr[kind] = Date.now(); glog(g, "near_" + kind); rdSave(); nearSay(g, kind, true); await rx(g, "near", {k:kind}).catch(() => {}); if (view === "ride") rdRefresh(); };
+    if (g.ph === "jemput" && pick && pick.la != null){ const d = straightKm(me, pick); if (d < 0.3) await fire("p3"); if (d < 0.06) await fire("p0"); }
+    if (g.ph === "jalan" && dest && dest.la != null){ const d = straightKm(me, dest); if (d < 1) await fire("d1"); if (d < 0.1) await fire("d0"); } } }
+setInterval(() => { drvNearTick().catch(() => {}); }, 10000);
+PMX.unshift((f, env, x) => { if (x.t !== "rdx" || !x.d || x.d.a !== "near" || !NEAR_TX[x.d.k]) return false; const g = NEG[negKey(String(x.d.rid), f)]; if (!g) return true;
+  g.nr = g.nr || {}; if (!g.nr[x.d.k]){ g.nr[x.d.k] = Date.now(); glog(g, "near_" + x.d.k); rdSave(); nearSay(g, x.d.k, false); if (view === "ride") rdRefresh(); } return true; });
+/* tombol yang perlu ditekan pengemudi diberi tanda saat sudah dekat */
+(function(){ const o = phPanel; phPanel = function(g){ let h = o.apply(this, arguments); if (!g || !amDriver(g) || !g.nr) return h;
+  if (g.ph === "jemput" && g.nr.p0) h = h.replace('data-act="tjarr"', 'data-act="tjarr" data-hot="1"').replace(/(<div class="nvbox">)/, `<div class="tip nvhot">📍 ${T("me_atPick")}</div>$1`);
+  if (g.ph === "jalan" && g.nr.d0) h = h.replace('data-act="tjend"', 'data-act="tjend" data-hot="1"').replace(/(<div class="nvbox">)/, `<div class="tip nvhot">🏁 ${T("me_atDest")}</div>$1`);
+  return h; }; })();
+Object.assign(UI.id, {nvPick:"Titik jemput", nvDest:"Tujuan", nvPin:"(titik di peta)", nvNoAddr:"Alamat belum ada — tanyakan lewat 💬 Pesan", nvGoPick:"Navigasi ke titik jemput", nvGoDest:"Navigasi ke tujuan",
+  nvGoD:"Membuka Google Maps dengan rute belok demi belok. Kembali ke TalkItNow untuk menekan tombol tahap.", nvSee:"Lihat rute di Google Maps",
+  me_nearPick:"Anda ± 300 m dari titik jemput. Penumpang sudah diberi tahu untuk bersiap.", nearPick:"Pengemudi {p} ± 300 m lagi tiba di titik jemput — bersiaplah.",
+  me_atPick:"Anda sudah di titik jemput. Tekan «Saya sudah tiba» agar penumpang tahu.", atPick:"Pengemudi {p} sudah di titik jemput.",
+  me_nearDest:"± 1 km lagi sampai tujuan. Penumpang sudah diberi tahu untuk bersiap turun.", nearDest:"± 1 km lagi sampai tujuan — bersiap turun, siapkan barang bawaan & pembayaran.",
+  me_atDest:"Anda sudah di tujuan. Tekan «Selesai» setelah penumpang turun.", atDest:"Sudah sampai tujuan. Periksa barang bawaan sebelum turun.",
+  log_autogo:"Penumpang sudah setuju — pengemudi langsung menjemput", log_near_p3:"± 300 m dari titik jemput", log_near_p0:"Tiba di titik jemput (lokasi)", log_near_d1:"± 1 km dari tujuan", log_near_d0:"Tiba di tujuan (lokasi)"});
+Object.assign(UI.en, {nvPick:"Pickup point", nvDest:"Destination", nvPin:"(pin on map)", nvNoAddr:"No address yet — ask via 💬 Message", nvGoPick:"Navigate to pickup", nvGoDest:"Navigate to destination",
+  nvGoD:"Opens Google Maps with turn-by-turn directions. Come back to TalkItNow to press the stage buttons.", nvSee:"See the route in Google Maps",
+  me_nearPick:"You're about 300 m from the pickup point. The passenger has been told to get ready.", nearPick:"Driver {p} is about 300 m from the pickup point — get ready.",
+  me_atPick:"You're at the pickup point. Press «I've arrived» so the passenger knows.", atPick:"Driver {p} is at the pickup point.",
+  me_nearDest:"About 1 km to the destination. The passenger has been told to get ready to get off.", nearDest:"About 1 km to the destination — get ready to get off, have your bags & payment ready.",
+  me_atDest:"You're at the destination. Press «Finish» after the passenger gets off.", atDest:"You've arrived. Check your belongings before getting off.",
+  log_autogo:"Passenger already agreed — driver goes straight to pickup", log_near_p3:"About 300 m from pickup", log_near_p0:"At pickup point (location)", log_near_d1:"About 1 km from destination", log_near_d0:"At destination (location)"});
+/* pengemudi menunggu penumpang lebih dari 1 menit: jelaskan & beri jalan menghubungi (tidak menggantung tanpa keterangan) */
+const waitPax = g => g && amDriver(g) && ((g.take && g.st === "open") || (g.st === "deal" && g.ph === "tinjau")) ? Date.now() - (g.st === "open" ? g.ts : (g.dealTs || g.phTs || g.ts)) : 0;
+(function(){ const o = negCard; negCard = function(g){ let h = o.apply(this, arguments); const w = waitPax(g); if (w < 60000) return h;
+  const tip = `<div class="tip warn small wpax">⏳ ${T("wpT").replace("{m}", Math.floor(w / 60000))}<div class="rdacts"><button class="b sec" data-act="rdcall" data-p="${esc(g.other)}">📞 ${T("rdCall")}</button><button class="b sec" data-act="rdmsg" data-p="${esc(g.other)}">💬 ${T("rdMsg")}</button></div></div>`;
+  const i = h.indexOf(">", h.indexOf('class="rdhd"')); const j = h.indexOf("</div>", i); return j > 0 ? h.slice(0, j + 6) + tip + h.slice(j + 6) : h + tip; }; })();
+setInterval(() => { if (view === "ride" && !document.hidden && Object.values(NEG).some(g => waitPax(g) > 55000)) rdRefresh(); }, 15000);
+Object.assign(UI.id, {wpT:"Penumpang belum menanggapi ({m} menit). Kemungkinan aplikasinya belum dibuka. Hubungi langsung:"});
+Object.assign(UI.en, {wpT:"The passenger hasn't responded ({m} min). Their app may not be open. Contact them directly:"});
 
 applyLang();
 /* ---------- semua tombol ---------- */
