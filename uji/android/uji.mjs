@@ -54,7 +54,8 @@ const countNotif = re => (notifs().match(re) || []).length;
   ok("2_pemberitahuanMuncul", /Uji bunyi tumpangan/.test(notifs()));
 
   /* 3. layanan latar menyala untuk pengemudi tanpa kontak/grup */
-  await A.ev(`RB.drvOn = 1; saveRB(); standbyLast = ""; await standbyCfg(); siagaOn = false; return 1;`);
+  /* pengemudi seperti di lapangan: punya kendaraan di profil, TIDAK menyalakan pilihan kabar/menerima order apa pun */
+  await A.ev(`delete RB.rdAlert; RB.drvOn = 0; RB.me.veh = {t:"mobil", mk:"Uji", cl:"Putih", pl:"UJI 1", cap:4}; saveRB(); standbyLast = ""; await standbyCfg(); siagaOn = false; return 1;`);
   const svc = await wait(() => /Siaga/.test(adb("shell dumpsys activity services id.talkitnow.app")), 20000, 2000);
   ok("3_layananLatarBerjalan", svc);
 
@@ -103,9 +104,11 @@ const countNotif = re => (notifs().match(re) || []).length;
     const phA = () => A.ev(`return (NEG[A] || {}).ph || "";`, kA), phB = () => B.evaluate(k => (NEG[k] || {}).ph || "", kB);
     const clickA = act => A.ev(`try { closeShow(); } catch(e){} view = "ride"; render(); const b = document.querySelector('[data-act="' + A[0] + '"][data-k="' + A[1] + '"]'); if (!b) return "tak ada " + A[0]; b.click(); return "ok";`, [act, kA]);
     const clickB = act => B.evaluate(([act, k]) => { view = "ride"; render(); const b = document.querySelector(`[data-act="${act}"][data-k="${k}"]`); if (!b) return "tak ada " + act; b.click(); return "ok"; }, [act, kB]);
-    ok("4b_tahapTinjau", await wait(async () => (await phA()) === "tinjau" && (await phB()) === "tinjau", 30000), (await phA()) + "/" + (await phB()));
-    ok("4b_penumpangSetujui", (await clickB("tjgo")) === "ok");
+    ok("4b_tahapSepakat", await wait(async () => ["tinjau", "jemput"].includes(await phA()) && ["tinjau", "jemput"].includes(await phB()), 30000), (await phA()) + "/" + (await phB()));
+    /* v105: penumpang yang sudah "Langsung sepakat" tidak perlu menyetujui lagi (HP kedua versi lama: tekan Datang jemput) */
+    const autoGo = await wait(async () => (await phB()) === "jemput", 12000); LOG.push("langsung jemput otomatis: " + autoGo); if (!autoGo) await clickB("tjgo");
     ok("4b_pengemudiTahuJemput", await wait(async () => (await phA()) === "jemput", 60000), await phA()); await A.ev(`try { closeShow(); } catch(e){} view = "ride"; render(); return 1;`); await sl(800); snap("tahap-" + await phA());
+    ok("4b_navigasiJemputTampil", await A.ev(`view = "ride"; render(); const b = document.querySelector('.rdnow [data-act="tjnav"]'), n = document.querySelector(".rdnow .nvbox"); return !!b && !!n && /Titik jemput/.test(n.textContent) && /Uji tujuan otomatis/.test(n.textContent);`)); snap("navigasi-jemput");
     ok("4b_pengemudiTiba", (await clickA("tjarr")) === "ok");
     ok("4b_penumpangTahuTiba", await wait(async () => (await phB()) === "tiba", 60000), await phB()); await A.ev(`try { closeShow(); } catch(e){} view = "ride"; render(); return 1;`); await sl(800); snap("tahap-" + await phA());
     const code = await B.evaluate(k => (NEG[k] || {}).code || "", kB);
