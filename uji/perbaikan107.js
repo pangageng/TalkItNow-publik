@@ -141,6 +141,17 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   /* S9 tombol yang harus ditahan mengatakannya */
   { const A = PH[0]; const t = await A.evaluate(() => { view = "ride"; render(); document.querySelector('[data-act="rdform"][data-k="need"]').click(); $("#rdto").value = "Tujuan S9"; document.querySelector("form[data-rdform]").requestSubmit(); return new Promise(r => setTimeout(() => { view = "ride"; render(); const b = document.querySelector('[data-act="rdcancel"]'); r(b ? b.textContent : "tak ada"); }, 800)); });
     lapor("S9 tombol tutup order bertuliskan «tahan 1 detik»", /tahan 1 detik/.test(t), t); }
+  /* S10 ketukan cepat pada tombol berisiko tidak menjalankannya; ditahan baru jalan */
+  { const [A, B] = await fresh([["Andi", 0, -7.9336, 112.6516], ["Budi", 1, -7.94, 112.656]]);
+    await order(A, {to:"Tujuan S10"}); await sl(1500); const c = await cardOf(B, "Tujuan S10"); await offer(B, c.id, "30000"); await until(async () => (await ph(A, "Budi")).startsWith("open"), 15000);
+    const bx = async sel => { await A.evaluate(() => { view = "ride"; render(); }); const h = await A.$(sel); if (!h) return null; await h.evaluate(e => { let d = e.closest("details"); while (d){ d.open = true; d = d.parentElement && d.parentElement.closest("details"); } e.scrollIntoView({block:"center"}); }); return h.boundingBox(); };
+    let b = await bx('[data-act="rdrej"]'); if (b) await A.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await sl(500);
+    const still = (await ph(A, "Budi")).startsWith("open");
+    b = await bx('[data-act="rdcancel"]'); if (b) await A.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await sl(500);
+    const still2 = await A.evaluate(() => !!rdMine());
+    b = await bx('[data-act="rdcancel"]'); if (b){ await A.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await A.mouse.down(); await sl(1100); await A.mouse.up(); } await sl(600);
+    const gone = await A.evaluate(() => !rdMine());
+    lapor("S10 ketuk cepat Tolak/Batalkan iklan tidak menjalankan; ditahan 1 detik menjalankan", still && still2 && gone, `tolak bertahan: ${still} · iklan bertahan: ${still2} · ditahan → tutup: ${gone}`); }
   require("fs").writeFileSync("/tmp/matriks.json", JSON.stringify(L));
   await br.close(); srv.close(); process.exit(L.every(x => x[1]) ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(2); });

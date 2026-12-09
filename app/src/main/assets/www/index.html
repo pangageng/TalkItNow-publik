@@ -15896,7 +15896,7 @@ toast = function(msg){
   let t = document.getElementById("tnote");
   if (!t){ t = document.createElement("div"); t.id = "tnote"; t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite");
     /* ketuk pesan = tutup, dan ketukan diteruskan ke tombol di bawahnya (pesan tidak pernah menghalangi tombol) */
-    t.addEventListener("click", e => { t.className = ""; clearTimeout(t._h); t.style.pointerEvents = "none"; const u = document.elementFromPoint(e.clientX, e.clientY); t.style.pointerEvents = ""; if (u && u !== t && !t.contains(u) && e.isTrusted) u.click(); }); document.body.appendChild(t); }
+    t.addEventListener("click", e => { t.className = ""; clearTimeout(t._h); t.style.pointerEvents = "none"; const u = document.elementFromPoint(e.clientX, e.clientY); t.style.pointerEvents = ""; if (u && u !== t && !t.contains(u) && e.isTrusted && !(u.closest && u.closest('[data-act="tjend"],[data-act="tjnoshow"],[data-act="rdcancel"],[data-act="rdrej"],[data-act="rdblock"]'))) u.click(); });   /* v107: tombol yang wajib ditahan tidak ikut diteruskan */ document.body.appendChild(t); }
   t.textContent = msg; t.className = "show";
   clearTimeout(t._h); t._h = setTimeout(() => { t.className = ""; }, Math.max(2000, Math.min(4500, 1400 + msg.length * 35)));
 };
@@ -19593,7 +19593,7 @@ document.addEventListener("pointerdown", e => { const el = e.target.closest && e
   HOLD = {el, t:setTimeout(() => { el.dataset.held = String(Date.now()); el.classList.remove("holding"); el.classList.add("heldok"); try { navigator.vibrate && navigator.vibrate(40); } catch(x){} }, HOLD_MS)}; el.classList.add("holding"); }, true);
 const holdEnd = () => { if (!HOLD) return; clearTimeout(HOLD.t); HOLD.el.classList.remove("holding"); const el = HOLD.el; setTimeout(() => el.classList.remove("heldok"), 600); HOLD = null; };
 document.addEventListener("pointerup", holdEnd, true); document.addEventListener("pointercancel", holdEnd, true);
-document.addEventListener("click", e => { const el = e.target.closest && e.target.closest(holdSel); if (!el) return;
+window.addEventListener("click", e => { const el = e.target.closest && e.target.closest(holdSel); if (!el) return;   /* v107: di jendela (paling awal) — dulu penangan Tumpangan berjalan lebih dulu sehingga tahan tidak menahan */
   if (e.detail === 0) return;                                   /* papan ketik / pembaca layar: tetap bisa dipakai */
   if (Date.now() - (+el.dataset.held || 0) < 2500){ el.dataset.held = ""; return; }
   e.stopImmediatePropagation(); e.preventDefault(); toast("✋ " + T("holdHint").replace("{b}", el.textContent.trim().slice(0, 30))); }, true);
