@@ -1916,6 +1916,7 @@ html.dark [data-act="tjend"]::after,html.dark [data-act="tjnoshow"]::after,html.
 form[data-rdform="need"]:has(#rdga) label[for="rdppl"],form[data-rdform="need"]:has(#rdga) #rdppl{display:none}.rdloc{margin:8px 0}.rdloc .b{margin-top:6px}
 input.need{border-color:#e8590c!important;box-shadow:0 0 0 3px rgba(232,89,12,.25)}
 .nvbox{margin:8px 0;padding:10px;border-radius:12px;background:var(--card);border:2px solid var(--line)}.nvrow{display:flex;gap:10px;align-items:flex-start;padding:6px 0;opacity:.7}.nvrow.on{opacity:1}.nvrow.on b{font-size:1.15em}.nvrow small{display:block;opacity:.8}.nvrow b{display:block}.nvic{font-size:1.4em;line-height:1.2}.nvgo{font-size:1.1em;margin-top:6px}.nvhot{border-left:4px solid #2f9e44;font-weight:700}[data-hot="1"]{box-shadow:0 0 0 4px rgba(47,158,68,.45);animation:nvpulse 1.2s ease-in-out infinite}@keyframes nvpulse{50%{box-shadow:0 0 0 8px rgba(47,158,68,.15)}}
+.tjfocus>.tjstep{margin:8px 0}.tjnow{margin:8px 0 4px;padding:14px;border-radius:14px;background:var(--card);border:2px solid #0f6d63}.tjnowT{font-size:1.3em;font-weight:800;margin:0 0 6px;line-height:1.25}.tjnowS{margin:0 0 10px;opacity:.9}.tjnowA>*{margin:8px 0}.tjnowA .b.wide{display:block;width:100%;font-size:1.1em;padding:14px}.tjnowA .tjcode b{font-size:2.4em;letter-spacing:.2em}.tjnowC{margin-top:6px}.tjmore{margin-top:10px}.tjmore>summary{padding:12px 4px;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -4062,7 +4063,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "105";
+const APP_VER = "106";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -16089,7 +16090,7 @@ function rdHTML(){
   const mine = rdMine(), all = Object.values(RIDES).filter(r => r.st === "open" && r.p !== RB.me.id && !(RB.blockP || {})[r.p]);
   const by = k => all.filter(r => r.k === k).sort((a, c) => (rdDist(a) ?? 1e9) - (rdDist(c) ?? 1e9) || c.ts - a.ts);
   const needs = by("need"), gives = by("give"), negs = Object.values(NEG).sort((a, c) => c.ts - a.ts);
-  const live = negs.filter(g => g.st === "deal" && !negEnd(g) && NG_LIVE.includes(g.ph)), ended = negs.filter(g => negEnd(g) && !heRecent(g));   /* v101: perjalanan yang sedang berjalan selalu paling atas */
+  const live = negs.filter(g => (g.st === "deal" && !negEnd(g) && NG_LIVE.includes(g.ph)) || (g.st === "deal" && heRecent(g))), ended = negs.filter(g => negEnd(g) && !heRecent(g));   /* v101: perjalanan yang sedang berjalan selalu paling atas */
   let h = `<div id="rdbox">` + (live.length ? `<div class="rdnow"><h3>🚗 ${T("rdNowT")}</h3>${live.map(negCard).join("")}</div><!--/rdnow--><details class="rdmore"${mine ? " open" : ""}><summary>${T("rdMoreT")}</summary>` : `<p class="small">${T("rdIntro")}</p>`);
   if (mine){ const og = negs.filter(g => g.rid === mine.id && !ended.includes(g));
     h += `<h3>${T("rdMineT")}</h3>${rdCard(mine)}<button class="b no wide" data-act="rdcancel">✕ ${T("rdCancel")}</button>` + (og.length ? `<h4>${T("rdOffersT")} (${og.length})</h4>` + jfRank(og).map(negCard).join("") : `<p class="small">⏳ ${T("rdNoOffers")}</p>`); }
@@ -20878,6 +20879,78 @@ const waitPax = g => g && amDriver(g) && ((g.take && g.st === "open") || (g.st =
 setInterval(() => { if (view === "ride" && !document.hidden && Object.values(NEG).some(g => waitPax(g) > 55000)) rdRefresh(); }, 15000);
 Object.assign(UI.id, {wpT:"Penumpang belum menanggapi ({m} menit). Kemungkinan aplikasinya belum dibuka. Hubungi langsung:"});
 Object.assign(UI.en, {wpT:"The passenger hasn't responded ({m} min). Their app may not be open. Contact them directly:"});
+/* ================= v106: perjalanan berjalan lurus — satu langkah yang jelas di atas, sisanya dilipat ================= */
+/* Kartu perjalanan aktif dulu ± 4 layar dengan ± 25 tombol. Sekarang di atas hanya: tahap, kalimat "apa yang terjadi & apa yang Anda lakukan",
+   tombol langkah itu, lalu Telepon/Pesan. Peta, kesepakatan, profil, kalimat cepat, catatan, batal, bantuan ada di "Detail & bantuan". */
+function tjFocusCard(card, g){
+  const q = s => card.querySelector(s), drv = amDriver(g), ph = g.ph, p = esc(g.n || T("unnamed"));
+  const nv = [...card.querySelectorAll(".nvrow b")].map(b => b.textContent), on = q(".nvrow.on small:last-child");
+  const frT = esc(nv[0] || ""), toT = esc(nv[1] || ""), dist = on && /±/.test(on.textContent) ? esc(on.textContent.replace(/^[·\s]+/, "")) : "";
+  const key = (drv ? "fd_" : "fp_") + ph, title = T(key + "T").replace("{p}", p).replace("{to}", toT || T("nvDest")).replace("{fr}", frT || T("nvPick"));
+  let sub = T(key + "S").replace("{p}", p).replace("{fr}", frT || T("nvPick")).replace("{to}", toT || T("nvDest")).replace("{d}", dist ? " · " + dist : "").replace("{dd}", dist ? T("tjLeft").replace("{d}", dist) + " " : "");
+  if (!drv && ph === "jemput"){ const inf = q(".tjinfo"); if (inf && inf.textContent.trim()) sub = esc(inf.textContent.trim()) + "<br>" + sub; }
+  const now = document.createElement("div"); now.className = "tjnow"; now.innerHTML = `<p class="tjnowT">${title}</p><p class="tjnowS">${sub}</p>`;
+  const act = document.createElement("div"); act.className = "tjnowA";
+  const take = sel => { const e = q(sel); if (e) act.appendChild(e); return e; };
+  take(".nvhot"); take(".wpax");
+  if (drv){ if (ph === "jemput"){ take('[data-act="tjnav"]'); take('[data-act="tjarr"]'); }
+    if (ph === "tiba"){ take('label[for="tjcode"]'); const r = q("#tjcode"); if (r) act.appendChild(r.closest(".rdrow") || r); take('[data-act="tjnoshow"]'); }
+    if (ph === "jalan"){ take('[data-act="tjnav"]'); take('[data-act="tjend"]'); }
+    const la = q('[data-act="tjlocok"]'); if (la) act.appendChild(la.closest(".tip") || la); }
+  else { if (ph === "tinjau"){ take(".agotip"); take('[data-act="tjgo"]'); }
+    if (ph === "tiba") take(".tjcode");
+    if (ph === "jalan"){ if (g.nearAsk){ const na = q('.tip [data-act="rdqk"][data-q="ok"]'); if (na && na.closest(".tip")) act.appendChild(na.closest(".tip")); } take('[data-act="tjnav"]'); } }
+  if (ph === "rekam"){ take('[data-act="tjend"]'); }
+  act.querySelectorAll('[data-act="tjnav"],[data-act="tjarr"],[data-act="tjend"],[data-act="tjgo"]').forEach(b => b.classList.add("wide"));
+  const ct = document.createElement("div"); ct.className = "rdacts tjnowC";
+  ["rdcall", "rdmsg"].forEach(a => { const b = q(`[data-act="${a}"]`); if (b) ct.appendChild(b); });
+  now.appendChild(act); if (ct.children.length) now.appendChild(ct);
+  /* sisanya dilipat, urutan tetap */
+  const hd = q(".rdhd"), st = q(".tjstep"), more = document.createElement("details"); more.className = "tjmore";
+  more.innerHTML = `<summary>📋 ${T("tjMoreT")}</summary><p class="small">${T("tjMoreD")}</p>`;
+  [...card.children].forEach(c => { if (c !== hd) more.appendChild(c); });
+  card.appendChild(hd || document.createElement("span")); if (st) card.appendChild(st); card.appendChild(now); card.appendChild(more);
+  card.classList.add("tjfocus");
+}
+/* baru selesai: di atas hanya status, nilai, dan bayar/terima; sisanya dilipat */
+function tjFocusEnd(card, g){ card.querySelectorAll(":scope > .tjbox").forEach(b => { while (b.firstChild) card.insertBefore(b.firstChild, b); b.remove(); }); card.querySelectorAll(":scope > .rdacts").forEach(r => { if (r.querySelector('[data-act="tjpaid"],[data-act="tjrecv"]') && r.children.length > 1){ const n = document.createElement("div"); n.className = "rdacts"; [...r.children].forEach(c => { if (!c.matches('[data-act="tjpaid"],[data-act="tjrecv"]')) n.appendChild(c); }); r.after(n); } });
+  const keep = new Set(), top = sel => { const e = card.querySelector(sel); if (!e) return; let x = e; while (x.parentElement && x.parentElement !== card) x = x.parentElement; keep.add(x); };
+  top(".rdhd"); top(".hestat"); top('[data-act="rdratego"]'); top('[data-act="rtopen"]'); top('[data-act="tjpaid"]'); top('[data-act="tjrecv"]');
+  const pay = card.querySelector('[data-act="tjpaid"],[data-act="tjrecv"]'); if (pay) pay.classList.add("wide");
+  const more = document.createElement("details"); more.className = "tjmore"; more.innerHTML = `<summary>📋 ${T("tjMoreT")}</summary><p class="small">${T("tjMoreE")}</p>`;
+  [...card.children].forEach(c => { if (!keep.has(c)) more.appendChild(c); });
+  /* tombol bayar/terima dipindah ke atas bila terselip di dalam bagian lain */
+  if (pay && !keep.has(pay) && more.contains(pay)){ const w = document.createElement("div"); w.className = "rdacts"; w.appendChild(pay); card.appendChild(w); }
+  card.appendChild(more); card.classList.add("tjfocus"); }
+function tjFocus(h){ if (h.indexOf('class="rdnow"') < 0) return h; const t = document.createElement("template"); t.innerHTML = h;
+  t.content.querySelectorAll(".rdnow .rdneg[data-k]").forEach(card => { const g = NEG[card.dataset.k]; if (!g) return;
+    try { if (negEnd(g)) tjFocusEnd(card, g); else if (g.st === "deal" && NG_LIVE.includes(g.ph)) tjFocusCard(card, g); } catch(e){ console.warn("tjFocus", e); } });
+  return t.innerHTML; }
+(function(){ const o = rdHTML; rdHTML = function(){ return tjFocus(o.apply(this, arguments)); }; })();
+/* menyegarkan halaman tidak menghapus kode yang sedang diketik */
+(function(){ const o = rdRefresh; rdRefresh = function(){ const c = $("#tjcode"), v = c ? c.value : "", f = c && document.activeElement === c; o.apply(this, arguments); const n = $("#tjcode"); if (n && v){ n.value = v; if (f){ n.focus(); try { n.setSelectionRange(v.length, v.length); } catch(e){} } } }; })();
+Object.assign(UI.id, {tjMoreE:"Catatan kejadian, laporkan/blokir, barang tertinggal, lanjut perjalanan, simpan kontak, hapus.", tjLeft:"Sisa jarak {d}.", tjMoreT:"Detail & bantuan", tjMoreD:"Peta & rute, kesepakatan, profil & kendaraan, kalimat cepat, catatan kejadian, mogok, bagikan perjalanan, batalkan.",
+  fd_tinjauT:"⏳ Menunggu {p} menyetujui", fd_tinjauS:"Biasanya beberapa detik. Belum perlu berangkat — begitu disetujui, HP Anda berbunyi.",
+  fd_jemputT:"🟢 Jemput {p}", fd_jemputS:"di {fr}{d}. Tekan 🧭 Navigasi untuk petunjuk jalan. Sesampainya di sana, tekan «Saya sudah tiba».",
+  fd_tibaT:"🔢 Minta kode 4 angka dari {p}", fd_tibaS:"Kode ada di HP {p}. Ketik di bawah, lalu tekan Mulai.",
+  fd_jalanT:"🏁 Antar ke {to}", fd_jalanS:"{dd}Penumpang diberi tahu ± 1 km sebelum sampai. Setelah penumpang turun, tekan «Selesai».",
+  fd_rekamT:"🛣️ Perjalanan dicatat", fd_rekamS:"Tekan «Selesai» bila sudah sampai.",
+  fp_tinjauT:"✅ {p} siap menjemput Anda", fp_tinjauS:"Profil, kendaraan & pilihan rute ada di «Detail & bantuan» di bawah.",
+  fp_jemputT:"🚗 {p} sedang menuju Anda", fp_jemputS:"Tunggu di {fr}. HP Anda berbunyi saat pengemudi ± 300 m lagi dan saat sudah tiba.",
+  fp_tibaT:"📍 {p} sudah tiba di titik jemput", fp_tibaS:"Tunjukkan atau sebutkan kode ini kepada pengemudi:",
+  fp_jalanT:"🛣️ Dalam perjalanan ke {to}", fp_jalanS:"Duduk santai. HP Anda berbunyi ± 1 km sebelum sampai.",
+  fp_rekamT:"🛣️ Perjalanan dicatat", fp_rekamS:"Tekan «Selesai» bila sudah sampai."});
+Object.assign(UI.en, {tjMoreE:"Event log, report/block, lost item, continue the journey, save contact, remove.", tjLeft:"Distance left {d}.", tjMoreT:"Details & help", tjMoreD:"Map & route, agreement, profile & vehicle, quick phrases, event log, breakdown, share trip, cancel.",
+  fd_tinjauT:"⏳ Waiting for {p} to approve", fd_tinjauS:"Usually a few seconds. No need to leave yet — your phone rings once approved.",
+  fd_jemputT:"🟢 Pick up {p}", fd_jemputS:"at {fr}{d}. Press 🧭 Navigate for directions. When you get there, press «I've arrived».",
+  fd_tibaT:"🔢 Ask {p} for the 4-digit code", fd_tibaS:"The code is on {p}'s phone. Type it below, then press Start.",
+  fd_jalanT:"🏁 Take them to {to}", fd_jalanS:"{dd}The passenger is told about 1 km before arrival. After they get off, press «Finish».",
+  fd_rekamT:"🛣️ Trip being recorded", fd_rekamS:"Press «Finish» when you arrive.",
+  fp_tinjauT:"✅ {p} is ready to pick you up", fp_tinjauS:"Profile, vehicle & route choices are under «Details & help» below.",
+  fp_jemputT:"🚗 {p} is on the way to you", fp_jemputS:"Wait at {fr}. Your phone rings when the driver is about 300 m away and when they arrive.",
+  fp_tibaT:"📍 {p} has arrived at the pickup point", fp_tibaS:"Show or tell the driver this code:",
+  fp_jalanT:"🛣️ On the way to {to}", fp_jalanS:"Sit back. Your phone rings about 1 km before arrival.",
+  fp_rekamT:"🛣️ Trip being recorded", fp_rekamS:"Press «Finish» when you arrive."});
 
 applyLang();
 /* ---------- semua tombol ---------- */

@@ -98,6 +98,8 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await B.evaluate(() => { view = "ride"; render(); RB.drvLocOk = 1; saveRB(); }); await sl(300); await shot(B, "03-driver-jemput");
   await sl(500); await B.evaluate(() => { view = "ride"; render(); }); ok("3_pengemudiLihatAlamatJemputDanTujuan", await B.evaluate(() => { const b = $(".rdnow .nvbox"); return !!b && /Titik jemput/.test(b.textContent) && /Jalan Lingkar Blimbing Indah/.test(b.textContent) && /Tujuan/.test(b.textContent) && /Stasiun Malang Kota Baru/.test(b.textContent); }));
   ok("3_tombolNavigasiKeJemput", await B.evaluate(() => { const b = $('.rdnow [data-act="tjnav"]'); if (!b) return false; b.click(); return /google\.com\/maps\/dir/.test(window.__open[window.__open.length - 1] || "") && /Navigasi ke titik jemput/.test(b.textContent); }));
+  ok("10_satuLangkah_pengemudiJemput", await B.evaluate(() => { view = "ride"; render(); const c = $(".rdnow .rdneg"), n = c && c.querySelector(".tjnow"); return !!n && /Jemput Andi/.test(n.textContent) && !!n.querySelector('[data-act="tjnav"]') && !!n.querySelector('[data-act="tjarr"]') && c.getBoundingClientRect().height < 900 && !!c.querySelector("details.tjmore:not([open])"); }));
+  ok("10_satuLangkah_penumpangMenunggu", await A.evaluate(() => { view = "ride"; render(); const n = $(".rdnow .tjnow"); return !!n && /Budi sedang menuju Anda/.test(n.textContent) && $(".rdnow .rdneg").getBoundingClientRect().height < 900; }));
   /* 4. mendekati titik jemput (lokasi pengemudi berpindah) */
   await A.evaluate(() => { window.__rn = []; window.__ch = 0; });
   const pk = await B.evaluate(() => { const g = Object.values(NEG).find(x => x.st === "deal"); return exOf(g).pick; }); console.log("titik jemput", JSON.stringify(pk));
@@ -128,6 +130,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await tap(B, '.rdnow [data-act="tjend"]'); await sl(1200); await pull(A); await sl(800);
   console.log("ph setelah selesai", await phA(), await phB(), await B.evaluate(() => ($("#ov") && !$("#ov").hidden) ? $("#ov").textContent.slice(0, 300) : "-"));
   ok("7_selesai", (await phA()) === "selesai");
+  ok("10_baruSelesai_diAtas", await A.evaluate(() => { view = "ride"; render(); const c = $(".rdnow .rdneg.ended"); return !!c && /Selesai/.test(c.textContent); }));
   /* 8. menunggu penumpang > 1 menit: ada keterangan & tombol hubungi */
   ok("8_tungguPenumpang_adaJalanKeluar", await B.evaluate(() => { RIDES.rw1 = {id:"rw1", k:"need", p:"PX1", n:"Sari", st:"open", pr:"10.000", fr:{t:"A"}, to:{t:"B"}, ts:Date.now()};
     NEG[negKey("rw1", "PX1")] = {rid:"rw1", other:"PX1", n:"Sari", take:1, st:"open", hist:[{by:"me", pr:"10.000", ts:Date.now() - 90000}], ts:Date.now() - 90000};
