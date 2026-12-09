@@ -20807,8 +20807,17 @@ window.addEventListener("click", e => { const el = e.target.closest && e.target.
   const r = RIDES[el.dataset.id]; if (r && r.k === "need" && r.p !== RB.me.id && !RB.drvEver){ RB.drvEver = 1; saveRB(); } }, true);
 /* penumpang sudah setuju (Terima tawaran / Langsung sepakat): tidak perlu menyetujui kedua kali → pengemudi langsung berangkat menjemput */
 (function(){ const o = phInit; phInit = function(g){ const r = o.apply(this, arguments);
-  if (r && !amDriver(g) && (g.auto || g.accMe) && g.ph === "tinjau") setTimeout(async () => { if (g.ph !== "tinjau" || g.st !== "deal") return; glog(g, "autogo"); await rx(g, "ph", {ph:"jemput"}); phSet(g, "jemput"); rdSave(); if (view === "ride") rdRefresh(); }, 1500);
+  if (r && !amDriver(g) && (g.auto || g.accMe) && g.ph === "tinjau"){ g.agoT = Date.now() + 20000; setTimeout(async () => { if (g.ph !== "tinjau" || g.st !== "deal" || g.tjTouch) return; glog(g, "autogo"); await rx(g, "ph", {ph:"jemput"}); phSet(g, "jemput"); rdSave(); if (view === "ride") rdRefresh(); }, 20000); }
   return r; }; })();
+/* penumpang meninjau (memilih rute, nego, menolak) → tidak berangkat otomatis; selain itu hitung mundur terlihat */
+window.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="tjrt"],[data-act="tjre"],[data-act="tjno"]'); if (!el) return; const g = NEG[el.dataset.k]; if (g && g.ph === "tinjau"){ g.tjTouch = 1; rdSave(); } }, true);
+(function(){ const o = phPanel; phPanel = function(g){ let h = o.apply(this, arguments); if (!g || amDriver(g) || g.ph !== "tinjau" || !g.agoT || g.tjTouch) return h;
+  const n = Math.max(0, Math.ceil((g.agoT - Date.now()) / 1000)); const tip = `<div class="tip small agotip">🚗 ${T("agoT").replace("{n}", n)}</div>`; const i = h.indexOf('<div class="rdacts">'); return i >= 0 ? h.slice(0, i) + tip + h.slice(i) : h + tip; }; })();
+/* hitung mundur diperbarui di tempat (tanpa menggambar ulang kartu → tombol tidak bergeser saat ditekan) */
+setInterval(() => { if (view !== "ride" || document.hidden) return; Object.values(NEG).forEach(g => { if (g.ph !== "tinjau" || !g.agoT || g.tjTouch || amDriver(g)) return;
+  const c = document.querySelector(`.rdneg[data-k="${CSS.escape(negKey(g.rid, g.other))}"] .agotip`); if (c) c.textContent = "🚗 " + T("agoT").replace("{n}", Math.max(0, Math.ceil((g.agoT - Date.now()) / 1000))); }); }, 1000);
+Object.assign(UI.id, {agoT:"Anda sudah setuju, jadi pengemudi berangkat menjemput otomatis dalam ± {n} detik. Tekan «Datang jemput» agar lebih cepat, atau pilih rute / nego / tolak bila perlu."});
+Object.assign(UI.en, {agoT:"You've already agreed, so the driver heads to pick you up automatically in about {n} seconds. Press «Come pick me up» to go sooner, or choose a route / negotiate / decline if needed."});
 /* alamat & navigasi */
 const navUrl = (p, txt) => p && p.la != null ? `https://www.google.com/maps/dir/?api=1&destination=${(+p.la).toFixed(6)},${(+p.lo).toFixed(6)}&travelmode=driving` : txt ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(txt)}&travelmode=driving` : "";
 function tjNavBox(g){ const {r, pick, dest} = exOf(g), R0 = RIDES[g.rid] || r || {}, ph = g.ph, drv = amDriver(g), k = esc(negKey(g.rid, g.other));

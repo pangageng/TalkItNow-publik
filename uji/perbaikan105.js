@@ -91,8 +91,9 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   const phA = () => A.evaluate(() => (Object.values(NEG).find(g => g.st === "deal") || {}).ph || ""), phB = () => B.evaluate(() => (Object.values(NEG).find(g => g.st === "deal") || {}).ph || "");
   console.log("tahap setelah ambil:", await phA(), await phB());
   ok("2_sepakatKeduanya", (await phA()) !== "" && (await phB()) !== "");
+  ok("2_penumpangLihatHitungMundur", await A.evaluate(() => { view = "ride"; render(); return /berangkat menjemput otomatis/.test(($(".agotip") || {}).textContent || ""); }));
   /* 3. penumpang sudah setuju (langsung sepakat) → pengemudi langsung menjemput, tidak menunggu */
-  let t3 = false; for (let i = 0; i < 10 && !t3; i++){ await sl(800); await pull(B); t3 = (await phB()) === "jemput"; }
+  let t3 = false; for (let i = 0; i < 40 && !t3; i++){ await sl(800); await pull(B); t3 = (await phB()) === "jemput"; }
   ok("3_tidakGantung_langsungJemput", t3 && (await phA()) === "jemput");
   await B.evaluate(() => { view = "ride"; render(); RB.drvLocOk = 1; saveRB(); }); await sl(300); await shot(B, "03-driver-jemput");
   await sl(500); await B.evaluate(() => { view = "ride"; render(); }); ok("3_pengemudiLihatAlamatJemputDanTujuan", await B.evaluate(() => { const b = $(".rdnow .nvbox"); return !!b && /Titik jemput/.test(b.textContent) && /Jalan Lingkar Blimbing Indah/.test(b.textContent) && /Tujuan/.test(b.textContent) && /Stasiun Malang Kota Baru/.test(b.textContent); }));
