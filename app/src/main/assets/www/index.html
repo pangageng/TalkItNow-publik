@@ -1917,6 +1917,8 @@ form[data-rdform="need"]:has(#rdga) label[for="rdppl"],form[data-rdform="need"]:
 input.need{border-color:#e8590c!important;box-shadow:0 0 0 3px rgba(232,89,12,.25)}
 .nvbox{margin:8px 0;padding:10px;border-radius:12px;background:var(--card);border:2px solid var(--line)}.nvrow{display:flex;gap:10px;align-items:flex-start;padding:6px 0;opacity:.7}.nvrow.on{opacity:1}.nvrow.on b{font-size:1.15em}.nvrow small{display:block;opacity:.8}.nvrow b{display:block}.nvic{font-size:1.4em;line-height:1.2}.nvgo{font-size:1.1em;margin-top:6px}.nvhot{border-left:4px solid #2f9e44;font-weight:700}[data-hot="1"]{box-shadow:0 0 0 4px rgba(47,158,68,.45);animation:nvpulse 1.2s ease-in-out infinite}@keyframes nvpulse{50%{box-shadow:0 0 0 8px rgba(47,158,68,.15)}}
 .tjfocus>.tjstep{margin:8px 0}.tjnow{margin:8px 0 4px;padding:14px;border-radius:14px;background:var(--card);border:2px solid #0f6d63}.tjnowT{font-size:1.3em;font-weight:800;margin:0 0 6px;line-height:1.25}.tjnowS{margin:0 0 10px;opacity:.9}.tjnowA>*{margin:8px 0}.tjnowA .b.wide{display:block;width:100%;font-size:1.1em;padding:14px}.tjnowA .tjcode b{font-size:2.4em;letter-spacing:.2em}.tjnowC{margin-top:6px}.tjmore{margin-top:10px}.tjmore>summary{padding:12px 4px;font-weight:700;cursor:pointer}
+.holdtip{display:block;font-size:.72em;font-weight:600;opacity:.85;margin-top:2px}
+.rdptx{margin:2px 0 8px}.rdptx>summary{cursor:pointer;padding:6px 0;opacity:.85}
 </style>
 </head>
 <body>
@@ -4063,7 +4065,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "106";
+const APP_VER = "107";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -16171,7 +16173,7 @@ document.addEventListener("click", async e => {
   if (a === "rdmsg"){ openDM(el.dataset.p); return; }
   if (a === "rdcall"){ try { ctCall(el.dataset.p); } catch(x){ openDM(el.dataset.p); } return; }
   if (a === "rdblock"){ RB.blockP = RB.blockP || {}; RB.blockP[el.dataset.p] = 1; saveRB(); toast(T("rdBlocked")); rdRefresh(); return; }
-  if (a === "rdcancel"){ const m = rdMine(); if (!m) return; if (el.dataset.sure !== "1"){ el.dataset.sure = "1"; el.textContent = T("rdCancelSure"); return; }
+  if (a === "rdcancel"){ const m = rdMine(); if (!m) return;
     m.st = "x"; m.ts = Date.now(); rdPost(m); Object.values(NEG).filter(g => g.rid === m.id && g.st === "open").forEach(g => { negSend(g.other, "rdr", {rid:m.id}); g.st = "no"; }); rdSave(); render(); return; }
   if (a === "rdjuru"){ try { JM = JM || null; jmOpen(); JM.them = el.dataset.l; jmDraw(); } catch(x){} return; }
   const g = NEG[el.dataset.k]; if (!g) return;
@@ -17025,7 +17027,7 @@ function rdExtra(k){
 }
 (function(){ const o = rdSubmit; rdSubmit = async function(f){
   const k = f.dataset.rdform;
-  if (k !== "give" && RDSV !== "orang" && !(($("#rdit") || {}).value || "").trim()){ const i = $("#rdit"); if (i){ i.focus(); toast(T("itNeed")); } return; }
+  if (k !== "give" && RDSV !== "orang" && !(($("#rdit") || {}).value || "").trim()){ const i = $("#rdit"); if (i){ i.focus(); i.classList.add("need"); } toast(T(RDSV === "tolong" ? "hlNeedIt" : "itNeed")); return; }
   window.RDX = rdExtra(k); return o.apply(this, arguments); }; })();
 (function(){ const o = rdPost; rdPost = function(r){ if (r && r.p === RB.me.id && window.RDX && !r.sv){ Object.assign(r, window.RDX); window.RDX = null; const m = RIDES[r.id]; if (m) Object.assign(m, r); rdSave(); } return o.apply(this, arguments); }; })();
 /* data kendaraan: fasilitas ikut profil */
@@ -20951,6 +20953,39 @@ Object.assign(UI.en, {tjMoreE:"Event log, report/block, lost item, continue the 
   fp_tibaT:"📍 {p} has arrived at the pickup point", fp_tibaS:"Show or tell the driver this code:",
   fp_jalanT:"🛣️ On the way to {to}", fp_jalanS:"Sit back. Your phone rings about 1 km before arrival.",
   fp_rekamT:"🛣️ Trip being recorded", fp_rekamS:"Press «Finish» when you arrive."});
+/* ================= v107: hasil uji silang setiap pilihan (formulir minta tumpangan) ================= */
+/* "Langsung sepakat" dimatikan penumpang → HP pengemudi tidak boleh menawarkan tombol "Ambil" (dulu: tombol ada, ditekan, lalu menggantung) */
+(function(){ const o = rdPost; rdPost = function(r){ if (r && r.p === RB.me.id && r.k === "need") r.atk = RB.rdAtk === 0 ? 0 : 1; return o.apply(this, arguments); }; })();
+(function(){ const o = rdIn; rdIn = function(x){ o.apply(this, arguments); const r = x && RIDES[x.id]; if (r && r.p !== RB.me.id) r.atk = x.atk === 0 ? 0 : 1; }; })();
+(function(){ const o = rdCard; rdCard = function(r){ const h = o.apply(this, arguments); if (!r || r.atk !== 0 || r.p === RB.me.id) return h;
+  return h.replace(/<button class="b rdtake" data-act="rdtake"[^>]*>[\s\S]*?<\/button>/, "").replace(/(<button class="b sec" data-act="rdoffer"[^>]*>)💬 [^<]*/, `$1🚗 ${T("rdOfferBtn")}`) + ""; }; })();
+/* order sudah ditutup / kedaluwarsa / diambil orang lain → tawaran saya yang masih menunggu ikut ditutup (dulu: menunggu tanpa ujung) */
+(function(){ const o = rdIn; rdIn = function(x){ o.apply(this, arguments); const r = x && RIDES[x.id]; if (!r || r.st === "open" || r.p === RB.me.id) return;
+  Object.values(NEG).filter(g => g.rid === r.id && g.other === r.p && g.st === "open").forEach(g => { g.st = "no"; g.ts = Date.now(); try { glog(g, "closed"); } catch(e){} toast("ℹ️ " + T("rdClosedT").replace("{p}", g.n || "")); });
+  rdSave(); if (view === "ride") rdRefresh(); }; })();
+/* tombol yang harus ditahan: tulisannya mengatakan begitu (dulu: diketuk biasa → hanya muncul peringatan) */
+const holdMark = h => h.replace(/(<button[^>]*data-act="(?:tjend|tjnoshow|rdcancel|rdrej|rdblock)"[^>]*>)([\s\S]*?)(<\/button>)/g, (m, a, t, b) => t.includes("holdtip") ? m : `${a}${t}<small class="holdtip">✋ ${T("holdTip")}</small>${b}`);
+(function(){ const o = rdHTML; rdHTML = function(){ return holdMark(o.apply(this, arguments)); }; })();
+/* pengemudi membatalkan sebelum perjalanan dimulai → penumpang cukup satu tekan untuk mencari pengemudi lain (dulu: isi ulang formulir) */
+async function rdAgain(k){ const g = NEG[k], old = g && RIDES[g.rid]; if (!old){ toast(T("rdAgainNo")); return; }
+  const r = Object.assign({}, old, {id:Math.random().toString(36).slice(2, 12), st:"open", ts:Date.now(), seen:Date.now(), at:0}); delete r.mine;
+  RIDES[r.id] = r; g.again = r.id; rdSave(); NBSCAN = Date.now(); try { await cellSub(); } catch(e){} rdPost(r); toast("📣 " + T("rdPosted")); if (view === "ride") render(); }
+(function(){ const o = negEndCard; negEndCard = function(g){ const h = o.apply(this, arguments);
+  if (negEnd(g) !== "batal" || !g.byThem || amDriver(g) || g.again || ["jalan", "selesai"].includes(g.phBefore) || rdMine() || !RIDES[g.rid]) return h;
+  return h.replace('<p class="hestat">', `<button class="b wide" data-act="rdagain" data-k="${esc(negKey(g.rid, g.other))}">🔁 ${T("rdAgainBtn")}</button><p class="hestat">`); }; })();
+window.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="rdagain"]'); if (!el) return; e.preventDefault(); e.stopImmediatePropagation(); el.disabled = true; rdAgain(el.dataset.k); }, true);
+(function(){ const o = phSet; phSet = function(g, ph){ if (ph === "batal") g.phBefore = g.ph; return o.apply(this, arguments); }; })();
+/* formulir minta tumpangan berurutan lurus: layanan → dari → ke → siapa saja → kapan → harga; akses jalan (jarang perlu) dilipat */
+(function(){ const o = rdFormHTML; rdFormHTML = function(k){ const h = o.apply(this, arguments); try { const t = document.createElement("template"); t.innerHTML = h; const f = t.content.querySelector("form[data-rdform]"); if (!f) return h;
+  const g = f.querySelector(":scope > .rdgrp"), pt = f.querySelector(":scope > #rdptt"), when = [...f.querySelectorAll(":scope > label.flab")].find(l => (l.getAttribute("for") || "") === "rdat" || /Kapan|When/.test(l.textContent));
+  if (g && when) f.insertBefore(g, when);
+  f.querySelectorAll(":scope > .rdpt").forEach(d => { const w = document.createElement("details"); w.className = "rdptx"; const ch = [...d.querySelectorAll("select,input")].some(e => (e.type === "checkbox" && e.checked) || (e.tagName === "SELECT" && e.value));
+    w.innerHTML = `<summary class="small">🚧 ${T("ptAccT")}</summary>`; if (ch) w.open = true; d.replaceWith(w); w.appendChild(d); });
+  return t.innerHTML; } catch(e){ return h; } }; })();
+/* pengemudi tidak perlu menunggu 30 detik setelah membuka aplikasi agar order sekitar terdengar */
+setTimeout(() => { try { if (rdLive()) rdLocEnsure(); } catch(e){} }, 2500);
+Object.assign(UI.id, {ptAccT:"Akses jalan, portal, tanjakan (opsional)", rdClosedT:"Order {p} sudah ditutup — tawaran Anda tidak berlaku lagi.", holdTip:"tahan 1 detik", rdAgainBtn:"Cari pengemudi lain (order yang sama)", rdAgainNo:"Data order lama sudah tidak ada — pasang order baru.", log_closed:"Order ditutup pemesan", fac_sun:"Atap kaca", hlNeedIt:"Tulis singkat apa yang terjadi dulu (kolom bertanda *)."});
+Object.assign(UI.en, {ptAccT:"Road access, gate, steep slope (optional)", rdClosedT:"{p}'s order has been closed — your offer no longer applies.", holdTip:"hold 1 second", rdAgainBtn:"Find another driver (same order)", rdAgainNo:"The old order data is gone — post a new order.", log_closed:"Order closed by the poster", fac_sun:"Glass roof", hlNeedIt:"Briefly describe what happened first (field marked *)."});
 
 applyLang();
 /* ---------- semua tombol ---------- */
