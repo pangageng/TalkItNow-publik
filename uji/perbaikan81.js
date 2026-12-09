@@ -17,7 +17,7 @@ const srv = http.createServer((q, r) => {
 });
 const sl = ms => new Promise(r => setTimeout(r, ms));
 /* v106: tombol bantuan ada di «Detail & bantuan» yang dilipat — buka dulu seperti pengguna */
-const clk = async (P, sel, o) => { await P.evaluate(s => { const e = document.querySelector(s); if (e){ let d = e.closest("details"); while (d){ d.open = true; d = d.parentElement && d.parentElement.closest("details"); } e.scrollIntoView({block:"center"}); } }, sel).catch(() => {}); return P.click(sel, o); };
+const clk = async (P, sel, o) => { await P.evaluate(s => { const e = document.querySelector(s); if (e){ let d = e.closest("details"); while (d){ d.open = true; d = d.parentElement && d.parentElement.closest("details"); } e.scrollIntoView({block:"center"}); if (e.matches('[data-act="tjend"],[data-act="tjnoshow"],[data-act="rdcancel"],[data-act="rdrej"],[data-act="rdblock"]')) e.dataset.held = String(Date.now()); } }, sel).catch(() => {}); return P.click(sel, o); };
 (async () => {
   { const src = fs.readFileSync(path.join(__dirname, "..", "src/worker.js"), "utf8").replace('import { DurableObject } from "cloudflare:workers";', "class DurableObject { constructor(ctx, env){ this.ctx = ctx; this.env = env; } }").replace(/^import AWAL from .*$/m, "const AWAL = {v:0, r:[]};");
     fs.writeFileSync("/tmp/_wk_t81.mjs", src); const W = await import("/tmp/_wk_t81.mjs"), { DatabaseSync } = require("node:sqlite"); DB = new DatabaseSync(":memory:");

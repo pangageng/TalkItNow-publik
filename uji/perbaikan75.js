@@ -15,6 +15,7 @@ const srv = http.createServer((q, r) => {
   fs.readFile(f, (e, d) => { if (e){ r.writeHead(404); r.end(); return; } r.writeHead(200, {"content-type": f.endsWith(".html") ? "text/html; charset=utf-8" : f.endsWith(".js") ? "text/javascript" : "application/octet-stream"}); r.end(d); });
 });
 const sl = ms => new Promise(r => setTimeout(r, ms));
+const HELD = (P, sel) => P.evaluate(s => { const e = document.querySelector(s); if (e) e.dataset.held = String(Date.now()); }, sel);   /* v107: tombol wajib-tahan — seperti jari yang menahan 1 detik */
 (async () => {
   await new Promise(r => srv.listen(8875, r));
   const br = await puppeteer.launch({executablePath:"/usr/bin/google-chrome", headless:"new", args:["--no-sandbox", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"]});
@@ -105,14 +106,14 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   ok("6_tidakMenggangguBilaMati", await A.evaluate(() => !window.__t.some(t => /butuh tumpangan/.test(t))));
   /* batalkan */
   await B.evaluate(() => { view = "ride"; render(); }); await sl(200);
-  await B.click('[data-act="rdcancel"]'); await sl(100); await B.click('[data-act="rdcancel"]'); await sl(2000);
+  await HELD(B, '[data-act="rdcancel"]'); await B.click('[data-act="rdcancel"]'); await sl(2000);
   ok("7_batal_hilangDariPapan", await B.evaluate(() => !rdMine()) && await A.evaluate(() => !Object.values(RIDES).some(r => r.st === "open" && /Bandara/.test(r.to.t))));
   /* blokir */
   await C.evaluate(() => { view = "ride"; render(); }); await A.evaluate(() => { view = "ride"; render(); }); await sl(300);
   await A.evaluate(() => { const d = document.querySelector(".rdmore"); if (d) d.open = true; document.querySelector('[data-act="rdform"][data-k="give"]').click(); }); await sl(300); await A.evaluate(() => { $("#rdto").value = "Batu"; }); await A.click('form[data-rdform] button[type="submit"]'); await sl(2500);
   await C.evaluate(() => { RDTAB = "give"; rdRefresh(); }); await sl(200);
   ok("8_tawaranTumpangan_tabMenawarkan", await C.evaluate(() => /Batu/.test($("#rdlist").textContent) && !!document.querySelector('#rdlist [data-act="rdoffer"]') && /Minta ikut/.test($("#rdlist").textContent)));
-  await C.click('#rdlist [data-act="rdblock"]'); await sl(300);
+  await HELD(C, '#rdlist [data-act="rdblock"]'); await C.click('#rdlist [data-act="rdblock"]'); await sl(300);
   ok("8_blokir", await C.evaluate(() => !/Batu/.test($("#rdlist").textContent)));
   await A.screenshot({path:"/tmp/s75a.png"});
   ok("9_tanpaGalat", log.length === 0);
