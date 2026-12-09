@@ -125,6 +125,9 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   const mic = await A.evaluate(() => { view = "home"; render(); window.__ov = 0; window.__cv = 0; const o1 = openVoice, o2 = cvOpen; openVoice = function(){ window.__ov++; }; cvOpen = function(){ window.__cv++; };
     const b = document.querySelector('[data-act="cblisten"]'); if (b) b.click(); const r = [window.__ov, window.__cv]; openVoice = o1; cvOpen = o2; return r; });
   console.log("MIC", mic); ok("32_mic_satuJalan", mic[0] + mic[1] === 1);
+  /* telepon pribadi: penerima melihat nama penelepon, bukan "Telepon grup dari .." */
+  const ring = await C.evaluate(() => { gcIn({f:"pAni1234", n:"", ts:Date.now(), d:{cid:"c" + Date.now(), ck:"k", t:"Ani", one:1, to:[RB.me.id]}}); const t = document.body.innerText; try { gcDecline(); } catch(e){} return t; });
+  ok("33_teleponPribadi_namaPenelepon", /Telepon dari Ani/.test(ring) && !/Telepon grup dari/.test(ring));
   ok("99_tanpaGalat", log.filter(l => /ERROR/.test(l)).length === 0);
   console.log(JSON.stringify(R, null, 1)); console.log(log.slice(0, 10).join("\n"));
   const bad2 = Object.entries(R).filter(([k, v]) => v !== true); console.log(bad2.length ? "GAGAL: " + bad2.map(x => x[0]).join(", ") : "SEMUA LULUS (" + Object.keys(R).length + ")");

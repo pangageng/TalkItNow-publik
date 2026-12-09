@@ -7574,9 +7574,9 @@ function gcIn(o){
   /* panggilan berdua yang sedang berjalan dinaikkan jadi telepon grup: langsung ikut tanpa berdering */
   if (d.up && CALL && CALL.cid === d.up && CALL.peer === o.f){ GC = Object.assign(gcNew(d.t), {cid:d.cid, ck:d.ck, by:o.f, byN:o.n, up:d.up}); gcEnter(); return; }
   if (GC || CALL){ return; }
-  GC = Object.assign(gcNew(d.t), {cid:d.cid, ck:d.ck, by:o.f, byN:o.n || "", st:"in"});
+  GC = Object.assign(gcNew(d.t), {cid:d.cid, ck:d.ck, by:o.f, byN:o.n || "", st:"in"}); if (d.one){ const nm = (RB.ct[o.f] || {}).n || o.n || d.t || ("ID " + o.f); GC.one = 1; GC.byN = nm; GC.title = nm; }
   try { if (CALLN) CALLN.ring(); else GC.beeper = setInterval(() => beep(700, [0, .3]), 2000); } catch(x){}
-  try { window.TINTools && TINTools.incoming(T("gcFrom").replace("{p}", o.n || "")); } catch(x){}
+  try { window.TINTools && TINTools.incoming(T(GC.one ? "c1From" : "gcFrom").replace("{p}", GC.byN || o.n || "")); } catch(x){}
   GC.ringT = setTimeout(() => { if (GC && GC.st === "in") gcDecline(); }, 45000);
   gcUI();
 }
@@ -7611,7 +7611,7 @@ function gcUI(){
   if (!el){ el = document.createElement("div"); el.id = "gcov"; document.body.appendChild(el); }
   const cc = (act, ic, label, cls) => `<button class="cc ${cls || ""}" data-act="${act}"><span>${ic}</span><small>${label}</small></button>`;
   if (GC.st === "in"){
-    el.innerHTML = `<div class="callbox"><div class="ctop"><small class="clabel">🔒 TalkItNow · ${T("gcT").replace("👥 ", "")}</small><div class="cava pulse">👥</div><h2>${esc(GC.title)}</h2><p class="cst dots">${esc(T("gcFrom").replace("{p}", GC.byN || ""))}</p></div>` +
+    el.innerHTML = `<div class="callbox"><div class="ctop"><small class="clabel">🔒 TalkItNow · ${GC.one ? T("c1T") : T("gcT").replace("👥 ", "")}</small><div class="cava pulse">${GC.one ? "👤" : "👥"}</div><h2>${esc(GC.title)}</h2><p class="cst dots">${esc(T(GC.one ? "c1From" : "gcFrom").replace("{p}", GC.byN || ""))}</p></div>` +
       `<div class="cbot"><div class="cctl">${cc("gcdec", "📞", T("callDec").replace(/^[^\p{L}]+/u, ""), "dec")}${cc("gcans", "📞", T("callAns").replace(/^[^\p{L}]+/u, ""), "ans")}</div></div></div>`;
     return;
   }
@@ -7619,7 +7619,7 @@ function gcUI(){
   let tiles = tile(RB.me.id, T("gcMe"), GC.muted ? "🔇" : "🎙️", "me");
   Object.keys(GC.peers).forEach(p => { const x = GC.peers[p]; tiles += tile(p, x.n, x.st === "on" ? T("gcOn") : T("gcConn"), x.st === "on" ? "" : "wait"); });
   Object.keys(GC.inv).forEach(p => { const i = GC.inv[p]; tiles += tile(p, i.n, i.no ? T("gcNoAns") : T("gcCalling"), "wait"); });
-  el.innerHTML = `<div class="callbox"><div class="ctop gctop"><small class="clabel">🔒 ${T("gcT").replace("👥 ", "")} · ${esc(GC.title)}</small><p class="cst" id="gctime">${GC.t0 ? "00:00" : T("gcConn")}</p></div>` +
+  el.innerHTML = `<div class="callbox"><div class="ctop gctop"><small class="clabel">🔒 ${GC.one ? T("c1T") : T("gcT").replace("👥 ", "")} · ${esc(GC.title)}</small><p class="cst" id="gctime">${GC.t0 ? "00:00" : T("gcConn")}</p></div>` +
     `<div class="ggrid">${tiles}</div><div class="cbot"><div class="cctl">` + (CALLN ? cc("gcspk", "🔊", T("callSpk").replace(/^[^\p{L}]+/u, ""), GC.spk ? "on" : "") : "") +
     cc("gcmute", GC.muted ? "🔇" : "🎙️", T(GC.muted ? "callUnmute" : "callMute").replace(/^[^\p{L}]+/u, ""), GC.muted ? "on" : "") +
     (RB.grp ? cc("gcadd", "👤", T("gcAdd")) : "") + cc("gclink", "🔗", T("gcLink")) + `</div><div class="cctl">${cc("gcleave", "📞", T("gcLeave"), "end")}</div></div></div>`;
@@ -8431,9 +8431,9 @@ async function ctCall(pid){
   if (memOf(pid) && RB.grp) return callStart(pid);
   if (GC || CALL){ toast(T("gcBusy")); return; }
   if (!navigator.onLine){ toast(T("gcNoNet")); return; }
-  GC = gcNew("📞 " + (RB.me.name || "TalkItNow")); GC.inv[pid] = {n:nameOfP(pid), t:Date.now()}; gcUI();
+  GC = gcNew(nameOfP(pid)); GC.one = 1; GC.inv[pid] = {n:nameOfP(pid), t:Date.now()}; gcUI();
   await gcEnter(); if (!GC) return;
-  pmSend(pid, {t:"gcall", d:{cid:GC.cid, ck:GC.ck, t:GC.title}, mid:Math.random().toString(36).slice(2, 12)});
+  pmSend(pid, {t:"gcall", d:{cid:GC.cid, ck:GC.ck, t:RB.me.name || ("ID " + RB.me.id), one:1}, mid:Math.random().toString(36).slice(2, 12)});
 }
 
 /* ---------- foto profil & "tentang saya" (Pengaturan → Profil saya) ---------- */
@@ -20796,6 +20796,8 @@ Object.assign(UI.en, {rlNo:"Location is off — nearby orders can't be seen yet 
 document.addEventListener("submit", e => { try { if (e.target && e.target.matches && e.target.matches('form[data-rdform="need"]') && $("#rdga")) rdGrpSync(); } catch(x){} }, true);
 Object.assign(UI.id, {gjNeedNm:"Tulis nama Anda di kolom «Nama Anda» dulu — supaya ketua tahu siapa yang minta bergabung."});
 Object.assign(UI.en, {gjNeedNm:"Type your name in the «Your name» box first — so the leader knows who is asking to join."});
+Object.assign(UI.id, {c1T:"Telepon", c1From:"Telepon dari {p}"});
+Object.assign(UI.en, {c1T:"Call", c1From:"Call from {p}"});
 
 applyLang();
 /* ---------- semua tombol ---------- */
