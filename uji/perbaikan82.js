@@ -16,6 +16,8 @@ const srv = http.createServer((q, r) => {
   fs.readFile(f, (e, d) => { if (e){ r.writeHead(404); r.end(); return; } r.writeHead(200, {"content-type": f.endsWith(".html") ? "text/html; charset=utf-8" : f.endsWith(".js") ? "text/javascript" : "application/octet-stream"}); r.end(d); });
 });
 const sl = ms => new Promise(r => setTimeout(r, ms));
+/* v106: tombol bantuan ada di «Detail & bantuan» yang dilipat — buka dulu seperti pengguna */
+const clk = async (P, sel, o) => { await P.evaluate(s => { const e = document.querySelector(s); if (e){ let d = e.closest("details"); while (d){ d.open = true; d = d.parentElement && d.parentElement.closest("details"); } e.scrollIntoView({block:"center"}); } }, sel).catch(() => {}); return P.click(sel, o); };
 (async () => {
   { const src = fs.readFileSync(path.join(__dirname, "..", "src/worker.js"), "utf8").replace('import { DurableObject } from "cloudflare:workers";', "class DurableObject { constructor(ctx, env){ this.ctx = ctx; this.env = env; } }").replace(/^import AWAL from .*$/m, "const AWAL = {v:0, r:[]};");
     fs.writeFileSync("/tmp/_wk_t82.mjs", src); const W = await import("/tmp/_wk_t82.mjs"), { DatabaseSync } = require("node:sqlite"); DB = new DatabaseSync(":memory:");
@@ -76,20 +78,20 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await A.evaluate(() => { ovPlain(rdFormHTML("need")); RDF.to = {la:-7.8888, lo:112.665, t:"Alun-alun"}; $("#rdto").value = "Alun-alun"; rdRoute(); }); await sl(800);
   await A.evaluate(() => { $("#rdpr").value = "20000"; document.querySelector("form[data-rdform]").requestSubmit(); }); await sl(2500);
   await C.evaluate(() => { view = "ride"; RDTAB = "need"; render(); }); await sl(500);
-  await C.click('#rdlist [data-act="rdoffer"]'); await sl(300); await C.evaluate(() => document.querySelector("form[data-rdoffer]").requestSubmit()); await sl(2500);
+  await clk(C, '#rdlist [data-act="rdoffer"]'); await sl(300); await C.evaluate(() => document.querySelector("form[data-rdoffer]").requestSubmit()); await sl(2500);
   await C.evaluate(p => pmSend(p, {t:"msg", d:"Halo, saya dekat", mid:"mx1", lg:"id"}), aP); await sl(1500);
   ok("1_obrolanLangsungMasuk", await A.evaluate(c => !RB.req[c] && DMS.some(m => m.f === c && m.d === "Halo, saya dekat"), cP));
-  await A.evaluate(() => { view = "ride"; render(); }); await sl(200); await A.click('[data-act="rdacc"]'); await sl(3500);
+  await A.evaluate(() => { view = "ride"; render(); }); await sl(200); await clk(A, '[data-act="rdacc"]'); await sl(3500);
   for (const P of [A, C]) await P.evaluate(() => { view = "ride"; render(); }); await sl(300);
   const ta = await A.evaluate(() => (document.querySelector(".rdneg.deal") || {}).innerHTML || "");
   ok("2_barisKomunikasi", /data-act="rdct"/.test(ta) && /data-act="rdring"/.test(ta) && !/data-act="rdshare"/.test(ta));
   ok("2_lawanBolehBunyikan", await A.evaluate(c => ringAllow().includes(c), cP) && await A.evaluate(() => String(standbyCfg).includes("ringOk")));
   /* 3. bunyikan paksa */
-  await C.click('[data-act="rdring"]'); await sl(1500);
+  await clk(C, '[data-act="rdring"]'); await sl(1500);
   ok("3_berdering", await A.evaluate(() => !!$("#ringov")));
-  await A.click('#ringov [data-act="ringseen"]'); await sl(1500);
+  await clk(A, '#ringov [data-act="ringseen"]'); await sl(1500);
   ok("3_sayaLihat", await A.evaluate(() => !$("#ringov")) && await C.evaluate(() => window.__toasts.some(t => /sudah melihat/.test(t))));
-  await C.evaluate(() => { render(); }); await sl(100); await C.click('[data-act="rdring"]'); await sl(300);
+  await C.evaluate(() => { render(); }); await sl(100); await clk(C, '[data-act="rdring"]'); await sl(300);
   ok("3_batasWaktu", await C.evaluate(() => window.__toasts.some(t => /Tunggu \d+ detik/.test(t))));
   await D.evaluate(p => ringSend(p, null), aP); await sl(1500);
   ok("3_orangLainDitolak", await A.evaluate(() => !$("#ringov")));
@@ -97,15 +99,15 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await D.evaluate(p => ringSend(p, null), aP); await sl(1500);
   ok("3_kontakDiizinkan", await A.evaluate(() => !!$("#ringov"))); await A.evaluate(() => ringStop());
   /* 4. simpan kontak dua arah */
-  await A.click('[data-act="rdct"]'); await sl(1500);
+  await clk(A, '[data-act="rdct"]'); await sl(1500);
   ok("4_kontakTersimpan", await A.evaluate(c => !!RB.ct[c], cP));
   await C.evaluate(() => render()); await sl(200);
   ok("4_lawanDitawari", await C.evaluate(() => !!Object.values(NEG)[0].ctAsk && !!document.querySelector('.tip [data-act="rdct"]')));
-  await C.click('.tip [data-act="rdct"]'); await sl(500);
+  await clk(C, '.tip [data-act="rdct"]'); await sl(500);
   ok("4_kontakDuaArah", await C.evaluate(a => !!RB.ct[a], aP));
   /* 5. bagikan perjalanan ke Dewi */
-  await A.click('[data-act="tjgo"]'); await sl(1800); await A.evaluate(() => render()); await sl(200);
-  await A.click('[data-act="rdshare"]'); await sl(300);
+  await clk(A, '[data-act="tjgo"]'); await sl(1800); await A.evaluate(() => render()); await sl(200);
+  await clk(A, '[data-act="rdshare"]'); await sl(300);
   ok("5_pilihKontak_tanpaPengemudi", await A.evaluate(c => document.querySelectorAll('input[name="shto"]').length === 1 && !document.querySelector(`input[name="shto"][value="${c}"]`), cP));
   await A.evaluate(() => { document.querySelector('input[name="shto"]').checked = true; document.querySelector("form[data-rdshare]").requestSubmit(); }); await sl(1800);
   await D.evaluate(() => { view = "ride"; render(); }); await sl(300);
@@ -130,18 +132,18 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await D.evaluate(() => { view = "ride"; render(); }); await sl(300);
   ok("7_dimintaKonfirmasi", await D.evaluate(() => !!document.querySelector('[data-act="manok"]')));
   const tj0 = DB.prepare("SELECT COUNT(*) AS c FROM tj").get().c;
-  await D.click('[data-act="manok"]'); await sl(2500);
+  await clk(D, '[data-act="manok"]'); await sl(2500);
   ok("7_tercatatDuaPihak", DB.prepare("SELECT COUNT(*) AS c FROM tj").get().c === tj0 + 2 && await A.evaluate(() => Object.values(NEG).some(g => g.manual && g.conf && g.ph === "selesai")));
   /* 8. peninjau laporan khusus pemilik */
   await A.evaluate(async c => { const g = Object.values(NEG).find(x => x.other === c); await dirPost("tp/lapor/tambah", Object.assign({to:c, rid:g.rid, why:"aman", tx:"ngebut", sb:1}, svAuth())); }, cP);
-  await A.evaluate(() => admOpen()); await sl(200); await A.evaluate(() => { $("#admk").value = "apa"; }); await A.click('[data-act="admgo"]'); await sl(800);
+  await A.evaluate(() => admOpen()); await sl(200); await A.evaluate(() => { $("#admk").value = "apa"; }); await clk(A, '[data-act="admgo"]'); await sl(800);
   ok("8_belumAdaKunci", await A.evaluate(() => /belum dipasang/.test(($("#admbox") || {}).textContent || "")));
   DIRO.env = {ADMIN_KEY:"kunci-uji-rahasia"};
-  await A.evaluate(() => { $("#admk").value = "salah"; }); await A.click('[data-act="admgo"]'); await sl(1500);
+  await A.evaluate(() => { $("#admk").value = "salah"; }); await clk(A, '[data-act="admgo"]'); await sl(1500);
   ok("8_kunciSalah", await A.evaluate(() => /Kunci salah/.test(($("#admbox") || {}).textContent || "")));
-  await A.evaluate(() => { $("#admk").value = "kunci-uji-rahasia"; }); await A.click('[data-act="admgo"]'); await sl(800);
+  await A.evaluate(() => { $("#admk").value = "kunci-uji-rahasia"; }); await clk(A, '[data-act="admgo"]'); await sl(800);
   ok("8_daftarSaranBlokir", await A.evaluate(() => /ngebut/.test(($("#admbox") || {}).textContent || "")));
-  await A.click('[data-act="admput"][data-v="batasi"]'); await sl(100); await A.click('[data-act="admput"][data-v="batasi"]'); await sl(1000);
+  await clk(A, '[data-act="admput"][data-v="batasi"]'); await sl(100); await clk(A, '[data-act="admput"][data-v="batasi"]'); await sl(1000);
   const rs = await A.evaluate(async c => (await dirPost("tp/nilai/lihat", {p:[c]})).j.r[c], cP);
   ok("8_akunDibatasi", rs && rs.rs === 1);
   await A.screenshot({path:"/tmp/s82a.png"}); await D.evaluate(() => { view = "ride"; render(); }); await D.screenshot({path:"/tmp/s82d.png"});

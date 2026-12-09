@@ -16,6 +16,8 @@ const srv = http.createServer((q, r) => {
   fs.readFile(f, (e, d) => { if (e){ r.writeHead(404); r.end(); return; } r.writeHead(200, {"content-type": f.endsWith(".html") ? "text/html; charset=utf-8" : f.endsWith(".js") ? "text/javascript" : "application/octet-stream"}); r.end(d); });
 });
 const sl = ms => new Promise(r => setTimeout(r, ms));
+/* v106: tombol bantuan ada di «Detail & bantuan» yang dilipat — buka dulu seperti pengguna */
+const clk = async (P, sel, o) => { await P.evaluate(s => { const e = document.querySelector(s); if (e){ let d = e.closest("details"); while (d){ d.open = true; d = d.parentElement && d.parentElement.closest("details"); } e.scrollIntoView({block:"center"}); } }, sel).catch(() => {}); return P.click(sel, o); };
 (async () => {
   { const src = fs.readFileSync(path.join(__dirname, "..", "src/worker.js"), "utf8").replace('import { DurableObject } from "cloudflare:workers";', "class DurableObject { constructor(ctx, env){ this.ctx = ctx; this.env = env; } }").replace(/^import AWAL from .*$/m, "const AWAL = {v:0, r:[]};");
     fs.writeFileSync("/tmp/_wk_t80.mjs", src); const W = await import("/tmp/_wk_t80.mjs"), { DatabaseSync } = require("node:sqlite"); DB = new DatabaseSync(":memory:");
@@ -91,8 +93,8 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   /* 2. A: simpan Rumah sebagai favorit dari pemilih peta */
   await A.evaluate(() => { ovPlain(rdFormHTML("need")); }); await sl(300);
   await A.evaluate(() => rpOpen("fr")); await sl(900);
-  await A.click('[data-act="rpfavadd"]'); await sl(100);
-  await A.select("#rpfavc", "home"); await A.type("#rpfavn", "Rumah"); await A.click('[data-act="rpfavsave"]'); await sl(900);
+  await clk(A, '[data-act="rpfavadd"]'); await sl(100);
+  await A.select("#rpfavc", "home"); await A.type("#rpfavn", "Rumah"); await clk(A, '[data-act="rpfavsave"]'); await sl(900);
   ok("2_favoritTersimpan", await A.evaluate(() => (RB.fav || []).length === 1 && RB.fav[0].c === "home" && RB.fav[0].n === "Rumah"));
   ok("2_favoritDiPemilih", await A.evaluate(() => !!document.querySelector('#rdpick [data-act="rpfav"]')));
   await A.evaluate(() => rpClose()); await A.evaluate(() => closeShow());
@@ -100,7 +102,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await A.evaluate(() => { ovPlain(rdFormHTML("need")); }); await sl(400);
   ok("3_pilihLayanan5_termasukTolong", await A.evaluate(() => document.querySelectorAll('input[name="rdsv"]').length === 5));
   ok("3_chipFavoritDiFormulir", await A.evaluate(() => !!document.querySelector('[data-act="favuse"][data-w="fr"]')));
-  await A.click('[data-act="favuse"][data-w="fr"]'); await sl(300);
+  await clk(A, '[data-act="favuse"][data-w="fr"]'); await sl(300);
   ok("3_favoritMengisiJemput", await A.evaluate(() => /Rumah/.test($("#rdfr").value) && !!RDF.fr));
   await A.evaluate(() => { document.querySelector('input[name="rdsv"][value="beli"]').click(); }); await sl(150);
   ok("3_isianBeli", await A.evaluate(() => !!$("textarea#rdit") && !!$("#rdibuy") && !!$("#rdtln")));
@@ -134,28 +136,28 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   ok("4_kursKeYen", await C.evaluate(() => /≈ ¥/.test((document.querySelector("#rdlist .rdcard .rdfx") || {}).textContent || "")));
   ok("4_bahasaPemasang", /Indonesia/.test(card) && await C.evaluate(() => !!document.querySelector('#rdlist [data-act="rdtr"]')));
   ok("4_pemberitahuanSearah", await C.evaluate(() => window.__toasts.some(t => /order.*route/.test(t))));
-  await C.click('#rdlist [data-act="rdtr"]'); await sl(600);
+  await clk(C, '#rdlist [data-act="rdtr"]'); await sl(600);
   ok("4_catatanTerjemah", await C.evaluate(() => /\[ja\] Tolong bawa helm/.test((document.querySelector("#rdlist .rdtr") || {}).textContent || "")));
   ok("4_urutSearahAda", await C.evaluate(() => !!document.querySelector('[data-act="rdsrt"][data-v="nb"]')));
-  await C.click('[data-act="rdsrt"][data-v="nb"]'); await sl(200);
+  await clk(C, '[data-act="rdsrt"][data-v="nb"]'); await sl(200);
   ok("4_saringSearah", await C.evaluate(() => document.querySelectorAll("#rdlist .rdcard").length === 1 && RB.rdSort === "nb"));
-  await C.click('[data-act="rdsrt"][data-v="rpk"]'); await sl(200);
+  await clk(C, '[data-act="rdsrt"][data-v="rpk"]'); await sl(200);
   /* 5. C menawar: batas antar mulut gang + punya kembalian */
-  await C.click('#rdlist [data-act="rdoffer"]'); await sl(300);
+  await clk(C, '#rdlist [data-act="rdoffer"]'); await sl(300);
   ok("5_formTawarBatasKembalian", await C.evaluate(() => !!$("#rdobd") && !!$("#rdokb")));
   await C.select("#rdobd", "gang"); await C.evaluate(() => { $("#rdokb").checked = true; });
   await C.evaluate(() => document.querySelector("form[data-rdoffer]").requestSubmit()); await sl(2500);
   const g = await A.evaluate(() => { const g = Object.values(NEG)[0]; return g && {bd:g.bd, kb:g.kbok, fac:(g.veh || {}).fac}; });
   ok("5_tawaranMembawaBatas", !!g && g.bd === "gang" && g.kb === 1 && (g.fac || []).includes("helm"));
   await A.evaluate(() => { view = "ride"; render(); }); await sl(300);
-  await A.click('[data-act="rdacc"]'); await sl(2500);
+  await clk(A, '[data-act="rdacc"]'); await sl(2500);
   const deal = await A.evaluate(() => (document.querySelector(".rdneg.deal") || {}).textContent || "");
   ok("6_kesepakatanLengkap", /Kesepakatan/.test(deal) && /Sampai mulut gang/.test(deal) && /pengemudi punya kembalian/.test(deal) && /Ditanggung penumpang/.test(deal));
   ok("6_fasilitasTidakAdaDitandai", await A.evaluate(() => !!document.querySelector(".rdneg.deal .rdbad")));
   /* 7. kalimat cepat: terkirim sebagai kode, tampil dalam bahasa penerima */
   await C.evaluate(() => { view = "ride"; render(); }); await sl(300);
   ok("7_labelBahasaPengirim", await C.evaluate(() => /in front of the gate/.test((document.querySelector('[data-act="rdqk"][data-q="gate"]') || {}).textContent || "")));
-  await C.click('[data-act="rdqk"][data-q="gate"]'); await sl(2000);
+  await clk(C, '[data-act="rdqk"][data-q="gate"]'); await sl(2000);
   ok("7_diterimaDalamBahasaPenerima", await A.evaluate(() => window.__toasts.some(t => /Saya di depan gerbang/.test(t)) && /Saya di depan gerbang/.test((document.querySelector(".rdqlog") || {}).textContent || "")));
   /* 8. kartu kirim barang dari orang lain */
   await A.evaluate(() => rdIn({id:"brg1", p:"zz" + "1".repeat(20), n:"Budi", k:"need", sv:"barang", it:"Dokumen map biru", isz:"m", fr:{t:"Kantor", la:-7.93, lo:112.65}, to:{t:"Pasar", la:-7.95, lo:112.64}, ts:Date.now(), st:"open", pr:"15000", lg:"id"}, "net")); await sl(200);
