@@ -1912,7 +1912,10 @@ html.dark [data-act="tjend"]::after,html.dark [data-act="tjnoshow"]::after,html.
 .nmpin{position:absolute;transform:translate(-50%,-100%);font-size:24px;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}.nmpin i{font-style:normal;font-size:13px;position:absolute;right:-10px;top:-6px}
 .nmcard{min-height:44px}.nmleg{opacity:.8;margin:4px 0}.hlpset{gap:8px}.ttband{position:fixed;left:8px;right:8px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:900;display:flex;flex-direction:column;gap:6px}
 .ttpill{background:var(--card);border:2px solid #2f9e44;border-radius:12px;padding:8px 10px;box-shadow:0 2px 8px rgba(0,0,0,.25);font-size:14px}.ttpill.alarm{border-color:#e03131;background:#fff0f0;color:#111}
-.trbox{margin:8px 0}.dnstip{border-left:4px solid #2f9e44}#ktov.ktlight .jfdbox{background:#fff;color:#111}#ktov.ktlight{background:rgba(255,255,255,.96)}.ktlive{margin:10px 0}.ktbar{height:14px;border-radius:7px;background:#ddd;overflow:hidden;margin:6px 0}.ktbar i{display:block;height:100%;background:#2f9e44;transition:width .3s}.kzlive{font-weight:700}</style>
+.trbox{margin:8px 0}.dnstip{border-left:4px solid #2f9e44}#ktov.ktlight .jfdbox{background:#fff;color:#111}#ktov.ktlight{background:rgba(255,255,255,.96)}.ktlive{margin:10px 0}.ktbar{height:14px;border-radius:7px;background:#ddd;overflow:hidden;margin:6px 0}.ktbar i{display:block;height:100%;background:#2f9e44;transition:width .3s}.kzlive{font-weight:700}.rdneg.ended{opacity:.95;border-left:4px solid #888}.rdneg.he-selesai{border-left-color:#2f9e44}.rdneg.he-batal,.rdneg.he-no{border-left-color:#c92a2a}.rdneg.he-exp{border-left-color:#868e96}.hestat{font-weight:700;margin:6px 0 2px}.hesub{opacity:.85}.rdhist{margin:14px 0}.rdhist>summary{font-weight:700;padding:10px 0;cursor:pointer}
+form[data-rdform="need"]:has(#rdga) label[for="rdppl"],form[data-rdform="need"]:has(#rdga) #rdppl{display:none}.rdloc{margin:8px 0}.rdloc .b{margin-top:6px}
+input.need{border-color:#e8590c!important;box-shadow:0 0 0 3px rgba(232,89,12,.25)}
+</style>
 </head>
 <body>
 <header>
@@ -4058,7 +4061,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "103";
+const APP_VER = "104";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -6065,19 +6068,19 @@ Object.assign(UI.id, {idsT:"Kartu & dokumen", idsMe:"🪪 Kartu identitas saya",
  idsDocs:"📄 Dokumen", idsDocsTip:"Foto paspor, KTP/ID, dan visa tersimpan hanya di ponsel ini. Data paspor & visa terbaca otomatis dan bisa langsung mengisi kartu identitas.", scanPass:"📷 Paspor", scanId:"📷 KTP / ID", scanVisa:"📷 Visa",
  docOwner:"Dokumen milik", docMe:"Saya", docRead:"Membaca dokumen…", docFill:"✅ Isi ke kartu identitas", docFilled:"✓ Kartu identitas diperbarui", docNoMrz:"Baris kode di bawah halaman paspor/visa tidak terbaca. Foto lebih dekat, terang, dan lurus — atau isi kartu secara manual.", docDel:"Hapus dokumen ini?",
  docPass:"Paspor", docId:"KTP / ID", docVisa:"Visa", idsMem:"👨‍👩‍👧 Kartu anggota", idsMemNone:"Belum ada anggota. Tambahkan di menu Rombongan.", idsLost:"🔴 Kartu orang hilang", idsPocket:"🎫 Kartu saku", idsTrip:"🧳 Ringkasan perjalanan", idsTripTip:"Status Anda & rombongan, rencana, tujuan dan tempat menginap — bisa dikirim ke keluarga di rumah atau ke petugas.",
- fName:"Nama lengkap (sesuai paspor)", fNat:"Kewarganegaraan", fBorn:"Tanggal lahir", fPass:"No. paspor", fExp:"Paspor berlaku sampai", fBlood:"Golongan darah", fAll:"Alergi / kondisi kesehatan / obat rutin", fEm:"Kontak darurat (nama)", fEmP:"Nomor kontak darurat", idsPriv:"🔒 Semua data ini hanya tersimpan di ponsel ini. Dikirim hanya bila Anda menekan Bagikan.",
+ fNameP:"Nama lengkap (sesuai paspor)", fNat:"Kewarganegaraan", fBorn:"Tanggal lahir", fPass:"No. paspor", fExp:"Paspor berlaku sampai", fBlood:"Golongan darah", fAll:"Alergi / kondisi kesehatan / obat rutin", fEm:"Kontak darurat (nama)", fEmP:"Nomor kontak darurat", idsPriv:"🔒 Semua data ini hanya tersimpan di ponsel ini. Dikirim hanya bila Anda menekan Bagikan.",
  trMt:"🤖 terjemahan mesin", shareSaved:"Gambar kartu siap. Tekan lama gambar untuk menyimpan, atau salin teksnya.", copyTxt:"📋 Salin teks", copied:"✓ Tersalin", tripStatusMe:"Status saya", tripGroup:"Rombongan", tripStay:"Menginap di", tripPlan:"Rencana", tripMembers:"Anggota", stWith:"bersama rombongan", stLostW:"TERPISAH", stHosp:"di rumah sakit", noData:"(belum diisi)"});
 Object.assign(UI.en, {idsT:"Cards & documents", idsMe:"🪪 My ID card", idsMeTip:"To show officials, police, hospitals or helpers. Shown in the speaker's language + yours.", idsEdit:"✏️ Edit", idsView:"👁️ View", idsShare:"📤 Share",
  idsDocs:"📄 Documents", idsDocsTip:"Photos of your passport, ID and visa are stored only on this phone. Passport & visa data are read automatically and can fill your ID card.", scanPass:"📷 Passport", scanId:"📷 ID card", scanVisa:"📷 Visa",
  docOwner:"Document belongs to", docMe:"Me", docRead:"Reading the document…", docFill:"✅ Fill my ID card", docFilled:"✓ ID card updated", docNoMrz:"The code lines at the bottom of the passport/visa page couldn't be read. Shoot closer, brighter and straight — or fill the card manually.", docDel:"Delete this document?",
  docPass:"Passport", docId:"ID card", docVisa:"Visa", idsMem:"👨‍👩‍👧 Member cards", idsMemNone:"No members yet. Add them in My group.", idsLost:"🔴 Missing person card", idsPocket:"🎫 Pocket card", idsTrip:"🧳 Trip summary", idsTripTip:"Your & the group's status, plan, destinations and accommodation — send it to family at home or to officials.",
- fName:"Full name (as in passport)", fNat:"Nationality", fBorn:"Date of birth", fPass:"Passport no.", fExp:"Passport valid until", fBlood:"Blood type", fAll:"Allergies / health conditions / regular medicine", fEm:"Emergency contact (name)", fEmP:"Emergency contact number", idsPriv:"🔒 All this data is stored only on this phone. It is sent only when you tap Share.",
+ fNameP:"Full name (as in passport)", fNat:"Nationality", fBorn:"Date of birth", fPass:"Passport no.", fExp:"Passport valid until", fBlood:"Blood type", fAll:"Allergies / health conditions / regular medicine", fEm:"Emergency contact (name)", fEmP:"Emergency contact number", idsPriv:"🔒 All this data is stored only on this phone. It is sent only when you tap Share.",
  trMt:"🤖 machine translation", shareSaved:"Card image ready. Long-press the image to save it, or copy the text.", copyTxt:"📋 Copy text", copied:"✓ Copied", tripStatusMe:"My status", tripGroup:"Group", tripStay:"Staying at", tripPlan:"Plan", tripMembers:"Members", stWith:"with the group", stLostW:"SEPARATED", stHosp:"in hospital", noData:"(not filled in)"});
 Object.assign(UI.ms, {idsT:"Kad & dokumen", idsMe:"🪪 Kad identiti saya", idsMeTip:"Untuk ditunjukkan kepada petugas, polis, hospital atau penolong. Dipapar dalam bahasa lawan bicara + bahasa anda.", idsEdit:"✏️ Ubah", idsView:"👁️ Lihat", idsShare:"📤 Kongsi",
  idsDocs:"📄 Dokumen", idsDocsTip:"Foto pasport, kad pengenalan dan visa disimpan hanya dalam telefon ini. Data pasport & visa dibaca secara automatik dan boleh mengisi kad identiti.", scanPass:"📷 Pasport", scanId:"📷 Kad pengenalan", scanVisa:"📷 Visa",
  docOwner:"Dokumen milik", docMe:"Saya", docRead:"Membaca dokumen…", docFill:"✅ Isi ke kad identiti", docFilled:"✓ Kad identiti dikemas kini", docNoMrz:"Baris kod di bawah halaman pasport/visa tidak terbaca. Ambil foto lebih dekat, terang dan lurus — atau isi kad secara manual.", docDel:"Padam dokumen ini?",
  docPass:"Pasport", docId:"Kad pengenalan", docVisa:"Visa", idsMem:"👨‍👩‍👧 Kad ahli", idsMemNone:"Belum ada ahli. Tambah dalam menu Rombongan.", idsLost:"🔴 Kad orang hilang", idsPocket:"🎫 Kad poket", idsTrip:"🧳 Ringkasan perjalanan", idsTripTip:"Status anda & rombongan, rancangan, destinasi dan penginapan — boleh dihantar kepada keluarga di rumah atau petugas.",
- fName:"Nama penuh (seperti pasport)", fNat:"Kewarganegaraan", fBorn:"Tarikh lahir", fPass:"No. pasport", fExp:"Pasport sah sehingga", fBlood:"Jenis darah", fAll:"Alahan / keadaan kesihatan / ubat harian", fEm:"Kenalan kecemasan (nama)", fEmP:"Nombor kenalan kecemasan", idsPriv:"🔒 Semua data ini hanya disimpan dalam telefon ini. Dihantar hanya apabila anda menekan Kongsi.",
+ fNameP:"Nama penuh (seperti pasport)", fNat:"Kewarganegaraan", fBorn:"Tarikh lahir", fPass:"No. pasport", fExp:"Pasport sah sehingga", fBlood:"Jenis darah", fAll:"Alahan / keadaan kesihatan / ubat harian", fEm:"Kenalan kecemasan (nama)", fEmP:"Nombor kenalan kecemasan", idsPriv:"🔒 Semua data ini hanya disimpan dalam telefon ini. Dihantar hanya apabila anda menekan Kongsi.",
  trMt:"🤖 terjemahan mesin", shareSaved:"Gambar kad sedia. Tekan lama gambar untuk menyimpan, atau salin teksnya.", copyTxt:"📋 Salin teks", copied:"✓ Disalin", tripStatusMe:"Status saya", tripGroup:"Rombongan", tripStay:"Menginap di", tripPlan:"Rancangan", tripMembers:"Ahli", stWith:"bersama rombongan", stLostW:"TERPISAH", stHosp:"di hospital", noData:"(belum diisi)"});
 CATS.splice(CATS.findIndex(c => c.k === "chat") + 1, 0, {k:"ids", ic:"🪪", cls:"", id:"Kartu & dokumen", en:"Cards & documents", ms:"Kad & dokumen", jv:"Kartu & dokumen", su:"Kartu & dokumen", zh:"证件与卡片"});
 (function(){ const v = catVisible; catVisible = c => c.k === "ids" || v(c); })();
@@ -6178,7 +6181,7 @@ function shareID(){
 }
 function openIdEdit(){
   const f = (k, l, ph, t) => `<label class="flab">${T(l)}</label><input id="id_${k}" class="tin1" ${t ? `type="${t}"` : ""} value="${esc(k === "nat" ? natDefault() : ID[k] || "")}" placeholder="${ph || ""}">`;
-  ovPlain(`<h2>${T("idsMe")}</h2><p class="small">${T("idsPriv")}</p>` + f("name", "fName") + f("nat", "fNat") + f("born", "fBorn", "1990-12-31") + f("pass", "fPass") + f("exp", "fExp", "2030-12-31") +
+  ovPlain(`<h2>${T("idsMe")}</h2><p class="small">${T("idsPriv")}</p>` + f("name", "fNameP") + f("nat", "fNat") + f("born", "fBorn", "1990-12-31") + f("pass", "fPass") + f("exp", "fExp", "2030-12-31") +
     f("blood", "fBlood", "A / B / AB / O") + `<label class="flab">${T("fAll")}</label><textarea id="id_all" class="tin">${esc(ID.all || "")}</textarea>` + f("em", "fEm") + f("emP", "fEmP", "+62…", "tel") +
     `<button class="b wide" data-act="idsave">${T("rbSave")}</button>`);
 }
@@ -7043,7 +7046,7 @@ document.addEventListener("click", e => {
     const code = (a === "ivgo" ? el.dataset.g : ($("#gjcode") || {}).value || "").trim().toLowerCase(), nm = (($("#gjname") || {}).value || "").trim();
     if (!/^[a-z0-9]{6}$/.test(code)){ toast(T("gjBad")); return; }
     if (RB.grp && RB.grp.gid === code){ toast(T("ivIn")); return; }
-    if (!nm){ toast(T("qrNeedMe")); const f = $("#gjname"); if (f) f.focus(); return; }
+    if (!nm){ toast(T("gjNeedNm")); const f = $("#gjname"); if (f){ f.focus(); f.classList.add("need"); f.placeholder = T("gjNeedNm"); } return; }
     if (a === "ivgo" && ivRec && ivRec.g === code){ RB.me.name = nm; saveRB(); closeShow(); const o = ivRec; ivRec = null; joinDirect(o); return; }
     if (!navigator.onLine){ toast(T("gjNet")); return; }
     RB.me.name = nm; saveRB(); joinReq(code, a === "ivgo" ? el.dataset.n : "", a === "ivgo" && el.dataset.inv);
@@ -9937,7 +9940,7 @@ function heardMatch(t, keys){
 }
 async function cvListen(){
   if (!CV) return;
-  const live = $("#cvlive"); if (live) live.innerHTML = `<div class="lsbox"><b>${T("lsnOn")}</b><div class="small">${T("lsNoRec")}</div><div class="small" lang="${cvL()}">${cvL() === "ja" ? "この会話は録音されません。" : (CVT("noRec") || "This conversation is not recorded.")}</div><button class="chip" data-act="lsstop">⏹️</button></div>`;
+  const live = $("#cvlive"); if (live) live.innerHTML = `<div class="lsbox"><b>${T("lsnOn")}</b><div class="small">${T("lsNoRec")}</div><div class="small" lang="${cvL()}">${cvL() === "ja" ? "この会話は録音されません。" : (CVT("noRec") || "This conversation is not recorded.")}</div><button class="chip" data-act="lnstop">⏹️</button></div>`;
   const g = $("#cvlog"); if (g) g.scrollTop = g.scrollHeight;
   const lang = cvL() === "ja" ? "ja" : (tl === "en" || !CVLANG_OK() ? "en" : tl);
   const r = await listen(CV.listenAs || lang);
@@ -10074,7 +10077,7 @@ document.addEventListener("click", e => {
   else if (a === "cvsaybig"){ const m = CV && CV.msgs[+el.dataset.i]; if (m) cvSay(lx(m.o)); }
   else if (a === "cvlisten") cvListen();
   else if (a === "cvlsas"){ if (CV){ CV.listenAs = el.dataset.l; cvListen(); } }
-  else if (a === "lsstop") lsStop();
+  else if (a === "lnstop") lsStop();
   else if (a === "cvwrite"){ if (CV) cvMine(CS.write); setTimeout(openDraw, 600); }
   else if (a === "cvconfirm") cvConfirm();
   else if (a === "cvpolite") politeOpen();
@@ -13075,7 +13078,7 @@ Object.assign(UI.id, {
   nwNew:"＋ Buat jaringan", nwName:"Nama jaringan (mis. Biro Umrah Al-Hikmah)", nwMade:"✅ Jaringan \"{n}\" dibuat.", nwIn:"Bagian dari jaringan: <b>{n}</b> · {c} grup puncak",
   nwInv:"🤝 Ajak grup puncak lain", nwInvPick:"Pilih grup puncak yang diajak (Anda harus mengenal ketuanya):", nwInvNone:"Belum ada grup puncak lain yang bisa diajak.", nwInvSent:"✓ Ajakan dikirim ke ketua grup itu.",
   nwInvIn:"🕸️ {p} mengajak grup \"{g}\" masuk jaringan \"{n}\"", nwJoined:"✅ Grup \"{g}\" masuk jaringan \"{n}\".", nwLeave:"Keluarkan grup ini dari jaringan", nwLeft:"Grup ini keluar dari jaringan.",
-  pyT:"📊 Bagan piramida", pmdOpen:"📊 Lihat bagan piramida", pyAll:"Semua grup saya", pyOther:"Grup lain", pyMine:"grup Anda", pyBridge:"🌉 Jembatan antar grup", pyBridgeD:"Orang yang menjadi anggota di beberapa grup. Hubungan antar grup mengikuti keanggotaan mereka — tidak ada akses otomatis ke grup lain.",
+  pyT:"📊 Bagan piramida", pmdOpen:"📊 Lihat bagan piramida", pyAll:"Semua grup saya", pyOtherG:"Grup lain", pyMine:"grup Anda", pyBridge:"🌉 Jembatan antar grup", pyBridgeD:"Orang yang menjadi anggota di beberapa grup. Hubungan antar grup mengikuti keanggotaan mereka — tidak ada akses otomatis ke grup lain.",
   pyNoBridge:"Belum ada anggota yang ikut lebih dari satu grup.", pyIn:"di {n} grup", pyZoom:"Perbesar", pyZoomOut:"Perkecil", pyFit:"Pas layar", pyTip:"Ketuk kotak untuk membuka grup. Garis putus-putus = ada anggota yang sama.",
   mvT:"↪️ Pindah / lepas / gabung", mvMove:"⬆️ Pindahkan ke grup atas lain", mvDetach:"↩ Lepas dari grup atas (jadi grup puncak)", mvDetachQ:"Lepaskan grup ini dari \"{u}\"? Ketua & admin grup atas tidak lagi ikut memantau grup ini.", mvDetached:"✅ Grup ini kini grup puncak.",
   mgBtn:"🔗 Gabungkan ke grup sejajar", mgPick:"Pilih grup sejajar tujuan. Semua anggota grup ini akan dimasukkan ke grup itu setelah ketuanya setuju. Grup ini tetap ada sebagai arsip.", mgNone:"Belum ada grup sejajar yang ketuanya Anda kenal.",
@@ -13086,7 +13089,7 @@ Object.assign(UI.en, {
   nwNew:"＋ Create network", nwName:"Network name (e.g. Al-Hikmah Travel)", nwMade:"✅ Network \"{n}\" created.", nwIn:"Part of network: <b>{n}</b> · {c} top groups",
   nwInv:"🤝 Invite another top group", nwInvPick:"Choose a top group to invite (you must know its leader):", nwInvNone:"No other top group to invite yet.", nwInvSent:"✓ Invitation sent to that group's leader.",
   nwInvIn:"🕸️ {p} invites group \"{g}\" into network \"{n}\"", nwJoined:"✅ Group \"{g}\" joined network \"{n}\".", nwLeave:"Remove this group from the network", nwLeft:"This group left the network.",
-  pyT:"📊 Pyramid chart", pmdOpen:"📊 View pyramid chart", pyAll:"All my groups", pyOther:"Other groups", pyMine:"your group", pyBridge:"🌉 Bridges between groups", pyBridgeD:"People who are members of several groups. Links between groups follow their memberships — no automatic access to other groups.",
+  pyT:"📊 Pyramid chart", pmdOpen:"📊 View pyramid chart", pyAll:"All my groups", pyOtherG:"Other groups", pyMine:"your group", pyBridge:"🌉 Bridges between groups", pyBridgeD:"People who are members of several groups. Links between groups follow their memberships — no automatic access to other groups.",
   pyNoBridge:"No member is in more than one group yet.", pyIn:"in {n} groups", pyZoom:"Zoom in", pyZoomOut:"Zoom out", pyFit:"Fit", pyTip:"Tap a box to open the group. Dashed lines = shared members.",
   mvT:"↪️ Move / detach / merge", mvMove:"⬆️ Move under another upper group", mvDetach:"↩ Detach from the upper group (become a top group)", mvDetachQ:"Detach this group from \"{u}\"? The upper leader & admins will no longer oversee it.", mvDetached:"✅ This group is now a top group.",
   mgBtn:"🔗 Merge into a parallel group", mgPick:"Choose the parallel group. All members of this group are added to it once its leader agrees. This group stays as an archive.", mgNone:"No parallel group whose leader you know yet.",
@@ -13149,7 +13152,7 @@ function pmdHTML(){
     return `<button class="pmdbox${mineG(g) ? " mine" : ""}${g.mg ? " merged" : ""}" style="left:${px(p)}px;top:${py(p)}px;width:${BW}px;height:${BH}px" data-act="pygo" data-g="${g.gid}">` +
       `<b>${g.kind ? gkIc(g.kind) + " " : ""}${esc(g.name || "—")}</b><small>👥 ${mm.length + (mineG(g) ? 1 : 0)}${lost ? ` · 🔴 ${lost}` : ""}${mineG(g) ? " · ★" : ""}</small></button>`; }).join("");
   const tabs = Object.entries(nets).map(([id, n]) => `<button class="chip${PMDNW === id ? " on" : ""}" data-act="pynw" data-v="${esc(id)}">🕸️ ${esc(n)}</button>`).join("") +
-    (Object.keys(nets).length ? `<button class="chip${PMDNW === "" ? " on" : ""}" data-act="pynw" data-v="">${T("pyOther")}</button>` : "") + `<button class="chip${PMDNW === "*" ? " on" : ""}" data-act="pynw" data-v="*">${T("pyAll")}</button>`;
+    (Object.keys(nets).length ? `<button class="chip${PMDNW === "" ? " on" : ""}" data-act="pynw" data-v="">${T("pyOtherG")}</button>` : "") + `<button class="chip${PMDNW === "*" ? " on" : ""}" data-act="pynw" data-v="*">${T("pyAll")}</button>`;
   const ppl = br.people.slice(0, 40).map(x => `<div class="pmdper"><b>${esc(x.p === RB.me.id ? (RB.me.name || T("gpYou")) + " (" + T("gpYou") + ")" : nameOfP(x.p))}</b><small>${T("pyIn").replace("{n}", x.gs.length)}: ${x.gs.map(id => esc((grpOf(id) || {}).name || "—")).join(" · ")}</small></div>`).join("");
   return `<h2>${T("pyT")}</h2><div class="chips pmdtabs">${tabs}</div><div class="pmdzm"><button class="chip" data-act="pyz" data-v="-1" aria-label="${T("pyZoomOut")}">－</button><button class="chip" data-act="pyz" data-v="0">${T("pyFit")}</button><button class="chip" data-act="pyz" data-v="1" aria-label="${T("pyZoom")}">＋</button></div>` +
     `<div class="pmdwrap" id="pmdwrap"><div class="pmdsz" id="pmdsz"><div class="pmdcan" id="pmdcan" style="width:${Wd}px;height:${Hd}px;transform:scale(${PMDZ})"><svg width="${Wd}" height="${Hd}" class="pmdsvg" aria-hidden="true">${lines}</svg>${boxes}</div></div></div>` +
@@ -13713,7 +13716,7 @@ Object.assign(UI.id, {
  svFClr:"Hapus semua", svFOk:"Terapkan", svFNote:"Rating & jumlah ulasan hanya berlaku untuk usaha yang sudah dinilai pengguna. \"Buka sekarang\" hanya menampilkan usaha yang jam bukanya sudah diisi.",
  svFClose:"Tutup saringan", svFClrList:"Hapus saringan", svMrV:"{r}+", svMnV:"{n}+",
  svHereB:"🔎 Telusuri area ini", svArMap:"📌 Area peta", svMapNoPt:"{n} usaha tanpa titik lokasi — ada di daftar di bawah.", svMapEmpty:"Belum ada usaha bertitik lokasi di area ini. Geser peta lalu tekan Telusuri area ini.",
- smZin:"Perbesar peta", smZout:"Perkecil peta", smMe:"Ke posisi saya", svMapL:"Peta usaha",
+ smZin:"Perbesar peta", smZout:"Perkecil peta", smMe:"Ke posisi saya", svMapL2:"Peta usaha",
  svTabSum:"Ringkasan", svTabRv:"Ulasan", svTabPt:"Keunggulan", svTabAb:"Tentang", svTabsL:"Bagian detail usaha",
  svShare:"↗️ Bagikan", svShareTx:"{n}\n{c}\n{m}\n— dari Cari Layanan TalkItNow (tanpa iklan): {u}", svTopPts:"Keunggulan teratas", svAllPts:"Lihat semua keunggulan ›", svAllRv:"Lihat semua ulasan ›",
  svAboutAddr:"Lokasi", svAboutCt:"Kontak", svAboutWeb:"Situs resmi", svAboutBy:"Asal data", svCoordL:"Titik",
@@ -13735,7 +13738,7 @@ Object.assign(UI.en, {
  svFClr:"Clear all", svFOk:"Apply", svFNote:"Rating and review filters only match businesses that users have rated. \"Open now\" only shows businesses whose hours are filled in.",
  svFClose:"Close filters", svFClrList:"Clear filters", svMrV:"{r}+", svMnV:"{n}+",
  svHereB:"🔎 Search this area", svArMap:"📌 Map area", svMapNoPt:"{n} businesses have no map point — see the list below.", svMapEmpty:"No mapped businesses in this area yet. Move the map and tap Search this area.",
- smZin:"Zoom in", smZout:"Zoom out", smMe:"Go to my position", svMapL:"Business map",
+ smZin:"Zoom in", smZout:"Zoom out", smMe:"Go to my position", svMapL2:"Business map",
  svTabSum:"Overview", svTabRv:"Reviews", svTabPt:"Strong points", svTabAb:"About", svTabsL:"Business detail sections",
  svShare:"↗️ Share", svShareTx:"{n}\n{c}\n{m}\n— from TalkItNow Find Services (ad-free): {u}", svTopPts:"Top strong points", svAllPts:"See all strong points ›", svAllRv:"See all reviews ›",
  svAboutAddr:"Location", svAboutCt:"Contact", svAboutWeb:"Official website", svAboutBy:"Data origin", svCoordL:"Point",
@@ -13944,7 +13947,7 @@ svLoad = async function(){
 /* peta usaha (memakai rumus & ubin yang sama dengan layar Lokasi) */
 const SM = {lat:0, lon:0, z:13, w:360, h:320, sel:"", keep:false, drag:null};
 function svMapHTML(){
-  return `<div class="svmap" id="svmap" role="region" aria-label="${T("svMapL")}"><div class="lctiles" id="svtiles"></div><div class="lcmk" id="svmk"></div>` +
+  return `<div class="svmap" id="svmap" role="region" aria-label="${T("svMapL2")}"><div class="lctiles" id="svtiles"></div><div class="lcmk" id="svmk"></div>` +
     `<div class="lczoom"><button class="lcbtn" data-act="smz" data-v="1" aria-label="${T("smZin")}">＋</button><button class="lcbtn" data-act="smz" data-v="-1" aria-label="${T("smZout")}">−</button><button class="lcbtn" data-act="smme" aria-label="${T("smMe")}">◎</button></div>` +
     `<button class="svhere" id="svmhere" data-act="svhere" hidden>${T("svHereB")}</button><div class="lcattr" id="svattr"></div><div class="svmcard" id="svmcard" hidden></div></div><p class="small" id="svmapn"></p>`;
 }
@@ -14381,7 +14384,7 @@ SUPKB.push({id:"pantau", tp:"grup", k:"pantau foto kamera depan belakang rekam s
    • 🛡️ Zona aman di HP ini: anggota bisa menyalakan sendiri — HP memeriksa area grup walau tidak sedang berbagi lokasi,
      mengingatkan dengan suara "Kamu menjauh dari …", dan memberi tahu ketua. Bawaan mati; saat menyala selalu ada tanda di layar. */
 Object.assign(UI.id, {
- prT:"🧠 Latihan harian", prStrip:"🧠 Latihan 5 menit", prDue:"{n} kalimat hari ini", prDone0:"✓ Latihan hari ini selesai", prStreak:"🔥 {n} hari berturut-turut",
+ prTl:"🧠 Latihan harian", prStrip:"🧠 Latihan 5 menit", prDue:"{n} kalimat hari ini", prDone0:"✓ Latihan hari ini selesai", prStreak:"🔥 {n} hari berturut-turut",
  prQ:"Bagaimana mengatakan ini dalam {l}?", prShow:"👀 Lihat jawaban", prSay:"🎤 Ucapkan", prAgain:"🎤 Latih ucapan", prPlay:"🔊 Dengarkan",
  prForgot:"❌ Lupa", prKnew:"✅ Ingat", prOf:"{i} / {n}", prNext:"Kartu berikutnya", prEnd:"Selesai! {k} diingat, {f} diulang besok.", prEndNext:"Berikutnya: {d}.", prClose:"Tutup",
  prEmpty:"Belum ada kalimat untuk dilatih dalam bahasa ini.", prNew:"Baru", prBox:"Tingkat {b} dari 5", prWhy:"Kalimat yang Anda pakai, ★ favorit, dan kalimat dasar akan muncul lagi besok → 3 hari → seminggu → 2 minggu → sebulan.",
@@ -14393,7 +14396,7 @@ Object.assign(UI.id, {
  zsOn:"🛡️ Zona aman aktif: {a}", zsOff:"Matikan", zsSay:"Kamu menjauh dari {a}. Kembali ke titik kumpul.", zsSayIn:"Kamu sudah kembali di {a}.", zsNone:"Grup ini belum punya area.", zsStarted:"✓ Zona aman di HP ini menyala", zsStopped:"Zona aman di HP ini dimatikan"
 });
 Object.assign(UI.en, {
- prT:"🧠 Daily practice", prStrip:"🧠 5-minute practice", prDue:"{n} phrases today", prDone0:"✓ Today's practice done", prStreak:"🔥 {n}-day streak",
+ prTl:"🧠 Daily practice", prStrip:"🧠 5-minute practice", prDue:"{n} phrases today", prDone0:"✓ Today's practice done", prStreak:"🔥 {n}-day streak",
  prQ:"How do you say this in {l}?", prShow:"👀 Show answer", prSay:"🎤 Say it", prAgain:"🎤 Practise saying it", prPlay:"🔊 Listen",
  prForgot:"❌ Forgot", prKnew:"✅ Knew it", prOf:"{i} / {n}", prNext:"Next card", prEnd:"Done! {k} remembered, {f} again tomorrow.", prEndNext:"Next: {d}.", prClose:"Close",
  prEmpty:"No phrases to practise in this language yet.", prNew:"New", prBox:"Level {b} of 5", prWhy:"Phrases you used, ★ favourites and basic phrases come back tomorrow → in 3 days → a week → 2 weeks → a month.",
@@ -14432,11 +14435,11 @@ function prOpen(){
 }
 function prDraw(){
   if (!PRS) return;
-  if (!PRS.q.length){ ovPlain(`<h2>${T("prT")}</h2><p>${T("prEmpty")}</p><button class="b sec wide" data-act="close">${T("prClose")}</button>`); return; }
+  if (!PRS.q.length){ ovPlain(`<h2>${T("prTl")}</h2><p>${T("prEmpty")}</p><button class="b sec wide" data-act="close">${T("prClose")}</button>`); return; }
   if (PRS.i >= PRS.q.length) return prEndDraw();
   const id = PRS.q[PRS.i], f = prFind(id), it = prDeck().it[id], p = f.p, sr = prSR();
   const sc = PRS.sc;
-  ovPlain(`<div class="prw"><div class="prtop"><h2>${T("prT")}</h2><span class="small" aria-live="polite">${T("prOf").replace("{i}", PRS.i + 1).replace("{n}", PRS.q.length)}</span></div>` +
+  ovPlain(`<div class="prw"><div class="prtop"><h2>${T("prTl")}</h2><span class="small" aria-live="polite">${T("prOf").replace("{i}", PRS.i + 1).replace("{n}", PRS.q.length)}</span></div>` +
     `<div class="prbar" role="progressbar" aria-valuemin="0" aria-valuemax="${PRS.q.length}" aria-valuenow="${PRS.i}"><i style="width:${Math.round(PRS.i / PRS.q.length * 100)}%"></i></div>` +
     `<div class="prcard" id="prcard"><small class="prlvl">${it.b ? T("prBox").replace("{b}", it.b) : T("prNew")}</small>` +
     `<p class="small">${T("prQ").replace("{l}", esc(lgName(tl)))}</p><p class="prmean">${esc(M(p))}</p>` +
@@ -14453,7 +14456,7 @@ function prEndDraw(){
   D.st.n = (D.st.n || 0) + PRS.k + PRS.f; saveRB();
   const nx = Object.values(D.it).map(x => x.due).filter(t => t > Date.now()).sort((a, b) => a - b)[0];
   const days = nx ? Math.max(1, Math.round((prMid(nx) - prMid(Date.now())) / PRDAY)) : 1;
-  ovPlain(`<div class="prw"><h2>${T("prT")}</h2><p class="prend">🎉 ${T("prEnd").replace("{k}", PRS.k).replace("{f}", PRS.f)}</p><p>${T("prStreak").replace("{n}", D.st.streak || 1)}</p>` +
+  ovPlain(`<div class="prw"><h2>${T("prTl")}</h2><p class="prend">🎉 ${T("prEnd").replace("{k}", PRS.k).replace("{f}", PRS.f)}</p><p>${T("prStreak").replace("{n}", D.st.streak || 1)}</p>` +
     `<p class="small">${T("prEndNext").replace("{d}", [1, 3, 7, 14, 30].includes(days) ? T("prD" + days) : T("prDn").replace("{n}", days))}</p><p class="small">${T("prWhy")}</p><button class="b wide" data-act="close">${T("prClose")}</button></div>`);
   PRS = null; homeStripSync();
 }
@@ -15487,7 +15490,7 @@ function lkIn(msg){
   ovPlain(`<div class="lnw"><h2>⌨️ ${T("lkInT")}</h2><p>${T("lkInD")}</p><label class="flab" for="lkcode">${T("lkCodeL")}</label>` +
     `<input id="lkcode" class="tin1 lkin" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="14" placeholder="XXXX-XXXX-XX" inputmode="text">` +
     `<div id="lkmsg" class="small" role="alert">${msg ? esc(msg) : ""}</div><button class="b wide" data-act="lkgo">${T("lkGo")}</button>` +
-    `<details class="prstuck"><summary>${T("lnStuck")}</summary><ol><li>${T("lkS1")}</li><li>${T("lkS2")}</li><li>${T("lkS3")}</li><li>${T("lkS4")}</li></ol></details></div>`);
+    `<details class="prstuck"><summary>${T("lnStuck")}</summary><ol><li>${T("lkT1")}</li><li>${T("lkT2")}</li><li>${T("lkT3")}</li><li>${T("lkT4")}</li></ol></details></div>`);
   setTimeout(() => { const x = $("#lkcode"); if (x) x.focus(); }, 80);
 }
 async function lkGo(){
@@ -15526,8 +15529,8 @@ Object.assign(UI.id, {
  lkInD:"Di HP utama buka menu ⋮ → 📱 Perangkat tertaut → \"Ini HP utama saya\". Ketik kode 10 huruf yang tampil di bawah QR.",
  lkGo:"Tautkan", lkWait:"Mengambil profil…", lkBadLen:"Kode terdiri dari 10 huruf/angka (contoh: K7QF-M2XA-9C).",
  lkNone:"Kode tidak cocok, sudah dipakai, atau sudah lewat 15 menit. Buat kode baru di HP utama lalu ketik lagi.",
- lkS1:"Kode tidak memakai huruf O, I, L maupun angka 0 dan 1 — jadi tidak perlu ragu membedakannya. Huruf besar/kecil boleh.", lkS2:"Kode hanya bisa dipakai sekali dan berlaku 15 menit. Bila gagal, di HP tekan 🔄 Buat kode baru.",
- lkS3:"Kedua perangkat perlu internet saat menautkan.", lkS4:"Masih gagal? Pakai cara lain: Pengaturan → Akun & perangkat → Pulihkan dari cadangan (@ID + sandi)."
+ lkT1:"Kode tidak memakai huruf O, I, L maupun angka 0 dan 1 — jadi tidak perlu ragu membedakannya. Huruf besar/kecil boleh.", lkT2:"Kode hanya bisa dipakai sekali dan berlaku 15 menit. Bila gagal, di HP tekan 🔄 Buat kode baru.",
+ lkT3:"Kedua perangkat perlu internet saat menautkan.", lkT4:"Masih gagal? Pakai cara lain: Pengaturan → Akun & perangkat → Pulihkan dari cadangan (@ID + sandi)."
 });
 Object.assign(UI.en, {
  lkNoCam:"New device has no camera?", lkPrep:"Preparing a typing code…", lkNoNet:"The typing code needs internet. Connect, then reopen this page.",
@@ -15537,8 +15540,8 @@ Object.assign(UI.en, {
  lkInD:"On your main phone open menu ⋮ → 📱 Linked devices → \"This is my main phone\". Type the 10-character code shown under the QR.",
  lkGo:"Link", lkWait:"Fetching profile…", lkBadLen:"The code has 10 letters/digits (e.g. K7QF-M2XA-9C).",
  lkNone:"Code doesn't match, was already used, or is older than 15 minutes. Make a new code on the main phone and type it again.",
- lkS1:"Codes never use the letters O, I, L or the digits 0 and 1. Upper or lower case both work.", lkS2:"A code works once and for 15 minutes. If it fails, tap 🔄 New code on the phone.",
- lkS3:"Both devices need internet while linking.", lkS4:"Still failing? Use another way: Settings → Account & devices → Restore from backup (@ID + password)."
+ lkT1:"Codes never use the letters O, I, L or the digits 0 and 1. Upper or lower case both work.", lkT2:"A code works once and for 15 minutes. If it fails, tap 🔄 New code on the phone.",
+ lkT3:"Both devices need internet while linking.", lkT4:"Still failing? Use another way: Settings → Account & devices → Restore from backup (@ID + password)."
 });
 
 /* ============================================================
@@ -16002,7 +16005,7 @@ const RD_TTL = 40 * 60e3;
 function rdSave(){
   const now = Date.now();
   Object.keys(RIDES).forEach(k => { const r = RIDES[k]; if (now - (r.seen || r.ts) > RD_TTL || (r.st !== "open" && now - r.ts > 6 * 3600e3)) delete RIDES[k]; });
-  Object.keys(NEG).forEach(k => { if (now - NEG[k].ts > 12 * 3600e3) delete NEG[k]; });
+  negSweep();
   try { localStorage.setItem("bt_rides", JSON.stringify(RIDES)); localStorage.setItem("bt_neg", JSON.stringify(NEG)); } catch(e){}
 }
 const rdMine = () => Object.values(RIDES).find(r => r.p === RB.me.id && r.st === "open");
@@ -16084,12 +16087,12 @@ function rdHTML(){
   const mine = rdMine(), all = Object.values(RIDES).filter(r => r.st === "open" && r.p !== RB.me.id && !(RB.blockP || {})[r.p]);
   const by = k => all.filter(r => r.k === k).sort((a, c) => (rdDist(a) ?? 1e9) - (rdDist(c) ?? 1e9) || c.ts - a.ts);
   const needs = by("need"), gives = by("give"), negs = Object.values(NEG).sort((a, c) => c.ts - a.ts);
-  const live = negs.filter(g => g.st === "deal" && ["tinjau", "jemput", "tiba", "jalan"].includes(g.ph));   /* v101: perjalanan yang sedang berjalan selalu paling atas */
+  const live = negs.filter(g => g.st === "deal" && !negEnd(g) && NG_LIVE.includes(g.ph)), ended = negs.filter(g => negEnd(g) && !heRecent(g));   /* v101: perjalanan yang sedang berjalan selalu paling atas */
   let h = `<div id="rdbox">` + (live.length ? `<div class="rdnow"><h3>🚗 ${T("rdNowT")}</h3>${live.map(negCard).join("")}</div><!--/rdnow--><details class="rdmore"${mine ? " open" : ""}><summary>${T("rdMoreT")}</summary>` : `<p class="small">${T("rdIntro")}</p>`);
-  if (mine){ const og = negs.filter(g => g.rid === mine.id);
+  if (mine){ const og = negs.filter(g => g.rid === mine.id && !ended.includes(g));
     h += `<h3>${T("rdMineT")}</h3>${rdCard(mine)}<button class="b no wide" data-act="rdcancel">✕ ${T("rdCancel")}</button>` + (og.length ? `<h4>${T("rdOffersT")} (${og.length})</h4>` + jfRank(og).map(negCard).join("") : `<p class="small">⏳ ${T("rdNoOffers")}</p>`); }
   else h += `<div class="rdnew"><button class="b wide" data-act="rdform" data-k="need">🙋 ${T("rdNeedBtn")}</button><button class="b sec wide" data-act="rdform" data-k="give">🚗 ${T("rdGiveBtn")}</button></div>`;
-  const other = negs.filter(g => (!mine || g.rid !== mine.id) && !live.includes(g));
+  const other = negs.filter(g => (!mine || g.rid !== mine.id) && !live.includes(g) && !ended.includes(g));
   if (other.length) h += `<h3>${T("rdMyNegT")}</h3>` + other.map(negCard).join("");
   h += `<div class="seg rdseg" role="tablist"><button class="chip ${RDTAB === "need" ? "on" : ""}" role="tab" aria-selected="${RDTAB === "need"}" data-act="rdtab" data-k="need">🙋 ${T("rdTabNeed")} (${needs.length})</button><button class="chip ${RDTAB === "give" ? "on" : ""}" role="tab" aria-selected="${RDTAB === "give"}" data-act="rdtab" data-k="give">🚗 ${T("rdTabGive")} (${gives.length})</button></div>`;
   const L = RDTAB === "need" ? needs : gives;
@@ -16097,7 +16100,7 @@ function rdHTML(){
   if (!navigator.onLine && !(MESH && RB.mesh)) h += `<div class="tip warn small">${T("rdOffline")}</div>`;
   h += `<label class="setchk"><input type="checkbox" id="rdalert" ${RB.rdAlert ? "checked" : ""}> <span>${T("rdAlertOpt")}</span></label>` +
     `<details class="prstuck"><summary>🛡️ ${T("rdSafeT")}</summary><ul class="lnul"><li>${T("rdS1")}</li><li>${T("rdS2")}</li><li>${T("rdS3")}</li><li>${T("rdS4")}</li><li>${T("rdS5")}</li></ul></details>` +
-    `<p class="small rdlegal">${T("rdLegal")}</p>` + (live.length ? `</details>` : "") + `</div>`;
+    `<p class="small rdlegal">${T("rdLegal")}</p>` + (live.length ? `</details>` : "") + (ended.length ? `<details class="rdhist"><summary>🕘 ${T("heHistT")} (${ended.length})</summary><p class="small">${T("heHistD")}</p>${ended.map(negCard).join("")}</details>` : "") + `</div>`;
   return h;
 }
 function rdRefresh(){ const b = $("#rdbox"); if (b && view === "ride"){ const y = window.scrollY; b.outerHTML = rdHTML(); window.scrollTo(0, y); } }
@@ -16737,7 +16740,7 @@ const phURL = id => SITE + "/berkas/" + id;
 /* lihat foto (lembar di atas, formulir di bawah tidak tertutup) */
 function phView(id, cap){
   const o = $("#phview"); if (o) o.remove();
-  document.body.insertAdjacentHTML("beforeend", `<div id="phview" role="dialog" aria-modal="true" aria-label="${esc(cap || T("phT"))}"><div class="phvbox"><div class="phvhd"><b>${esc(cap || "")}</b><button class="b sec" data-act="phx">${T("close")}</button></div>` +
+  document.body.insertAdjacentHTML("beforeend", `<div id="phview" role="dialog" aria-modal="true" aria-label="${esc(cap || T("phTf"))}"><div class="phvbox"><div class="phvhd"><b>${esc(cap || "")}</b><button class="b sec" data-act="phx">${T("close")}</button></div>` +
     (navigator.onLine ? `<img src="${phURL(id)}" alt="${esc(cap || "")}">` : `<p class="small">${T("phNoNet")}</p>`) + `</div></div>`);
   const im = $("#phview img"); if (im) im.addEventListener("error", () => { const q = document.createElement("p"); q.className = "small"; q.textContent = T("phGone"); im.replaceWith(q); });
 }
@@ -16814,13 +16817,13 @@ const phBtns = r => (r.fph ? `<button class="chip sm" data-act="phv" data-id="${
 (function(){ const o = negCard; negCard = function(g){ const h = o.apply(this, arguments), r = RIDES[g.rid], b = r && g.st !== "no" ? phBtns(r) : ""; return b ? h.replace(/<\/div>$/, `<div class="rdphs">${b}</div></div>`) : h; }; })();
 
 Object.assign(UI.id, {
- phT:"Foto", phGone:"Foto sudah tidak tersedia (kedaluwarsa).", phNoNet:"Perlu internet untuk melihat/mengunggah foto.", phBad:"Foto tidak bisa dibuka.", phUping:"Mengunggah foto…", phUpFail:"Gagal mengunggah. Coba lagi.", phDel:"Hapus foto",
+ phTf:"Foto", phGone:"Foto sudah tidak tersedia (kedaluwarsa).", phNoNet:"Perlu internet untuk melihat/mengunggah foto.", phBad:"Foto tidak bisa dibuka.", phUping:"Mengunggah foto…", phUpFail:"Gagal mengunggah. Coba lagi.", phDel:"Hapus foto",
  rdcT:"Tutup bagian pribadi", rdcD:"Geser jari di atas nama, nomor HP, atau wajah untuk menutupnya dengan kotak hitam.", rdcUndo:"Urungkan", rdcCancel:"Batal", rdcOk:"Pakai foto ini",
  rfPhBtn:"Foto layar harga (bukti)", rfPhD:"Opsional — membuat data lebih dipercaya. Bagian pribadi bisa ditutup dulu.", rfPhOk:"Bukti terlampir", rfPhCap:"Bukti harga",
  rdPhF:"Foto titik jemput", rdPhT:"Foto tujuan", rdPhFS:"Jemput", rdPhTS:"Tujuan", rdPhD:"Opsional — memudahkan bertemu (mis. gerbang, toko, patokan). Hindari wajah orang. Disimpan ± 3 hari."
 });
 Object.assign(UI.en, {
- phT:"Photo", phGone:"Photo no longer available (expired).", phNoNet:"Internet needed to view/upload photos.", phBad:"Couldn't open the photo.", phUping:"Uploading photo…", phUpFail:"Upload failed. Try again.", phDel:"Remove photo",
+ phTf:"Photo", phGone:"Photo no longer available (expired).", phNoNet:"Internet needed to view/upload photos.", phBad:"Couldn't open the photo.", phUping:"Uploading photo…", phUpFail:"Upload failed. Try again.", phDel:"Remove photo",
  rdcT:"Cover private details", rdcD:"Drag your finger over names, phone numbers or faces to cover them with a black box.", rdcUndo:"Undo", rdcCancel:"Cancel", rdcOk:"Use this photo",
  rfPhBtn:"Screenshot of the price (proof)", rfPhD:"Optional — makes the data more trustworthy. Cover private details first.", rfPhOk:"Proof attached", rfPhCap:"Price proof",
  rdPhF:"Pickup point photo", rdPhT:"Destination photo", rdPhFS:"Pickup", rdPhTS:"Destination", rdPhD:"Optional — helps you meet (e.g. gate, shop, landmark). Avoid people's faces. Kept ± 3 days."
@@ -17139,8 +17142,8 @@ let RDSORT = RB.rdSort || "new", RDSVF = "";
   const chips = `<div class="rdsort" role="group" aria-label="${esc(T("srtT"))}">` + [["new", "🕐 " + T("srtNew")], ["nb", "🧭 " + T("srtNb")], ["near", "📍 " + T("srtNear")], ["rpk", "💰 " + T("srtRpk")]]
       .filter(([v]) => v !== "nb" || (RDTAB === "need" && mineGive)).map(([v, l]) => `<button class="chip sm ${RDSORT === v ? "on" : ""}" aria-pressed="${RDSORT === v}" data-act="rdsrt" data-v="${v}">${l}</button>`).join("") +
     `<select id="rdsvf" class="tin1 sm" aria-label="${esc(T("tmSv"))}"><option value="">${T("svAll")}</option>${RSVC.map(([v, ic]) => `<option value="${v}" ${RDSVF === v ? "selected" : ""}>${ic} ${T("sv_" + v)}</option>`).join("")}</select></div>` +
-    (RDTAB === "need" && !mineGive ? `<p class="small">🧭 ${T("nbHow")}</p>` : "");
-  const list = `<div id="rdlist">${L.length ? L.map(rdCard).join("") : `<p class="small cempty">${T(RDSORT === "nb" ? "nbNone" : RDTAB === "need" ? "rdNoneNeed" : "rdNoneGive")}</p>`}</div>`;
+    (RDTAB === "need" && !mineGive ? `<p class="small">🧭 ${T("nbHowR")}</p>` : "");
+  const list = `<div id="rdlist">${L.length ? L.map(rdCard).join("") : `<p class="small cempty">${T(RDSORT === "nb" ? "nbNoneR" : RDTAB === "need" ? "rdNoneNeed" : "rdNoneGive")}</p>`}</div>`;
   return h.slice(0, s) + chips + list + h.slice(e); }; })();
 document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="rdsrt"]'); if (!el) return; e.stopPropagation(); e.preventDefault(); RDSORT = el.dataset.v; RB.rdSort = RDSORT; saveRB(); rdRefresh(); }, true);
 document.addEventListener("change", e => { if (e.target && e.target.id === "rdsvf"){ RDSVF = e.target.value; rdRefresh(); } });
@@ -17192,7 +17195,7 @@ Object.assign(UI.id, {
  tmLug:"Barang bawaan", tmLugPh:"mis. 1 koper besar, 1 kardus", tmRule:"Tidak ada biaya di luar kesepakatan ini. Perubahan (mampir, ganti tujuan, tambah orang) harus disetujui kedua pihak.",
  favT:"Tempat favorit", favAdd:"Simpan titik ini", rdFavSave:"Simpan", favSaved:"Tempat disimpan", favNamePh:"Nama, mis. Rumah", favNone:"Belum ada. Simpan dari pemilih peta (🗺️) di Tumpangan.", favDel:"Hapus",
  fav_home:"Rumah", fav_work:"Kantor", fav_star:"Berbintang", fav_want:"Ingin dikunjungi",
- nbYes:"Searah", nbNote:"{n} order searah dengan rute Anda", nbHow:"Pasang \"Saya menawarkan tumpangan\" dengan tujuan Anda — order yang searah akan ditandai 🧭.", nbNone:"Belum ada order yang searah dengan rute Anda.",
+ nbYes:"Searah", nbNote:"{n} order searah dengan rute Anda", nbHowR:"Pasang \"Saya menawarkan tumpangan\" dengan tujuan Anda — order yang searah akan ditandai 🧭.", nbNoneR:"Belum ada order yang searah dengan rute Anda.",
  srtT:"Urutkan", srtNew:"Terbaru", srtNb:"Searah", srtNear:"Terdekat", srtRpk:"Rp/km tertinggi",
  gwMbL:"Batas kuota penyambung per hari", gwMb0:"Tanpa batas", gwWifi:"Hanya saat tersambung Wi-Fi", gwMbD:"Kuota ini dipakai untuk meneruskan pesan pengguna TalkItNow di sekitar yang tidak punya internet. Isi pesan tetap terkunci."
 });
@@ -17221,7 +17224,7 @@ Object.assign(UI.en, {
  tmLug:"Luggage", tmLugPh:"e.g. 1 large suitcase, 1 box", tmRule:"No costs outside this agreement. Changes (stops, new destination, more people) need both sides' consent.",
  favT:"Favourite places", favAdd:"Save this point", rdFavSave:"Save", favSaved:"Place saved", favNamePh:"Name, e.g. Home", favNone:"None yet. Save from the map picker (🗺️) in Rides.", favDel:"Remove",
  fav_home:"Home", fav_work:"Work", fav_star:"Starred", fav_want:"Want to visit",
- nbYes:"On your way", nbNote:"{n} orders on your route", nbHow:"Post \"I'm offering a ride\" with your destination — orders on your way will be marked 🧭.", nbNone:"No orders on your route yet.",
+ nbYes:"On your way", nbNote:"{n} orders on your route", nbHowR:"Post \"I'm offering a ride\" with your destination — orders on your way will be marked 🧭.", nbNoneR:"No orders on your route yet.",
  srtT:"Sort", srtNew:"Newest", srtNb:"On my way", srtNear:"Nearest", srtRpk:"Highest per km",
  gwMbL:"Daily relay data limit", gwMb0:"Unlimited", gwWifi:"Only on Wi-Fi", gwMbD:"This data is used to forward messages for nearby TalkItNow users without internet. Message contents stay locked."
 });
@@ -17330,7 +17333,7 @@ function paySan(m){ if (!m || typeof m !== "object") return null; const S = (x, 
   const qi = P.qr ? qrInfo(P.qr) : null;
   const slot = (key, ic) => `<div class="phslot pfph" id="pfph${key}">${ph[key] ? `<button class="chip" data-act="phv" data-id="${ph[key]}" data-cap="${esc(T("vph_" + key))}">${ic} ${T("vph_" + key)} ✓</button><button class="chip sm" data-act="pfphdel" data-k="${key}" aria-label="${esc(T("phDel"))}">✕</button>` : `<button class="b sec" data-act="pfphadd" data-k="${key}">${ic} ${T("vph_" + key)}</button>`}</div>`;
   return h + `<h3>💳 ${T("payT")}</h3><p class="small">${T("payD")}</p><div class="rdcks">${PAYM.map(m => rdChk("pfpay", m, (P.m || []).includes(m), (PAYS.find(q => q[0] === m) || [])[1] + " " + T("pay_" + m))).join("")}</div>` +
-    `<div class="pfqr" id="pfqr">${P.qr || P.qrimg ? `${qi ? `<p class="small">🔳 ${esc(qi.scheme)} · <b>${esc(qi.n || "?")}</b>${qi.c ? " · " + esc(qi.c) : ""}${qi.nmid ? " · " + esc(qi.nmid) : ""} · ${qi.ok ? "✅ " + T("qrOk") : "⚠️ " + T("qrBad")}${qi.dyn ? " · ⚠️ " + T("qrDyn") : ""}</p>` : `<p class="small">🔳 ${T("qrImgOnly")}</p>`}<button class="chip sm" data-act="pfqrdel">✕ ${T("qrDel")}</button>` : `<button class="b sec" data-act="pfqradd">🔳 ${T("qrAdd")}</button><p class="small">${T("qrAddD")}</p>`}</div>` +
+    `<div class="pfqr" id="pfqr">${P.qr || P.qrimg ? `${qi ? `<p class="small">🔳 ${esc(qi.scheme)} · <b>${esc(qi.n || "?")}</b>${qi.c ? " · " + esc(qi.c) : ""}${qi.nmid ? " · " + esc(qi.nmid) : ""} · ${qi.ok ? "✅ " + T("qrOk") : "⚠️ " + T("qrBadP")}${qi.dyn ? " · ⚠️ " + T("qrDyn") : ""}</p>` : `<p class="small">🔳 ${T("qrImgOnly")}</p>`}<button class="chip sm" data-act="pfqrdel">✕ ${T("qrDel")}</button>` : `<button class="b sec" data-act="pfqradd">🔳 ${T("qrAdd")}</button><p class="small">${T("qrAddD")}</p>`}</div>` +
     `<div class="rdgrid"><label class="flab" for="pfbn">🏦 ${T("pfBn")}</label><input id="pfbn" class="tin1" maxlength="40" value="${esc(P.bn || "")}" placeholder="${esc(T("pfBnPh"))}">` +
     `<label class="flab" for="pfac">${T("pfAc")}</label><input id="pfac" class="tin1" maxlength="40" inputmode="numeric" value="${esc(P.ac || "")}">` +
     `<label class="flab" for="pfan">${T("pfAn")}</label><input id="pfan" class="tin1" maxlength="60" value="${esc(P.an || "")}">` +
@@ -17467,7 +17470,7 @@ function payBox(g){
   const P = g.pay; if (!P) return `<p class="small">💳 ${T("payWait")}</p>`;
   const nm = (g.n || "").toLowerCase().split(/\s+/).filter(w => w.length > 2), qi = P.qi, mis = qi && qi.n && nm.length && !nm.some(w => qi.n.toLowerCase().includes(w));
   let h = `<div class="tjpay"><b>💳 ${T("payTo")}</b> ${P.m.map(m => (PAYS.find(q => q[0] === m) || [])[1] + " " + T("pay_" + m)).join(" · ")}`;
-  if (P.qr || P.qrimg) h += `<div><button class="b sec" data-act="tjqr" data-k="${esc(negKey(g.rid, g.other))}">🔳 ${T("qrShow")}</button>${qi ? ` <small>${esc(qi.scheme)} · ${T("qrName")}: <b>${esc(qi.n)}</b> · ${qi.ok ? "✅" : "⚠️ " + T("qrBad")}</small>` : ` <small>${T("qrImgOnly")}</small>`}${mis ? `<p class="small rdwarnp">⚠️ ${T("qrNameDiff").replace("{a}", esc(qi.n)).replace("{b}", esc(g.n))}</p>` : ""}</div>`;
+  if (P.qr || P.qrimg) h += `<div><button class="b sec" data-act="tjqr" data-k="${esc(negKey(g.rid, g.other))}">🔳 ${T("qrShow")}</button>${qi ? ` <small>${esc(qi.scheme)} · ${T("qrName")}: <b>${esc(qi.n)}</b> · ${qi.ok ? "✅" : "⚠️ " + T("qrBadP")}</small>` : ` <small>${T("qrImgOnly")}</small>`}${mis ? `<p class="small rdwarnp">⚠️ ${T("qrNameDiff").replace("{a}", esc(qi.n)).replace("{b}", esc(g.n))}</p>` : ""}</div>`;
   if (P.ac) h += `<div class="small">🏦 ${esc(P.bn)} · <b>${esc(P.ac)}</b> · ${esc(P.an)} <button class="chip sm" data-act="tjcopy" data-v="${esc(P.ac)}">${T("tjCopy")}</button></div>`;
   if (P.en) h += `<div class="small">📱 ${esc(P.ew)} · <b>${esc(P.en)}</b> · ${esc(P.ea)} <button class="chip sm" data-act="tjcopy" data-v="${esc(P.en)}">${T("tjCopy")}</button></div>`;
   const u = g.uji; h += `<div class="tjuji">${!u ? `<button class="b sec" data-act="tjuji" data-k="${esc(negKey(g.rid, g.other))}">🧪 ${T("ujiBtn")}</button><small>${T("ujiD")}</small>` : u.st === "ask" ? `<small>⏳ ${T("ujiWait")}</small>` : u.st === "ok" ? `<small>✅ ${T("ujiOkS")}</small>` : `<small>⚠️ ${T("ujiNoS")}</small>`}</div></div>`;
@@ -17594,7 +17597,7 @@ Object.assign(UI.id, {
  payT:"Pembayaran yang saya terima (mode pengemudi)", payD:"Dikirim hanya ke penumpang yang sudah sepakat dengan Anda, di tahap Tinjau. Tidak disimpan di server.", payPriv:"Data rekening & dompet digital tersimpan di HP ini saja.",
  payTip:"Daftarkan QRIS Anda sebagai usaha mikro di bank/dompet digital agar bebas biaya untuk transaksi sampai Rp500.000 (ketentuan Bank Indonesia).",
  qrAdd:"Pasang kode QR pembayaran", qrAddD:"Foto atau tangkapan layar QRIS / kode QR statis Anda. Aplikasi membaca nama penerima dan memeriksa kodenya.", qrDel:"Hapus QR", qrRead:"Kode QR terbaca", qrImgSaved:"Gambar QR disimpan (tidak bisa dibaca otomatis — minta penumpang uji bayar Rp1.000).",
- qrOk:"kode sah", qrBad:"kode tidak sah / rusak", qrDyn:"QR sekali pakai (dinamis) — pakai QR statis", qrImgOnly:"Gambar QR (belum bisa dicek otomatis)", qrShow:"Tampilkan kode QR", qrName:"Nama penerima", qrScanD:"Pindai dengan aplikasi bank/dompet digital Anda, lalu ketik nominalnya sendiri.",
+ qrOk:"kode sah", qrBadP:"kode tidak sah / rusak", qrDyn:"QR sekali pakai (dinamis) — pakai QR statis", qrImgOnly:"Gambar QR (belum bisa dicek otomatis)", qrShow:"Tampilkan kode QR", qrName:"Nama penerima", qrScanD:"Pindai dengan aplikasi bank/dompet digital Anda, lalu ketik nominalnya sendiri.",
  qrNameDiff:"Nama di QR \"{a}\" berbeda dengan nama profil \"{b}\". Tanyakan dulu sebelum membayar.",
  pfBn:"Bank", pfBnPh:"mis. BRI", pfAc:"Nomor rekening", pfAn:"Atas nama", pfEw:"Dompet digital", pfEwPh:"mis. DANA, GoPay, OVO", pfEn:"Nomor dompet digital",
  payNone:"Cara bayar Anda belum diisi.", payWait:"Menunggu info cara bayar dari pengemudi (bila ada).", payTo:"Bayar ke pengemudi:", tjCopy:"Salin", tjCopied:"Disalin",
@@ -17635,7 +17638,7 @@ Object.assign(UI.en, {
  payT:"Payments I accept (driver mode)", payD:"Sent only to passengers who agreed with you, at the Review step. Not stored on the server.", payPriv:"Bank & e-wallet details are stored on this phone only.",
  payTip:"In Indonesia, register your QRIS as a micro business with your bank/e-wallet to pay no fee on transactions up to Rp500,000 (Bank Indonesia rule).",
  qrAdd:"Add payment QR code", qrAddD:"A photo or screenshot of your QRIS / static QR. The app reads the recipient name and checks the code.", qrDel:"Remove QR", qrRead:"QR code read", qrImgSaved:"QR image saved (couldn't be read automatically — ask the passenger to do a Rp1,000 test payment).",
- qrOk:"valid code", qrBad:"invalid / damaged code", qrDyn:"one-time (dynamic) QR — use a static QR", qrImgOnly:"QR image (can't be checked automatically)", qrShow:"Show QR code", qrName:"Recipient", qrScanD:"Scan with your bank/e-wallet app, then type the amount yourself.",
+ qrOk:"valid code", qrBadP:"invalid / damaged code", qrDyn:"one-time (dynamic) QR — use a static QR", qrImgOnly:"QR image (can't be checked automatically)", qrShow:"Show QR code", qrName:"Recipient", qrScanD:"Scan with your bank/e-wallet app, then type the amount yourself.",
  qrNameDiff:"The name on the QR \"{a}\" differs from the profile name \"{b}\". Ask before paying.",
  pfBn:"Bank", pfBnPh:"e.g. BRI", pfAc:"Account number", pfAn:"Account name", pfEw:"E-wallet", pfEwPh:"e.g. DANA, GoPay, GrabPay", pfEn:"E-wallet number",
  payNone:"Your payment details aren't filled in.", payWait:"Waiting for the driver's payment details (if any).", payTo:"Pay the driver:", tjCopy:"Copy", tjCopied:"Copied",
@@ -17665,7 +17668,7 @@ Object.assign(UI.en, {
    • 🛡️ Bagikan perjalanan ke kontak tepercaya (posisi, kendaraan & pelat, status) — berhenti sendiri saat selesai/batal.
    • 🛠️ Peninjau saran blokir khusus pemilik (kunci ADMIN_KEY di Cloudflare) → "Batasi akun" / "Abaikan" / "Pulihkan".
    ============================================================ */
-const rdActive = g => g && (g.st === "open" || (g.st === "deal" && (!g.ph || ["tinjau", "jemput", "tiba", "jalan", "rekam"].includes(g.ph) || Date.now() - (g.phTs || g.ts) < 24 * 3600e3)));
+const rdActive = g => g && !g.exp && (g.st === "open" || (g.st === "deal" && (!g.ph || ["tinjau", "jemput", "tiba", "jalan", "rekam"].includes(g.ph) || Date.now() - (g.phTs || g.ts) < 24 * 3600e3)));
 function rdChatOk(pid){ return Object.values(NEG).some(g => g.other === pid && rdActive(g)); }
 const tripLive = g => g && g.st === "deal" && ["tinjau", "jemput", "tiba", "jalan"].includes(g.ph);
 function ringAllow(){ const s = new Set(Object.keys(RB.ringOk || {}).filter(p => RB.ringOk[p])); Object.values(NEG).forEach(g => { if (tripLive(g)) s.add(g.other); }); return [...s].slice(0, 200); }
@@ -17899,7 +17902,7 @@ function stopsHTML(){
   return `<div id="rdstops" class="rdstops">${L.map((s, i) => `<div class="rdstop"><span class="rdsn">${i + 1}</span><input class="tin1" data-sti="${i}" maxlength="80" value="${esc(s.t || "")}" placeholder="${esc(T("stPh"))}" aria-label="${esc(T("stL").replace("{n}", i + 1))}">` +
     `<button class="b sec" type="button" data-act="strp" data-i="${i}" aria-label="${esc(T("rpPick"))}">🗺️</button>` +
     `<select class="tin1 sm" data-stw="${i}" aria-label="${esc(T("stWait"))}">${[0, 5, 10, 15, 30, 45, 60, 90, 120].map(m => `<option value="${m}" ${+s.w === m ? "selected" : ""}>${m ? "⏱️ " + m + " " + T("rfMin") : T("stNoWait")}</option>`).join("")}</select>` +
-    `<button class="chip sm" type="button" data-act="stdel" data-i="${i}" aria-label="${esc(T("stDel"))}">✕</button></div>`).join("")}` +
+    `<button class="chip sm" type="button" data-act="sgdel" data-i="${i}" aria-label="${esc(T("stDelS"))}">✕</button></div>`).join("")}` +
     (L.length < 5 ? `<button class="chip" type="button" data-act="stadd">＋ ${T("stAdd")}</button>` : "") + `</div>` +
     (L.length ? `<div class="rdpm"><p class="flab">${T("pmL")}</p><div class="seg">${PMS.map(([v, ic]) => `<label class="chip ${RDF.pm === v ? "on" : ""}"><input type="radio" name="rdpm" value="${v}" ${RDF.pm === v ? "checked" : ""}> ${ic} ${T("pm_" + v)}</label>`).join("")}</div>` +
       `<p class="small">${T("pmD_" + (RDF.pm || "ruas"))}</p>` +
@@ -17909,11 +17912,11 @@ function stopsHTML(){
 const stRefresh = () => { const b = $("#rdstopsw"); if (b) b.innerHTML = stopsHTML(); };
 (function(){ const o = rdFormHTML; rdFormHTML = function(k){ let h = o.apply(this, arguments); RDF.sg = []; RDF.pm = "ruas"; RDF.lk = null; RDF.wr = ""; RDF.bj = 4; RDF.bk = "";
   return h.replace(`<label class="flab" for="rdto">`, `<div id="rdstopsw">${stopsHTML()}</div><label class="flab" for="rdto">`); }; })();
-document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="stadd"],[data-act="stdel"],[data-act="strp"]'); if (!el) return; e.stopPropagation(); e.preventDefault();
+document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="stadd"],[data-act="sgdel"],[data-act="strp"]'); if (!el) return; e.stopPropagation(); e.preventDefault();
   const a = el.dataset.act, i = +el.dataset.i;
   RDF.sg = RDF.sg || [];
   if (a === "stadd"){ RDF.sg.push({t:"", la:null, lo:null, w:15}); if (!RDF.pm) RDF.pm = "ruas"; stRefresh(); const ins = document.querySelectorAll("[data-sti]"); if (ins.length) ins[ins.length - 1].focus(); return; }
-  if (a === "stdel"){ RDF.sg.splice(i, 1); stRefresh(); rdRoute(); return; }
+  if (a === "sgdel"){ RDF.sg.splice(i, 1); stRefresh(); rdRoute(); return; }
   if (a === "strp"){ rpOpen("s" + i); const s = RDF.sg[i]; if (s && s.la != null){ RP.lat = s.la; RP.lon = s.lo; RP.z = 16; rpDraw(); } }
 }, true);
 window.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="rpok"]'); if (!el || !/^s\d$/.test(RP.which || "")) return; e.stopImmediatePropagation(); e.preventDefault();
@@ -18094,7 +18097,7 @@ SUPKB.push({id:"tumpangan83", tp:"layanan", k:"rangkaian perjalanan singgah mamp
   a:"Di formulir 🚗 Tumpangan tekan ＋ Tambah singgahan (maks. 5), isi perkiraan lama berhenti, lalu pilih cara hitung: 🧮 per ruas, ⏱️ jeda tunggu (harga ruas + biaya tunggu per jam setelah waktu gratis), atau 📦 borongan (satu harga dengan batas jam/km). Perkiraan ketiganya tampil berdampingan. Saat jalan, pengemudi menandai 📍 tiba & ▶️ lanjut di tiap singgahan sehingga waktu tunggu terlihat berdua. 🆘 Minta tolong di jalan (ban bocor, mogok, kehabisan bensin…) dikirim ke pengguna sekitar lewat papan yang sama; untuk kecelakaan atau korban gunakan SOS. 🤝 Rekomendasikan di kartu order: kirim order ke pengemudi kenalan, atau kenalkan pengemudi langganan ke pemesan. Pengemudi mengatur komisi perantara di Profil (tidak ada / % / nominal); perantara tercatat di kartu sepakat dan diberi kabar, pembayaran komisi di luar aplikasi. Pengemudi bisa menyimpan 🔁 rute rutin dari tempat favorit agar order searah ditandai otomatis pada jam itu."});
 
 Object.assign(UI.id, {
- stAdd:"Tambah singgahan", stPh:"Nama tempat singgah", stL:"Singgahan {n}", stWait:"Lama berhenti", stNoWait:"Tanpa berhenti", stDel:"Hapus singgahan", stN:"singgahan",
+ stAdd:"Tambah singgahan", stPh:"Nama tempat singgah", stL:"Singgahan {n}", stWait:"Lama berhenti", stNoWait:"Tanpa berhenti", stDelS:"Hapus singgahan", stN:"singgahan",
  pmL:"Cara hitung ongkos", pm_ruas:"Per ruas", pm_tunggu:"Jeda tunggu", pm_borong:"Borongan",
  pmD_ruas:"Tiap ruas (A→B, B→C, …) dihitung sendiri. Cocok bila singgah sebentar.", pmD_tunggu:"Harga ruas + biaya tunggu per jam setelah waktu tunggu gratis di tiap singgahan.", pmD_borong:"Satu harga untuk seluruh rangkaian termasuk tunggu, dengan batas jam (dan km). Lewat batas → ubah kesepakatan.",
  wrL:"Biaya tunggu per jam", wrPh:"mis. 20000", bjL:"Batas waktu", bkL:"Batas jarak (km, opsional)", bkPh:"mis. 60", jam:"jam",
@@ -18117,7 +18120,7 @@ Object.assign(UI.id, {
  admNoneAll:"Belum ada laporan.", admFail:"Ada {n} percobaan kunci salah dalam 24 jam terakhir. Bila bukan Anda, ganti ADMIN_KEY di Cloudflare."
 });
 Object.assign(UI.en, {
- stAdd:"Add a stop", stPh:"Stop name", stL:"Stop {n}", stWait:"Stop duration", stNoWait:"No stop", stDel:"Remove stop", stN:"stops",
+ stAdd:"Add a stop", stPh:"Stop name", stL:"Stop {n}", stWait:"Stop duration", stNoWait:"No stop", stDelS:"Remove stop", stN:"stops",
  pmL:"How the fare is calculated", pm_ruas:"Per leg", pm_tunggu:"With waiting", pm_borong:"Package",
  pmD_ruas:"Each leg (A→B, B→C, …) is priced separately. Good for short stops.", pmD_tunggu:"Leg prices + a waiting charge per hour after the free waiting time at each stop.", pmD_borong:"One price for the whole trip including waiting, with a time (and distance) limit. Beyond it → change the agreement.",
  wrL:"Waiting charge per hour", wrPh:"e.g. 20000", bjL:"Time limit", bkL:"Distance limit (km, optional)", bkPh:"e.g. 60", jam:"h",
@@ -18739,10 +18742,10 @@ const grpN = g => g ? g.a + g.c + g.b : 1;
   if (r.grp) P("👥", "gpT", esc(grpTxt(r.grp)));
   P(r.vt === "ev" ? "⚡" : "⛽", "enT", T("en_" + t.en).replace("{m}", t.enm));
   if (t.fd) P("🍽️", "fdT", T("fd_" + t.fd) + (t.fdm ? " · " + T("upTo").replace("{n}", fmtCur(t.fdm, cu)) : ""));
-  if (t.lg) P("🛏️", "lgT", T("lg_" + t.lg) + (t.lgm ? " · " + T("perNight").replace("{n}", fmtCur(t.lgm, cu)) : ""));
+  if (t.lg) P("🛏️", "lgTd", T("lg_" + t.lg) + (t.lgm ? " · " + T("perNight").replace("{n}", fmtCur(t.lgm, cu)) : ""));
   P("😴", "rsT", T("rsAlways").replace("{m}", t.rsm) + " · " + T("rsp_" + t.rsp));
   P("🧽", "dmT", T("dm_" + t.dm) + (t.dm === "max" && t.dmm ? " " + fmtCur(t.dmm, cu) : ""));
-  P("🚓", "tlT", T("tl_" + t.tl)); P("🛠️", "bkT", T("bk_" + t.bk));
+  P("🚓", "tlT", T("tl_" + t.tl)); P("🛠️", "bkTm", T("bk_" + t.bk));
   if (r.sv === "beli" || r.sv === "makan") P("🧾", "strT", T("strRule"));
   return h.replace(`</ul>`, li.join("") + `</ul>`); }; })();
 (function(){ const o = tmChips; tmChips = function(r){ let h = o.apply(this, arguments); const t = tmOf(r.tm);
@@ -18769,9 +18772,9 @@ document.addEventListener("click", e => { const el = e.target.closest && e.targe
     `<p class="flab">⛽⚡ ${T("enT")}</p><div class="rdgrid">${sel("rdtmen", EN3, t.en, "enQ_")}<label class="flab" for="rdtmenm">${T("enMax")}</label>${vhSel("rdtmenm", [10, 20, 30, 60].map(m => [m, m + " " + T("rfMin")]), t.enm)}</div>` +
     `<p class="flab">😴 ${T("rsT")}</p><p class="small">${T("rsD")}</p><div class="rdgrid"><label class="flab" for="rdtmrsm">${T("rsLen")}</label>${vhSel("rdtmrsm", [15, 30].map(m => [m, m + " " + T("rfMin")]), t.rsm)}<label class="flab" for="rdtmrsp">${T("rsPr")}</label>${sel("rdtmrsp", ["free", "pay"], t.rsp, "rsp_")}</div>` +
     `<details class="rdfar"><summary>🧭 ${T("farT")}</summary><p class="small">${T("farD")}</p><div class="rdgrid"><label class="flab" for="rdtmfd">🍽️ ${T("fdT")}</label>${sel("rdtmfd", FD3, t.fd, "fd_")}<label class="flab" for="rdtmfdm">${T("fdMax")} (${cur})</label><input id="rdtmfdm" class="tin1" data-money="1" inputmode="numeric" maxlength="12" value="${t.fdm || ""}">` +
-    `<label class="flab" for="rdtmlg">🛏️ ${T("lgT")}</label>${sel("rdtmlg", LG4, t.lg, "lg_")}<label class="flab" for="rdtmlgm">${T("lgMax")} (${cur})</label><input id="rdtmlgm" class="tin1" data-money="1" inputmode="numeric" maxlength="12" value="${t.lgm || ""}"></div></details>` +
+    `<label class="flab" for="rdtmlg">🛏️ ${T("lgTd")}</label>${sel("rdtmlg", LG4, t.lg, "lg_")}<label class="flab" for="rdtmlgm">${T("lgMax")} (${cur})</label><input id="rdtmlgm" class="tin1" data-money="1" inputmode="numeric" maxlength="12" value="${t.lgm || ""}"></div></details>` +
     `<details class="rdfar"><summary>🛟 ${T("evT")}</summary><div class="rdgrid"><label class="flab" for="rdtmdm">🧽 ${T("dmT")}</label>${sel("rdtmdm", DM3, t.dm, "dm_")}<label class="flab" for="rdtmdmm">${T("dmMax")} (${cur})</label><input id="rdtmdmm" class="tin1" data-money="1" inputmode="numeric" maxlength="12" value="${t.dmm || ""}">` +
-    `<label class="flab" for="rdtmtl">🚓 ${T("tlT")}</label>${sel("rdtmtl", TL2, t.tl, "tl_")}<label class="flab" for="rdtmbk">🛠️ ${T("bkT")}</label>${sel("rdtmbk", BK3, t.bk, "bk_")}</div><p class="small">${T("evD")}</p></details>`;
+    `<label class="flab" for="rdtmtl">🚓 ${T("tlT")}</label>${sel("rdtmtl", TL2, t.tl, "tl_")}<label class="flab" for="rdtmbk">🛠️ ${T("bkTm")}</label>${sel("rdtmbk", BK3, t.bk, "bk_")}</div><p class="small">${T("evD")}</p></details>`;
   const i = h.lastIndexOf(`</details>`); return i > 0 ? h.slice(0, i) + box + h.slice(i) : h + box; }; })();
 const TMF = ["en", "enm", "fd", "fdm", "lg", "lgm", "rsm", "rsp", "dm", "dmm", "tl", "bk"];
 const tmRead = () => { const o = {}; TMF.forEach(k => { const e = $("#rdtm" + k); if (e) o[k] = ["fdm", "lgm", "dmm"].includes(k) ? priceNum(e.value) || 0 : e.value; }); return o; };
@@ -18870,11 +18873,11 @@ Object.assign(UI.id, {
  rsp_free:"tidak mengubah harga", rsp_pay:"dihitung waktu tunggu", rsAlways:"selalu boleh, ± {m} menit",
  farT:"Perjalanan jauh: makan & penginapan pengemudi", farD:"Putuskan di awal supaya tidak canggung di jalan.",
  fdT:"Makan pengemudi", fd_:"Tidak dibahas (perjalanan pendek)", fd_join:"Makan bersama, ditanggung penumpang", fd_sep:"Dibelikan, makan terpisah", fd_own:"Biaya sendiri pengemudi", fdMax:"Batas uang makan per kali",
- lgT:"Penginapan pengemudi", lg_:"Tidak dibahas", lg_pax:"Ditanggung penumpang, kamar sendiri", lg_share:"Ditanggung penumpang, sekamar rombongan", lg_own:"Tidak ada — pengemudi atur & bayar sendiri", lgMax:"Batas per malam",
+ lgTd:"Penginapan pengemudi", lg_:"Tidak dibahas", lg_pax:"Ditanggung penumpang, kamar sendiri", lg_share:"Ditanggung penumpang, sekamar rombongan", lg_own:"Tidak ada — pengemudi atur & bayar sendiri", lgMax:"Batas per malam",
  upTo:"maks. {n}", perNight:"maks. {n}/malam",
  evT:"Bila terjadi sesuatu", dmT:"Kotor / rusak di kendaraan", dm_nota:"Sesuai nota + foto bukti", dm_max:"Maksimal", dm_free:"Tanpa biaya", dmMax:"Batas biaya bersih/perbaikan",
  tlT:"Tilang karena permintaan penumpang", tl_pax:"Ditanggung penumpang", tl_drv:"Ditanggung pengemudi",
- bkT:"Mogok / kecelakaan di tengah jalan", bk_km:"Penumpang bayar jarak yang sudah ditempuh", bk_swap:"Pengemudi mencarikan kendaraan pengganti", bk_self:"Penumpang lanjut sendiri, bayar jarak ditempuh",
+ bkTm:"Mogok / kecelakaan di tengah jalan", bk_km:"Penumpang bayar jarak yang sudah ditempuh", bk_swap:"Pengemudi mencarikan kendaraan pengganti", bk_self:"Penumpang lanjut sendiri, bayar jarak ditempuh",
  evD:"Bukti foto dikirim lewat obrolan; sengketa bisa dilaporkan setelah perjalanan.",
  strT:"Struk", strRule:"Foto struk wajib dikirim sebelum barang diserahkan; total ikut dijumlah dengan ongkos.", strSend:"Kirim foto struk", strTotal:"Total di struk (angka):", strSent:"Struk terkirim", strGot:"Struk", strWait:"Menunggu foto struk dari pengemudi", strAsk:"Foto struk belum dikirim. Tetap tandai selesai?",
  fuelStop:"Berhenti isi", restBtn:"Saya mengantuk, berhenti sebentar", restAsk:"Usul istirahat sebentar", restAskSent:"Usulan istirahat terkirim (kalimat sopan)", restAskIn:"{p} mengusulkan istirahat sebentar. Istirahat bila mengantuk — tidak menurunkan nilai.",
@@ -18897,11 +18900,11 @@ Object.assign(UI.en, {
  rsp_free:"doesn't change the price", rsp_pay:"counts as waiting time", rsAlways:"always allowed, ± {m} min",
  farT:"Long trips: driver meals & lodging", farD:"Decide up front so it isn't awkward on the road.",
  fdT:"Driver meals", fd_:"Not discussed (short trip)", fd_join:"Eat together, paid by passenger", fd_sep:"Bought for the driver, eaten separately", fd_own:"Driver pays own meals", fdMax:"Meal budget per meal",
- lgT:"Driver lodging", lg_:"Not discussed", lg_pax:"Paid by passenger, own room", lg_share:"Paid by passenger, shared room", lg_own:"None — driver arranges & pays", lgMax:"Max per night",
+ lgTd:"Driver lodging", lg_:"Not discussed", lg_pax:"Paid by passenger, own room", lg_share:"Paid by passenger, shared room", lg_own:"None — driver arranges & pays", lgMax:"Max per night",
  upTo:"max {n}", perNight:"max {n}/night",
  evT:"If something happens", dmT:"Dirt / damage in the vehicle", dm_nota:"As per receipt + photo proof", dm_max:"Up to", dm_free:"No charge", dmMax:"Cleaning/repair cap",
  tlT:"Fines caused by passenger requests", tl_pax:"Paid by passenger", tl_drv:"Paid by driver",
- bkT:"Breakdown / accident mid-trip", bk_km:"Passenger pays distance covered", bk_swap:"Driver finds a replacement vehicle", bk_self:"Passenger continues alone, pays distance covered",
+ bkTm:"Breakdown / accident mid-trip", bk_km:"Passenger pays distance covered", bk_swap:"Driver finds a replacement vehicle", bk_self:"Passenger continues alone, pays distance covered",
  evD:"Photo proof goes through chat; disputes can be reported after the trip.",
  strT:"Receipt", strRule:"A receipt photo must be sent before handing over the goods; its total is added to the fare.", strSend:"Send receipt photo", strTotal:"Receipt total (number):", strSent:"Receipt sent", strGot:"Receipt", strWait:"Waiting for the driver's receipt photo", strAsk:"No receipt photo sent yet. Mark finished anyway?",
  fuelStop:"Stop to refuel", restBtn:"I'm sleepy, short stop", restAsk:"Suggest a short rest", restAskSent:"Rest suggestion sent (polite phrase)", restAskIn:"{p} suggests a short rest. Rest if sleepy — it never lowers ratings.",
@@ -18938,7 +18941,7 @@ function drvXHTML(){ const v = RB.me.veh || {}, cur = homeCur(), L = RB.me.lgs |
   if (v.t) h += `<div class="rdgrid"><label class="flab" for="pfsim">🪪 ${T("simG")}</label>${vhSel("pfsim", [["", "—"]].concat(SIMG.map(g => [g, "SIM " + g])), v.sim || "")}<label class="flab" for="pfsimx">${T("simX")}</label><input id="pfsimx" class="tin1" type="month" value="${esc(v.simx || "")}"></div>` +
     (v.sim && !simFit(v.t, v.sim) ? `<p class="small vhwarn">⚠️ ${esc(T("simBad").replace("{g}", v.sim).replace("{v}", vtName(v.t)))}</p>` : "") + `<p class="small">${T("simD")}</p>` +
     `<div class="rdgrid"><label class="flab" for="pfrk">💰 ${T("rkT")} (${cur})</label><input id="pfrk" class="tin1" data-money="1" inputmode="numeric" maxlength="10" value="${+v.rk ? (+v.rk).toLocaleString("id-ID") : ""}">` +
-    `<label class="flab" for="pfrmin">${T("rminT")} (${cur})</label><input id="pfrmin" class="tin1" data-money="1" inputmode="numeric" maxlength="12" value="${+v.rmin ? (+v.rmin).toLocaleString("id-ID") : ""}"></div><p class="small">${T("rkD")}</p>` +
+    `<label class="flab" for="pfrmin">${T("rminT")} (${cur})</label><input id="pfrmin" class="tin1" data-money="1" inputmode="numeric" maxlength="12" value="${+v.rmin ? (+v.rmin).toLocaleString("id-ID") : ""}"></div><p class="small">${T("rkTD")}</p>` +
     `<div class="rdgrid"><label class="flab" for="pfbgd">🧳 ${T("bgdT")}</label><input id="pfbgd" class="tin1" maxlength="16" placeholder="90×60×50" value="${esc(v.bgd || "")}"><label class="flab" for="pfbgw">${T("bgwT")}</label><input id="pfbgw" class="tin1" inputmode="numeric" maxlength="4" value="${+v.bgw || ""}"></div>` +
     `<label class="setchk"><input type="checkbox" id="pfdrvon" ${RB.drvOn ? "checked" : ""}> <span>🟢 ${T("drvOnT")}</span></label><div class="rdgrid"><label class="flab" for="pfdrvr">${T("drvR")}</label>${vhSel("pfdrvr", [5, 10, 20, 50].map(k => [k, k + " km"]), RB.drvR || 10)}</div><p class="small">${T("drvOnD")}</p>`;
   h += `<p class="flab">🗣️ ${T("lgsT")}</p><div class="rdcks">${LGD.map(l => `<button class="chip ${L.includes(l) ? "on" : ""}" data-act="pflg" data-l="${l}" aria-pressed="${L.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].native || l)}</button>`).join("")}</div>` +
@@ -19056,7 +19059,7 @@ setInterval(() => { if (!RB.autoShr || !(RB.shrLast || []).length) return; Objec
 
 Object.assign(UI.id, {
  dxT:"Data pengemudi (opsional)", simG:"Golongan SIM", simX:"SIM berlaku sampai", simBad:"SIM {g} biasanya tidak untuk {v} — periksa kembali", simD:"Pernyataan sendiri, tidak diperiksa TalkItNow; foto SIM tidak diminta.",
- rkT:"Tarif saya per km", rminT:"Tarif minimal sekali jalan (termasuk 1 km pertama)", rkD:"Dipakai otomatis saat menawar order tanpa harga & untuk perkiraan rute antarkota. Harga tetap bisa ditawar.", rkMine:"tarif saya", rkUsed:"Harga diisi dari tarif saya — boleh diubah.",
+ rkT:"Tarif saya per km", rminT:"Tarif minimal sekali jalan (termasuk 1 km pertama)", rkTD:"Dipakai otomatis saat menawar order tanpa harga & untuk perkiraan rute antarkota. Harga tetap bisa ditawar.", rkMine:"tarif saya", rkUsed:"Harga diisi dari tarif saya — boleh diubah.",
  bgdT:"Ukuran bagasi p×l×t (cm)", bgwT:"Berat muatan maks. (kg)", bgMoto:"barang besar — tidak muat di motor",
  drvOnT:"Sedang menerima order", drvR:"Area pemberitahuan", drvOnD:"Saat menyala: Anda diberi tahu order baru di area ini, dan penumpang sekitar melihat jumlah pengemudi aktif (tanpa nama/lokasi tepat).", drvNew:"Order baru ± {d}: ke {to}", drvNearN:"{n} pengemudi aktif di sekitar",
  lgsT:"Bahasa yang saya kuasai", lgFilter:"Bisa {l}",
@@ -19074,7 +19077,7 @@ Object.assign(UI.id, {
 });
 Object.assign(UI.en, {
  dxT:"Driver details (optional)", simG:"Licence class", simX:"Licence valid until", simBad:"Licence {g} usually isn't for {v} — please check", simD:"Self-declared, not verified by TalkItNow; no licence photo required.",
- rkT:"My rate per km", rminT:"Minimum fare per trip (incl. first 1 km)", rkD:"Used automatically when offering on orders without a price & for intercity estimates. Prices stay negotiable.", rkMine:"my rate", rkUsed:"Price filled from my rate — editable.",
+ rkT:"My rate per km", rminT:"Minimum fare per trip (incl. first 1 km)", rkTD:"Used automatically when offering on orders without a price & for intercity estimates. Prices stay negotiable.", rkMine:"my rate", rkUsed:"Price filled from my rate — editable.",
  bgdT:"Luggage space L×W×H (cm)", bgwT:"Max load (kg)", bgMoto:"large item — won't fit a motorbike",
  drvOnT:"Accepting orders", drvR:"Notification area", drvOnD:"When on: you're notified of new orders in this area, and nearby passengers see the number of active drivers (no names/exact location).", drvNew:"New order ± {d}: to {to}", drvNearN:"{n} active drivers nearby",
  lgsT:"Languages I speak", lgFilter:"Speaks {l}",
@@ -19952,11 +19955,11 @@ const rwTx = p => uiId() ? p[1] : (p[2] || p[1]);
 const rwVer = x => x.t ? "v" + x.t : "v" + x.v;
 function rwCard(x, mine){ return `<div class="rwv${mine ? " me" : ""}"><div class="rwh"><b>${esc(rwVer(x))}</b>${x.k ? ` <span class="rwk">🛡️ ${T("rwImp")}</span>` : ""}${mine ? ` <span class="rwme">${T("rwMine")}</span>` : ""}<small>${esc(x.d || "")}</small></div><ul>${(x.p || []).map(p => `<li><span aria-hidden="true">${esc(p[0])}</span> ${esc(rwTx(p))}</li>`).join("")}</ul></div>`; }
 async function rwOpen(){
-  ovPlain(`<h2>📜 ${T("rwT")}</h2><p class="small">${T("rwD")}</p><input id="rwq" class="tin1" type="search" placeholder="🔎 ${esc(T("rwFind"))}"><div id="rwl"><p class="small">…</p></div>` +
+  ovPlain(`<h2>📜 ${T("rwTr")}</h2><p class="small">${T("rwDr")}</p><input id="rwq" class="tin1" type="search" placeholder="🔎 ${esc(T("rwFind"))}"><div id="rwl"><p class="small">…</p></div>` +
     `<h3>⬇️ ${T("rwOldT")}</h3><div id="rwold"><p class="small">…</p></div>`);
   const d = await rwLoad(true), L = d.r || [], me = +APP_VER;
   const draw = q => { const s = String(q || "").toLowerCase().trim(); const M = s ? L.filter(x => rwVer(x).includes(s) || (x.p || []).some(p => rwTx(p).toLowerCase().includes(s))) : L;
-    const b = $("#rwl"); if (b) b.innerHTML = M.length ? M.map(x => rwCard(x, x.v === me)).join("") : `<p class="small">${T("rwNone")}</p>`; };
+    const b = $("#rwl"); if (b) b.innerHTML = M.length ? M.map(x => rwCard(x, x.v === me)).join("") : `<p class="small">${T("rwNoneR")}</p>`; };
   draw(""); const qi = $("#rwq"); if (qi) qi.addEventListener("input", () => draw(qi.value));
   rwOldDraw();
 }
@@ -19965,7 +19968,7 @@ async function rwOldDraw(){ const box = $("#rwold"); if (!box) return; let L = [
   const steps = `<ol class="rwsteps"><li>${T("rwS1")} <button class="chip sm" data-act="rwacct">🔐 ${T("rwS1b")}</button></li><li>${T("rwS2")}</li><li>${T("rwS3")}</li><li>${T("rwS4")}</li><li>${T("rwS5")}</li></ol><details class="small"><summary>${T("rwStuckT")}</summary><ul><li>${T("rwStuck1")}</li><li>${T("rwStuck2")}</li><li>${T("rwStuck3")}</li></ul></details>`;
   box.innerHTML = `<p class="small">${T("rwOldD")}</p>` + (L.length ? `<div class="rwold">${L.map(x => `<a class="b sec" href="${esc(SITE + "/unduh/lama/" + x.f)}" download>⬇️ v${esc(x.v)}${x.mb ? ` · ${esc(x.mb)} MB` : ""}</a>`).join("")}</div>` : `<p class="small">${T(navigator.onLine ? "rwOldNone" : "phNoNet")}</p>`) + steps; }
 (function(){ const o = setPageHTML; setPageHTML = function(k){ const h = o.apply(this, arguments);
-  return k === "about" ? `<button class="tuentry" data-act="rwopen"><span class="tuic" aria-hidden="true">📜</span><span class="hrt"><b>${T("rwT")}</b><small>${T("rwSub").replace("{v}", APP_VER)}</small></span><span class="setgo">›</span></button>` + h : h; }; })();
+  return k === "about" ? `<button class="tuentry" data-act="rwopen"><span class="tuic" aria-hidden="true">📜</span><span class="hrt"><b>${T("rwTr")}</b><small>${T("rwSub").replace("{v}", APP_VER)}</small></span><span class="setgo">›</span></button>` + h : h; }; })();
 
 /* ---------- "Apa yang baru" sebelum memperbarui ---------- */
 async function rwNew(){ const d = await rwLoad(true), L = (d.r || []).filter(x => x.v > +APP_VER && !x.t);
@@ -19973,7 +19976,7 @@ async function rwNew(){ const d = await rwLoad(true), L = (d.r || []).filter(x =
   ovPlain(`<h2>✨ ${T("rwNewT").replace("{v}", updV || (L[0] || {}).v || "")}</h2>` + (imp ? `<div class="tip warn">🛡️ ${T("rwNewImp")}</div>` : "") +
     (pts.length ? `<ul class="rwnew">${pts.map(([v, p]) => `<li><span aria-hidden="true">${esc(p[0])}</span> ${esc(rwTx(p))} <small>v${v}</small></li>`).join("")}</ul>` : `<p class="small">${T("rwNewNone")}</p>`) +
     (L.length > 1 ? `<p class="small">${T("rwNewMany").replace("{n}", L.length)}</p>` : "") +
-    `<button class="b wide jfmain" data-act="rwgo">⬇️ ${T("rwGo")}</button><button class="b sec wide jfgap" data-act="close">${T("rwLater")}</button><button class="chip sm" data-act="rwopen">📜 ${T("rwT")}</button>`); }
+    `<button class="b wide jfmain" data-act="rwgo">⬇️ ${T("rwGo")}</button><button class="b sec wide jfgap" data-act="close">${T("rwLater")}</button><button class="chip sm" data-act="rwopen">📜 ${T("rwTr")}</button>`); }
 window.addEventListener("click", e => { const el = e.target.closest && e.target.closest("[data-act=appupd]"); if (!el || el.dataset.go === "1" || !APPN || !(updV > +APP_VER) || /%/.test(el.textContent)) return;
   e.stopImmediatePropagation(); e.preventDefault(); rwNew(); }, true);
 document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="rwgo"],[data-act="rwopen"]'); if (!el) return; e.stopPropagation(); e.preventDefault();
@@ -19983,7 +19986,7 @@ document.addEventListener("click", e => { const el = e.target.closest && e.targe
 /* ---------- sesudah diperbarui: ringkasan sekali ---------- */
 setTimeout(async () => { const seen = +RB.verSeen || 0, me = +APP_VER; if (seen === me) return; RB.verSeen = me; saveRB(); if (!seen || seen > me) return;
   const d = await rwLoad(false), L = (d.r || []).filter(x => x.v > seen && x.v <= me && !x.t); if (!L.length) return;
-  const box = `<div class="rwdone" id="rwdone" role="status"><b>✅ ${T("rwDoneT").replace("{v}", me)}</b><ul>${[].concat(...L.map(x => x.p || [])).slice(0, 4).map(p => `<li>${esc(p[0])} ${esc(rwTx(p))}</li>`).join("")}</ul><div class="rdacts"><button class="chip sm" data-act="rwopen">📜 ${T("rwT")}</button><button class="chip sm" data-act="rwdonex">✕ ${T("close")}</button></div></div>`;
+  const box = `<div class="rwdone" id="rwdone" role="status"><b>✅ ${T("rwDoneT").replace("{v}", me)}</b><ul>${[].concat(...L.map(x => x.p || [])).slice(0, 4).map(p => `<li>${esc(p[0])} ${esc(rwTx(p))}</li>`).join("")}</ul><div class="rdacts"><button class="chip sm" data-act="rwopen">📜 ${T("rwTr")}</button><button class="chip sm" data-act="rwdonex">✕ ${T("close")}</button></div></div>`;
   const put = () => { if ($("#rwdone") || view !== "home") return; const app = $("#app"); if (app) app.insertAdjacentHTML("afterbegin", box); };
   put(); window.RWDONE = box; }, 2500);
 (function(){ const o = render; render = function(){ const r = o.apply(this, arguments); if (window.RWDONE && view === "home" && !$("#rwdone")){ const app = $("#app"); if (app) app.insertAdjacentHTML("afterbegin", window.RWDONE); } return r; }; })();
@@ -19992,8 +19995,8 @@ document.addEventListener("click", e => { if (e.target.closest && e.target.close
 SUPKB.push({id:"riwayat", tp:"mulai", k:"riwayat pembaruan versi update changelog apa yang baru versi lama sebelumnya turun versi", q:"Apa saja yang berubah di tiap versi? Bisa pakai versi lama?", a:"Pengaturan → Tentang → 📜 Riwayat pembaruan: semua perubahan dari versi 1. Di bagian bawah ada ⬇️ Pasang versi sebelumnya (5 versi terakhir) beserta langkahnya — buat cadangan bersandi dulu karena aplikasi harus dihapus sebelum memasang versi lama.", go:["Riwayat pembaruan", "act:rwopen"]});
 
 Object.assign(UI.id, {
- rwT:"Riwayat pembaruan", rwSub:"Versi Anda: {v} · semua perubahan sejak versi 1", rwD:"Setiap pembaruan berisi perbaikan & fitur dari masukan pengguna. 🐞 perbaikan · ✨ fitur · 🛡️ keamanan · ⚡ lebih ringan.",
- rwFind:"Cari perubahan atau nomor versi", rwNone:"Tidak ditemukan.", rwImp:"Penting", rwMine:"versi Anda",
+ rwTr:"Riwayat pembaruan", rwSub:"Versi Anda: {v} · semua perubahan sejak versi 1", rwDr:"Setiap pembaruan berisi perbaikan & fitur dari masukan pengguna. 🐞 perbaikan · ✨ fitur · 🛡️ keamanan · ⚡ lebih ringan.",
+ rwFind:"Cari perubahan atau nomor versi", rwNoneR:"Tidak ditemukan.", rwImp:"Penting", rwMine:"versi Anda",
  rwOldT:"Pasang versi sebelumnya", rwOldD:"Untuk yang ingin kembali ke versi sebelumnya. Semua versi tetap bisa saling berkirim pesan, lokasi, SOS, dan tumpangan.", rwOldNone:"Belum ada versi lama tersimpan — mulai versi ini, 5 versi terakhir disimpan di sini.",
  rwS1:"Buat cadangan bersandi dulu (data kembali setelah dipasang ulang).", rwS1b:"Buka cadangan", rwS2:"Unduh berkas versi yang diinginkan di atas.", rwS3:"Hapus aplikasi TalkItNow (Android tidak mengizinkan memasang versi lebih lama di atas versi baru).", rwS4:"Buka berkas yang diunduh → Pasang.", rwS5:"Buka TalkItNow → Pulihkan dari cadangan dengan @ID & sandi.",
  rwStuckT:"Kalau macet", rwStuck1:"«Aplikasi tidak terpasang» → pastikan TalkItNow sudah dihapus dulu.", rwStuck2:"«Diblokir Play Protect» → ketuk «Tetap pasang».", rwStuck3:"Data tidak kembali → pakai @ID & sandi yang sama saat membuat cadangan.",
@@ -20001,8 +20004,8 @@ Object.assign(UI.id, {
  rwDoneT:"Sudah versi {v} — yang berubah:"
 });
 Object.assign(UI.en, {
- rwT:"Update history", rwSub:"Your version: {v} · every change since version 1", rwD:"Each update brings fixes & features from user feedback. 🐞 fix · ✨ feature · 🛡️ safety · ⚡ lighter.",
- rwFind:"Search changes or a version number", rwNone:"Nothing found.", rwImp:"Important", rwMine:"your version",
+ rwTr:"Update history", rwSub:"Your version: {v} · every change since version 1", rwDr:"Each update brings fixes & features from user feedback. 🐞 fix · ✨ feature · 🛡️ safety · ⚡ lighter.",
+ rwFind:"Search changes or a version number", rwNoneR:"Nothing found.", rwImp:"Important", rwMine:"your version",
  rwOldT:"Install an earlier version", rwOldD:"For those who want to go back. All versions can still exchange messages, locations, SOS and rides.", rwOldNone:"No earlier versions stored yet — from this version on, the last 5 are kept here.",
  rwS1:"Make a password backup first (your data returns after reinstalling).", rwS1b:"Open backup", rwS2:"Download the version you want above.", rwS3:"Uninstall TalkItNow (Android won't install an older version over a newer one).", rwS4:"Open the downloaded file → Install.", rwS5:"Open TalkItNow → Restore from backup with your @ID & password.",
  rwStuckT:"If stuck", rwStuck1:"«App not installed» → make sure TalkItNow was uninstalled first.", rwStuck2:"«Blocked by Play Protect» → tap «Install anyway».", rwStuck3:"Data didn't return → use the same @ID & password as the backup.",
@@ -20356,7 +20359,7 @@ async function inboxPull(why){ if (!navigator.onLine || !RB.me.id || IBP.busy) r
   try { const room = await roomOf("user|" + RB.me.id), r = await fetch(`${SITE}/relay/ambil?r=${room}&s=${RB.ibS || 0}`, {cache:"no-store"});
     if (r.ok){ const j = await r.json(); if (j && Array.isArray(j.L)){ j.L.forEach(l => { try { meLine(l); } catch(e){} }); if (typeof j.s === "number"){ RB.ibS = j.s; saveRB(); } IBP.ok = Date.now(); } } } catch(e){}
   IBP.t = Date.now(); IBP.busy = 0; const s = $("#rdnet"); if (s) s.outerHTML = rdNetHTML(); }
-const rideBg = () => !!rdMine() || !!RB.drvOn || !!RB.rdAlert || !!RB.helper || !!RB.ttpOn || Object.values(NEG).some(n => n.st === "open" || n.st === "deal" && !["selesai", "batal"].includes(n.ph || ""));
+const rideBg = () => !!rdMine() || !!RB.drvOn || !!RB.rdAlert || !!RB.helper || !!RB.ttpOn || Object.values(NEG).some(n => !negEnd(n) && (n.st === "open" || n.st === "deal"));
 setInterval(() => { if (document.hidden) return; const fast = view === "ride" || rideBg(); if (Date.now() - IBP.t >= (fast ? 15000 : 60000)) inboxPull("rutin"); }, 5000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) inboxPull("buka"); });
 window.addEventListener("online", () => setTimeout(() => inboxPull("online"), 1200));
@@ -20428,7 +20431,7 @@ RB.ktRest = RB.ktRest == null ? 120 : RB.ktRest;
 function kpHTML(){ const s = KT.sum, on = KT.run && KT.solo;
   const restSel = [0, 60, 90, 120, 180, 240].map(m => `<option value="${m}"${+RB.ktRest === m ? " selected" : ""}>${m ? T("kpEvery").replace("{h}", m % 60 ? (m / 60).toFixed(1).replace(".", ",") : m / 60) : T("kpNoRest")}</option>`).join("");
   const sos = (RB.ktSosTo || []).filter(p => RB.ct && RB.ct[p]);
-  return `<div id="kpbox" class="jfbox"><h3>😴 ${T("kpT")}</h3>` +
+  return `<div id="kpbox" class="jfbox"><h3>😴 ${T("kpTz")}</h3>` +
     (on ? `<p class="ktpill on">😴 ${T("kpOn").replace("{t}", fmtDur(Date.now() - KT.soloT))}</p><button class="b wide sec" data-act="kzrest">☕ ${T("kpRested")}</button><button class="b wide" data-act="kzstop">⏹️ ${T("kpStop")}</button>`
         : `<p>${T("kpD")}</p><button class="b wide jfmain" data-act="kzgo"${ktCan() ? "" : " disabled"}>▶️ ${T("kpGo")}</button>${ktCan() ? "" : `<p class="small jfwarn">${T("ktWeb")}</p>`}`) +
     `<div class="jfstep"><label class="flab" for="kprest">${T("kpRestL")}</label><select id="kprest" class="tin1">${restSel}</select>` +
@@ -20457,7 +20460,7 @@ document.addEventListener("change", e => { const t = e.target; if (!t) return;
   if (t.id === "kprest"){ RB.ktRest = +t.value; saveRB(); if (KT.run) try { TINKantuk.start(ktCfg("jalan", 0)); } catch(x){} }
   if (t.id === "kpsos"){ RB.ktSos = t.checked ? 1 : 0; saveRB(); kpRefresh(); } });
 function kpSosPick(){ const C = Object.keys(RB.ct || {}); if (!C.length) return toast(T("shareNoCt"));
-  ovPlain(`<h2>👥 ${T("kpSosPick")}</h2><p class="small">${T("kpSosD")}</p><form data-kpsos="1"><div class="shlist">${C.map(p => `<label class="setchk"><input type="checkbox" name="kps" value="${esc(p)}"${(RB.ktSosTo || []).includes(p) ? " checked" : ""}> <span>${esc(nameOfP(p))}</span></label>`).join("")}</div><button class="b wide" type="submit">✓ ${T("kpSave")}</button></form>`); }
+  ovPlain(`<h2>👥 ${T("kpSosPick")}</h2><p class="small">${T("kpSosD")}</p><form data-kpsos="1"><div class="shlist">${C.map(p => `<label class="setchk"><input type="checkbox" name="kps" value="${esc(p)}"${(RB.ktSosTo || []).includes(p) ? " checked" : ""}> <span>${esc(nameOfP(p))}</span></label>`).join("")}</div><button class="b wide" type="submit">✓ ${T("kpSavez")}</button></form>`); }
 document.addEventListener("submit", e => { const f = e.target; if (!f || !f.dataset || !f.dataset.kpsos) return; e.preventDefault();
   RB.ktSosTo = [...f.querySelectorAll('input[name="kps"]:checked')].map(i => i.value); saveRB(); closeShow(); kpRefresh(); }, true);
 /* hitung peringatan, kabari kontak bila alarm "BANGUN" ≥ 2 kali dalam 30 menit, ringkasan saat berhenti */
@@ -20477,22 +20480,22 @@ async function kpSosSend(){ const to = (RB.ktSosTo || []).filter(p => RB.ct && R
 Object.assign(UI.id, {
  tkBtn:"Ambil {p}", tkNego:"Tawar", tkSent:"Order diambil — menunggu penumpang", tkGone:"Order ini sudah tidak tersedia.", tkGot:"{p} mengambil order Anda di harga Anda — sepakat. Tinjau pengemudi.",
  tkLost:"Order sudah diambil pengemudi lain.", tkAutoOpt:"Langsung sepakat dengan pengemudi pertama yang mengambil di harga saya (bisa dibatalkan di tahap Tinjau)",
- kpT:"Sensor kantuk", kpD:"Untuk perjalanan jauh atau menyetir sendiri, tanpa order. HP di dudukan, kamera depan menghadap wajah.", kpGo:"Mulai (cek 10 detik)", kpOn:"Aktif · {t}", kpStop:"Berhenti",
+ kpTz:"Sensor kantuk", kpD:"Untuk perjalanan jauh atau menyetir sendiri, tanpa order. HP di dudukan, kamera depan menghadap wajah.", kpGo:"Mulai (cek 10 detik)", kpOn:"Aktif · {t}", kpStop:"Berhenti",
  kpRested:"Saya sudah istirahat", kpRestOk:"Pengingat istirahat dihitung ulang.", kpRestL:"Pengingat istirahat", kpEvery:"Tiap {h} jam menyetir", kpNoRest:"Tanpa pengingat",
  kpSos:"Kabari kontak bila alarm BANGUN berbunyi 2 kali dalam 30 menit", kpSosPick:"Pilih kontak", kpSosNone:"Belum ada kontak dipilih.", kpSosD:"Mereka menerima pesan beserta lokasi Anda — hanya saat alarm berulang.",
  kpSosMsg:"⚠️ Sensor kantuk TalkItNow: {p} tampak tertidur 2 kali dalam 30 menit saat menyetir. Mohon telepon dan minta berhenti istirahat. Lokasi:", kpSosSent:"Kontak dikabari ({n})",
  kpSum:"Ringkasan: menyetir {t} · tanda lelah {a} · ajakan istirahat {b} · alarm BANGUN {c}", kpSumWarn:"Istirahatlah lebih lama sebelum melanjutkan.", kpH:"jam", kpM:"menit",
- kpHeat:"Kamera menyala terus membuat HP hangat & boros baterai — sebaiknya sambil dicas.", kpV4:"Sudah waktunya istirahat. Berhentilah di tempat aman lima belas menit.", kpRestNear:"Tempat istirahat terdekat", kpSave:"Simpan", kpRestQ:"SPBU rest area"
+ kpHeat:"Kamera menyala terus membuat HP hangat & boros baterai — sebaiknya sambil dicas.", kpV4:"Sudah waktunya istirahat. Berhentilah di tempat aman lima belas menit.", kpRestNear:"Tempat istirahat terdekat", kpSavez:"Simpan", kpRestQ:"SPBU rest area"
 });
 Object.assign(UI.en, {
  tkBtn:"Take {p}", tkNego:"Negotiate", tkSent:"Order taken — waiting for the passenger", tkGone:"This order is no longer available.", tkGot:"{p} took your order at your price — agreed. Review the driver.",
  tkLost:"The order was taken by another driver.", tkAutoOpt:"Agree right away with the first driver who takes it at my price (you can still cancel at Review)",
- kpT:"Drowsiness sensor", kpD:"For long trips or driving yourself, no order needed. Phone in its holder, front camera facing your face.", kpGo:"Start (10-second check)", kpOn:"On · {t}", kpStop:"Stop",
+ kpTz:"Drowsiness sensor", kpD:"For long trips or driving yourself, no order needed. Phone in its holder, front camera facing your face.", kpGo:"Start (10-second check)", kpOn:"On · {t}", kpStop:"Stop",
  kpRested:"I've rested", kpRestOk:"Rest reminder restarted.", kpRestL:"Rest reminder", kpEvery:"Every {h} h of driving", kpNoRest:"No reminder",
  kpSos:"Tell my contacts if the WAKE UP alarm sounds twice within 30 minutes", kpSosPick:"Choose contacts", kpSosNone:"No contacts chosen yet.", kpSosD:"They get a message with your location — only when the alarm repeats.",
  kpSosMsg:"⚠️ TalkItNow drowsiness sensor: {p} seemed to fall asleep twice within 30 minutes while driving. Please call and ask them to stop and rest. Location:", kpSosSent:"Contacts told ({n})",
  kpSum:"Summary: drove {t} · fatigue signs {a} · rest prompts {b} · WAKE UP alarms {c}", kpSumWarn:"Rest longer before you continue.", kpH:"h", kpM:"min",
- kpHeat:"A constantly-on camera warms the phone & drains the battery — best while charging.", kpV4:"Time for a break. Stop somewhere safe for fifteen minutes.", kpRestNear:"Nearest rest stop", kpSave:"Save", kpRestQ:"gas station rest area"
+ kpHeat:"A constantly-on camera warms the phone & drains the battery — best while charging.", kpV4:"Time for a break. Stop somewhere safe for fifteen minutes.", kpRestNear:"Nearest rest stop", kpSavez:"Save", kpRestQ:"gas station rest area"
 });
 
 
@@ -20606,7 +20609,7 @@ setInterval(() => { if (TTP || Object.keys(GRD).length) floatShow(); }, 30000);
 function crowdNear(la, lo){ return Object.values(dens()).filter(v => v.d >= 3).map(v => Object.assign({}, v, cell5C(v.k))).map(v => Object.assign(v, {m:distM(la, lo, v.la, v.lo)})).filter(v => v.m <= 3000).sort((a, b) => b.d - a.d || a.m - b.m).slice(0, 3); }
 (function(){ const o = phPanel; phPanel = function(g){ let h = o.apply(this, arguments); if (!g || amDriver(g)) return h; const r = RIDES[g.rid] || {}; let add = "";
   if (g.ph === "jalan"){ const base = r.to && r.to.la != null ? r.to : posNow() ? {la:posNow().la, lo:posNow().lo} : null;
-    if (base){ const L = crowdNear(base.la, base.lo); add = `<details class="trbox"><summary>📍 ${T("trT")}</summary>` + (L.length ? L.map(v => `<div class="hrow"><span class="hrt"><b>🚗 ${v.d} ${T("trDrv")}</b><small>${fmtD(v.m)} ${T("trFromDst")}</small></span><button class="chip" data-act="trask" data-k="${esc(negKey(g.rid, g.other))}" data-la="${v.la.toFixed(5)}" data-lo="${v.lo.toFixed(5)}">🙏 ${T("trAsk")}</button></div>`).join("") : `<p class="small">${T("trNone")}</p>`) + `</details>`; } }
+    if (base){ const L = crowdNear(base.la, base.lo); add = `<details class="trbox"><summary>📍 ${T("trTr")}</summary>` + (L.length ? L.map(v => `<div class="hrow"><span class="hrt"><b>🚗 ${v.d} ${T("trDrv")}</b><small>${fmtD(v.m)} ${T("trFromDst")}</small></span><button class="chip" data-act="trask" data-k="${esc(negKey(g.rid, g.other))}" data-la="${v.la.toFixed(5)}" data-lo="${v.lo.toFixed(5)}">🙏 ${T("trAsk")}</button></div>`).join("") : `<p class="small">${T("trNoneR")}</p>`) + `</details>`; } }
   if (g.ph === "selesai") add = `<button class="b sec wide" data-act="lanjut" data-k="${esc(negKey(g.rid, g.other))}">🔁 ${T("ljBtn")}</button>`;
   if (!add) return h; const at = h.lastIndexOf("</div>"); return at > 0 ? h.slice(0, at) + add + h.slice(at) : h + add; }; })();
 (function(){ const o = phPanel; phPanel = function(g){ let h = o.apply(this, arguments); if (!g || !amDriver(g) || !g.trq || g.ph !== "jalan") return h;
@@ -20623,7 +20626,7 @@ setInterval(stkTick, 60000);
 (function(){ const o = nbTabHTML; nbTabHTML = function(){ const h = o.apply(this, arguments);
   const hl = `<div class="nbset hlpset"><button class="b sec" data-act="nmopen">🗺️ ${T("nmT")}</button><button class="b sec" data-act="ttopen">☕ ${T("ttBtn")}</button></div>` +
     `<label class="setchk"><input type="checkbox" id="hlpon"${RB.helper ? " checked" : ""}> <span>🛟 ${T("hlOn")}${RB.hlpN ? " · " + T("hlN").replace("{n}", RB.hlpN) : ""}</span></label>` +
-    (RB.helper ? `<div class="nbset"><span class="small">${T("hlHours")}</span> ${[["all", T("hlAll")], ["day", T("hlDay")], ["night", T("hlNight")]].map(([v, l]) => `<button class="chip${(RB.hlpH || "all") === v ? " on" : ""}" data-act="hlph" data-v="${v}">${l}</button>`).join("")}</div><p class="small">${T("hlD")}</p>` : "");
+    (RB.helper ? `<div class="nbset"><span class="small">${T("hlHours")}</span> ${[["all", T("hlAll")], ["day", T("hlDay")], ["night", T("hlNight")]].map(([v, l]) => `<button class="chip${(RB.hlpH || "all") === v ? " on" : ""}" data-act="hlph" data-v="${v}">${l}</button>`).join("")}</div><p class="small">${T("hlD2")}</p>` : "");
   return hl + h; }; })();
 (function(){ const o = rdHTML; rdHTML = function(){ const h = o.apply(this, arguments); const add = `<div class="nbset"><button class="chip" data-act="nmopen">🗺️ ${T("nmT")}</button>${RB.drvOn ? `<label class="setchk small"><input type="checkbox" id="dpoff"${RB.dpOff ? " checked" : ""}> ${T("dnOff")}</label>` : ""}</div>` + densTip();
   return h.replace(/(<div id="rdnet"[\s\S]*?<\/div>)/, "$1" + add); }; })();
@@ -20661,9 +20664,9 @@ Object.assign(UI.id, {
  ttAskT:"Sudah lanjut?", ttAskD:"Waktu istirahat habis. Tekan «Sudah lanjut» bila Anda baik-baik saja.", ttOk:"Sudah lanjut, saya baik", ttOkShort:"Sudah lanjut", ttMore:"Tambah 15 menit", ttPill:"Istirahat · sisa {m} mnt · penjaga {n}",
  ttSosMsg:"⚠️ TalkItNow: {p} tidak menjawab setelah waktu istirahat habis. Mohon telepon. Lokasi:", ttThanksT:"Terima kasih penjaga", ttThanksD:"Konfirmasi penolong yang menjaga Anda — menambah lencana 🛟 mereka.", ttConf:"Konfirmasi", ttConfSent:"Terima kasih terkirim",
  tgAsk:"{p} (±{d}) istirahat {m} menit dan meminta Anda menjaganya.", tgPend:"minta dijaga {m} mnt", tgYes:"Bersedia", tgNo:"Tidak bisa", tgNoAns:"tidak menjawab!", tgAlarm:"{p} tidak menjawab setelah istirahat — cek lokasinya atau telepon.", tgDone:"{p} sudah lanjut dengan selamat.", tgConf:"{p} mengonfirmasi penjagaan Anda · lencana 🛟 {n}",
- trT:"Turun dekat titik ramai pengemudi", trDrv:"pengemudi siaga", trFromDst:"dari tujuan", trAsk:"Minta turun di sini", trNone:"Belum ada titik ramai (≥ 3 pengemudi) dalam 3 km.", trSent:"Permintaan turun dikirim ke pengemudi.", trDrvSee:"{p} minta turun di titik ramai pengemudi.",
+ trTr:"Turun dekat titik ramai pengemudi", trDrv:"pengemudi siaga", trFromDst:"dari tujuan", trAsk:"Minta turun di sini", trNoneR:"Belum ada titik ramai (≥ 3 pengemudi) dalam 3 km.", trSent:"Permintaan turun dikirim ke pengemudi.", trDrvSee:"{p} minta turun di titik ramai pengemudi.",
  ljBtn:"Lanjut dari sini (order baru)", hlOn:"Siap jadi penolong terdekat (sukarela)", hlN:"lencana {n}", hlHours:"Jam siaga:", hlAll:"Kapan saja", hlDay:"06–22", hlNight:"22–06",
- hlD:"Anda bisa diminta menjaga orang yang istirahat atau dipanggil saat SOS di dekat Anda. Selalu boleh menolak. Penolong bukan pengganti polisi/ambulans.",
+ hlD2:"Anda bisa diminta menjaga orang yang istirahat atau dipanggil saat SOS di dekat Anda. Selalu boleh menolak. Penolong bukan pengganti polisi/ambulans.",
  skT:"Ada yang terus berada di dekat Anda", skD:"{p} berada di dekat Anda di 3 tempat berbeda dalam 2 jam terakhir. Bila Anda tidak mengenalnya, sembunyikan posisi dan blokir.", skHide:"Sembunyikan posisi saya", skBlock:"Blokir orang ini", skHidden:"Posisi Anda tidak lagi ditampilkan.", skBlocked:"Diblokir."
 });
 Object.assign(UI.en, {
@@ -20675,9 +20678,9 @@ Object.assign(UI.en, {
  ttAskT:"Continuing?", ttAskD:"Rest time is up. Tap «I'm fine, continuing» if you're OK.", ttOk:"I'm fine, continuing", ttOkShort:"Continuing", ttMore:"Add 15 minutes", ttPill:"Resting · {m} min left · watchers {n}",
  ttSosMsg:"⚠️ TalkItNow: {p} didn't answer after their rest time ended. Please call. Location:", ttThanksT:"Thank your watchers", ttThanksD:"Confirm the helpers who watched over you — it adds to their 🛟 badge.", ttConf:"Confirm", ttConfSent:"Thanks sent",
  tgAsk:"{p} (±{d}) is resting {m} minutes and asks you to watch over them.", tgPend:"asks for a {m} min watch", tgYes:"Accept", tgNo:"Can't", tgNoAns:"not answering!", tgAlarm:"{p} didn't answer after resting — check their location or call.", tgDone:"{p} continued safely.", tgConf:"{p} confirmed your watch · 🛟 badge {n}",
- trT:"Drop off near a driver hotspot", trDrv:"waiting drivers", trFromDst:"from destination", trAsk:"Ask to drop off here", trNone:"No hotspot (≥ 3 drivers) within 3 km yet.", trSent:"Drop-off request sent to the driver.", trDrvSee:"{p} asks to be dropped off at a driver hotspot.",
+ trTr:"Drop off near a driver hotspot", trDrv:"waiting drivers", trFromDst:"from destination", trAsk:"Ask to drop off here", trNoneR:"No hotspot (≥ 3 drivers) within 3 km yet.", trSent:"Drop-off request sent to the driver.", trDrvSee:"{p} asks to be dropped off at a driver hotspot.",
  ljBtn:"Continue from here (new order)", hlOn:"Ready to be a nearby helper (voluntary)", hlN:"badge {n}", hlHours:"Standby hours:", hlAll:"Anytime", hlDay:"06–22", hlNight:"22–06",
- hlD:"You may be asked to watch over someone resting or be called for an SOS near you. You can always decline. Helpers don't replace police/ambulance.",
+ hlD2:"You may be asked to watch over someone resting or be called for an SOS near you. You can always decline. Helpers don't replace police/ambulance.",
  skT:"Someone keeps being near you", skD:"{p} was near you at 3 different places in the last 2 hours. If you don't know them, hide your position and block.", skHide:"Hide my position", skBlock:"Block this person", skHidden:"Your position is no longer shown.", skBlocked:"Blocked."
 });
 (function(){ const o = rideBgCfg; rideBgCfg = async function(c){ await o.apply(this, arguments); if (!c.on) return; c.helper = RB.helper ? 1 : 0;
@@ -20725,6 +20728,74 @@ Object.assign(UI.id, {klWait:"Menyalakan kamera depan…", klFace:"Wajah terliha
 Object.assign(UI.en, {klWait:"Turning on the front camera…", klFace:"Face visible", klNoFace:"Face not visible yet — point the front camera at your face", klEye:"Eyes open {n}%", klDim:"low light, move closer to a light", klAim:"Hold the phone at face height, ± 40–70 cm",
   klLight:"💡 The screen is made bright so your face is visible even in the dark.", klNow:"Eyes open {n}% — the sensor is judging", klWaitRun:"Waiting for the first reading…", klTest:"Alarm test: close your eyes ± 2 seconds — the alarm must sound; open them to stop it."});
 
+/* ================= v104: perjalanan yang sudah berakhir tidak menumpuk — status jelas, pindah ke Riwayat, yang basi berakhir sendiri ================= */
+const NG_LIVE = ["tinjau", "jemput", "tiba", "jalan", "rekam"];
+function negEnd(g){ if (!g) return ""; if (g.exp) return "exp"; if (g.st === "no") return "no"; if (g.st === "deal" && (g.ph === "batal" || g.ph === "selesai")) return g.ph; return ""; }
+function negLastAct(g){ let t = Math.max(g.ts || 0, g.phTs || 0); (g.log || []).forEach(x => { if (x && x.ts > t) t = x.ts; }); (g.hist || []).forEach(x => { if (x && x.ts > t) t = x.ts; }); if (g.dl && g.dl.ts > t) t = g.dl.ts; return t; }
+function negSweep(){ const now = Date.now(), H = 3600e3;
+  Object.keys(NEG).forEach(k => { const g = NEG[k]; if (!g || typeof g !== "object"){ delete NEG[k]; return; }
+    const r = RIDES[g.rid]; if (r && r.to && !g.rto) g.rto = String(r.to.t || "").slice(0, 80);
+    let e = negEnd(g);
+    if (!e){ const lim = g.st === "open" ? 24 * H : (g.ph === "jalan" || g.ph === "rekam") ? 48 * H : 12 * H;
+      if (now - negLastAct(g) > lim){ g.exp = now; e = "exp"; try { glog(g, "exp", ""); } catch(x){} } }
+    if (e && !g.endT) g.endT = e === "exp" ? now : e === "no" ? (g.ts || now) : (g.phTs || g.ts || now);
+    if (e && now - g.endT > 30 * 24 * H) delete NEG[k];
+  });
+}
+/* baru berakhir (≤ 10 menit) dan belum dinilai: tetap di atas agar hasilnya terlihat & bisa dinilai */
+const heRecent = g => { const e = negEnd(g); return !!e && e !== "exp" && !g.rated && Date.now() - (g.endT || g.ts || 0) < 10 * 60000; };
+const heDate = t => { const d = new Date(t || Date.now()); return d.getDate() + "/" + (d.getMonth() + 1) + " " + hm(t); };
+function negEndCard(g){
+  const k = negKey(g.rid, g.other), ke = esc(k), e = negEnd(g), r = RIDES[g.rid] || {}, to = (r.to && r.to.t) || g.rto || "";
+  const st = e === "selesai" ? "✅ " + T("heDone") : e === "batal" ? "❌ " + T(g.byThem ? "heCancelThem" : "heCancelMe").replace("{p}", esc(g.n)) : e === "no" ? "⛔ " + T("heNo") : "⌛ " + T("heExp");
+  let body = "";
+  if (e === "selesai" || e === "batal"){ try { body = phPanel(g).replace(/<ol class="tjstep">[\s\S]*?<\/ol>/, "").replace(/<p class="tjbatal">[\s\S]*?<\/p>/, "").replace(/<p class="tjdone">[\s\S]*?<\/p>/, "").replace(/<button[^>]*data-act="(rdring|rdshare|rdcall|locopen)"[^>]*>[^<]*<\/button>/g, ""); } catch(x){ body = ""; } }
+  else if ((g.log || []).length){ body = `<details class="tjlog"><summary>🧾 ${T("logT")} (${g.log.length})</summary><ol>${g.log.map(x => `<li><small>${hm(x.ts)}</small> ${esc(logTx(x))}</li>`).join("")}</ol></details>`; }
+  const rate = (e === "selesai" || e === "batal") && !/data-act="rdratego"/.test(body) ? (g.rated ? `<p class="small">⭐ ${T("rtDone").replace("{s}", g.rated)}</p>` : `<button class="b sec wide" data-act="rtopen" data-k="${ke}">⭐ ${T("rtBtn")}</button>`) : "";
+  return `<div class="rdneg ended he-${e}" data-k="${ke}"><div class="rdhd"><b>${esc(g.n || T("unnamed"))}</b><small>${to ? "🏁 " + esc(to) + " · " : ""}${heDate(g.endT)}</small></div>` +
+    `<p class="hestat">${st}</p><p class="small hesub">${T(e === "selesai" ? "heSubDone" : "heSubOff")}</p>${g.pr ? `<p class="small">💰 ${rdPr(g.pr)}</p>` : ""}${rate}${body}` +
+    `<div class="rdacts"><button class="chip" data-act="negdel" data-k="${ke}">🗑️ ${T("heDel")}</button></div></div>`;
+}
+(function(){ const o = negCard; negCard = function(g){ return negEnd(g) ? negEndCard(g) : o.apply(this, arguments); }; })();
+document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="negdel"]'); if (!el) return; e.preventDefault(); e.stopPropagation();
+  const g = NEG[el.dataset.k]; if (!g) return; if (!confirm(T("heDelQ").replace("{p}", g.n || ""))) return;
+  delete NEG[el.dataset.k]; rdSave(); toast("🗑️ " + T("heDelOk")); if (view === "ride") rdRefresh(); }, true);
+/* setelah dinilai, kartu pindah ke Riwayat — beri tahu */
+(function(){ let was = {}; setInterval(() => { Object.values(NEG).forEach(g => { const k = negKey(g.rid, g.other), now = !!negEnd(g) && !heRecent(g);
+  if (was[k] === false && now && view === "ride"){ toast("🕘 " + T("heMoved")); rdRefresh(); } was[k] = now; }); }, 5000); })();
+Object.assign(UI.id, {heDone:"Selesai — perjalanan sudah berakhir.", heCancelMe:"Dibatalkan oleh Anda — tidak berlaku lagi.", heCancelThem:"Dibatalkan oleh {p} — tidak berlaku lagi.",
+  heNo:"Tidak jadi (tawaran ditolak atau ditutup) — tidak berlaku lagi.", heExp:"Kedaluwarsa — lama tidak ada kabar, otomatis ditutup.",
+  heSubDone:"Tidak ada yang perlu dilakukan, kecuali tombol di bawah bila memang perlu (bayar, barang tertinggal, laporan).", heSubOff:"Tidak ada yang perlu dilakukan. Kartu ini hanya catatan.",
+  heDel:"Hapus dari daftar", heDelQ:"Hapus catatan perjalanan dengan {p} dari HP ini? Tidak bisa dikembalikan.", heDelOk:"Dihapus.", heHistT:"Riwayat", heHistD:"Perjalanan yang sudah berakhir. Disimpan 30 hari di HP ini, lalu terhapus sendiri.",
+  heMoved:"Perjalanan yang sudah berakhir dipindah ke 🕘 Riwayat (bawah halaman).", log_exp:"Ditutup otomatis: lama tidak ada kabar"});
+Object.assign(UI.en, {heDone:"Completed — the trip is over.", heCancelMe:"Cancelled by you — no longer valid.", heCancelThem:"Cancelled by {p} — no longer valid.",
+  heNo:"Not going ahead (offer declined or closed) — no longer valid.", heExp:"Expired — no news for a long time, closed automatically.",
+  heSubDone:"Nothing to do, except the buttons below if really needed (payment, lost item, report).", heSubOff:"Nothing to do. This card is only a record.",
+  heDel:"Remove from list", heDelQ:"Remove the trip record with {p} from this phone? This cannot be undone.", heDelOk:"Removed.", heHistT:"History", heHistD:"Trips that have ended. Kept 30 days on this phone, then removed automatically.",
+  heMoved:"Ended trip moved to 🕘 History (bottom of page).", log_exp:"Closed automatically: no news for a long time"});
+/* --- papan Tumpangan selalu memakai lokasi: tanpa lokasi, order sekitar tidak bisa terkirim/terlihat (sebelumnya diam-diam kosong) --- */
+let RDLOC = 0;   /* 0 belum, 1 mencari, 2 ada, 3 gagal */
+async function rdLocEnsure(force){ if (RDLOC === 1) return; const fresh = lastPos && Date.now() - (lastPosT || 0) < 120000;
+  if (fresh && !force){ RDLOC = 2; NBSCAN = Date.now(); try { await cellSub(); } catch(e){} return; }
+  const was = RDLOC; RDLOC = 1; if (view === "ride" && was !== 1) rdNetRefresh();
+  const p = await ambilPos(); RDLOC = (p || lastPos) ? 2 : 3; NBSCAN = Date.now(); try { await cellSub(); } catch(e){}
+  if (view === "ride") rdRefresh(); }
+function rdNetRefresh(){ const n = $("#rdnet"); if (n) n.outerHTML = rdNetHTML(); }
+setInterval(() => { if (rdLive() && !document.hidden) rdLocEnsure(); }, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && rdLive()) rdLocEnsure(); });
+(function(){ const o = rdNetHTML; rdNetHTML = function(){ const h = o.apply(this, arguments); const ok = !!lastPos && nbCells.length > 0;
+  if (ok) return h; const s = RDLOC === 1 ? `<div class="rdloc tip small">📍 ${T("rlBusy")}</div>` : `<div class="rdloc tip warn small">📍 ${T(RDLOC === 3 ? "rlFail" : "rlNo")} <button class="b" data-act="rdlocon">📍 ${T("rlBtn")}</button></div>`;
+  return h + s; }; })();
+(function(){ const o = rdHTML; rdHTML = function(){ const h = o.apply(this, arguments); if (view === "ride" && RDLOC !== 1 && !(lastPos && nbCells.length)) setTimeout(() => rdLocEnsure(RDLOC === 3), 0); return h; }; })();
+window.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="rdlocon"],[data-act="rdpull"]'); if (!el) return; rdLocEnsure(el.dataset.act === "rdlocon"); }, true);
+Object.assign(UI.id, {rlNo:"Lokasi belum aktif — order di sekitar belum bisa terlihat dan order Anda belum bisa sampai ke orang sekitar.", rlFail:"Lokasi tidak didapat. Nyalakan GPS/Lokasi HP dan izinkan TalkItNow memakai lokasi, lalu tekan tombol ini.", rlBusy:"Mencari lokasi Anda…", rlBtn:"Aktifkan lokasi"});
+Object.assign(UI.en, {rlNo:"Location is off — nearby orders can't be seen yet and your order can't reach people nearby.", rlFail:"Couldn't get your location. Turn on GPS/Location and allow TalkItNow to use it, then press this button.", rlBusy:"Finding your location…", rlBtn:"Turn on location"});
+
+/* --- formulir butuh tumpangan: jumlah orang dihitung dari Rombongan (tidak diisi dua kali), termasuk > 8 orang --- */
+(function(){ const o = rdGrpSync; rdGrpSync = function(){ const g = o.apply(this, arguments); try { const n = grpN(g), p = $("#rdppl"); if (p && n && $("#rdga")){ if (![...p.options].some(x => +x.value === n)) p.insertAdjacentHTML("beforeend", `<option>${n}</option>`); p.value = String(n); } } catch(e){} return g; }; })();
+document.addEventListener("submit", e => { try { if (e.target && e.target.matches && e.target.matches('form[data-rdform="need"]') && $("#rdga")) rdGrpSync(); } catch(x){} }, true);
+Object.assign(UI.id, {gjNeedNm:"Tulis nama Anda di kolom «Nama Anda» dulu — supaya ketua tahu siapa yang minta bergabung."});
+Object.assign(UI.en, {gjNeedNm:"Type your name in the «Your name» box first — so the leader knows who is asking to join."});
 
 applyLang();
 /* ---------- semua tombol ---------- */

@@ -124,9 +124,10 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await A.evaluate(() => render()); await sl(300);
   ok("7_pelatSetelahSepakat", await A.evaluate(() => /N 1234 AB/.test(document.querySelector(".rdneg.deal").textContent) && /Toyota Avanza/.test(document.querySelector(".rdneg.deal").textContent)));
   ok("7_pelatTidakDisiarkan", await C.evaluate(() => !JSON.stringify(RIDES).includes("N 1234 AB")));
+  /* v104: kartu selesai memakai bintang langsung (sama-sama membuka formulir nilai) */
   /* 8. beri nilai → nilai muncul di kartu orang itu (v81: tombol nilai muncul setelah perjalanan selesai) */
   await A.evaluate(() => { const g = Object.values(NEG)[0]; g.ph = "selesai"; rdSave(); render(); }); await sl(200);
-  await A.click('[data-act="rtopen"]'); await sl(300);
+  await A.click('[data-act="rtopen"],[data-act="rdratego"]'); await sl(300);
   await A.evaluate(() => { document.querySelector('input[name="rtst"][value="5"]').checked = true; $("#rttx").value = "ramah, tepat waktu"; document.querySelector("form[data-rtform]").requestSubmit(); }); await sl(800);
   ok("8_nilaiTerkirim", await A.evaluate(() => Object.values(NEG)[0].rated === 5));
   backdate();

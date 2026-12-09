@@ -69,7 +69,9 @@ const countNotif = re => (notifs().match(re) || []).length;
     await B.goto(SITE + "/", {waitUntil:"load", timeout:60000}); await sl(4000);
     ok("4_hpKeduaTerbuka", await B.evaluate(() => typeof APP_VER !== "undefined" && APP_VER));
     await B.evaluate(async () => { RB.me.name = "Uji Peer"; RB.mesh = false; RB.nbVis = "no"; saveRB(); await dmKeys(); auxTick(); await ambilPos(); NBSCAN = Date.now(); await cellSub(); view = "ride"; render(); });
-    await A.ev(`NBSCAN = Date.now(); await cellSub(); view = "ride"; render(); return 1;`); await sl(5000);
+    /* HP Android: cukup buka papan Tumpangan seperti pengguna (tanpa memanggil lokasi/sel secara manual) */
+    await A.ev(`lastPos = null; lastPosT = 0; for (const k of Object.keys(AUX)) if (k.startsWith("cell:")) auxClose(k); nbCells = []; view = "ride"; render(); return 1;`);
+    ok("4_papanLangsungPakaiLokasi", await wait(() => A.ev(`return !!lastPos && nbCells.length > 0;`), 40000, 1000), await A.ev(`return JSON.stringify({lp:!!lastPos, c:nbCells.length, loc:typeof RDLOC === "undefined" ? "?" : RDLOC});`)); await sl(3000);
     const n0 = countNotif(/Uji tujuan otomatis/g);
     const tPost = Date.now();
     await B.evaluate(() => { ovPlain(rdFormHTML("need")); }); await sl(500);
@@ -116,6 +118,7 @@ const countNotif = re => (notifs().match(re) || []).length;
     await A.ev(`view = "ride"; render(); const b = document.querySelector('[data-act="tjend"][data-k="' + A + '"]'); if (b){ b.dataset.sure = "1"; b.click(); } await new Promise(r => setTimeout(r, 1500)); const f = document.querySelector("form[data-tjend]"); if (f) f.requestSubmit(); return 1;`, kA);
     ok("4b_selesai", await wait(async () => (await phA()) === "selesai", 20000), await phA());
     ok("4b_penumpangTahuSelesai", await wait(async () => (await phB()) === "selesai", 60000), await phB());
+    ok("4c_kartuSelesaiJelasTanpaTombolAktif", await A.ev(`view = "ride"; render(); const c = [...document.querySelectorAll(".rdneg")].find(x => /Uji Peer/.test(x.textContent)); return !!c && c.classList.contains("ended") && !c.querySelector('[data-act="rdring"]') && /Selesai/.test(c.textContent);`)); snap("selesai-kartu");
     snap("selesai");
     /* 5. aplikasi di latar: kabar tetap masuk sebagai pemberitahuan */
     adb("shell input keyevent KEYCODE_HOME"); await sl(4000);
