@@ -61,6 +61,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   ok("1_tombolImpor_diStruktur", await A.evaluate(() => !!document.querySelector("[data-act=imopen]") && !!document.querySelector("[data-act=mfopen]")));
   await A.evaluate(() => document.querySelector("[data-act=imopen]").click());
   ok("1_templateBisaDiunduh", await A.evaluate(() => !!document.querySelector('#ov a[href*="Template-Peserta"]')));
+  if (!fs.existsSync("/tmp/uji-peserta.xlsx")) require("child_process").execFileSync("python3", [path.join(__dirname, "buat-peserta-xlsx.py"), "/tmp/uji-peserta.xlsx"]);
   const inp = await A.$("#imfile"); await inp.uploadFile("/tmp/uji-peserta.xlsx");
   await A.waitForFunction(() => /siap/.test(($("#imres") || {}).textContent || ""), {timeout:8000}).catch(() => {});
   ok("2_bacaXlsx_ringkasan", await A.evaluate(() => /3 siap · 1 perlu diperbaiki · 1 contoh/.test($("#imres").textContent)));

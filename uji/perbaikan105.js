@@ -69,7 +69,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   const A = await phone("A", -7.9336, 112.6516), B = await phone("B", -7.9400, 112.6560);
   const tap = (P, sel) => P.evaluate(s => { const e = document.querySelector(s); if (!e) throw new Error("tak ada " + s); e.scrollIntoView({block:"center"}); e.click(); }, sel);
   const pull = P => P.evaluate(async () => { IBP.t = 0; IBP.busy = 0; await inboxPull("uji"); });
-  const shot = async (P, n) => { await P.screenshot({path:`/tmp/v105/${n}.png`}); };
+  const shot = async (P, n) => { fs.mkdirSync("/tmp/v105", {recursive:true}); await P.screenshot({path:`/tmp/v105/${n}.png`}); };
   const go = async (P, la, lo) => { await P.setGeolocation({latitude:la, longitude:lo, accuracy:10}); await P.evaluate((la, lo) => { lastPos = {latitude:la, longitude:lo, accuracy:10}; lastPosT = Date.now(); }, la, lo); };
   for (const [P, n] of [[A, "Andi"], [B, "Budi"]]) await P.evaluate(async n => { RB.me.name = n; RB.mesh = false; saveRB(); await dmKeys(); auxTick(); await ambilPos();
     window.__rn = []; window.__ch = 0; MESH.notifyRide = (t, x) => window.__rn.push(x); const oc = rideChime; rideChime = () => { window.__ch++; }; window.__open = []; window.open = u => { window.__open.push(u); }; }, n);

@@ -53,6 +53,12 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   const pid = P => P.evaluate(() => RB.me.id);
 
   const VB = process.env.VB || "v65", VC = process.env.VC || "v56";
+  // Salinan versi lama diambil dari riwayat git bila belum ada (mesin baru tidak punya /tmp/vers).
+  for (const v of [VB, VC]){ const f = "/tmp/vers/" + v + ".html"; if (fs.existsSync(f)) continue; fs.mkdirSync("/tmp/vers", {recursive:true});
+    const { execSync } = require("child_process"), g = c => execSync(c, {cwd:path.join(__dirname, ".."), maxBuffer:1 << 28}).toString();
+    if (g("git rev-parse --is-shallow-repository").trim() === "true") g("git fetch -q --unshallow");
+    const k = g(`git log --format=%h -S 'const APP_VER = "${v.slice(1)}"' -- app/src/main/assets/www/index.html`).trim().split("\n").pop();
+    fs.writeFileSync(f, g(`git show ${k}:app/src/main/assets/www/index.html`)); }
   let A = await phone("A"), B = await phone("B", 35.682, 139.7671, "http://localhost:8804/" + VB + "/index.html"), C = await phone("C", 35.683, 139.7671, "http://localhost:8804/" + VC + "/index.html");
   ok("0_versi", [await A.evaluate(() => APP_VER), await B.evaluate(() => APP_VER), await C.evaluate(() => APP_VER)].join("/"));
   for (const [P, n] of [[A, "Andi"], [B, "Budi"], [C, "Citra"]]) await P.evaluate(async n => { RB.me.name = n; saveRB(); await dmKeys(); auxTick(); }, n);

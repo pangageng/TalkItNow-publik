@@ -24,7 +24,7 @@ const srv = http.createServer((q, r) => {
 const sl = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   { const src = fs.readFileSync(path.join(__dirname, "..", "src/worker.js"), "utf8").replace('import { DurableObject } from "cloudflare:workers";', "class DurableObject { constructor(ctx, env){ this.ctx = ctx; this.env = env; } }").replace(/^import AWAL from .*$/m, "const AWAL = {v:0, r:[]};");
-    fs.writeFileSync("/tmp/_wk_aud.mjs", src); const W = W98 = await import("/tmp/_wk_t108.mjs"), { DatabaseSync } = require("node:sqlite"); DB = new DatabaseSync(":memory:");
+    fs.writeFileSync("/tmp/_wk_aud.mjs", src); const W = W98 = await import("/tmp/_wk_aud.mjs"), { DatabaseSync } = require("node:sqlite"); DB = new DatabaseSync(":memory:");
     DIRO = new W.Direktori({storage:{sql:{exec(qq, ...a){ const st = DB.prepare(qq); if (/^\s*SELECT/i.test(qq)) return st.all(...a); st.run(...a); return []; }}}}, {}); }
   await new Promise(r => srv.listen(8912, r));
   const br = await puppeteer.launch({executablePath:"/usr/bin/google-chrome", headless:"new", args:["--no-sandbox", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"]});

@@ -24,7 +24,7 @@ const srv = http.createServer((q, r) => {
 const sl = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   { const src = fs.readFileSync(path.join(__dirname, "..", "src/worker.js"), "utf8").replace('import { DurableObject } from "cloudflare:workers";', "class DurableObject { constructor(ctx, env){ this.ctx = ctx; this.env = env; } }").replace(/^import AWAL from .*$/m, "const AWAL = {v:0, r:[]};");
-    fs.writeFileSync("/tmp/_wk_prf.mjs", src); const W = W98 = await import("/tmp/_wk_t108.mjs"), { DatabaseSync } = require("node:sqlite"); DB = new DatabaseSync(":memory:");
+    fs.writeFileSync("/tmp/_wk_prf.mjs", src); const W = W98 = await import("/tmp/_wk_prf.mjs"), { DatabaseSync } = require("node:sqlite"); DB = new DatabaseSync(":memory:");
     DIRO = new W.Direktori({storage:{sql:{exec(qq, ...a){ const st = DB.prepare(qq); if (/^\s*SELECT/i.test(qq)) return st.all(...a); st.run(...a); return []; }}}}, {}); }
   await new Promise(r => srv.listen(8916, r));
   const br = await puppeteer.launch({executablePath:"/usr/bin/google-chrome", headless:"new", args:["--no-sandbox", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"]});
@@ -74,13 +74,13 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
     for (const id of ids){
       root = await open(); const e = root.querySelector("#" + id); if (!e){ out.push([id, "", "HILANG setelah buka ulang"]); continue; }
       const lab = ((document.querySelector(`label[for="${id}"]`) || e.closest("label") || {}).textContent || e.placeholder || "").replace(/\s+/g, " ").trim().slice(0, 40);
-      const me0 = JSON.stringify(RB), pf0 = JSON.stringify(myPf()); let ch = "";
+      const me0 = JSON.stringify([RB, ID]), pf0 = JSON.stringify(myPf()); let ch = "";
       if (e.type === "checkbox"){ e.checked = !e.checked; ch = String(e.checked); }
       else if (e.tagName === "SELECT"){ const o = [...e.options].map(x => x.value), j = o.indexOf(e.value); e.value = o[j === o.length - 1 ? 0 : o.length - 1]; ch = e.value; }
       else if (e.type === "number"){ e.value = "7"; ch = "7"; } else if (e.type === "date"){ e.value = /bd|born|lahir/.test(id) ? "1990-05-20" : "2031-01-31"; ch = e.value; } else if (e.type === "month"){ e.value = "2031-01"; ch = e.value; } else { e.value = id === "pfpl" ? "B 9 XY" : "Uji Silang"; ch = e.value; }
       e.dispatchEvent(new Event("input", {bubbles:true})); e.dispatchEvent(new Event("change", {bubbles:true})); e.dispatchEvent(new Event("blur", {bubbles:true})); await sl(60);
       const sv = [...root.querySelectorAll("button")].find(b => /simpan|save/i.test(b.textContent) && b.offsetParent); if (sv){ sv.click(); await sl(80); }
-      const me1 = JSON.stringify(RB), pf1 = JSON.stringify(myPf()); const P0 = JSON.parse(pf0), P1 = JSON.parse(pf1), dk = Object.keys(Object.assign({}, P0, P1)).filter(k => JSON.stringify(P0[k]) !== JSON.stringify(P1[k])).map(k => k + "=" + JSON.stringify(P1[k]).slice(0, 60));
+      const me1 = JSON.stringify([RB, ID]), pf1 = JSON.stringify(myPf()); const P0 = JSON.parse(pf0), P1 = JSON.parse(pf1), dk = Object.keys(Object.assign({}, P0, P1)).filter(k => JSON.stringify(P0[k]) !== JSON.stringify(P1[k])).map(k => k + "=" + JSON.stringify(P1[k]).slice(0, 60));
       const plateOut = /B 9 XY/.test(pf1);
       out.push([id, lab, (me1 !== me0 ? "tersimpan" : "TIDAK TERSIMPAN") + " · " + (pf1 !== pf0 ? "dibagikan [" + dk.join("; ") + "]" : "tidak dibagikan") + (plateOut ? " · ⛔ PLAT IKUT DIBAGIKAN" : ""), ch]);
     }

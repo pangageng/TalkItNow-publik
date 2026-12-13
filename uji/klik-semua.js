@@ -24,7 +24,7 @@ const srv = http.createServer((q, r) => {
 const sl = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   { const src = fs.readFileSync(path.join(__dirname, "..", "src/worker.js"), "utf8").replace('import { DurableObject } from "cloudflare:workers";', "class DurableObject { constructor(ctx, env){ this.ctx = ctx; this.env = env; } }").replace(/^import AWAL from .*$/m, "const AWAL = {v:0, r:[]};");
-    fs.writeFileSync("/tmp/_wk_klik.mjs", src); const W = W98 = await import("/tmp/_wk_t108.mjs"), { DatabaseSync } = require("node:sqlite"); DB = new DatabaseSync(":memory:");
+    fs.writeFileSync("/tmp/_wk_klik.mjs", src); const W = W98 = await import("/tmp/_wk_klik.mjs"), { DatabaseSync } = require("node:sqlite"); DB = new DatabaseSync(":memory:");
     DIRO = new W.Direktori({storage:{sql:{exec(qq, ...a){ const st = DB.prepare(qq); if (/^\s*SELECT/i.test(qq)) return st.all(...a); st.run(...a); return []; }}}}, {}); }
   await new Promise(r => srv.listen(8917, r));
   const br = await puppeteer.launch({executablePath:"/usr/bin/google-chrome", headless:"new", args:["--no-sandbox", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"]});
@@ -81,7 +81,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
       const ot = window.toast; if (ot) window.toast = function(m){ window.__lastToast = String(m); bump(); return ot.apply(this, arguments); };
       if (window.HTMLInputElement){ const oc = HTMLInputElement.prototype.click; HTMLInputElement.prototype.click = function(){ if (this.type === "file"){ bump(); return; } return oc.apply(this, arguments); }; }
     }
-    const vis = el => { const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; const cs = getComputedStyle(el); if (cs.visibility === "hidden" || cs.display === "none" || +cs.opacity === 0) return false; if (!(el.offsetParent || cs.position === "fixed")) return false;
+    const vis = el => { const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; if (el.checkVisibility && !el.checkVisibility()) return false;   /* isi <details> yang tertutup tetap punya kotak di Chrome baru, tetapi tidak terlihat */ const cs = getComputedStyle(el); if (cs.visibility === "hidden" || cs.display === "none" || +cs.opacity === 0) return false; if (!(el.offsetParent || cs.position === "fixed")) return false;
       /* terpotong wadah (mis. daftar yang dilipat) = tidak terlihat */
       for (let p = el.parentElement; p && p !== document.body; p = p.parentElement){ const pc = getComputedStyle(p); if (/hidden|clip/.test(pc.overflowY) || /hidden|clip/.test(pc.overflowX)){ const pr = p.getBoundingClientRect(); if (r.bottom <= pr.top + 1 || r.top >= pr.bottom - 1 || r.right <= pr.left + 1 || r.left >= pr.right - 1) return false; } }
       return true; };
