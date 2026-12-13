@@ -2823,6 +2823,7 @@ function say(text, box, lng){
   }
   if (!syn){
     toast(lng === "en" ? T("noVoiceEn") : T("noVoiceX").replace("{L}", M(LANGS[lng] || LANGS.ja)));
+    try { if (typeof vcNote === "function") vcNote(lng, box); } catch(e){}
     run(); setTimeout(() => K.finish(), K.dur); return;
   }
   try { syn.cancel(); } catch(e){}
@@ -4103,7 +4104,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "110";
+const APP_VER = "111";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -15454,20 +15455,20 @@ document.addEventListener("change", e => { if (e.target && e.target.id === "jmth
 (function(){ const o = appMenu; appMenu = function(a){
   const r = o.apply(this, arguments), m = $("#dmenu"); if (!m || m.querySelector('[data-act="jmopen"]')) return r;
   const ref = m.querySelector('[data-act="lnopen"]');
-  const add = `<button class="dmi" role="menuitem" data-act="jmopen"><span>🚗</span>${T("jmMenu")}</button>`;
+  const add = `<button class="dmi" role="menuitem" data-act="jmopen"><span>📻</span>${T("jmMenu")}</button>`;
   if (ref) ref.insertAdjacentHTML("beforebegin", add); else m.insertAdjacentHTML("beforeend", add);
   return r;
 }; })();
-(function(){ const o = ffOpen; ffOpen = function(){ const r = o.apply(this, arguments); const m = document.querySelector("#ff .ffmid"); if (m && !m.querySelector('[data-act="jmopen"]')) m.insertAdjacentHTML("beforeend", `<button class="lnk" data-act="jmopen">🚗 ${T("jmMenu")}</button>`); return r; }; })();
+(function(){ const o = ffOpen; ffOpen = function(){ const r = o.apply(this, arguments); const m = document.querySelector("#ff .ffmid"); if (m && !m.querySelector('[data-act="jmopen"]')) m.insertAdjacentHTML("beforeend", `<button class="lnk" data-act="jmopen">📻 ${T("jmMenu")}</button>`); return r; }; })();
 (function(){ const o = render; render = function(){ const r = o.apply(this, arguments);
-  if (["dir", "trip"].includes(view)){ const h2 = document.querySelector("#app h2"); if (h2 && !document.querySelector('#app .jmentry')) h2.insertAdjacentHTML("afterend", `<button class="tuentry jmentry" data-act="jmopen"><span class="tuic" aria-hidden="true">🚗</span><span class="hrt"><b>${T("jmMenu")}</b><small>${T("jmShort")}</small></span><span class="setgo">›</span></button>`); }
+  if (["dir", "trip"].includes(view)){ const h2 = document.querySelector("#app h2"); if (h2 && !document.querySelector('#app .jmentry')) h2.insertAdjacentHTML("afterend", `<button class="tuentry jmentry" data-act="jmopen"><span class="tuic" aria-hidden="true">📻</span><span class="hrt"><b>${T("jmMenu")}</b><small>${T("jmShort")}</small></span><span class="setgo">›</span></button>`); }
   return r; }; })();
 SUPKB.push({id:"jurumobil", tp:"bahasa", k:"juru bahasa mobil sopir penumpang android auto terjemah langsung suara tanpa sentuh berkendara taksi driver car interpreter", q:"Bagaimana menerjemahkan percakapan dengan penumpang di mobil tanpa menyentuh HP?", a:"Menu ⋮ → 🚗 Juru bahasa mobil → pilih bahasa penumpang → ▶️ Mulai. HP mendengar bergantian (penumpang, lalu Anda), menerjemahkan, dan mengucapkan terjemahannya lewat suara mobil. Di Android Auto buka percakapan \"🚗 Juru bahasa\" → Balas dengan suara: kalimat Anda diterjemahkan & diucapkan ke penumpang.", go:["Juru bahasa mobil", "act:jmopen"]},
  {id:"lintasversi", tp:"obrolan", k:"versi lama belum update pesan tidak masuk tidak diterima hp lain beda versi perbarui", q:"Teman belum memperbarui aplikasi, apakah pesan tetap sampai?", a:"Ya. Pesan teks, foto, suara, dan lokasi tetap sampai antar versi. Fitur yang lebih baru (mis. pantau langsung) belum terlihat di HP versi lama. Di obrolan grup muncul pemberitahuan siapa yang masih versi lama, dengan tombol 📤 kirim tautan pembaruan.", go:["Bagikan aplikasi", "act:shopen"]});
 Object.assign(UI.id, {
  avOld:"versi lama (sebelum 68)", avVer:"versi {v}", avBan:"{n} masih memakai versi lama. Pesan teks, foto, suara & lokasi tetap sampai; fitur baru belum terlihat di HP-nya.",
  avSend:"Kirim tautan pembaruan", avMsg:"📲 TalkItNow sudah ada versi baru. Perbarui di sini: {u}", avSent:"Tautan pembaruan terkirim ke grup",
- jmT:"🚗 Juru bahasa mobil", jmMenu:"Juru bahasa mobil", jmShort:"Terjemah bolak-balik dengan penumpang tanpa menyentuh HP",
+ jmT:"📻 Juru bahasa mobil", jmMenu:"Juru bahasa mobil", jmShort:"Terjemah bolak-balik dengan penumpang tanpa menyentuh HP",
  jmD:"HP mendengar bergantian — penumpang, lalu Anda — menerjemahkan, dan mengucapkan terjemahannya lewat suara mobil. Tetap berjalan saat layar mati atau Android Auto tampil. Suara tidak direkam.",
  jmThem:"Penumpang", jmMe:"Saya", jmFirst:"Yang bicara duluan", jmStart:"Mulai (tanpa sentuh)", jmStarting:"Menyiapkan…",
  jmHearThem:"Mendengarkan penumpang…", jmHearMe:"Mendengarkan Anda…", jmPaused:"Dijeda", jmPause:"Jeda", jmResume:"Lanjut", jmSwap:"Ganti giliran", jmStop:"Selesai",
@@ -15486,7 +15487,7 @@ Object.assign(UI.id, {
 Object.assign(UI.en, {
  avOld:"old version (before 68)", avVer:"version {v}", avBan:"{n} still uses an old version. Text, photos, voice & location still arrive; newer features don't show on their phone.",
  avSend:"Send update link", avMsg:"📲 A new TalkItNow version is available. Update here: {u}", avSent:"Update link sent to the group",
- jmT:"🚗 Car interpreter", jmMenu:"Car interpreter", jmShort:"Two-way translation with passengers, hands-free",
+ jmT:"📻 Car interpreter", jmMenu:"Car interpreter", jmShort:"Two-way translation with passengers, hands-free",
  jmD:"The phone listens in turns — passenger, then you — translates, and speaks the translation through the car audio. Keeps working with the screen off or Android Auto showing. Voice is not recorded.",
  jmThem:"Passenger", jmMe:"Me", jmFirst:"Who speaks first", jmStart:"Start (hands-free)", jmStarting:"Getting ready…",
  jmHearThem:"Listening to the passenger…", jmHearMe:"Listening to you…", jmPaused:"Paused", jmPause:"Pause", jmResume:"Resume", jmSwap:"Switch turn", jmStop:"Finish",
@@ -15629,7 +15630,7 @@ function dmMidSeen(mid){
 const dmFresh = ts => !ts || Date.now() - ts < 15 * 60e3;
 /* ---------- menu ⋮ lebih terstruktur (pola WhatsApp) ---------- */
 appMenu = function(a){
-  dropMenu([["👥", T("mnNewGrp"), "newgrp"], ["🚗", T("jmMenu"), "jmopen"], ["📱", T("mnLink"), "lnopen"], ["📤", T("mnShareApp"), "shopen"],
+  dropMenu([["👥", T("mnNewGrp"), "newgrp"], ["📻", T("jmMenu"), "jmopen"], ["📱", T("mnLink"), "lnopen"], ["📤", T("mnShareApp"), "shopen"],
     typeof updV !== "undefined" && updV > +APP_VER ? ["⬆️", T("mnUpd"), "appupd"] : null, ["💡", T("mnUsul"), "cat", `data-k="usul"`], ["⚙️", T("mnSet"), "lang"]], a);
 };
 /* Kartu & dokumen dan Rombongan kini di Pengaturan */
@@ -16540,7 +16541,7 @@ rdSubmit = async function(f){
   const v = r.pf && r.pf.veh, vtx = r.vt && r.vt !== "any" ? `${vtIc(r.vt)} ${esc(vtName(r.vt))}` : (r.k === "need" ? `🚘 ${T("vtAny")}` : "");
   let band = null, cur = rdCurOf(r.fr.la, r.fr.lo);
   if (r.km && r.fr.la != null){ const R = fareRefs(r.fr, r.to.la != null ? r.to : r.fr, r.km, null), vt = r.vt && r.vt !== "any" ? r.vt : Object.keys(R.vt)[0]; band = vt && fairBand(R, vt); }
-  const extra = `<div class="rdx">${vtx ? `<span>${vtx}${drv && v ? ` · ${vehTxt(v)}` : ""}${drv && v && v.cap ? ` · 💺 ${v.cap}` : ""}</span>` : ""}` +
+  const extra = `<div class="rdx">${vtx ? `<span>${vtx}${drv && v ? ` · ${vehTxt(v)}` : ""}${drv && v && v.cap ? ` · 💺 ${v.cap}` : ""}${drv && v && Array.isArray(v.fac) && v.fac.length ? ` · <span title="${esc(v.fac.map(f => T("fac_" + f)).join(", "))}">${v.fac.map(f => (FACS.find(q => q[0] === f) || [])[1] || "").join("")}</span>` : ""}</span>` : ""}` +
     `${r.km ? `<span>📏 ± ${String(r.km).replace(".", ",")} km</span>` : ""}${band ? `<span class="small">${T("rfFairShort")}: ${fmtRange(band.lo, band.hi, cur)}</span>` : ""}` +
     `${priceVerdict(priceNum(r.pr), band, cur)}${r.wo ? `<span class="rdwo">👩 ${T("rdWoTag")}</span>` : ""}${r.p !== RB.me.id ? trustBadge(r.pf, rt, drv) : ""}</div>`;
   return h.replace(`<div class="rdacts">`, extra + `<div class="rdacts">`);
@@ -17066,7 +17067,10 @@ function rdExtra(k){
   const tm = tmOf({tol:v("#rdtmtol"), pk:v("#rdtmpk"), bb:v("#rdtmbb"), pay:on("rdpay"), kb:priceNum(v("#rdkb")) || 0, wt:+v("#rdwt"), fac:k === "give" ? [] : on("rdfac"),
     mood:v("#rdmood"), smk:v("#rdsmk"), stop:+v("#rdstop"), lug:v("#rdlug").trim(), rain:v("#rdrain")});
   const x = {sv:k === "give" ? "orang" : RDSV, fp:pt("f"), tp:pt("t"), tm, cu:v("#rdcu") || curOfCC(rdCC(RDF.fr && RDF.fr.la, RDF.fr && RDF.fr.lo))};
-  if (k === "give"){ x.bd = v("#rdbd") || "pintu"; RB.rdBd = x.bd; RB.me.veh = RB.me.veh || {}; if (RB.me.veh.t){ RB.me.veh.fac = on("rdfac"); } }
+  if (k === "give"){ x.bd = v("#rdbd") || "pintu"; RB.rdBd = x.bd; RB.me.veh = RB.me.veh || {};
+    /* v111: profil kendaraan belum diisi → jenis kendaraan yang dipilih di formulir ini menjadi isi profil (satu sumber), supaya fasilitas yang dicentang tidak hilang diam-diam */
+    if (!RB.me.veh.t){ const vt0 = v("#rdvt"); if (vt0 && vt0 !== "any") RB.me.veh.t = vt0; }
+    if (RB.me.veh.t){ RB.me.veh.fac = on("rdfac"); } }
   if (x.sv !== "orang"){ x.it = v("#rdit").trim().slice(0, 400); if (x.sv === "barang") x.isz = v("#rdisz") || "s"; else { x.ibuy = priceNum(v("#rdibuy")) || 0; x.tln = ($("#rdtln") || {}).checked ? 1 : 0; } }
   RB.rdTm = Object.assign({}, tm, {lug:"", kb:0}); saveRB();
   return x;
@@ -18808,11 +18812,12 @@ const grpN = g => g ? g.a + g.c + g.b : 1;
   const s = (id, a, b, cur) => vhSel(id, Array.from({length:b - a + 1}, (_, i) => [a + i, String(a + i)]), cur);
   return `<div class="rdgrp"><p class="flab">👥 ${T("gpT")}</p><div class="rdgrid"><label class="flab" for="rdga">${T("gpAl")}</label>${s("rdga", 1, 8, G.a)}<label class="flab" for="rdgc">${T("gpCl")}</label>${s("rdgc", 0, 6, G.c)}` +
     `<label class="flab" for="rdgca">${T("gpCa")}</label><input id="rdgca" class="tin1" maxlength="20" inputmode="numeric" placeholder="4, 7" value="${esc(G.ca)}"><label class="flab" for="rdgb">${T("gpBl")}</label>${s("rdgb", 0, 3, G.b)}</div><div id="rdgw"></div></div>` + h; }; })();
-function rdGrpSync(){ const g = rgpOf({a:($("#rdga") || {}).value, c:($("#rdgc") || {}).value, b:($("#rdgb") || {}).value, ca:($("#rdgca") || {}).value}); const n = grpN(g), p = $("#rdppl");
-  if (p){ if (![...p.options].some(o => +o.value === n)) p.insertAdjacentHTML("beforeend", `<option>${n}</option>`); p.value = String(Math.min(8, n)); }
+function rdGrpSync(){ const g = rgpOf({a:($("#rdga") || {}).value, c:($("#rdgc") || {}).value, b:($("#rdgb") || {}).value, ca:($("#rdgca") || {}).value}); const n = grpN(g), p = $("#rdppl"), hasG = !!$("#rdga");
+  /* v111: formulir tanpa isian rombongan (menawarkan tumpangan) — jumlah kursi diisi langsung, jangan ditimpa angka rombongan bawaan */
+  if (p && hasG){ if (![...p.options].some(o => +o.value === n)) p.insertAdjacentHTML("beforeend", `<option>${n}</option>`); p.value = String(Math.min(8, n)); }
   const w = $("#rdgw"), vt = ($("#rdvt") || {}).value, cc = RDF.fr ? rdCC(RDF.fr.la, RDF.fr.lo) : homeC; if (!w) return g;
   w.innerHTML = vt === "motor" && n > 1 && MOTO1[cc] ? `<div class="tip small vhwarn">⚠️ ${esc(T("motoWarn").replace("{n}", n).replace("{u}", MOTO1[cc]))}<div class="rdacts">${["mobil", "sespan", "bajaj"].map(v => `<button class="chip" type="button" data-act="rdvtto" data-v="${v}">${vtIc(v)} ${esc(vtName(v))}</button>`).join("")}</div>${!g.c && !g.b ? `<p class="small">${T("moto2")}</p>` : `<p class="small">${T("motoKid")}</p>`}</div>` : "";
-  RB.rdGrp = g; saveRB(); return g; }
+  if (hasG){ RB.rdGrp = g; saveRB(); } return g; }
 document.addEventListener("change", e => { const t = e.target; if (!t) return;
   if (t.id === "rdppl" && $("#rdga")){ $("#rdga").value = String(Math.min(8, +t.value || 1)); ["rdgc", "rdgb"].forEach(i => { const x = $("#" + i); if (x) x.value = "0"; }); }
   if (["rdga", "rdgc", "rdgb", "rdgca", "rdvt", "rdppl"].includes(t.id)) rdGrpSync(); });
@@ -21404,6 +21409,45 @@ Object.assign(UI.en, {
  bjPriv:"Your voice is not recorded. When practising speech, only the recognised text is compared."
 });
 SUPKB.push({id:"belajar", tp:"bahasa", k:"belajar kursus kelas sebelum berangkat persiapan lulus ujian unit tingkat mahir pelajari", q:"Bagaimana belajar bahasa sebelum berangkat sampai lulus?", a:"Beranda → 📚 Belajar bahasa (satu kartu; tulisan kecilnya menunjukkan langkah berikutnya). Pilih bahasa tujuan dulu (Bahasa Lawan Bicara). Kerjakan unit berurutan: 👀 Kenali → ✏️ Latihan → 📝 Ujian unit (lulus 80%). Setelah semua unit lulus, ikuti 🏅 Ujian kelulusan berupa percakapan utuh. Kalau macet di satu unit: buka 👀 Kenali lagi, dengarkan 🔊 tiap kalimat, lalu ✏️ Latihan sampai yang salah tinggal sedikit."});
+/* ===================== v111 · 🔊 SUARA TIDAK DIAM TANPA JALAN KELUAR (evaluasi mandiri 13 Des 2026) =====================
+   Dulu: bila suara bahasa tujuan tidak terpasang di HP, 🔊 hanya memunculkan pesan 3,5 detik (tidak bisa diketuk), dan kelas Belajar
+   tetap memberi soal "dengar" yang tidak bisa dibunyikan. Sekarang:
+   • Pemeriksa suara satu pintu (vcHas) untuk web dan aplikasi Android; "tidak diketahui" dianggap ada (daftar suara HP kadang terlambat dimuat).
+   • Saat 🔊 gagal: kotak peringatan menetap di layar yang sedang dibuka, dengan tombol langsung ke Pengaturan → Paket bahasa & suara (panduan memasang sudah ada di sana).
+   • Belajar: peringatan yang sama di atas daftar unit; soal "dengar" diganti soal "baca" dan soal angka-dengar dilewati, supaya ujian tetap bisa dikerjakan dengan jujur. */
+function vcHas(l){
+  let vs = [];
+  try { if (window.TINSpeak && TINSpeak.voices) vs = JSON.parse(TINSpeak.voices() || "[]"); else if ("speechSynthesis" in window) vs = speechSynthesis.getVoices(); } catch(e){}
+  if (!vs || !vs.length) return null;
+  const f = x => vs.some(v => String(v.lang || v).toLowerCase().replace("_", "-").startsWith(x));
+  return f(l) || !!(LANGS[l] && LANGS[l].vfb && f(LANGS[l].vfb));
+}
+const vcMissHTML = l => `<div class="tip warn vcmiss" role="status">⚠️ ${esc(T("vcMiss").replace("{L}", M(LANGS[l] || LANGS.ja)))} <button class="chip" data-act="vcfix">🔊 ${T("vcFix")}</button></div>`;
+function vcNote(l, box){
+  const root = document.querySelector("#ov:not([hidden]) .prw") || document.querySelector("#ov:not([hidden])") || document.getElementById("app");
+  if (!root || root.querySelector(".vcmiss")) return;
+  const at = box && box.nodeType === 1 && root.contains(box) ? box : null;
+  if (at) at.insertAdjacentHTML("beforebegin", vcMissHTML(l)); else root.insertAdjacentHTML("afterbegin", vcMissHTML(l));
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest('[data-act="vcfix"]'); if (!el) return;
+  try { closeShow(); } catch(er){} view = "lang"; setPg = "pack"; render(); window.scrollTo(0, 0);
+});
+Object.assign(UI.id, {vcMiss:"Suara bahasa {L} belum terpasang di HP ini, jadi 🔊 tidak berbunyi. Pasang sekali (± 2 menit, butuh internet), setelah itu jalan tanpa internet.", vcFix:"Pasang suara", bjNoVoice:"Selama suara belum terpasang, soal «dengar» diganti soal «baca».", bjCtxRead:"Anda bertanya {q}. Jawabannya tertulis di bawah — pilih artinya."});
+Object.assign(UI.en, {vcMiss:"The {L} voice isn't installed on this phone, so 🔊 stays silent. Install it once (± 2 min, needs internet); after that it works offline.", vcFix:"Install voice", bjNoVoice:"Until the voice is installed, «listen» questions become «read» questions.", bjCtxRead:"You asked {q}. The reply is written below — choose its meaning."});
+/* kelas Belajar mengikuti ketersediaan suara */
+(function(){
+  const noV = () => vcHas(tl) === false;
+  const oQ = bljMakeQs; bljMakeQs = function(u, n, exam){
+    let Q = oQ.apply(this, arguments);
+    if (noV()) Q = Q.filter(q => q.t !== "angka").map(q => q.t === "dengar" ? Object.assign({}, q, {t:"baca"}) : q);
+    return Q;
+  };
+  const oF = bljFinQs; bljFinQs = function(){ const Q = oF.apply(this, arguments); return noV() ? Q.map(q => q.t === "dengar" ? Object.assign({}, q, {t:"baca"}) : q) : Q; };
+  const oM = bljMenuHTML; bljMenuHTML = function(){ const h = oM.apply(this, arguments); if (!noV()) return h; const i = h.indexOf("</p>") + 4; return h.slice(0, i) + vcMissHTML(tl) + `<p class="small">${T("bjNoVoice")}</p>` + h.slice(i); };
+  const oH = bljQHTML; bljQHTML = function(){ const q = BLS.q[BLS.i]; let h = oH.apply(this, arguments); if (q && q.t === "baca" && q.ctx) h = h.replace(`<p class="small">${T("bjQbaca")}</p>`, `<p class="small">${T("bjCtxRead").replace("{q}", `<b lang="${tl}" dir="auto">${esc(q.ctx)}</b> (${esc(q.ctxm)})`)}</p>`); return h; };
+})();
+
 
 applyLang();
 /* ---------- semua tombol ---------- */
