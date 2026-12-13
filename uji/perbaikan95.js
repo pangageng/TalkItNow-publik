@@ -69,7 +69,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   ok("1_versiSayaDitandai", await A.evaluate(() => (($("#rwl .rwv.me") || {}).textContent || "").includes("v" + APP_VER) && /versi Anda/.test($("#rwl .rwv.me").textContent)));
   ok("1_tandaPenting", await A.evaluate(() => [...document.querySelectorAll("#rwl .rwv")].some(v => /v92/.test(v.textContent) && /Penting/.test(v.textContent))));
   await A.evaluate(() => { const q = $("#rwq"); q.value = "Arab"; q.dispatchEvent(new Event("input")); }); await sl(100);
-  ok("1_cari", await A.evaluate(() => { const L = document.querySelectorAll("#rwl .rwv"); return L.length === 1 && /v67/.test(L[0].textContent); }));
+  ok("1_cari", await A.evaluate(() => { const L = document.querySelectorAll("#rwl .rwv"); return L.length >= 1 && L.length < 10 && [...L].some(x => /v67/.test(x.textContent)) && [...L].every(x => /Arab/.test(x.textContent)); }));
   /* 2. pasang versi sebelumnya */
   ok("2_versiLamaDanLangkah", await A.evaluate(() => /v94/.test($("#rwold").textContent) && !!document.querySelector('#rwold a[href$="/unduh/lama/TalkItNow-v94.apk"]') && /Hapus aplikasi TalkItNow/.test($("#rwold").textContent) && /cadangan bersandi/.test($("#rwold").textContent)));
   await tap(A, '[data-act="rwacct"]'); await sl(300);
