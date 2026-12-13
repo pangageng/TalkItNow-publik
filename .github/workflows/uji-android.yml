@@ -40,7 +40,11 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-front emulated -camera-back emulated
           script: bash uji/android/jalankan.sh
       - if: always()
+        run: cat uji/android/hasil/hasil.json 2>/dev/null || echo "hasil.json tidak ada"
+      - if: always()
         uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: hasil-uji-android
           path: uji/android/hasil
+          retention-days: 3
