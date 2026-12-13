@@ -105,7 +105,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   ok("3_aplikasi_unduhanTetapBiasa", !lk.dl);
   ok("3_aplikasi_tanpaTandaSitus", !lk.note);
   /* ---- 4. latih ucapan: keadaan & penyebab gagal ---- */
-  await A.evaluate(() => { setSp("JP", "ja"); view = "home"; render(); prOpen(); document.querySelector('[data-act="prlihat"]').click(); window.webkitSpeechRecognition = window.webkitSpeechRecognition || function(){}; prDraw(); });
+  await A.evaluate(() => { setSp("JP", "ja"); view = "home"; render(); [["toilet", 0], ["dir", 0], ["water", 0], ["basic", 0], ["food", 0]].forEach(([c, i]) => prAdd(c, i)); prOpen(); document.querySelector('[data-act="prlihat"]').click(); window.webkitSpeechRecognition = window.webkitSpeechRecognition || function(){}; prDraw(); });
   await A.evaluate(() => { window.__rel = null; listen = () => new Promise(r => { window.__rel = r; }); document.querySelector('[data-act="prsay"]').click(); }); await sl(200);
   ok("4_sedangMendengarkan_jelas", await A.evaluate(() => { const b = document.querySelector('[data-act="prsay"]'); return /Mendengarkan/.test(b.textContent) && b.classList.contains("prbusy"); }));
   await A.evaluate(() => window.__rel({err:"9"})); await sl(300);
