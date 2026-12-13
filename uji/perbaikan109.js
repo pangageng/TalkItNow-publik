@@ -93,7 +93,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
     const r = await A.evaluate(async L => {
       const sl = ms => new Promise(r => setTimeout(r, ms)), out = {err:[]};
       RB.blj = {}; RB.srs = {}; setSp(countryOfLang(L), L); closeShow(); if (typeof goHome === "function") goHome(); render(); await sl(150);
-      const strip = document.querySelector("#app .bjstrip"); if (!strip){ out.err.push("tidak ada pintu 🎓 di beranda"); return out; }
+      const strip = document.querySelector("#app .prstrip"); if (!strip){ out.err.push("tidak ada pintu 📚 di beranda"); return out; }
       strip.click(); await sl(100);
       const ov = () => document.querySelector(".prw") ? document.querySelector(".prw").innerText : "";
       if (/undefined|\{[a-z]+\}/.test(ov())) out.err.push("menu: teks rusak");
@@ -137,9 +137,9 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
       if (!bljSt().fin || !bljSt().fin.pass) out.err.push("tidak lulus kelulusan");
       if (!document.querySelector(".bjcert")) out.err.push("tanpa tanda lulus");
       document.querySelector('[data-act="bjmenu"]').click(); await sl(20);
-      if (!/🎓/.test(ov())) out.err.push("menu tanpa tanda lulus");
+      if (!/🏅/.test(ov())) out.err.push("menu tanpa tanda lulus");
       closeShow(); await sl(50); render(); await sl(50);
-      const s2 = document.querySelector("#app .bjstrip"); if (!s2 || !s2.classList.contains("done")) out.err.push("beranda belum menandai lulus");
+      const s2 = document.querySelector("#app .prstrip"); if (!s2 || !s2.classList.contains("done")) out.err.push("beranda belum menandai lulus");
       return out;
     }, L);
     ok(L, r.err.length ? "⛔ " + r.err.slice(0, 6).join(" | ") : `✅ ${r.units} unit (kurang ${r.miss}), ${r.fin} soal kelulusan [${r.finT}], ${r.deck} kalimat ke latihan`);
@@ -154,6 +154,25 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
     document.querySelector('[data-act="bjmic"]').click(); await new Promise(r => setTimeout(r, 200));
     const r = document.querySelector(".bjfb"); closeShow(); return r && r.classList.contains("ok") ? "✅ ucapan benar dinilai benar" : "⛔ ucapan benar tidak diterima"; });
   ok("ucapan", sp);
+  /* v110: satu pintu belajar — tidak ada kartu ganda, ulangan hanya berisi yang pernah ditemui, lulus unit dijadwalkan besok, tur membuka pintu yang sama, ikon tidak bentrok dengan tur */
+  const v110 = await A.evaluate(async () => { const sl = ms => new Promise(r => setTimeout(r, ms)), e = [];
+    RB.blj = {}; RB.srs = {}; setSp(countryOfLang("ja"), "ja"); closeShow(); view = "home"; render(); await sl(100);
+    const cards = document.querySelectorAll("#app .prstrip"); if (cards.length !== 1) e.push("kartu belajar di beranda: " + cards.length);
+    if (cards[0] && cards[0].dataset.act !== "bjopen") e.push("kartu tidak membuka Belajar");
+    if (prDueN() !== 0 || prDueList().length !== 0) e.push("ulangan berisi kalimat yang belum pernah ditemui");
+    if (!/Lanjut unit 1 dari/.test(cards[0] ? cards[0].textContent : "")) e.push("kartu tidak menunjukkan langkah berikutnya");
+    bljStart("u1", "ujian"); while (BLS.i < BLS.q.length){ __answer(true); } 
+    if (!Object.keys(prDeck().it).length) e.push("lulus unit tidak mengisi ulangan"); if (prDueN() !== 0) e.push("kalimat yang baru diuji langsung disuruh ulang hari ini");
+    closeShow(); render(); await sl(50); if (!/Lanjut unit 2 dari/.test(document.querySelector("#app .prstrip").textContent)) e.push("kartu tidak maju ke unit 2");
+    Object.values(prDeck().it).forEach(x => x.due -= 2 * 86400000); render();
+    if (!/perlu diulang hari ini/.test(document.querySelector("#app .prstrip").textContent)) e.push("besok kartu tidak menunjukkan ulangan");
+    document.querySelector("#app .prstrip").click(); await sl(80);
+    const d = document.querySelector("#ov .bjdue"); if (!d) e.push("menu tanpa blok ulangan"); else { d.querySelector('[data-act="propen"]').click(); await sl(80); if (!PRS || !PRS.q.length) e.push("tombol ulangan tidak membuka sesi"); }
+    if (/🎓/.test(document.querySelector("#ov").textContent)) e.push("ikon 🎓 (milik tur) dipakai di Belajar");
+    closeShow(); await sl(50);
+    const st = TOUR.find(x => x[0] === "pr"); if (st && st[2] !== "act:bjopen") e.push("tur menunjuk pintu lama");
+    return e.length ? "⛔ " + e.join(" | ") : "✅ satu pintu, tanpa kalimat asing, jadwal benar, tur sama"; });
+  ok("v110_satuPintu", v110);
   const errs = log.filter(x => /ERROR/.test(x)); ok("galat_halaman", errs.length ? "⛔ " + errs.slice(0, 3).join(" | ") : "✅ tidak ada");
   let bad = 0; for (const [k, v] of Object.entries(R)){ console.log(k.padEnd(14), v); if (/⛔/.test(v)) bad++; }
   console.log(bad ? "GAGAL " + bad : "SEMUA LULUS");

@@ -4103,7 +4103,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "109";
+const APP_VER = "110";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -14426,25 +14426,25 @@ SUPKB.push({id:"pantau", tp:"grup", k:"pantau foto kamera depan belakang rekam s
    • 🛡️ Zona aman di HP ini: anggota bisa menyalakan sendiri — HP memeriksa area grup walau tidak sedang berbagi lokasi,
      mengingatkan dengan suara "Kamu menjauh dari …", dan memberi tahu ketua. Bawaan mati; saat menyala selalu ada tanda di layar. */
 Object.assign(UI.id, {
- prTl:"🧠 Latihan harian", prStrip:"🧠 Latihan 5 menit", prDue:"{n} kalimat hari ini", prDone0:"✓ Latihan hari ini selesai", prStreak:"🔥 {n} hari berturut-turut",
+ prTl:"🔁 Ulangan hari ini", prStrip:"🔁 Ulangan hari ini", prDue:"{n} kalimat hari ini", prDone0:"✓ Ulangan hari ini selesai", prStreak:"🔥 {n} hari berturut-turut",
  prQ:"Bagaimana mengatakan ini dalam {l}?", prShow:"👀 Lihat jawaban", prSay:"🎤 Ucapkan", prAgain:"🎤 Latih ucapan", prPlay:"🔊 Dengarkan",
  prForgot:"❌ Lupa", prKnew:"✅ Ingat", prOf:"{i} / {n}", prNext:"Kartu berikutnya", prEnd:"Selesai! {k} diingat, {f} diulang besok.", prEndNext:"Berikutnya: {d}.", prClose:"Tutup",
- prEmpty:"Belum ada kalimat untuk dilatih dalam bahasa ini.", prNew:"Baru", prBox:"Tingkat {b} dari 5", prWhy:"Kalimat yang Anda pakai, ★ favorit, dan kalimat dasar akan muncul lagi besok → 3 hari → seminggu → 2 minggu → sebulan.",
+ prEmpty:"Belum ada kalimat untuk dilatih dalam bahasa ini.", prNew:"Baru", prBox:"Tingkat {b} dari 5", prWhy:"Kalimat yang Anda pakai, ★ favorit, dan kalimat dari unit kelas yang lulus akan muncul lagi besok → 3 hari → seminggu → 2 minggu → sebulan.",
  prListen:"🎤 Silakan ucapkan…", prGood:"✓ Terdengar jelas", prNear:"Hampir — perhatikan bagian yang ditandai:", prBad:"Coba lagi pelan-pelan, dengarkan 🔊 dulu.", prHeard:"Terdengar: «{t}»",
  prNoSR:"Pengenal suara tidak tersedia di HP/peramban ini — latihan tetap bisa dengan Ingat / Lupa.", prSRerr:"Belum terdengar. Tekan 🎤 lalu ucapkan lebih dekat ke HP.", prPriv:"Suara tidak disimpan — hanya teks hasil dengar yang dicocokkan.",
- prAdd:"➕ Latih kalimat ini", prAdded:"✓ Masuk latihan harian", prReset:"🗑️ Kosongkan latihan", prResetQ:"Hapus semua kemajuan latihan bahasa ini?",
+ prAdd:"➕ Latih kalimat ini", prAdded:"✓ Masuk ulangan di 📚 Belajar bahasa", prReset:"🗑️ Kosongkan latihan", prResetQ:"Hapus semua kemajuan latihan bahasa ini?",
  prD1:"besok", prD3:"3 hari lagi", prD7:"seminggu lagi", prD14:"2 minggu lagi", prD30:"sebulan lagi", prDn:"{n} hari lagi",
  zsT:"🛡️ Zona aman di HP ini", zsD:"HP ini memeriksa area grup walau tidak sedang berbagi lokasi, mengingatkan dengan suara bila menjauh, dan memberi tahu ketua. Matikan kapan saja.",
  zsOn:"🛡️ Zona aman aktif: {a}", zsOff:"Matikan", zsSay:"Kamu menjauh dari {a}. Kembali ke titik kumpul.", zsSayIn:"Kamu sudah kembali di {a}.", zsNone:"Grup ini belum punya area.", zsStarted:"✓ Zona aman di HP ini menyala", zsStopped:"Zona aman di HP ini dimatikan"
 });
 Object.assign(UI.en, {
- prTl:"🧠 Daily practice", prStrip:"🧠 5-minute practice", prDue:"{n} phrases today", prDone0:"✓ Today's practice done", prStreak:"🔥 {n}-day streak",
+ prTl:"🔁 Today's review", prStrip:"🔁 Today's review", prDue:"{n} phrases today", prDone0:"✓ Today's review done", prStreak:"🔥 {n}-day streak",
  prQ:"How do you say this in {l}?", prShow:"👀 Show answer", prSay:"🎤 Say it", prAgain:"🎤 Practise saying it", prPlay:"🔊 Listen",
  prForgot:"❌ Forgot", prKnew:"✅ Knew it", prOf:"{i} / {n}", prNext:"Next card", prEnd:"Done! {k} remembered, {f} again tomorrow.", prEndNext:"Next: {d}.", prClose:"Close",
- prEmpty:"No phrases to practise in this language yet.", prNew:"New", prBox:"Level {b} of 5", prWhy:"Phrases you used, ★ favourites and basic phrases come back tomorrow → in 3 days → a week → 2 weeks → a month.",
+ prEmpty:"No phrases to practise in this language yet.", prNew:"New", prBox:"Level {b} of 5", prWhy:"Phrases you used, ★ favourites and phrases from passed class units come back tomorrow → in 3 days → a week → 2 weeks → a month.",
  prListen:"🎤 Go ahead and say it…", prGood:"✓ Came through clearly", prNear:"Almost — watch the marked part:", prBad:"Try again slowly; listen to 🔊 first.", prHeard:"Heard: «{t}»",
  prNoSR:"Speech recognition isn't available on this phone/browser — you can still practise with Knew it / Forgot.", prSRerr:"Nothing heard yet. Tap 🎤 and speak closer to the phone.", prPriv:"Your voice isn't stored — only the recognised text is compared.",
- prAdd:"➕ Practise this phrase", prAdded:"✓ Added to daily practice", prReset:"🗑️ Clear practice", prResetQ:"Delete all practice progress for this language?",
+ prAdd:"➕ Practise this phrase", prAdded:"✓ Added to the review in 📚 Learn", prReset:"🗑️ Clear practice", prResetQ:"Delete all practice progress for this language?",
  prD1:"tomorrow", prD3:"in 3 days", prD7:"in a week", prD14:"in 2 weeks", prD30:"in a month", prDn:"in {n} days",
  zsT:"🛡️ Safe zone on this phone", zsD:"This phone checks the group's areas even when not sharing location, reminds you by voice when you wander off, and tells the leader. Turn off any time.",
  zsOn:"🛡️ Safe zone on: {a}", zsOff:"Turn off", zsSay:"You are moving away from {a}. Go back to the meeting point.", zsSayIn:"You are back at {a}.", zsNone:"This group has no areas yet.", zsStarted:"✓ Safe zone on this phone is on", zsStopped:"Safe zone on this phone is off"
@@ -14461,14 +14461,13 @@ const prKey = (c, p, i) => c + ":" + (p && p.k ? p.k : "#" + i);
 function prFind(id){ const [c, k] = id.split(":"); const L = PH[c] || []; const i = k.charAt(0) === "#" ? +k.slice(1) : L.findIndex(p => p.k === k); return L[i] ? {c, i, p:L[i]} : null; }
 function prAdd(c, i){ const p = (PH[c] || [])[i]; if (!p || !p.ja) return false; const D = prDeck(), id = prKey(c, p, i); if (D.it[id]) return false; D.it[id] = {b:0, due:Date.now(), n:0, ts:Date.now()}; saveRB(); return true; }
 /* kalimat dasar bila daftar masih kosong / kurang */
-const PRSEED = [["sos", 0], ["basic", 0], ["basic", 1], ["basic", 2], ["toilet", 0], ["water", 0], ["dir", 0], ["food", 0], ["sick", 0], ["police", 0], ["sleep", 0], ["money", 0], ["emb", 0], ["basic", 3], ["basic", 4]];
+/* v110: kalimat benih dihapus — ulangan hanya berisi kalimat yang sudah pernah ditemui (dipakai, ★, atau lulus di kelas) */
 function prDueList(){
   const D = prDeck(), now = Date.now();
   let L = Object.keys(D.it).filter(id => D.it[id].due <= now && prFind(id)).sort((a, b) => D.it[a].due - D.it[b].due);
-  if (L.length < 5){ for (const [c, i] of PRSEED){ if (L.length >= 5) break; const p = (PH[c] || [])[i]; if (!p || !p.ja) continue; const id = prKey(c, p, i); if (!D.it[id]){ D.it[id] = {b:0, due:now, n:0, ts:now}; L.push(id); } } saveRB(); }
   return L.slice(0, PRMAX);
 }
-const prDueN = () => { const D = prDeck(), now = Date.now(); const n = Object.keys(D.it).filter(id => D.it[id].due <= now && prFind(id)).length; return D.st.d === prToday() && !n ? 0 : Math.max(n, D.st.d === prToday() ? 0 : 5); };
+const prDueN = () => { const D = prDeck(), now = Date.now(); const n = Object.keys(D.it).filter(id => D.it[id].due <= now && prFind(id)).length; return n; };
 let PRS = null;   /* sesi: {q:[id], i, k, f, show, sc} */
 function prOpen(){
   const q = prDueList();
@@ -14559,8 +14558,17 @@ document.addEventListener("click", e => {
 }; })();
 /* jalur di beranda (di bawah ★ favorit) */
 function prStripHTML(){
-  const n = prDueN(), D = prDeck();
-  return `<button class="prstrip${n ? "" : " done"}" data-act="propen"><span class="prsi" aria-hidden="true">🧠</span><span><b>${T("prStrip").replace(/^\S+\s/, "")}</b><small>${n ? T("prDue").replace("{n}", n) : T("prDone0")}${D.st.streak && D.st.d ? " · " + T("prStreak").replace("{n}", D.st.streak) : ""}</small></span><span class="setgo">›</span></button>`;
+  /* v110: satu pintu belajar. Kartu memilih sendiri langkah berikutnya: ulangan yang jatuh tempo → unit yang sedang dikerjakan → ujian kelulusan → lulus */
+  const n = prDueN(), D = prDeck(), stk = D.st.streak && D.st.d ? " · " + T("prStreak").replace("{n}", D.st.streak) : "";
+  let sub = "", done = false;
+  try {
+    const st = bljSt(), us = bljUnits(), oi = bljOpenIdx();
+    if (n) sub = T("bjDueN").replace("{n}", n);
+    else if (oi < us.length) sub = T("bjNextLn").replace("{i}", oi + 1).replace("{n}", us.length).replace("{u}", bljName(us[oi]));
+    else if (!(st.fin && st.fin.pass)) sub = T("bjFinReady");
+    else { sub = T("bjAllDone"); done = true; }
+  } catch(e){ sub = n ? T("bjDueN").replace("{n}", n) : T("prDone0"); }
+  return `<button class="prstrip${done ? " done" : ""}" data-act="bjopen"><span class="prsi" aria-hidden="true">📚</span><span><b>${esc(T("bjStrip").replace("{l}", lgName(tl)))}</b><small>${esc(sub)}${stk}</small></span><span class="setgo">›</span></button>`;
 }
 function homeStripSync(){
   if (view !== "home" || (typeof RB.simple !== "undefined" && RB.simple)) return;
@@ -14621,7 +14629,7 @@ document.addEventListener("click", e => {
 });
 (function(){ const o = closeShow; closeShow = function(){ if (PRS){ PRS = null; try { lsStop(); } catch(e){} setTimeout(homeStripSync, 0); } return o.apply(this, arguments); }; })();
 
-SUPKB.push({id:"latih", tp:"bahasa", k:"latihan harian hafal ingat ulang belajar kalimat lupa pengulangan latih ucapan lafal pelafalan logat ucap", q:"Bagaimana berlatih supaya hafal & ucapan jelas?", a:"Beranda → 🧠 Latihan 5 menit. Kalimat yang pernah Anda pakai, ★ favorit, dan kalimat dasar muncul lagi besok → 3 hari → seminggu → 2 minggu → sebulan. Tekan 🎤 Ucapkan untuk latih ucapan: HP menilai apakah terdengar jelas dan menandai bagian yang belum jelas. Suara tidak disimpan.", go:["Latihan harian", "act:propen"]},
+SUPKB.push({id:"latih", tp:"bahasa", k:"latihan harian hafal ingat ulang belajar kalimat lupa pengulangan latih ucapan lafal pelafalan logat ucap", q:"Bagaimana berlatih supaya hafal & ucapan jelas?", a:"Beranda → 📚 Belajar bahasa → 🔁 Ulangan hari ini (muncul paling atas bila ada yang perlu diulang). Kalimat yang pernah Anda pakai, ★ favorit, dan kalimat dari unit yang sudah lulus muncul lagi besok → 3 hari → seminggu → 2 minggu → sebulan. Tekan 🎤 Ucapkan untuk latih ucapan: HP menilai apakah terdengar jelas dan menandai bagian yang belum jelas. Suara tidak disimpan.", go:["Latihan harian", "act:propen"]},
  {id:"zona", tp:"grup", k:"zona aman area anak menjauh titik kumpul tersesat suara ingatkan", q:"Bagaimana HP anak/peserta mengingatkan saat menjauh dari titik kumpul?", a:"Ketua membuat area di 📍 Lokasi (⭕ lingkaran / kotak / bentuk bebas). Di HP anak/peserta: 📍 Lokasi → centang 🛡️ Zona aman di HP ini. HP akan mengingatkan dengan suara saat menjauh dan memberi tahu ketua. Saat menyala ada tanda di layar; matikan kapan saja.", go:["Buka Lokasi", "act:radar"]});
 
 /* ===================== v64 · 🎓 TUR SEMUA FITUR — PANDUAN SINGKAT SEKALIGUS ALAT UJI (arahan pemilik 25 Nov 2026, 03:40) =====================
@@ -14645,7 +14653,7 @@ Object.assign(UI.id, {
  tc_lc:"Lokasi, radar & pantau", td_lc:"Bagikan lokasi terkini, minta lokasi, area aman, 📡 radar & panah arah tanpa internet, 🛡️ pantau foto/suara/lokasi (dengan izin).", th_lc:"Obrolan ＋ → 📍 Lokasi. Ketuk avatar di peta untuk Pesan / Telepon / Arah / Pantau.",
  tc_sv:"Cari Layanan", td_sv:"Hotel, makan, klinik, KBRI, pemandu… tanpa iklan; ulasan, keunggulan yang bisa dibenarkan, jam buka.", th_sv:"Pilih kategori → ☰ Daftar / 🗺️ Peta → ⚙️ Saringan. Ketuk usaha untuk Rute, Telepon, Ulasan.",
  tc_sf:"Siaga bencana & jalan tol", td_sf:"Gempa terkini, risiko musim & langkah siaga, nomor darurat dan layanan jalan tol.", th_sf:"Beranda → ⛑️ Siaga. Saat di jalan tol, nomor layanan tol muncul sendiri.",
- tc_pr:"Latihan harian 5 menit", td_pr:"Kalimat yang Anda pakai muncul lagi besok → 3 hari → seminggu, ditambah latih ucapan.", th_pr:"Beranda → 🧠 Latihan. Ingat / Lupa, atau 🎤 Ucapkan untuk dinilai.",
+ tc_pr:"Belajar bahasa & ulangan harian", td_pr:"Kelas 8 unit sampai lulus; kalimat yang dipelajari atau dipakai muncul lagi besok → 3 hari → seminggu, ditambah latih ucapan.", th_pr:"Beranda → 📚 Belajar bahasa. Kartu itu menunjukkan langkah berikutnya: ulangan hari ini atau unit yang sedang dikerjakan.",
  tc_id:"Kartu & dokumen", td_id:"Kartu identitas dua bahasa, dokumen (paspor/visa), kartu peserta & darurat (PDF).", th_id:"Isi sekali, tunjukkan ke petugas atau bagikan/cetak.",
  tc_pd:"Mode Pendamping & Satu arah", td_pd:"HP anak/peserta memutar pesan orang tepercaya dan bisa menjawab dengan suara tanpa disentuh.", th_pd:"Pengaturan → Mode Pendamping → centang orang tepercaya → ▶️ Coba sekarang.",
  tc_sp:"TalkItNow Support", td_sp:"Tanya apa saja tentang aplikasi; jawaban langsung dengan tombol menuju fiturnya, tanpa internet.", th_sp:"Obrolan → TalkItNow Support ✔ → ketik atau tekan 🎤.",
@@ -14670,7 +14678,7 @@ Object.assign(UI.en, {
  tc_lc:"Location, radar & check-on", td_lc:"Live location, location requests, safe areas, 📡 radar & direction arrows offline, 🛡️ check-on photo/sound/location (with permission).", th_lc:"Chat ＋ → 📍 Location. Tap an avatar for Message / Call / Directions / Check on.",
  tc_sv:"Find Services", td_sv:"Hotels, food, clinics, embassy, guides… ad-free; reviews, verifiable strong points, opening hours.", th_sv:"Pick a category → ☰ List / 🗺️ Map → ⚙️ Filters. Tap a business for Route, Call, Reviews.",
  tc_sf:"Disaster & toll-road safety", td_sf:"Recent quakes, seasonal risks & steps, emergency and toll-road numbers.", th_sf:"Home → ⛑️ Safety. On a toll road, the toll service number appears by itself.",
- tc_pr:"5-minute daily practice", td_pr:"Phrases you used come back tomorrow → in 3 days → a week, plus pronunciation practice.", th_pr:"Home → 🧠 Practice. Knew it / Forgot, or 🎤 Say it to be scored.",
+ tc_pr:"Language class & daily review", td_pr:"An 8-unit class to graduation; phrases you learned or used come back tomorrow → 3 days → a week, plus pronunciation practice.", th_pr:"Home → 📚 Learn. The card shows your next step: today's review or the unit you are on.",
  tc_id:"Cards & documents", td_id:"Two-language ID card, documents (passport/visa), participant & emergency cards (PDF).", th_id:"Fill in once, show officials or share/print.",
  tc_pd:"Companion mode & One-way", td_pd:"A child's/participant's phone plays trusted people's messages and can reply by voice hands-free.", th_pd:"Settings → Companion mode → tick trusted people → ▶️ Try now.",
  tc_sp:"TalkItNow Support", td_sp:"Ask anything about the app; instant answers with buttons to the feature, offline.", th_sp:"Chats → TalkItNow Support ✔ → type or tap 🎤.",
@@ -14690,7 +14698,7 @@ const TOUR = [
  ["lc", "📍", "act:radar", () => !!$("#lc") && !!$("#lcmap")],
  ["sv", "🛍️", "cat:svc", () => !!$("#svfb") && !!$("#svlist")],
  ["sf", "⛑️", "cat:safe", () => view === "safe" && !!$("#dvbox")],
- ["pr", "🧠", "act:propen", () => !!document.querySelector("#ov .prw")],
+ ["pr", "📚", "act:bjopen", () => !!document.querySelector("#ov .prw")],
  ["id", "🪪", "cat:ids", () => view === "ids"],
  ["pd", "👪", "set:pend", () => view === "lang" && setPg === "pend"],
  ["sp", "✔️", "fn:sup", () => !!$("#sup")],
@@ -21133,7 +21141,7 @@ Object.keys(PKADD109).forEach(L => { if (PK[L]) Object.keys(PKADD109[L]).forEach
    • Tiap unit: 👀 Kenali (dengar & baca) → ✏️ Latihan (salah diulang di akhir) → 📝 Ujian unit (lulus ≥ 80%). Unit berikutnya terbuka setelah lulus.
    • Jenis soal: dengar lalu pilih arti · baca lalu pilih arti · pilih kalimat yang tepat · ucapkan (dinilai pengenal suara; bisa diganti pilih bila tidak bisa bicara) · dengar angka.
    • Ujian kelulusan: percakapan utuh (bertanya → dengar jawaban → pilih ucapan berikutnya). Lulus → tanda lulus per bahasa.
-   • Kalimat unit yang lulus otomatis masuk 🧠 Latihan harian agar tidak lupa. Suara tidak direkam (hanya teks hasil dengar yang dibandingkan). */
+   • Kalimat unit yang lulus masuk 🔁 Ulangan hari ini (mulai besok) agar tidak lupa. Suara tidak direkam (hanya teks hasil dengar yang dibandingkan). */
 const BLJU = [
   {k:"u1", ic:"🆘", c:["sos","esc"], sg:1, id:"Darurat & tanda bahaya", en:"Emergency & danger signs", gi:"Minta tolong, memanggil polisi/ambulans, membaca papan bahaya & pintu keluar.", ge:"Ask for help, call police/ambulance, read danger and exit signs."},
   {k:"u2", ic:"🗣️", c:["basic"], id:"Kata pokok", en:"Core words", gi:"Ya, tidak, terima kasih, permisi, saya tidak mengerti, pelan-pelan.", ge:"Yes, no, thank you, excuse me, I don't understand, slowly please."},
@@ -21228,16 +21236,19 @@ function bljHead(t, sub){ return `<div class="prtop"><h2>${t}</h2>${sub ? `<span
 function bljMenuHTML(){
   const st = bljSt(), us = bljUnits(), oi = bljOpenIdx(), allPass = us.length && oi >= us.length, miss = BLJU.filter(u => !bljReady(u));
   const done = us.filter(u => st.u[u.k] && st.u[u.k].pass).length;
-  let h = `<div class="prw">${bljHead(T("bjTl"), esc(lgName(tl)))}<p class="small">${T("bjIntro")}</p>` +
+  let h = `<div class="prw">${bljHead(T("bjTl").replace("{l}", esc(lgName(tl))), "")}<p class="small">${T("bjIntro")}</p>` +
     `<div class="prbar" role="progressbar" aria-valuemin="0" aria-valuemax="${us.length}" aria-valuenow="${done}"><i style="width:${us.length ? Math.round(done / us.length * 100) : 0}%"></i></div>` +
     `<p class="small">${T("bjProg").replace("{d}", done).replace("{n}", us.length)}</p>`;
-  if (st.fin && st.fin.pass) h += `<div class="bjcert"><b>🎓 ${T("bjLulusT").replace("{l}", esc(lgName(tl)))}</b><small>${T("bjLulusOn").replace("{d}", new Date(st.fin.at).toLocaleDateString(lang === "en" ? "en-GB" : "id-ID"))} · ${Math.round(st.fin.best * 100)}%</small><small>${T("bjCan")}</small></div>`;
+  { const n = prDueN(), D = prDeck(), stk = D.st.streak && D.st.d ? T("prStreak").replace("{n}", D.st.streak) : "";
+    h += n ? `<div class="bjunit now bjdue"><div class="bjuh"><span class="bjic" aria-hidden="true">🔁</span><span><b>${T("bjDueT")}</b><small>${T("bjDueG").replace("{n}", n)}${stk ? " · " + stk : ""}</small></span></div><div class="bjacts"><button class="b wide" data-act="propen">${T("bjDueGo").replace("{n}", n)}</button></div></div>` :
+      (Object.keys(D.it).length ? `<p class="small bjdue0">${T("prDone0")}${stk ? " · " + stk : ""}</p>` : ""); }
+  if (st.fin && st.fin.pass) h += `<div class="bjcert"><b>🏅 ${T("bjLulusT").replace("{l}", esc(lgName(tl)))}</b><small>${T("bjLulusOn").replace("{d}", new Date(st.fin.at).toLocaleDateString(lang === "en" ? "en-GB" : "id-ID"))} · ${Math.round(st.fin.best * 100)}%</small><small>${T("bjCan")}</small></div>`;
   us.forEach((u, i) => {
     const s = st.u[u.k], lock = i > oi, n = bljItems(u).length;
     h += `<div class="bjunit${s && s.pass ? " pass" : ""}${lock ? " lock" : ""}${i === oi ? " now" : ""}"><div class="bjuh"><span class="bjic" aria-hidden="true">${lock ? "🔒" : s && s.pass ? "✅" : u.ic}</span><span><b>${i + 1}. ${esc(bljName(u))}</b><small>${esc(bljTx(u, "g"))}</small><small>${T("bjN").replace("{n}", n)}${s && s.best ? " · " + T("bjBest").replace("{p}", Math.round(s.best * 100)) : ""}</small></span></div>` +
       (lock ? `<p class="small bjlk">${T("bjLock")}</p>` : `<div class="bjacts"><button class="b sec" data-act="bjgo" data-k="${u.k}" data-m="kenali">${T("bjKenali")}</button><button class="b sec" data-act="bjgo" data-k="${u.k}" data-m="latih">${T("bjLatih")}</button><button class="b${s && s.pass ? " sec" : ""}" data-act="bjgo" data-k="${u.k}" data-m="ujian">${T("bjUjian")}</button></div>`) + `</div>`;
   });
-  h += `<div class="bjunit fin${allPass ? " now" : " lock"}"><div class="bjuh"><span class="bjic" aria-hidden="true">${allPass ? "🎓" : "🔒"}</span><span><b>${T("bjFinT")}</b><small>${T("bjFinG")}</small></span></div>` +
+  h += `<div class="bjunit fin${allPass ? " now" : " lock"}"><div class="bjuh"><span class="bjic" aria-hidden="true">${allPass ? "🏅" : "🔒"}</span><span><b>${T("bjFinT")}</b><small>${T("bjFinG")}</small></span></div>` +
     (allPass ? `<div class="bjacts"><button class="b wide" data-act="bjgo" data-k="" data-m="fin">${T("bjFinGo")}</button></div>` : `<p class="small bjlk">${T("bjFinLock")}</p>`) + `</div>`;
   if (miss.length) h += `<p class="small">${T("bjMiss").replace("{u}", miss.map(u => esc(bljName(u))).join(", "))}</p>`;
   h += `<p class="small">${T("bjPriv")}</p><button class="b sec wide" data-act="close">${T("prClose")}</button></div>`;
@@ -21284,7 +21295,7 @@ function bljEndHTML(){
   if (BLS.mode === "latih") return `<div class="prw">${bljHead(BLS.u.ic + " " + esc(bljName(BLS.u)), T("bjLatih"))}<p class="prend">💪 ${T("bjLatihEnd")}</p><div class="bjacts"><button class="b sec" data-act="bjmenu">${T("bjBack")}</button><button class="b" data-act="bjgo" data-k="${BLS.u.k}" data-m="ujian">${T("bjUjian")} →</button></div></div>`;
   const pass = r >= BLJ_PASS;
   if (BLS.mode === "fin") return `<div class="prw">${bljHead(T("bjFinT"), pct + "%")}` + (pass ?
-    `<div class="bjcert big"><b>🎓 ${T("bjLulusT").replace("{l}", esc(lgName(tl)))}</b><small>${T("bjCan")}</small><small>${T("bjAfter")}</small></div>` :
+    `<div class="bjcert big"><b>🏅 ${T("bjLulusT").replace("{l}", esc(lgName(tl)))}</b><small>${T("bjCan")}</small><small>${T("bjAfter")}</small></div>` :
     `<p class="prend">${T("bjFail").replace("{p}", pct)}</p>`) + `<div class="bjacts"><button class="b sec" data-act="bjmenu">${T("bjBack")}</button>${pass ? "" : `<button class="b" data-act="bjgo" data-k="" data-m="fin">${T("bjRetry")}</button>`}</div></div>`;
   const nx = bljUnits()[bljUnits().indexOf(BLS.u) + 1];
   return `<div class="prw">${bljHead(BLS.u.ic + " " + esc(bljName(BLS.u)), T("bjUjian"))}` + (pass ?
@@ -21309,7 +21320,7 @@ function bljRecord(){
   if (BLS.mode === "ujian"){
     const s = st.u[BLS.u.k] = st.u[BLS.u.k] || {best:0, pass:false};
     s.best = Math.max(s.best || 0, r); s.at = Date.now();
-    if (r >= BLJ_PASS && !s.pass){ s.pass = true; (BLS.u.c || []).forEach(c => (PH[c] || []).forEach((p, i) => { try { prAdd(c, i); } catch(e){} })); }
+    if (r >= BLJ_PASS && !s.pass){ s.pass = true; const D = prDeck(), tmr = prMid(Date.now()) + PRDAY; (BLS.u.c || []).forEach(c => (PH[c] || []).forEach((p, i) => { try { if (prAdd(c, i)){ const it = D.it[prKey(c, p, i)]; if (it) it.due = tmr; } } catch(e){} })); }
   } else if (BLS.mode === "fin"){
     const f = st.fin = st.fin || {best:0, pass:false};
     f.best = Math.max(f.best || 0, r); if (r >= BLJ_PASS && !f.pass){ f.pass = true; f.at = Date.now(); }
@@ -21343,7 +21354,7 @@ async function bljMic(){
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   const a = el.dataset.act;
-  if (a === "bjopen") bljOpen();
+  if (a === "bjopen"){ if (PRS){ PRS = null; try { lsStop(); } catch(er){} } bljOpen(); }
   else if (a === "bjmenu"){ try { lsStop(); } catch(er){} BLS = {mode:"menu"}; bljDraw(); }
   else if (a === "bjgo") bljStart(el.dataset.k, el.dataset.m);
   else if (a === "bjsay" && BLS && BLS.items){ const x = BLS.items[+el.dataset.i]; if (x) say(x.ja, el.closest(".bjli"), tl); }
@@ -21357,50 +21368,42 @@ document.addEventListener("click", e => {
   else if (a === "bjmic") bljMic();
   else if (a === "bjnomic" && BLS){ const q = BLS.q[BLS.i]; if (q) q.t = "pilih"; BLS.sc = null; bljDraw(); }
 });
+(function(){ const o = prEndDraw; prEndDraw = function(){ const r = o.apply(this, arguments); const b = document.querySelector('#ov .prw [data-act="close"]'); if (b){ b.dataset.act = "bjopen"; b.textContent = T("bjBack"); } return r; }; })();
+(function(){ const o = prDraw; prDraw = function(){ const r = o.apply(this, arguments); if (PRS && !PRS.q.length){ const b = document.querySelector('#ov [data-act="close"]'); if (b){ b.dataset.act = "bjopen"; b.textContent = T("bjBack"); } } return r; }; })();
 (function(){ const o = closeShow; closeShow = function(){ if (BLS){ BLS = null; try { lsStop(); } catch(e){} setTimeout(homeStripSync, 0); } return o.apply(this, arguments); }; })();
-/* pintu masuk di beranda, tepat di bawah 🧠 Latihan */
-function bljStripHTML(){
-  const st = bljSt(), us = bljUnits(), d = us.filter(u => st.u[u.k] && st.u[u.k].pass).length;
-  return `<button class="prstrip bjstrip${st.fin && st.fin.pass ? " done" : ""}" data-act="bjopen"><span class="prsi" aria-hidden="true">🎓</span><span><b>${T("bjStrip")}</b><small>${st.fin && st.fin.pass ? T("bjLulusT").replace("{l}", esc(lgName(tl))) : T("bjProg").replace("{d}", d).replace("{n}", us.length)}</small></span></button>`;
-}
-(function(){ const o = homeStripSync; homeStripSync = function(){ const r = o.apply(this, arguments);
-  if (view !== "home" || (typeof RB.simple !== "undefined" && RB.simple)) return r;
-  const old = document.querySelector("#app .bjstrip"); if (old) old.outerHTML = bljStripHTML();
-  else { const a = document.querySelector("#app .prstrip"); if (a) a.insertAdjacentHTML("afterend", bljStripHTML()); }
-  return r; }; })();
 Object.assign(UI.id, {
- bjTl:"🎓 Belajar sebelum berangkat", bjStrip:"Belajar sebelum berangkat", bjIntro:"Kelas bertahap dari kalimat yang sama dengan layar darurat. Kerjakan berurutan: 👀 kenali → ✏️ latihan → 📝 ujian unit (lulus 80%). Setelah semua unit lulus, ikuti ujian kelulusan berupa percakapan utuh.",
+ bjTl:"📚 Belajar bahasa {l}", bjStrip:"Belajar bahasa {l}", bjDueN:"🔁 {n} kalimat perlu diulang hari ini", bjNextLn:"Lanjut unit {i} dari {n}: {u}", bjFinReady:"Semua unit lulus · siap ujian kelulusan", bjAllDone:"🏅 Lulus · ulangan hari ini beres", bjDueT:"Ulangan hari ini", bjDueG:"{n} kalimat yang pernah Anda pelajari atau pakai, supaya tidak lupa", bjDueGo:"🔁 Ulang {n} kalimat (± 5 menit)", bjIntro:"Untuk persiapan sebelum berangkat. Kalimatnya sama dengan layar darurat, jadi yang dipelajari di sini langsung dipakai di sana. Kerjakan berurutan: 👀 kenali → ✏️ latihan → 📝 ujian unit (lulus 80%), lalu ujian kelulusan.",
  bjProg:"{d} dari {n} unit lulus", bjN:"{n} bahan", bjBest:"nilai terbaik {p}%", bjLock:"🔒 Terbuka setelah unit sebelumnya lulus.", bjKenali:"👀 Kenali", bjLatih:"✏️ Latihan", bjUjian:"📝 Ujian unit",
  bjKenaliTip:"Ketuk 🔊 untuk mendengar. Ucapkan pelan-pelan menirukan suaranya. Tidak perlu hafal sekarang — latihan berikutnya akan mengulang.",
  bjBack:"← Daftar unit", bjStop:"Berhenti", bjQdengar:"Dengarkan, lalu pilih artinya.", bjQbaca:"Baca tulisan ini, lalu pilih artinya.", bjQpilih:"Pilih kalimat yang tepat untuk maksud ini:", bjQsit:"Situasi: Anda ingin menyampaikan ini. Apa yang Anda ucapkan?",
  bjQangka:"Dengarkan angka yang diucapkan, lalu pilih yang benar.", bjQlanjut:"Anda bertanya {q} dan dijawab «{a}». Apa yang sebaiknya Anda ucapkan berikutnya?", bjCtxHeard:"Anda bertanya {q}. Dengarkan jawabannya, lalu pilih artinya.",
  bjPlayAgain:"Putar", bjNoMic:"🙊 Tidak bisa bicara sekarang", bjRight:"✓ Benar!", bjWrong:"✗ Yang benar: {a}", bjFinish:"Lihat hasil", bjNextQ:"Soal berikutnya →",
  bjLatihEnd:"Latihan selesai. Yang tadi salah sudah diulang di akhir. Siap ujian unit?", bjPass:"Lulus unit ini dengan nilai {p}%.", bjFail:"Nilai {p}%. Perlu 80% untuk lulus — latih lagi, lalu coba ujian.", bjRetry:"Coba lagi",
- bjToDaily:"Kalimat unit ini otomatis masuk 🧠 Latihan harian supaya tidak lupa.", bjNextU:"Unit berikutnya",
- bjFinT:"🎓 Ujian kelulusan", bjFinG:"Percakapan utuh: bertanya, memahami jawaban, lalu memilih ucapan berikutnya.", bjFinGo:"🎓 Mulai ujian kelulusan", bjFinLock:"🔒 Terbuka setelah semua unit lulus.",
+ bjToDaily:"Mulai besok kalimat unit ini muncul di 🔁 Ulangan hari ini (paling atas halaman Belajar) supaya tidak lupa.", bjNextU:"Unit berikutnya",
+ bjFinT:"🏅 Ujian kelulusan", bjFinG:"Percakapan utuh: bertanya, memahami jawaban, lalu memilih ucapan berikutnya.", bjFinGo:"🏅 Mulai ujian kelulusan", bjFinLock:"🔒 Terbuka setelah semua unit lulus.",
  bjLulusT:"Lulus kelas bertahan bahasa {l}", bjLulusOn:"Lulus pada {d}",
  bjCan:"Anda sudah sanggup: minta tolong, bertanya arah dan memahami jawabannya, membeli makanan dan membayar, menginap, serta menuju kedutaan.",
- bjAfter:"Untuk menjaga kemampuan, lanjutkan 🧠 Latihan harian 5 menit. Percakapan bebas di luar kalimat ini masih perlu kursus lanjutan.",
+ bjAfter:"Untuk menjaga kemampuan, kerjakan 🔁 Ulangan hari ini (± 5 menit) setiap kali muncul. Percakapan bebas di luar kalimat ini masih perlu kursus lanjutan.",
  bjMiss:"Paket bahasa ini belum punya cukup kalimat untuk unit: {u}. Unit itu menyusul saat paketnya dilengkapi.",
  bjPriv:"Suara Anda tidak direkam. Saat berlatih ucapan, yang dibandingkan hanya teks hasil dengar."
 });
 Object.assign(UI.en, {
- bjTl:"🎓 Learn before you travel", bjStrip:"Learn before you travel", bjIntro:"A step-by-step class built from the same phrases as the emergency screens. Go in order: 👀 meet → ✏️ practice → 📝 unit test (pass at 80%). When every unit is passed, take the final test: whole conversations.",
+ bjTl:"📚 Learn {l}", bjStrip:"Learn {l}", bjDueN:"🔁 {n} phrases to review today", bjNextLn:"Continue unit {i} of {n}: {u}", bjFinReady:"All units passed · ready for the final test", bjAllDone:"🏅 Passed · today's review done", bjDueT:"Today's review", bjDueG:"{n} phrases you learned or used, so you don't forget them", bjDueGo:"🔁 Review {n} phrases (± 5 min)", bjIntro:"To prepare before you travel. The phrases are the same as the emergency screens, so what you learn here is what you use there. Go in order: 👀 meet → ✏️ practice → 📝 unit test (pass at 80%), then the final test.",
  bjProg:"{d} of {n} units passed", bjN:"{n} items", bjBest:"best score {p}%", bjLock:"🔒 Opens after the previous unit is passed.", bjKenali:"👀 Meet", bjLatih:"✏️ Practice", bjUjian:"📝 Unit test",
  bjKenaliTip:"Tap 🔊 to listen. Say it slowly, copying the voice. No need to memorise yet — practice will repeat it.",
  bjBack:"← Unit list", bjStop:"Stop", bjQdengar:"Listen, then choose the meaning.", bjQbaca:"Read this, then choose the meaning.", bjQpilih:"Choose the right phrase for this meaning:", bjQsit:"Situation: you want to say this. What do you say?",
  bjQangka:"Listen to the number, then choose it.", bjQlanjut:"You asked {q} and the reply was «{a}». What should you say next?", bjCtxHeard:"You asked {q}. Listen to the reply, then choose its meaning.",
  bjPlayAgain:"Play", bjNoMic:"🙊 Can't speak right now", bjRight:"✓ Correct!", bjWrong:"✗ Correct answer: {a}", bjFinish:"See result", bjNextQ:"Next question →",
  bjLatihEnd:"Practice done. The ones you missed were repeated at the end. Ready for the unit test?", bjPass:"Unit passed with {p}%.", bjFail:"Score {p}%. You need 80% to pass — practise again, then retry the test.", bjRetry:"Try again",
- bjToDaily:"This unit's phrases now go into 🧠 Daily practice so you won't forget them.", bjNextU:"Next unit",
- bjFinT:"🎓 Final test", bjFinG:"Whole conversations: ask, understand the reply, then choose what to say next.", bjFinGo:"🎓 Start final test", bjFinLock:"🔒 Opens after every unit is passed.",
+ bjToDaily:"From tomorrow this unit's phrases appear in 🔁 Today's review (top of the Learn page) so you won't forget them.", bjNextU:"Next unit",
+ bjFinT:"🏅 Final test", bjFinG:"Whole conversations: ask, understand the reply, then choose what to say next.", bjFinGo:"🏅 Start final test", bjFinLock:"🔒 Opens after every unit is passed.",
  bjLulusT:"Passed the {l} survival class", bjLulusOn:"Passed on {d}",
  bjCan:"You can now: ask for help, ask the way and understand the reply, buy food and pay, find a place to sleep, and reach the embassy.",
- bjAfter:"To keep it, continue the 5-minute 🧠 Daily practice. Free conversation beyond these phrases still needs a further course.",
+ bjAfter:"To keep it, do 🔁 Today's review (± 5 min) whenever it appears. Free conversation beyond these phrases still needs a further course.",
  bjMiss:"This language pack doesn't yet have enough phrases for: {u}. Those units will come when the pack is completed.",
  bjPriv:"Your voice is not recorded. When practising speech, only the recognised text is compared."
 });
-SUPKB.push({id:"belajar", tp:"bahasa", k:"belajar kursus kelas sebelum berangkat persiapan lulus ujian unit tingkat mahir pelajari", q:"Bagaimana belajar bahasa sebelum berangkat sampai lulus?", a:"Beranda → 🎓 Belajar sebelum berangkat. Pilih bahasa tujuan dulu (Bahasa Lawan Bicara). Kerjakan unit berurutan: 👀 Kenali → ✏️ Latihan → 📝 Ujian unit (lulus 80%). Setelah semua unit lulus, ikuti 🎓 Ujian kelulusan berupa percakapan utuh. Kalau macet di satu unit: buka 👀 Kenali lagi, dengarkan 🔊 tiap kalimat, lalu ✏️ Latihan sampai yang salah tinggal sedikit."});
+SUPKB.push({id:"belajar", tp:"bahasa", k:"belajar kursus kelas sebelum berangkat persiapan lulus ujian unit tingkat mahir pelajari", q:"Bagaimana belajar bahasa sebelum berangkat sampai lulus?", a:"Beranda → 📚 Belajar bahasa (satu kartu; tulisan kecilnya menunjukkan langkah berikutnya). Pilih bahasa tujuan dulu (Bahasa Lawan Bicara). Kerjakan unit berurutan: 👀 Kenali → ✏️ Latihan → 📝 Ujian unit (lulus 80%). Setelah semua unit lulus, ikuti 🏅 Ujian kelulusan berupa percakapan utuh. Kalau macet di satu unit: buka 👀 Kenali lagi, dengarkan 🔊 tiap kalimat, lalu ✏️ Latihan sampai yang salah tinggal sedikit."});
 
 applyLang();
 /* ---------- semua tombol ---------- */
@@ -21456,7 +21459,7 @@ document.addEventListener("click", e => {
 Object.assign(UI.id, {
   fixTip:"Laporan masalah: isi judul, letak, dan penjelasan singkat. Foto layar membantu pengembang melihat persis apa yang terjadi.",
   fixJudul:"Judul masalah", fixJudulPh:"Misal: Tombol dengar tidak bisa ditekan",
-  fixLetak:"Letak masalah (menu / layar)", fixLetakPh:"Misal: Latihan harian → Latih ucapan",
+  fixLetak:"Letak masalah (menu / layar)", fixLetakPh:"Misal: Belajar bahasa → Ulangan hari ini",
   fixKeb:"Jelaskan masalahnya", fixKebPh:"Apa yang Anda lakukan, apa yang terjadi, dan apa yang seharusnya terjadi?",
   fixFoto:"Foto layar (tidak wajib)", fixFotoDel:"Hapus foto", fixFotoShot:"Pakai foto layar tadi", fixFotoPick:"Pilih foto dari galeri", fixFotoGanti:"Ganti foto",
   fixFotoTipApp:"Foto layar tadi diambil otomatis dari tampilan TalkItNow sebelum formulir ini dibuka (hanya isi aplikasi). Periksa dulu: hapus bila ada data pribadi.",

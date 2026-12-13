@@ -64,10 +64,13 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   /* ---- 1. latihan harian ---- */
   await A.bringToFront();
   await A.evaluate(() => { setSp("JP", "ja"); view = "home"; render(); }); await sl(500);
-  ok("1_jalurBeranda", await A.evaluate(() => { const s = document.querySelector("#app .prstrip"); return !!s && /5 kalimat hari ini/.test(s.textContent) && s.getBoundingClientRect().height >= 44; }));
+  ok("1_jalurBeranda", await A.evaluate(() => { const L = document.querySelectorAll("#app .prstrip"), s = L[0]; return L.length === 1 && !!s && /Belajar bahasa .*Jepang/.test(s.textContent) && /Lanjut unit 1 dari/.test(s.textContent) && !/perlu diulang/.test(s.textContent) && s.getBoundingClientRect().height >= 44; }));
   /* kalimat yang dipakai otomatis masuk */
   await A.evaluate(() => { const b = document.createElement("button"); b.dataset.act = "say"; b.dataset.k = "water"; b.dataset.i = "1"; document.body.appendChild(b); try { b.click(); } catch(e){} b.remove(); });
   ok("1_kalimatDipakai_masuk", await A.evaluate(() => Object.keys(prDeck().it).some(k => k.startsWith("water:"))));
+  ok("1_berandaMenunjukUlangan", await A.evaluate(() => { render(); return /1 kalimat perlu diulang/.test(document.querySelector("#app .prstrip").textContent); }));
+  /* beberapa kalimat lagi dipakai (seperti pemakaian nyata) supaya sesi berisi */
+  await A.evaluate(() => { [["toilet", 0], ["dir", 0], ["food", 0], ["basic", 0], ["basic", 1], ["sick", 0]].forEach(([c, i]) => prAdd(c, i)); render(); });
   ok("1_tombolLatih_diKartu", await A.evaluate(() => /data-act="pradd"/.test(phraseCard(PH.toilet[1], "toilet", 1)) && !/data-act="pradd"/.test(phraseCard(PH.water[1], "water", 1))));
   /* nilai ucapan (unit) */
   const sc = await A.evaluate(() => [prScore("トイレはどこですか？", "といれはどこですか").r, prScore("Where is the toilet?", "where is the toilet").r, prScore("トイレはどこですか？", "トイレ").r, prScore("トイレはどこですか？", "トイレ").miss.filter(Boolean).length, prScore("Hello", "").r, prMark("abc", [false, true, true])]);
@@ -76,7 +79,9 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   ok("2_nilaiUcapan_sebagian", sc[2] > .3 && sc[2] < .7 && sc[3] === 6);
   ok("2_nilaiUcapan_kosong", sc[4] === 0 && sc[5] === "a<mark>bc</mark>");
   /* sesi */
-  await A.evaluate(() => document.querySelector("#app .prstrip").click()); await sl(400);
+  await A.evaluate(() => document.querySelector("#app .prstrip").click()); await sl(300);
+  ok("3_menuBelajar_ulanganPalingAtas", await A.evaluate(() => { const d = document.querySelector("#ov .bjdue"), u = document.querySelector("#ov .bjunit:not(.bjdue)"); return !!d && !!u && (d.compareDocumentPosition(u) & 4) && /Ulang 7 kalimat/.test(d.textContent); }));
+  await A.evaluate(() => document.querySelector('#ov [data-act="propen"]').click()); await sl(300);
   const s1 = await A.evaluate(() => ({n:PRS.q.length, mean:!!$(".prmean") && $(".prmean").textContent.length > 0, hid:!$(".prnat"), btn:!!document.querySelector('[data-act="prlihat"]'), of:/1 \/ /.test($(".prtop").textContent)}));
   ok("3_sesi_terbuka", s1.n >= 5 && s1.n <= 10 && s1.mean && s1.hid && s1.btn && s1.of);
   await A.evaluate(() => document.querySelector('[data-act="prlihat"]').click()); await sl(200);
@@ -106,13 +111,14 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   ok("5_selesai_ringkasan", await A.evaluate(() => !PRS && /Selesai!/.test($("#ov").textContent) && /diulang besok/.test($("#ov").textContent) && /1 hari berturut-turut/.test($("#ov").textContent)));
   await A.screenshot({path:__dirname + "/hasil-v63-selesai.png"});
   await A.evaluate(() => closeShow()); await sl(300);
-  ok("5_beranda_selesaiHariIni", await A.evaluate(() => /selesai/.test(document.querySelector("#app .prstrip").textContent)));
-  ok("5_tersimpan", await A.evaluate(() => { const d = JSON.parse(localStorage.getItem("bt_rb") || localStorage.getItem("rb") || "null"); return Object.keys(RB.srs.ja.it).length >= 5 && Object.values(localStorage).some(v => /"srs":\{"ja"/.test(v)); }));
+  ok("5_kembaliKeMenuBelajar", await A.evaluate(() => !!document.querySelector('#ov [data-act="bjopen"]')));
+  ok("5_beranda_selesaiHariIni", await A.evaluate(() => { const t = document.querySelector("#app .prstrip").textContent; return !/perlu diulang/.test(t) && /Lanjut unit 1/.test(t) && /1 hari berturut-turut/.test(t); }));
+  ok("5_tersimpan", await A.evaluate(() => { const d = JSON.parse(localStorage.getItem("bt_rb") || localStorage.getItem("rb") || "null"); return Object.keys(RB.srs.ja.it).length >= 7 && Object.values(localStorage).some(v => /"srs":\{"ja"/.test(v)); }));
   /* esok hari: kartu yang jatuh tempo muncul lagi */
   await A.evaluate(() => { Object.values(prDeck().it).forEach(x => { x.due -= 2 * 86400000; }); render(); });
-  ok("5_besok_munculLagi", await A.evaluate(() => /kalimat hari ini/.test(document.querySelector("#app .prstrip").textContent)));
+  ok("5_besok_munculLagi", await A.evaluate(() => /kalimat perlu diulang hari ini/.test(document.querySelector("#app .prstrip").textContent)));
   await A.evaluate(() => { lang = "en"; applyLang(); render(); }); await sl(200);
-  ok("5_inggris", await A.evaluate(() => /phrases today|practice/.test(document.querySelector("#app .prstrip").textContent)));
+  ok("5_inggris", await A.evaluate(() => /to review today/.test(document.querySelector("#app .prstrip").textContent)));
   await A.evaluate(() => { lang = "id"; applyLang(); render(); });
   /* ---- 6. zona aman di HP anggota ---- */
   await A.evaluate(() => { RB.grp.gf = [{id:"z1", n:"Hotel Sakura", t:"c", w:"out", c:[35.6812, 139.7671], r:300}]; bumpG(); saveRB(); netStart(); }); await give(A, [B]); await sl(2500);
