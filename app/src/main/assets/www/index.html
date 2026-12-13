@@ -1957,6 +1957,9 @@ html.dark .bjcert{background:#2d2614;border-color:#a8822a}
 html.dark .bjli{border-color:#2a353a}
 .bjcert small,.bjunit small,.bjli small{font-size:15px;font-weight:400;line-height:1.4}
 .bjcert b{font-size:18px}
+/* v112: bilah ketik tidak menutupi lapisan layar penuh (tombol paling bawah jadi tak tersentuh) */
+body.ovon #cbar,body:has(#ov:not([hidden])) #cbar{display:none}#ov{padding-bottom:max(24px,env(safe-area-inset-bottom))}
+#drawcv{touch-action:none}
 </style>
 </head>
 <body>
@@ -2880,7 +2883,7 @@ function openShow(p, mode){
       ["1","2","3","4","5","6","7","8","9","00","0","⌫"].map(d => `<button data-act="kp" data-d="${d}">${d}</button>`).join("") + `</div>`;
   } else if (p.a === "write"){
     body = (p.self ? askB(xt("selfW")) : isFull() ? askB(xt("write")) : askL("write")) + `
-      <div class="cvwrap"><canvas id="cv"></canvas></div>
+      <div class="cvwrap"><canvas id="drawcv"></canvas></div>
       <div class="cvbar"><button class="b sec" data-act="cvclear">🧽 ${T("clear")}</button></div>
       <p class="small">${T("writeHere")}</p>`;
   }
@@ -2899,7 +2902,7 @@ function showResult(icon, main, sub, tip, keys){
     (tip ? `<div class="advice"><b>${T("advice")}</b> ${M(tip)}</div>` : "") + nextButtons(keys);
 }
 function setupCanvas(){
-  const cv = $("#cv"), r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const cv = $("#drawcv"), r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
   cv.width = r.width * dpr; cv.height = r.height * dpr;
   const ctx = cv.getContext("2d");
   ctx.scale(dpr, dpr); ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#111";
@@ -3145,7 +3148,7 @@ function openType(){
 }
 function openDraw(){
   ovSet(askB(xt("drawQ")) + `
-    <div class="cvwrap"><canvas id="cv"></canvas></div>
+    <div class="cvwrap"><canvas id="drawcv"></canvas></div>
     <div class="cvbar"><button class="b sec" data-act="cvclear">🧽 ${T("clear")}</button><button class="b show" data-act="drawdone">✓ ${xt("done")} / Done</button></div>`);
   setupCanvas();
 }
@@ -3185,7 +3188,7 @@ function showDigest(text){
   ovSet(h);
 }
 function drawDone(){
-  const cv = $("#cv"); let img = "";
+  const cv = $("#drawcv"); let img = "";
   try { img = cv.toDataURL("image/png"); } catch(err){}
   let h = `<div class="who">${T("theyDrew")}</div>${img?`<img class="drawimg" src="${img}" alt="">`:""}
     <div class="tip">${T("compareHelp")}</div><div class="sgrid">` +
@@ -4099,12 +4102,12 @@ function langHTML(){
   h += `<h3>📷 ${T("detPhoto")}</h3><label class="b camb">📷 ${T("photoBtn2")}<input type="file" accept="image/*" capture="environment" id="dcam" hidden></label>`;
   if (detPhoto) h += `<div class="photo"><img src="${detPhoto}" alt=""><button class="hbtn x" data-act="nodphoto">✕</button></div>`;
   h += `<p class="small">${T("detPhotoHelp")}</p><div class="scr">` + SCRIPTS.map(x => { const L = langInfo(x.k);
-    return `<button class="scb" data-act="pickscr" data-l="${x.k}"><span class="scs" lang="${x.k}">${x.s}</span><span class="scl">${L.flag} <b>${M(L)}</b></span><span class="scd">${M(x)}</span></button>`; }).join("") + `</div><div id="scrres"></div>`;
+    return `<button class="scb" data-act="pickscr" data-l="${x.k}"><span class="scs" lang="${x.k}">${x.s}</span><span class="scl">${L.flag} <b>${M(L)}</b></span><span class="scd">${M(x)}</span></button>`; }).join("") + `</div><div id="scrres">${window.SCRPICK ? pickHTML(window.SCRPICK) : ""}</div>`;
   return h;
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "111";
+const APP_VER = "112";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -4225,7 +4228,7 @@ document.addEventListener("click", async e => {
   else if (a === "ushare") shareUQ();
   else if (a === "ugf") gfSend();
   else if (a === "ujenis"){ usulKeep(); usulDraft.jenis = el.dataset.v; render(); }
-  else if (a === "pickscr"){ $("#scrres").innerHTML = pickHTML(el.dataset.l); $("#scrres").scrollIntoView({behavior:"smooth", block:"center"}); }
+  else if (a === "pickscr"){ window.SCRPICK = el.dataset.l; $("#scrres").innerHTML = pickHTML(el.dataset.l); $("#scrres").scrollIntoView({behavior:"smooth", block:"center"}); }
   else if (a === "nodphoto"){ detPhoto = null; render(); }
 });
 function pickHTML(k){
@@ -5816,7 +5819,7 @@ document.addEventListener("change", e => {
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   const a = el.dataset.act;
-  if (a === "meshon"){ meshStart(); render(); }
+  if (a === "meshon"){ meshStart(); if (!RB.mesh) toast(T("meshNeedGrp")); render(); }
   else if (a === "meshoff"){ meshSend("st", "off"); setTimeout(() => { try { MESH.stop(); } catch(x){} }, 1500); RB.mesh = false; meshPeerN = 0; saveRB(); render(); }
   else if (a === "jnet"){ RB.net = !netWanted(); saveRB(); if (RB.net) netStart(); else netStop(); render(); }
   else if (a === "msend"){ const t = $("#chin"), v = t && t.value.trim(); if (!v) return; meshSend("msg", v.slice(0, 1000)); }
@@ -10126,7 +10129,7 @@ document.addEventListener("click", e => {
   else if (a === "cvpolite") politeOpen();
   else if (a === "plsay"){ const o = CS[el.dataset.k]; closeShow(); if (CV) cvMine(o); else { cvSay(lx(o)); ovPlain(`<div class="trfull" lang="${cvL()}">${esc(lx(o))}</div>`); } }
   else if (a === "hotel") hotelOpen();
-  else if (a === "htsave"){ RB.me.stay = ($("#htin").value || "").trim(); saveRB(); hotelOpen(); }
+  else if (a === "htsave"){ const v = ($("#htin").value || "").trim(); if (!v && !RB.me.stay){ toast(T("htNeed")); const i = $("#htin"); if (i) i.focus(); return; } RB.me.stay = v; saveRB(); hotelOpen(); toast(v ? T("htSaved") : T("htCleared")); }
   else if (a === "htsay") cvSay(window.__htGo + " " + (RB.me.stay || ""));
   else if (a === "cvlang") cvLangOpen();
   else if (a === "cvsetl"){ const l = el.dataset.l; closeShow(); if (l !== tl){ tl = l; try { localStorage.setItem("bt_tl", tl); } catch(x){} if (!(CTRY[locC] && CTRY[locC].langs.includes(tl))){ locC = countryOfLang(tl); try { localStorage.setItem("bt_loc", locC); } catch(x){} } try { applyLang(); } catch(x){} } cvRender(); }
@@ -21032,7 +21035,9 @@ window.addEventListener("click", e => { const el = e.target.closest && e.target.
   if (g && when) f.insertBefore(g, when);
   f.querySelectorAll(":scope > .rdpt").forEach(d => { const w = document.createElement("details"); w.className = "rdptx"; const ch = [...d.querySelectorAll("select,input")].some(e => (e.type === "checkbox" && e.checked) || (e.tagName === "SELECT" && e.value));
     w.innerHTML = `<summary class="small">🚧 ${T("ptAccT")}</summary>`; if (ch) w.open = true; d.replaceWith(w); w.appendChild(d);
-    const det = d.querySelector('input[type="text"],input:not([type])'); if (det){ const lb = det.id && d.querySelector(`label[for="${det.id}"]`); if (lb) w.before(lb); w.before(det); det.classList.add("rdptdet"); } });
+    const det = d.querySelector('input[type="text"],input:not([type])'); if (det){ const lb = det.id && d.querySelector(`label[for="${det.id}"]`); if (lb) w.before(lb); w.before(det); det.classList.add("rdptdet"); }
+    /* v112: tombol 🅿️ titik berhenti bukan bagian "akses jalan" — tetap terlihat di luar lipatan */
+    d.querySelectorAll(".rdstopb").forEach(b => w.after(b)); });
   return t.innerHTML; } catch(e){ return h; } }; })();
 /* pengemudi tidak perlu menunggu 30 detik setelah membuka aplikasi agar order sekitar terdengar */
 setTimeout(() => { try { if (rdLive()) rdLocEnsure(); } catch(e){} }, 2500);
@@ -21433,8 +21438,8 @@ document.addEventListener("click", e => {
   const el = e.target.closest('[data-act="vcfix"]'); if (!el) return;
   try { closeShow(); } catch(er){} view = "lang"; setPg = "pack"; render(); window.scrollTo(0, 0);
 });
-Object.assign(UI.id, {vcMiss:"Suara bahasa {L} belum terpasang di HP ini, jadi 🔊 tidak berbunyi. Pasang sekali (± 2 menit, butuh internet), setelah itu jalan tanpa internet.", vcFix:"Pasang suara", bjNoVoice:"Selama suara belum terpasang, soal «dengar» diganti soal «baca».", bjCtxRead:"Anda bertanya {q}. Jawabannya tertulis di bawah — pilih artinya."});
-Object.assign(UI.en, {vcMiss:"The {L} voice isn't installed on this phone, so 🔊 stays silent. Install it once (± 2 min, needs internet); after that it works offline.", vcFix:"Install voice", bjNoVoice:"Until the voice is installed, «listen» questions become «read» questions.", bjCtxRead:"You asked {q}. The reply is written below — choose its meaning."});
+Object.assign(UI.id, {meshNeedGrp:"Jaringan dekat (tanpa internet) baru bisa dinyalakan setelah Anda bergabung atau membuat grup. Buka 👥 Rombongan dulu.", htNeed:"Tulis atau tempel alamat penginapan dulu, lalu tekan Simpan.", htSaved:"✓ Alamat penginapan tersimpan", htCleared:"Alamat penginapan dihapus", vcMiss:"Suara bahasa {L} belum terpasang di HP ini, jadi 🔊 tidak berbunyi. Pasang sekali (± 2 menit, butuh internet), setelah itu jalan tanpa internet.", vcFix:"Pasang suara", bjNoVoice:"Selama suara belum terpasang, soal «dengar» diganti soal «baca».", bjCtxRead:"Anda bertanya {q}. Jawabannya tertulis di bawah — pilih artinya."});
+Object.assign(UI.en, {meshNeedGrp:"The nearby network (no internet) can be switched on once you join or create a group. Open 👥 Groups first.", htNeed:"Type or paste your lodging address first, then tap Save.", htSaved:"✓ Lodging address saved", htCleared:"Lodging address removed", vcMiss:"The {L} voice isn't installed on this phone, so 🔊 stays silent. Install it once (± 2 min, needs internet); after that it works offline.", vcFix:"Install voice", bjNoVoice:"Until the voice is installed, «listen» questions become «read» questions.", bjCtxRead:"You asked {q}. The reply is written below — choose its meaning."});
 /* kelas Belajar mengikuti ketersediaan suara */
 (function(){
   const noV = () => vcHas(tl) === false;
@@ -21447,6 +21452,10 @@ Object.assign(UI.en, {vcMiss:"The {L} voice isn't installed on this phone, so �
   const oM = bljMenuHTML; bljMenuHTML = function(){ const h = oM.apply(this, arguments); if (!noV()) return h; const i = h.indexOf("</p>") + 4; return h.slice(0, i) + vcMissHTML(tl) + `<p class="small">${T("bjNoVoice")}</p>` + h.slice(i); };
   const oH = bljQHTML; bljQHTML = function(){ const q = BLS.q[BLS.i]; let h = oH.apply(this, arguments); if (q && q.t === "baca" && q.ctx) h = h.replace(`<p class="small">${T("bjQbaca")}</p>`, `<p class="small">${T("bjCtxRead").replace("{q}", `<b lang="${tl}" dir="auto">${esc(q.ctx)}</b> (${esc(q.ctxm)})`)}</p>`); return h; };
 })();
+
+/* v112: tanda "lapisan terbuka" untuk HP yang belum mengenal :has — bilah ketik disembunyikan selama lapisan layar penuh terbuka */
+(function(){ const sync = () => { const o = document.getElementById("ov"); document.body.classList.toggle("ovon", !!(o && !o.hidden)); };
+  const watch = () => { const o = document.getElementById("ov"); if (!o) return setTimeout(watch, 300); new MutationObserver(sync).observe(o, {attributes:true, attributeFilter:["hidden"]}); sync(); }; watch(); })();
 
 
 applyLang();
@@ -21482,7 +21491,7 @@ document.addEventListener("click", e => {
       isMin ? (n > 30 ? G.far : null) : null,
       isMin ? (n > 30 ? ["howgo","taxi"] : ["map","thanks"]) : ["card","thanks"]);
   }
-  else if (act === "cvclear"){ const cv = $("#cv"); cv.getContext("2d").clearRect(0,0,cv.width,cv.height); }
+  else if (act === "cvclear"){ const cv = $("#drawcv"); cv.getContext("2d").clearRect(0,0,cv.width,cv.height); }
   else if (act === "sf"){ signFilter = el.dataset.g; render(); }
   else if (act === "nophoto"){ if (photoURL) URL.revokeObjectURL(photoURL); photoURL = null; render(); }
   else if (act === "sign"){
