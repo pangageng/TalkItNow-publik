@@ -21688,9 +21688,9 @@ function jmLangSet(){ if (!JM) return; if (JM.run) jmCmd({cmd:"on", me:srLang(jm
 (function(){ const o = jmDraw; jmDraw = function(){ const r = o.apply(this, arguments); const w = document.getElementById("jmw"); if (!w || !JM) return r;
   const aa = w.querySelector(".lnul"); if (aa && !aa.querySelector(".jmaa5")) aa.insertAdjacentHTML("beforeend", `<li class="jmaa5">${T("jmAA5")}</li>`);
   if (!JM.run) return r; const ln = w.querySelector(".jmlang"); if (!ln) return r;
-  ln.outerHTML = `<div class="jmlgrun"><label class="jmrow"><span>${T("jmThem")}</span><select id="jmthem">${jmLangs().map(l => `<option value="${l}" ${l === JM.them ? "selected" : ""}>${jmInfo(l).flag || ""} ${esc(M(jmInfo(l)))}</option>`).join("")}</select></label>` +
+  ln.insertAdjacentHTML("afterend", `<div class="jmlgrun"><label class="jmrow"><span>${T("jmThem")}</span><select id="jmthem">${jmLangs().map(l => `<option value="${l}" ${l === JM.them ? "selected" : ""}>${jmInfo(l).flag || ""} ${esc(M(jmInfo(l)))}</option>`).join("")}</select></label>` +
     `<button class="chip jmxchg" data-act="jmxchg" aria-label="${esc(T("jmXchg"))}" title="${esc(T("jmXchg"))}">⇅</button>` +
-    `<label class="jmrow"><span>${T("jmMe")}</span><select id="jmme">${jmAll().filter(l => l !== JM.them).map(l => `<option value="${l}" ${l === jmMeL() ? "selected" : ""}>${jmInfo(l).flag || ""} ${esc(M(jmInfo(l)))}</option>`).join("")}</select></label></div>`;
+    `<label class="jmrow"><span>${T("jmMe")}</span><select id="jmme">${jmAll().filter(l => l !== JM.them).map(l => `<option value="${l}" ${l === jmMeL() ? "selected" : ""}>${jmInfo(l).flag || ""} ${esc(M(jmInfo(l)))}</option>`).join("")}</select></label></div>`);
   return r; }; })();
 /* selama memilih bahasa, tampilan tidak digambar ulang oleh pemeriksaan giliran (pilihan bisa hilang) */
 let JMSEL = 0;

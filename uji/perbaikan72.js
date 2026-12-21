@@ -18,7 +18,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await p.evaluateOnNewDocument(() => {
     window.__cmd = []; window.__uji = {ok:1, step:"send", code:200}; window.__got = 0; window.__lbl = null;
     window.TINTools = {
-      juru(j){ window.__cmd.push(JSON.parse(j)); return true; }, juruState: () => "them", juruLog: () => "[]",
+      juru(j){ const o = JSON.parse(j); window.__cmd.push(o); if (o.cmd === "on") window.__on = 1; if (o.cmd === "off") window.__on = 0; return true; }, juruState: () => window.__on ? "them" : "off",   /* v113: keadaan layanan mengikuti perintah (aplikasi kini menampilkan juru bahasa yang sedang berjalan) */ juruLog: () => "[]",
       fcmInit(){ return true; }, fcmReady: () => true, fcmTok: () => "tok-uji-1234567890abcdef", fcmGot: () => window.__got, fcmLbl(t, d){ window.__lbl = [t, d]; },
       siagaRunning: () => true, batteryOk: () => true, standby(){}, keepAlive(){}, autostart(){}, takePending: () => ""
     };
