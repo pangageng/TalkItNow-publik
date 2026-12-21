@@ -143,6 +143,62 @@ public class Mobil extends CarAppService {
         try { JSONObject l = new JSONObject(Siaga.sp(c).getString("juruLast", "{}")).optJSONObject("lbl"); if (l != null && l.has(k)) return l.optString(k, def); } catch (Exception e) { }
         return def;
     }
+    /* v113: pilihan bahasa penumpang & saya di layar mobil (laporan pengguna 15 Des 2026: bahasa terkunci Inggris ⇄ Indonesia) */
+    static final String[][] LG0 = {{"en-US", "🇬🇧 English"}, {"id-ID", "🇮🇩 Indonesia"}, {"ja-JP", "🇯🇵 日本語"}, {"ar-SA", "🇸🇦 العربية"}, {"zh-CN", "🇨🇳 中文"}, {"ko-KR", "🇰🇷 한국어"}, {"ms-MY", "🇲🇾 Melayu"}, {"th-TH", "🇹🇭 ไทย"}, {"hi-IN", "🇮🇳 हिन्दी"}, {"tr-TR", "🇹🇷 Türkçe"}};
+    static JSONObject last(CarContext c) { try { return new JSONObject(Siaga.sp(c).getString("juruLast", "{}")); } catch (Exception e) { return new JSONObject(); } }
+    static java.util.List<String[]> langs(CarContext c) {
+        java.util.List<String[]> out = new java.util.ArrayList<>();
+        try { org.json.JSONArray a = last(c).optJSONObject("lbl").optJSONArray("langs");
+            for (int i = 0; a != null && i < a.length(); i++) { org.json.JSONArray x = a.optJSONArray(i); if (x != null && x.length() > 1) out.add(new String[]{x.optString(0), x.optString(1)}); } } catch (Exception e) { }
+        if (out.isEmpty()) for (String[] x : LG0) out.add(x);
+        return out;
+    }
+    static String lgName(CarContext c, String code) { for (String[] x : langs(c)) if (x[0].equals(code)) return x[1]; return code; }
+    static String cur(CarContext c, String which) { return last(c).optString(which, which.equals("me") ? "id-ID" : "en-US"); }
+    static void setLang(CarContext c, String which, String code) {
+        try {
+            JSONObject l = last(c); l.put(which, code);
+            org.json.JSONArray rec = l.optJSONArray("rec"), nr = new org.json.JSONArray(); nr.put(code);
+            for (int i = 0; rec != null && i < rec.length() && nr.length() < 8; i++) if (!code.equals(rec.optString(i))) nr.put(rec.optString(i));
+            l.put("rec", nr);
+            JSONObject lb = l.optJSONObject("lbl"); if (lb != null && which.equals("them") && lb.has("themB")) lb.put("them", lb.optString("themB") + " · " + lgName(c, code).replaceFirst("^\\S+\\s", ""));
+            Siaga.sp(c).edit().putString("juruLast", l.toString()).apply();
+            if (!Siaga.juruState().equals("off")) juru(c, "on");   // sedang berjalan → bahasa baru langsung dipakai
+        } catch (Exception e) { }
+    }
+    static Row langRow(CarContext c, String title, String[] texts, Runnable onClick) {
+        Row.Builder b = new Row.Builder().setTitle(title.isEmpty() ? " " : title);
+        for (String t : texts) if (t != null && !t.isEmpty()) b.addText(t);
+        if (onClick != null) b.setOnClickListener(onClick::run);
+        return b.build();
+    }
+    static String pair(CarContext c) { return "🌐 " + lgName(c, cur(c, "them")) + " ⇄ " + lgName(c, cur(c, "me")); }
+    /** daftar bahasa: yang dipakai & baru dipakai di atas (daftar di mobil dibatasi saat berkendara), sisanya lewat «Lainnya» */
+    static class Bahasa extends Screen {
+        final String which; final int start;
+        Bahasa(CarContext c, String which, int start) { super(c); this.which = which; this.start = start; }
+        @NonNull @Override public Template onGetTemplate() {
+            CarContext c = getCarContext();
+            String now = cur(c, which), other = cur(c, which.equals("them") ? "me" : "them");
+            java.util.List<String> order = new java.util.ArrayList<>(); order.add(now);
+            org.json.JSONArray rec = last(c).optJSONArray("rec");
+            for (int i = 0; rec != null && i < rec.length(); i++) if (!order.contains(rec.optString(i))) order.add(rec.optString(i));
+            for (String[] x : langs(c)) if (!order.contains(x[0])) order.add(x[0]);
+            order.remove(other);
+            int max = 6;
+            try { max = c.getCarService(androidx.car.app.constraints.ConstraintManager.class).getContentLimit(androidx.car.app.constraints.ConstraintManager.CONTENT_LIMIT_TYPE_LIST); } catch (Throwable t) { }
+            ItemList.Builder l = new ItemList.Builder();
+            int room = Math.max(2, max - 2), n = 0;
+            if (start == 0 && which.equals("them")) { l.addItem(langRow(c, "👤 " + lbl(c, "lgMe", "Bahasa saya") + ": " + lgName(c, cur(c, "me")) + " ›", new String[0], () -> getScreenManager().push(new Bahasa(c, "me", 0)))); room--; }
+            int i = start;
+            for (; i < order.size() && n < room; i++, n++) {
+                final String code = order.get(i);
+                l.addItem(langRow(c, (code.equals(now) ? "✓ " : "") + lgName(c, code), new String[0], () -> { setLang(c, which, code); getScreenManager().popToRoot(); }));
+            }
+            if (i < order.size()) { final int nx = i; l.addItem(langRow(c, lbl(c, "lgMore", "Lainnya") + " ›", new String[0], () -> getScreenManager().push(new Bahasa(c, which, nx)))); }
+            return new ListTemplate.Builder().setSingleList(l.build()).setTitle(lbl(c, which.equals("them") ? "lgThem" : "lgMe", which.equals("them") ? "Bahasa penumpang" : "Bahasa saya")).setHeaderAction(Action.BACK).build();
+        }
+    }
     static void startSiaga(CarContext c) {
         if (Siaga.inst != null) return;
         try {
@@ -174,7 +230,7 @@ public class Mobil extends CarAppService {
         String sig = "";
         final Runnable poll = new Runnable() { public void run() {
             java.util.List<String[]> g = Siaga.gfRecent();
-            String s = Siaga.juruState() + "|" + Siaga.juruLastTurn() + "|" + (g.isEmpty() ? "" : g.get(0)[1]) + "|" + ride(getCarContext()).optString("sig");
+            String s = Siaga.juruState() + "|" + Siaga.juruLastTurn() + "|" + (g.isEmpty() ? "" : g.get(0)[1]) + "|" + ride(getCarContext()).optString("sig") + "|" + cur(getCarContext(), "them") + cur(getCarContext(), "me");
             if (!s.equals(sig)) { sig = s; invalidate(); }
             h.postDelayed(this, 1200);
         } };
@@ -196,12 +252,13 @@ public class Mobil extends CarAppService {
             Row area = areaRow(c);
             if (st.equals("off")) {
                 rows.add(row("▶️ " + lbl(c, "startCar", "Mulai juru bahasa"), lbl(c, "startCarD", "Dengar bergantian penumpang ⇄ saya, terjemahan diucapkan lewat suara mobil"), () -> { juru(c, "on"); invalidate(); }));
+                rows.add(row(pair(c), lbl(c, "lgD", "Ketuk untuk mengganti bahasa penumpang / saya"), () -> getScreenManager().push(new Bahasa(c, "them", 0))));
             } else {
                 String now = st.equals("them") ? "🎤 " + lbl(c, "hearThem", "Mendengarkan penumpang…") : st.equals("me") ? "🎤 " + lbl(c, "hearMe", "Mendengarkan Anda…") : "⏸ " + lbl(c, "pausedS", "Dijeda");
                 String last = Siaga.juruLastTurn();
                 String lastTxt = "";
                 if (!last.isEmpty()) { String[] p = last.split("\n", 3); lastTxt = (p.length > 2 ? p[1] + " → " + p[2] : last); }
-                rows.add(row(now, lastTxt, null));
+                rows.add(langRow(c, now, new String[]{lastTxt, pair(c) + " ›"}, () -> getScreenManager().push(new Bahasa(c, "them", 0))));   // v113: ketuk = ganti bahasa
                 if (area != null) { rows.add(area); area = null; }
                 rows.add(row("🎤 " + lbl(c, "them", "Penumpang") + " " + lbl(c, "speaks", "bicara"), null, () -> { juru(c, "them"); invalidate(); }));
                 rows.add(row("🎤 " + lbl(c, "me", "Saya") + " " + lbl(c, "speaks", "bicara"), null, () -> { juru(c, "me"); invalidate(); }));

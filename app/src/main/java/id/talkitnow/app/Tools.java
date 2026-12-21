@@ -227,6 +227,22 @@ public class Tools {
     @JavascriptInterface public void fcmLbl(String t, String d) { Siaga.sp(act).edit().putString("fcmUjiT", t).putString("fcmUjiD", d).apply(); }
     /** v71: apakah penerima latar sedang berjalan */
     @JavascriptInterface public boolean siagaRunning() { return Siaga.inst != null; }
+    /** v113: bahasa & label juru bahasa untuk layar Android Auto (pilihan bahasa di mobil) — disimpan tanpa menyalakan juru bahasa.
+     *  me/them hanya diganti bila dikirim; daftar bahasa ada di lbl.langs. */
+    @JavascriptInterface public void juruPrep(String json) {
+        try {
+            org.json.JSONObject o = new org.json.JSONObject(json), last = new org.json.JSONObject(Siaga.sp(act).getString("juruLast", "{}"));
+            if (o.has("me")) last.put("me", o.optString("me"));
+            if (o.has("them")) last.put("them", o.optString("them"));
+            if (o.optJSONObject("lbl") != null) last.put("lbl", o.optJSONObject("lbl"));
+            Siaga.sp(act).edit().putString("juruLast", last.toString()).apply();
+        } catch (Exception e) { }
+    }
+    /** v113: pasangan bahasa juru bahasa yang sedang dipakai (bisa diganti dari layar mobil) */
+    @JavascriptInterface public String juruCur() {
+        try { org.json.JSONObject l = new org.json.JSONObject(Siaga.sp(act).getString("juruLast", "{}")); return new org.json.JSONObject().put("me", l.optString("me", "")).put("them", l.optString("them", "")).toString(); }
+        catch (Exception e) { return "{}"; }
+    }
     @JavascriptInterface public String juruLog() { return Siaga.sp(act).getString("juruLog", "[]"); }
     @JavascriptInterface public String juruState() { return Siaga.juruState(); }
 

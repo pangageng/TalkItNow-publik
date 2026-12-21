@@ -1468,9 +1468,9 @@ html.dark .rddeal{background:#183b1c;color:#bae8c3}
 #rdpick{position:fixed;inset:0;z-index:45;background:#eef3f2;display:flex;flex-direction:column}
 #rdpick .lchead{padding-top:max(6px,env(safe-area-inset-top))}
 .rpq{padding:6px 10px;background:#fff}
-.rpres{max-height:40vh;overflow:auto;background:#fff;border-bottom:1px solid #dfe7e5}
+.rpres{max-height:45vh;overflow:auto;background:#fff;border-bottom:1px solid #dfe7e5;flex-shrink:0}
 .rprow{display:block;width:100%;text-align:left;border:0;border-top:1px solid #eef2f1;background:#fff;padding:12px;font-size:15px;min-height:44px}
-.svmap.rpmap{flex:1;height:auto;border-radius:0;min-height:200px}
+.svmap.rpmap{flex:1;height:auto;border-radius:0;min-height:120px}
 .rppin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);font-size:34px;pointer-events:none;line-height:1;text-align:center}
 .rppin i{display:block;width:6px;height:6px;border-radius:50%;background:#14202b;margin:0 auto}
 .rpother{position:absolute;transform:translate(-50%,-100%);font-size:26px}
@@ -4107,7 +4107,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "112";
+const APP_VER = "113";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -18216,7 +18216,7 @@ const tptSave = () => { const ks = Object.keys(TPTC); if (ks.length > 400) ks.so
 const tptKeep = L => { (L || []).forEach(p => { if (p && p.id) TPTC[p.id] = Object.assign({}, p, {seen:Date.now()}); }); tptSave(); };
 /* pencarian gabungan (menggantikan pencarian lama di pemilih peta) */
 window.addEventListener("submit", async e => { const f = e.target; if (!f || !f.dataset || !f.dataset.rpq) return; e.preventDefault(); e.stopImmediatePropagation();
-  const q = $("#rpq").value.trim(), box = $("#rpres"); if (!q || !box) return; const ql = q.toLowerCase();
+  const q = $("#rpq").value.trim(), box = $("#rpres"); if (!q || !box) return; const ql = q.toLowerCase(); try { $("#rpq").blur(); } catch(x){}   /* v113: papan ketik ditutup agar hasil pencarian terbaca lebih dari satu baris */
   box.hidden = false; box.innerHTML = `<p class="small">…</p>`;
   const near = lastPos ? {la:lastPos.latitude, lo:lastPos.longitude} : {la:RP.lat, lo:RP.lon};
   const fav = (RB.fav || []).filter(x => (x.n + " " + (x.t || "")).toLowerCase().includes(ql)).map(x => ({n:x.n + (x.t && x.t !== x.n ? ", " + x.t : ""), la:x.la, lo:x.lo, k:"fav", c:x.c}));
@@ -19226,7 +19226,7 @@ setInterval(() => { Object.values(NEG).forEach(g => { if (g.akw && !g.akOk && AK
 PMX.unshift((f, env, x) => { if (x.t === "rdak" && x.d && x.d.ak){ AKGOT.add(f + ":" + x.d.ak); Object.values(NEG).forEach(g => { if (g.other === f && g.akw === x.d.ak && !g.akOk){ g.akOk = Date.now(); g.akFail = 0; rdSave(); if (view === "ride") rdRefresh(); } }); return true; }
   if (!AKT.includes(x.t) || !x.d || !x.d.ak) return false;
   const k = f + ":" + x.d.ak, dup = AKSEEN.has(k); AKSEEN.add(k); akSave(); if (env.pk && !pkOfP(f)) NB[f] = Object.assign(NB[f] || {}, {n:env.n || "", pk:env.pk, ts:Date.now(), via:"ct"});
-  pmSend(f, {t:"rdak", d:{ak:x.d.ak, rid:x.d.rid}, mid:Math.random().toString(36).slice(2, 12)}, true);
+  if (!dup || Date.now() - (+env.ts || 0) < 30 * 60000) pmSend(f, {t:"rdak", d:{ak:x.d.ak, rid:x.d.rid}, mid:Math.random().toString(36).slice(2, 12)}, true);   /* v113: pesan lama yang terputar ulang saat tersambung tidak dibalas lagi (dulu puluhan tanda "sampai" sekaligus) */
   return dup; });       // pesan kembar (kiriman ulang) cukup dibalas tanda sampai, tidak diproses dua kali
 /* tampilan status kirim di kartu tawar-menawar */
 (function(){ const o = negCard; negCard = function(g){ let h = o.apply(this, arguments); const last = g.hist && g.hist[g.hist.length - 1];
@@ -21661,6 +21661,65 @@ say = function(text, box, lng){
   return r;
 };
 window.__ttsRange = function(id, s, e){ const K = kCur; if (!K || K.done || !K.len) return; K.dur = 1e9; K.f = Math.max(K.f, Math.min(0.97, s / K.len)); };
+
+/* ================= v113 (laporan pengguna 9, 13 & 15 Des 2026) =================
+   1. Juru bahasa mobil: bahasa penumpang & bahasa saya bisa diganti saat berjalan (di HP) dan di layar Android Auto (dulu terkunci Inggris ⇄ Indonesia).
+   2. Tumpangan: tujuan yang hanya berupa tulisan dicarikan titiknya oleh HP penumpang saat sepakat → pengemudi melihat pin 🏁 & rute.
+   3. Cari tempat (🔎) di pemilih titik: kotak hasil tidak lagi menyusut jadi satu baris.
+   4. Catatan teknis laporan masalah: kejadian kembar berurutan diringkas (×N) dan tanda "sampai" tidak dikirim ulang untuk pesan lama yang terputar ulang. */
+/* --- 1. juru bahasa: ganti bahasa saat berjalan + bekal untuk layar mobil --- */
+const jmCodeL = c => jmAll().find(l => srLang(l) === c) || "";
+(function(){ const o = jmLbl; jmLbl = function(){ const b = o.apply(this, arguments);
+  return Object.assign(b, {themB:T("jmThem"), lgThem:T("jmLgThem"), lgMe:T("jmLgMe"), lgD:T("jmLgD"), lgMore:T("jmLgMore"),
+    langs:jmAll().map(l => [srLang(l), ((jmInfo(l).flag || "") + " " + (M(jmInfo(l)) || l)).trim()])}); }; })();
+function jmPrep(withLang){ if (!(window.TINTools && TINTools.juruPrep)) return;
+  if (!JM) JM = {them:RB.jmThem || tl, me:RB.jmMe || "", first:1, run:false, st:"off", log:[], timer:null};
+  try { TINTools.juruPrep(JSON.stringify(Object.assign({lbl:jmLbl()}, withLang ? {me:srLang(jmMeL()), them:srLang(JM.them)} : {}))); } catch(e){} }
+/* pasangan bahasa yang dipilih di layar mobil ikut tampil di HP */
+function jmSyncCar(){ if (!JM || !(window.TINTools && TINTools.juruCur)) return false; let c = {}; try { c = JSON.parse(TINTools.juruCur() || "{}"); } catch(e){}
+  const th = jmCodeL(c.them), me = jmCodeL(c.me); let ch = false;
+  if (th && th !== JM.them){ JM.them = th; RB.jmThem = th; ch = true; } if (me && me !== jmMeL()){ JM.me = me; RB.jmMe = me; ch = true; }
+  if (ch) saveRB(); return ch; }
+/* bahasa diganti di HP: sedang berjalan → langsung dipakai; belum berjalan → disiapkan untuk layar mobil */
+function jmLangSet(){ if (!JM) return; if (JM.run) jmCmd({cmd:"on", me:srLang(jmMeL()), them:srLang(JM.them), lbl:jmLbl()}); else jmPrep(true); }
+(function(){ const o = jmOpen; jmOpen = function(){ if (!JM) JM = {them:RB.jmThem || tl, me:RB.jmMe || "", first:1, run:false, st:"off", log:[], timer:null};
+  try { if (window.TINTools && TINTools.juruState && TINTools.juruState() !== "off") JM.run = true; } catch(e){}
+  jmSyncCar(); const r = o.apply(this, arguments); jmPrep(false); return r; }; })();
+(function(){ const o = jmDraw; jmDraw = function(){ const r = o.apply(this, arguments); const w = document.getElementById("jmw"); if (!w || !JM) return r;
+  const aa = w.querySelector(".lnul"); if (aa && !aa.querySelector(".jmaa5")) aa.insertAdjacentHTML("beforeend", `<li class="jmaa5">${T("jmAA5")}</li>`);
+  if (!JM.run) return r; const ln = w.querySelector(".jmlang"); if (!ln) return r;
+  ln.outerHTML = `<div class="jmlgrun"><label class="jmrow"><span>${T("jmThem")}</span><select id="jmthem">${jmLangs().map(l => `<option value="${l}" ${l === JM.them ? "selected" : ""}>${jmInfo(l).flag || ""} ${esc(M(jmInfo(l)))}</option>`).join("")}</select></label>` +
+    `<button class="chip jmxchg" data-act="jmxchg" aria-label="${esc(T("jmXchg"))}" title="${esc(T("jmXchg"))}">⇅</button>` +
+    `<label class="jmrow"><span>${T("jmMe")}</span><select id="jmme">${jmAll().filter(l => l !== JM.them).map(l => `<option value="${l}" ${l === jmMeL() ? "selected" : ""}>${jmInfo(l).flag || ""} ${esc(M(jmInfo(l)))}</option>`).join("")}</select></label></div>`;
+  return r; }; })();
+/* selama memilih bahasa, tampilan tidak digambar ulang oleh pemeriksaan giliran (pilihan bisa hilang) */
+let JMSEL = 0;
+document.addEventListener("focusin", e => { if (e.target && e.target.closest && e.target.closest("#jmw select")) JMSEL = Date.now(); });
+(function(){ const o = jmPoll; jmPoll = function(){ if (JM && jmSyncCar()) { try { jmDraw(); } catch(e){} }
+  const a = document.activeElement; if (a && a.closest && a.closest("#jmw select") && Date.now() - JMSEL < 10000) return; return o.apply(this, arguments); }; })();
+document.addEventListener("change", e => { const id = e.target && e.target.id; if (!JM || (id !== "jmme" && id !== "jmthem")) return; setTimeout(jmLangSet, 0); });
+window.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="jmxchg"]'); if (!el || !JM) return; setTimeout(jmLangSet, 0); }, true);
+setTimeout(() => { try { if (window.TINTools && TINTools.juruPrep){ jmSyncCar(); jmPrep(false); } } catch(e){} }, 3000);
+try { const kb = SUPKB.find(x => x.id === "jurumobil"); if (kb){ kb.k += " ganti bahasa bahasa penumpang bahasa saya"; kb.a += " Bahasa penumpang & bahasa Anda bisa diganti kapan saja — juga saat berjalan dan dari layar mobil (ketuk baris 🌐)."; } } catch(e){}
+(function(){ const st = document.createElement("style"); st.textContent = `.jmlgrun{margin:6px 0 10px}.jmlgrun .jmrow{margin:4px 0}`; document.head.appendChild(st); })();
+Object.assign(UI.id, {jmLgThem:"Bahasa penumpang", jmLgMe:"Bahasa saya", jmLgD:"Ketuk untuk mengganti bahasa penumpang / saya", jmLgMore:"Lainnya",
+  jmAA5:"Ganti bahasa dari layar mobil: ketuk baris 🌐 (bahasa penumpang ⇄ saya), lalu pilih bahasanya. Bisa juga saat juru bahasa berjalan."});
+Object.assign(UI.en, {jmLgThem:"Passenger language", jmLgMe:"My language", jmLgD:"Tap to change the passenger's / my language", jmLgMore:"More",
+  jmAA5:"Change languages from the car screen: tap the 🌐 row (passenger ⇄ me), then pick the language. Works while the interpreter is running too."});
+/* --- 2. tujuan hanya tulisan → HP penumpang mencarikan titiknya, lalu titik & rute dikirim ke pengemudi --- */
+async function dstGuess(g){ if (!g || amDriver(g) || !navigator.onLine || !["tinjau", "jemput", "tiba", "jalan"].includes(g.ph)) return;
+  const {pick, dest} = exOf(g); if (dest) return; const R0 = RIDES[g.rid] || {}, q = String((R0.to && R0.to.t) || g.rto || "").trim(); if (q.length < 3) return;
+  if ((g.dgN || 0) >= 5 || Date.now() - (g.dgT || 0) < 60000) return; g.dgN = (g.dgN || 0) + 1; g.dgT = Date.now();
+  const ex = (RB.rdEx || {})[g.rid] || {}, fr = ex.fr || (R0.fr && R0.fr.la != null ? {la:R0.fr.la, lo:R0.fr.lo} : null) || pick || posNow(), near = fr || posNow();
+  let L = []; try { L = await (await fetch(`${SITE}/geo/cari?q=${encodeURIComponent(q)}&hl=${uiId() ? "id" : "en"}` + (near && near.la != null ? `&la=${(+near.la).toFixed(3)}&lo=${(+near.lo).toFixed(3)}` : ""))).json(); } catch(e){}
+  const b = (Array.isArray(L) ? L : []).find(x => x && typeof x.la === "number" && typeof x.lo === "number" && (!near || near.la == null || straightKm(near, x) < 300)); if (!b) return;
+  const to = {la:+(+b.la).toFixed(5), lo:+(+b.lo).toFixed(5)}; RB.rdEx = RB.rdEx || {}; RB.rdEx[g.rid] = Object.assign({}, RB.rdEx[g.rid] || {}, {to}); saveRB();
+  rx(g, "pt", {fr:fr && fr.la != null ? {la:+fr.la, lo:+fr.lo} : null, to}); rtRoutes(g); rdSave(); if (view === "ride") rdRefresh(); }
+setInterval(() => { try { Object.values(NEG).forEach(g => { if (g.st === "deal" && g.ph && !amDriver(g)) dstGuess(g); }); } catch(e){} }, 5000);
+/* --- 4. catatan teknis: kejadian kembar berurutan diringkas --- */
+diagLog = function(e){ const s = String(e).replace(/[^\w:./\- ]/g, "").slice(0, 60), L = DIAG[DIAG.length - 1];
+  if (L && L[1].replace(/ ×\d+$/, "") === s){ const n = (+((/ ×(\d+)$/.exec(L[1]) || [])[1]) || 1) + 1; L[1] = s + " ×" + n; L[0] = Date.now(); return; }
+  DIAG.push([Date.now(), s]); if (DIAG.length > 50) DIAG.shift(); };
 
 render();
 if ("serviceWorker" in navigator && location.protocol === "https:" && !window.TINMesh){ navigator.serviceWorker.register("sw.js").catch(() => {}); }

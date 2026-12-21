@@ -1471,10 +1471,13 @@ public class Siaga extends Service {
                 return;
             }
             if (cmd.equals("resume")) { if (juruOn && juruPause) { juruPause = false; jMiss = 0; juruLog("resume", "", ""); h.postDelayed(this::juruNext, 300); } return; }
+            String oMe = jMe, oThem = jThem;
             jMe = o.optString("me", jMe); jThem = o.optString("them", jThem);
             JSONObject l = o.optJSONObject("lbl"); if (l != null) jLbl = l;
-            boolean was = juruOn; juruOn = true; juruPause = false; jMiss = 0;
-            try { JSONObject keep = new JSONObject().put("me", jMe).put("them", jThem).put("lbl", jLbl); sp(this).edit().putString("juruLast", keep.toString()).apply(); } catch (Exception x) { }
+            boolean was = juruOn, lgCh = !oMe.equals(jMe) || !oThem.equals(jThem), wasPause = juruPause; juruOn = true; juruPause = false; jMiss = 0;
+            if (was && wasPause) juruPause = true;   // v113: ganti bahasa/label tidak membatalkan jeda
+            else if (was && lgCh) { srKill(); juruLog("turn", jTurn == 1 ? "them" : "me", ""); h.postDelayed(this::juruNext, 300); }   // v113: bahasa diganti saat berjalan → dengar ulang dengan bahasa baru
+            try { JSONObject keep = new JSONObject(sp(this).getString("juruLast", "{}")).put("me", jMe).put("them", jThem).put("lbl", jLbl); sp(this).edit().putString("juruLast", keep.toString()).apply(); } catch (Exception x) { }
             if (!was) { jTurn = o.optInt("first", 1); sp(this).edit().putString("juruLog", "[]").apply(); juruConv(); h.postDelayed(this::juruNext, 500); }
         } catch (Exception x) { }
     }
