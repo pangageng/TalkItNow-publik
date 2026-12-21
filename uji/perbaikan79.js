@@ -75,12 +75,12 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   /* 1. bukti harga dengan bagian pribadi ditutup */
   await A.click('#rdfare [data-act="rfgive"]'); await sl(250);
   ok("1_tombolFotoBukti", await A.evaluate(() => !!document.querySelector('#rfph [data-act="rfphadd"]')));
-  await A.click('#rfph [data-act="rfphadd"]'); await sl(600);
+  await A.click('#rfph [data-act="rfphadd"]'); await A.waitForFunction(() => !!$("#redact") && !!$("#rdccv"), {timeout:10000}).catch(() => {}); await sl(150);   // v113: tunggu penutup muncul (dulu jeda tetap 600 ms → gagal saat komputer sibuk)
   ok("1_penutupBagianPribadi", await A.evaluate(() => !!$("#redact") && !!$("#rdccv")));
   const bb = await A.evaluate(() => { const r = $("#rdccv").getBoundingClientRect(); return {x:r.left, y:r.top, w:r.width, h:r.height}; });
   const sx = bb.w / 400, sy = bb.h / 300;
   await A.mouse.move(bb.x + 10 * sx, bb.y + 10 * sy); await A.mouse.down(); await A.mouse.move(bb.x + 200 * sx, bb.y + 70 * sy, {steps:5}); await A.mouse.up(); await sl(100);
-  await A.click('#redact [data-r="ok"]'); await sl(1200);
+  await A.click('#redact [data-r="ok"]'); await A.waitForFunction(() => /^[0-9a-f]{32}$/.test(RFPH) && !!document.querySelector("#rfph .phthumb"), {timeout:10000}).catch(() => {});
   const ph = await A.evaluate(() => RFPH);
   ok("1_terunggah", /^[0-9a-f]{32}$/.test(ph) && await A.evaluate(() => !!document.querySelector("#rfph .phthumb")));
   const px = await A.evaluate(async id => { const b = await (await fetch("/berkas/" + id)).blob(); const im = await createImageBitmap(b), c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const g = c.getContext("2d"); g.drawImage(im, 0, 0); const k = im.width / 400; return [g.getImageData(Math.round(60 * k), Math.round(35 * k), 1, 1).data, g.getImageData(Math.round(300 * k), Math.round(200 * k), 1, 1).data].map(d => [...d].slice(0, 3)); }, ph);
