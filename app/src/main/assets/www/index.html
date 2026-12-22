@@ -4107,7 +4107,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "113";
+const APP_VER = "114";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -20396,9 +20396,9 @@ Object.assign(UI.en, {
 
 /* ================= v98: order tumpangan sampai & berbunyi ================= */
 /* 1) kirim pesan pribadi lewat HTTP (ada tanda terima server); gagal → kotak keluar dicoba ulang tiap 20 dtk sampai 6 jam */
-const OBX_K = "tin_obx"; let OBX = []; try { OBX = JSON.parse(localStorage.getItem(OBX_K) || "[]"); } catch(e){ OBX = []; }
+const OBX_K = "tin_obx"; const RLY = {err:0, ok:0}; let OBX = []; try { OBX = JSON.parse(localStorage.getItem(OBX_K) || "[]"); } catch(e){ OBX = []; }
 const obxSave = () => { try { localStorage.setItem(OBX_K, JSON.stringify(OBX.slice(-100))); } catch(e){} };
-async function relayPost(room, line){ try { const r = await fetch(`${SITE}/relay/kirim?r=${room}`, {method:"POST", headers:{"content-type":"text/plain"}, body:line}); if (!r.ok) return false; const j = await r.json(); return !!(j && j.ok); } catch(e){ return false; } }
+async function relayPost(room, line){ try { const r = await fetch(`${SITE}/relay/kirim?r=${room}`, {method:"POST", headers:{"content-type":"text/plain"}, body:line}); if (!r.ok){ if (r.status >= 429) RLY.err = Date.now(); return false; } RLY.ok = Date.now(); const j = await r.json(); return !!(j && j.ok); } catch(e){ return false; } }
 inboxSend = async function(pid, line){
   if (!navigator.onLine){ OBX.push({pid, line, ts:Date.now()}); obxSave(); return false; }
   const room = await roomOf("user|" + pid);
@@ -20408,7 +20408,7 @@ inboxSend = async function(pid, line){
   OBX.push({pid, line, ts:Date.now()}); obxSave(); return true;
 };
 async function obxTick(){ if (!navigator.onLine || !OBX.length) return; const now = Date.now(), keep = [];
-  for (const x of OBX.splice(0)){ if (now - x.ts > 6 * 3600e3) continue; const ok = await relayPost(await roomOf("user|" + x.pid), x.line); if (!ok) keep.push(x); else diagLog && diagLog("kirim:ulang-ok"); }
+  for (const x of OBX.splice(0)){ if (now - x.ts > 36 * 3600e3) continue;   /* v114: 36 jam (dulu 6) — bertahan melewati gangguan server sampai batas harian pulih pukul 07.00 WIB */ const ok = await relayPost(await roomOf("user|" + x.pid), x.line); if (!ok) keep.push(x); else diagLog && diagLog("kirim:ulang-ok"); }
   OBX = keep.concat(OBX); obxSave(); }
 setInterval(obxTick, 20000); window.addEventListener("online", () => setTimeout(obxTick, 1500));
 
@@ -20416,7 +20416,8 @@ setInterval(obxTick, 20000); window.addEventListener("online", () => setTimeout(
 const IBP = {t:0, ok:0, busy:0};
 async function inboxPull(why){ if (!navigator.onLine || !RB.me.id || IBP.busy) return; IBP.busy = 1;
   try { const room = await roomOf("user|" + RB.me.id), r = await fetch(`${SITE}/relay/ambil?r=${room}&s=${RB.ibS || 0}`, {cache:"no-store"});
-    if (r.ok){ const j = await r.json(); if (j && Array.isArray(j.L)){ j.L.forEach(l => { try { meLine(l); } catch(e){} }); if (typeof j.s === "number"){ RB.ibS = j.s; saveRB(); } IBP.ok = Date.now(); } } } catch(e){}
+    if (!r.ok && r.status >= 429) RLY.err = Date.now();
+    if (r.ok){ RLY.ok = Date.now(); const j = await r.json(); if (j && Array.isArray(j.L)){ j.L.forEach(l => { try { meLine(l); } catch(e){} }); if (typeof j.s === "number"){ RB.ibS = j.s; saveRB(); } IBP.ok = Date.now(); } } } catch(e){}
   IBP.t = Date.now(); IBP.busy = 0; const s = $("#rdnet"); if (s) s.outerHTML = rdNetHTML(); }
 const rideBg = () => !!rdMine() || !!RB.drvOn || rdAlertOn() || !!RB.helper || !!RB.ttpOn || Object.values(NEG).some(n => !negEnd(n) && (n.st === "open" || n.st === "deal"));
 setInterval(() => { if (document.hidden) return; const fast = view === "ride" || rideBg(); if (Date.now() - IBP.t >= (fast ? 15000 : 60000)) inboxPull("rutin"); }, 5000);
@@ -21456,6 +21457,18 @@ Object.assign(UI.en, {meshNeedGrp:"The nearby network (no internet) can be switc
 /* v112: tanda "lapisan terbuka" untuk HP yang belum mengenal :has — bilah ketik disembunyikan selama lapisan layar penuh terbuka */
 (function(){ const sync = () => { const o = document.getElementById("ov"); document.body.classList.toggle("ovon", !!(o && !o.hidden)); };
   const watch = () => { const o = document.getElementById("ov"); if (!o) return setTimeout(watch, 300); new MutationObserver(sync).observe(o, {attributes:true, attributeFilter:["hidden"]}); sync(); }; watch(); })();
+
+/* v114: pesan yang belum sampai ke server tidak lagi tampak terkirim diam-diam — daftar Obrolan & layar obrolan menunjukkan
+   berapa yang masih menunggu dan apakah servernya sedang terganggu (bukan masalah HP pengguna). */
+function obxTipHTML(){
+  const old = (OBX || []).filter(x => Date.now() - x.ts > 45000).length, bad = RLY.err && RLY.err > RLY.ok && Date.now() - RLY.err < 30 * 60000;
+  if (!old && !bad) return "";
+  return `<div class="tip warn obxtip" role="status">${bad ? T("rlyBad") : ""}${old ? (bad ? "<br>" : "") + T("obxWait").replace("{n}", old) : ""}</div>`;
+}
+(function(){ const o = hubHTML; hubHTML = function(){ return obxTipHTML() + o.apply(this, arguments); }; })();
+(function(){ const o = chatHTML; chatHTML = function(){ return obxTipHTML() + o.apply(this, arguments); }; })();
+Object.assign(UI.id, {rlyBad:"⚠️ Server penerus pesan TalkItNow sedang terganggu (bukan masalah HP Anda).", obxWait:"⏳ {n} pesan belum sampai ke server. Aplikasi mengirim ulang otomatis selama 36 jam — buka TalkItNow sesekali supaya terkirim."});
+Object.assign(UI.en, {rlyBad:"⚠️ The TalkItNow message relay is having trouble (not your phone).", obxWait:"⏳ {n} messages haven't reached the server yet. The app resends them automatically for 36 hours — open TalkItNow now and then so they go through."});
 
 
 applyLang();

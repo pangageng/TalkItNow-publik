@@ -66,7 +66,7 @@ export class Room extends DurableObject {
       return Response.json({ ok: 1, s: sq });
     }
     if (u.pathname === "/ambil") {
-      const since = +(u.searchParams.get("s") || 0) || 0, qs = (await this.ctx.storage.get("qs")) || 0, q = (await this.ctx.storage.get("q")) || [];
+      const since = +(u.searchParams.get("s") || 0) || 0, { qs, q } = await this.kotak();
       return Response.json({ s: qs, L: (since > qs ? q : q.filter(x => x[0] > since)).map(x => x[1]) });
     }
     const pair = new WebSocketPair();
@@ -81,26 +81,44 @@ export class Room extends DurableObject {
     if (typeof msg !== "string" || msg.length > MAX_LINE || msg.split("|").length < 3) return;
     await this.simpan(msg, ws);
   }
+  /* v114: hemat tulisan penyimpanan. Paket gratis Cloudflare membatasi 100.000 baris tertulis per hari; bila habis,
+     semua kirim/ambil gagal sampai 07.00 WIB. Dulu 1 pesan pribadi = 5 baris (q, qs, h, 2× alarm) dan 1 sinyal rutin = 2 baris.
+     Sekarang kotak masuk satu kunci "Q" {s, L} (dulu "q" + "qs", tetap terbaca), dan alarm
+     pembersih hanya diperbarui bila tersisa < 2 hari → pesan pribadi 2 baris, sinyal rutin 1 baris. */
+  async kotak() {
+    const Q = await this.ctx.storage.get("Q");
+    if (Q) return { qs: Q.s || 0, q: Q.L || [] };
+    return { qs: (await this.ctx.storage.get("qs")) || 0, q: (await this.ctx.storage.get("q")) || [] };
+  }
+  async alarmNanti() {
+    const now = Date.now(), a = await this.ctx.storage.getAlarm();
+    if (!a || a < now + 2 * 24 * 3600 * 1000) await this.ctx.storage.setAlarm(now + 3 * 24 * 3600 * 1000);
+  }
   /** teruskan ke yang tersambung, simpan di riwayat, dan (v98) catat pesan kotak masuk "pm|" dengan nomor urut */
   async simpan(msg, ws) {
     for (const o of this.ctx.getWebSockets()) if (o !== ws) { try { o.send(msg); } catch (e) {} }
-    let sq = 0;
+    let sq = 0; const tulis = {};
     if (msg.startsWith("pm|")) {
-      sq = ((await this.ctx.storage.get("qs")) || 0) + 1; const q = (await this.ctx.storage.get("q")) || [];
+      const k = await this.kotak(); sq = k.qs + 1; const q = k.q;
       q.push([sq, msg]); let qb = q.reduce((a, x) => a + x[1].length, 0);
       while (q.length > 150 || qb > 400000) qb -= q.shift()[1].length;
-      await this.ctx.storage.put("q", q); await this.ctx.storage.put("qs", sq);
-      await this.ctx.storage.setAlarm(Date.now() + 3 * 24 * 3600 * 1000);
+      tulis.Q = { s: sq, L: q };
     }
-    if (msg.length > HIST_LINE) { if (sq) this.ctx.waitUntil(this.wake()); return sq; }
-    const eph = msg.startsWith("E_"), key = eph ? "e" : "h", N = eph ? EPH_N : HIST_N, B = eph ? EPH_BYTES : HIST_BYTES;
-    let h = (await this.ctx.storage.get(key)) || [];
-    h.push(msg);
-    let bytes = h.reduce((a, l) => a + l.length, 0);
-    while (h.length > N || bytes > B) bytes -= h.shift().length;
-    await this.ctx.storage.put(key, h);
-    await this.ctx.storage.setAlarm(Date.now() + 3 * 24 * 3600 * 1000);
-    if (!eph) this.ctx.waitUntil(this.wake());
+    const eph = msg.startsWith("E_");
+    if (msg.length <= HIST_LINE) {
+      const key = eph ? "e" : "h", N = eph ? EPH_N : HIST_N, B = eph ? EPH_BYTES : HIST_BYTES;
+      const h = (await this.ctx.storage.get(key)) || [];
+      h.push(msg);
+      let bytes = h.reduce((a, l) => a + l.length, 0);
+      while (h.length > N || bytes > B) bytes -= h.shift().length;
+      tulis[key] = h;
+    }
+    if (Object.keys(tulis).length) {
+      for (const [k, v] of Object.entries(tulis)) await this.ctx.storage.put(k, v);
+      if (tulis.Q && this.ctx.storage.delete && (await this.ctx.storage.get("qs")) != null) { await this.ctx.storage.delete("q"); await this.ctx.storage.delete("qs"); }   // sekali saja: buang bentuk lama
+      await this.alarmNanti();
+    }
+    if (sq || (!eph && msg.length <= HIST_LINE)) this.ctx.waitUntil(this.wake());
     return sq;
   }
   async webSocketClose(ws, code) { try { ws.close(code, "selesai"); } catch (e) {} }
