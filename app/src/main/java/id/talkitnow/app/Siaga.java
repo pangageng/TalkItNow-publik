@@ -307,7 +307,9 @@ public class Siaga extends Service {
     void speakDm(JSONObject c, String name, String pk, String iv, String ct) {
         String head = lbl1(c, "spkDm", "{p}").replace("{p}", name);
         String body = "";
-        try { JSONObject in = new JSONObject(dmOpen(c.optJSONObject("dk"), pk, iv, ct)); body = innerText(c, in); } catch (Exception x) { }
+        try { JSONObject in = new JSONObject(dmOpen(c.optJSONObject("dk"), pk, iv, ct));
+            if ("voice".equals(in.optString("t")) && in.optString("d").startsWith("data:audio") && spkAllowed(c)) { Item it = new Item(); it.say = ""; it.voice = in.optString("d"); it.ask = false; enqueue(it); return; }   /* v114: pola HT */
+            body = innerText(c, in); } catch (Exception x) { }
         speakMsg(c, body.isEmpty() ? head : head + ". " + body, "");
     }
     String innerText(JSONObject c, JSONObject in) {
@@ -442,7 +444,7 @@ public class Siaga extends Service {
             if (t.equals("dm")) { JSONObject d = o.optJSONObject("d"); if (pendTrust(c, f)) pendDm(c, f, name, d.optString("pk"), d.optString("iv"), d.optString("c"), e); else speakDm(c, name, d.optString("pk"), d.optString("iv"), d.optString("c")); }
             else {
                 Item it = new Item(); it.lg = o.optString("lg"); it.ask = o.optInt("ow") != 1 && !t.equals("alert");
-                if (t.equals("voice")) { it.say = pl("voice", "{p}").replace("{p}", name); it.voice = o.optString("d"); }
+                if (t.equals("voice")) { it.say = ""; it.voice = o.optString("d"); }   /* v114: pola HT — langsung rekamannya, tanpa pengantar */
                 else it.say = name + ". " + txt;
                 it.kind = "g"; it.room = e.optString("room"); it.gid = e.optString("gid"); it.k = e.optString("k"); it.to = f;
                 enqueue(it);
@@ -451,7 +453,7 @@ public class Siaga extends Service {
         }
         if (e.optInt("mute") == 1 && !alert && !t.equals("dm")) return;
         notifyChat(c, e, o, f, name, txt, alert);
-        if (owBoss && t.equals("voice") && spkAllowed(c)) { Item it = new Item(); it.say = pl("voice", "{p}").replace("{p}", name); it.voice = o.optString("d"); it.ask = false; enqueue(it); return; }
+        if (t.equals("voice") && spkAllowed(c)) { Item it = new Item(); it.say = ""; it.voice = o.optString("d"); it.ask = false; enqueue(it); return; }   /* v114: pola HT — semua pesan suara grup diputar langsung (dulu hanya dari ketua; selain itu hanya dibacakan "nama. Pesan suara") */
         if (t.equals("dm")) { JSONObject d = o.optJSONObject("d"); speakDm(c, name, d.optString("pk"), d.optString("iv"), d.optString("c")); }
         else speakMsg(c, name + ". " + txt, o.optString("lg"));
     }
@@ -908,7 +910,7 @@ public class Siaga extends Service {
         String t = in.optString("t");
         if (t.equals("rcp") || t.equals("edit") || t.equals("del") || t.equals("pa") || t.equals("gcall")) return;
         Item it = new Item(); it.ask = in.optInt("ow") != 1; it.lg = in.optString("lg");
-        if (t.equals("voice")) { it.say = pl("voice", "{p}").replace("{p}", name); it.voice = in.optString("d"); }
+        if (t.equals("voice")) { it.say = ""; it.voice = in.optString("d"); }   /* v114: pola HT */
         else it.say = name + ". " + innerText(c, in);
         it.to = from; it.pk = pk;
         if (e != null) { it.kind = "dg"; it.room = e.optString("room"); it.gid = e.optString("gid"); it.k = e.optString("k"); }
@@ -932,6 +934,7 @@ public class Siaga extends Service {
         if (it == null) { busy = false; focusOff(); return; }
         busy = true;
         if (inCall()) { q.clear(); busy = false; return; }   // sedang menelepon: cukup pemberitahuan
+        if ((it.say == null || it.say.isEmpty()) && it.voice != null && !it.voice.isEmpty()) { tone(); h.postDelayed(() -> play(it.voice, () -> after(it)), 260); return; }   /* v114: HT — bunyi "tit" lalu rekaman */
         say(it.say, it.lg, () -> {
             if (it.voice != null && !it.voice.isEmpty()) play(it.voice, () -> after(it));
             else after(it);
