@@ -1960,6 +1960,75 @@ html.dark .bjli{border-color:#2a353a}
 /* v112: bilah ketik tidak menutupi lapisan layar penuh (tombol paling bawah jadi tak tersentuh) */
 body.ovon #cbar,body:has(#ov:not([hidden])) #cbar{display:none}#ov{padding-bottom:max(24px,env(safe-area-inset-bottom))}
 #drawcv{touch-action:none}
+/* ===== v115 · bilah fitur utama + gaya tampilan baru (lembut, tanpa garis kotak) ===== */
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:31;display:flex;justify-content:space-around;align-items:stretch;gap:2px;padding:6px 8px;padding-bottom:max(6px,env(safe-area-inset-bottom));background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 -1px 0 rgba(0,0,0,.05),0 -6px 20px rgba(23,38,43,.07);max-width:680px;margin:0 auto;box-sizing:border-box}
+#dock[hidden]{display:none}
+#dock .dk{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;font:inherit;color:var(--mut);font-size:12px;font-weight:700;padding:2px 0;min-height:56px;position:relative;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#dock .dki{display:flex;align-items:center;justify-content:center;width:58px;height:32px;border-radius:999px;font-size:21px;transition:background .2s,transform .2s}
+#dock .dk.on{color:var(--pri,#1f6f78)}
+#dock .dk.on .dki{background:rgba(31,111,120,.14);transform:scale(1.04)}
+#dock .dkt{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dock .dkpin{position:absolute;top:0;right:calc(50% - 34px);font-size:11px;font-style:normal}
+html.dark #dock{background:rgba(20,28,31,.94);box-shadow:0 -1px 0 rgba(255,255,255,.06)}
+html.dark #dock .dk.on{color:#7fd3c7}html.dark #dock .dk.on .dki{background:rgba(127,211,199,.16)}
+body.dockon{padding-bottom:calc(var(--dockh,72px) + 12px)}body.dockon.hasbar{padding-bottom:calc(var(--dockh,72px) + 76px)}body.dockon main,body.dockon.hasbar main{padding-bottom:8px}
+body.dockon #cbar{bottom:var(--dockh,72px);box-shadow:none;background:linear-gradient(rgba(242,245,245,0),var(--bg) 40%);padding-bottom:8px;padding-top:14px}html.dark body.dockon #cbar{background:linear-gradient(rgba(15,21,23,0),var(--bg) 40%)}
+body.dockon .hfab{bottom:calc(var(--dockh,72px) + 16px)}
+body.dockon #toast.show{bottom:calc(var(--dockh,72px) + 70px)}
+body.ovon #dock,body:has(#ov:not([hidden])) #dock,body.panicon #dock{display:none}
+body.wide #dock{left:280px}
+.dkpick{display:flex;flex-direction:column;gap:8px;margin:6px 0}
+.dkopt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:18px;background:var(--card,#fff);box-shadow:0 1px 3px rgba(23,38,43,.08);padding:10px 14px;font:inherit;color:inherit;min-height:60px;cursor:pointer}
+.dkopt .dki{flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;background:rgba(31,111,120,.1)}
+.dkopt small{display:block;color:var(--mut);font-size:13px;font-weight:400;margin-top:2px}
+.dkopt.on{box-shadow:0 0 0 2px var(--pri,#1f6f78),0 2px 8px rgba(31,111,120,.18)}
+.dkopt.on .dki{background:rgba(31,111,120,.22)}
+html.dark .dkopt{background:#141c1f}html.dark .dkopt.on{box-shadow:0 0 0 2px #7fd3c7}
+
+/* --- gaya baru: permukaan lembut, sudut bulat, tanpa garis bingkai --- */
+body.gaya2{--bg:#f2f5f5;--card:#fff;--soft:rgba(31,111,120,.08)}
+html.dark body.gaya2{--bg:#0f1517;--card:#172024;--soft:rgba(127,211,199,.1)}
+body.gaya2 header{background:linear-gradient(120deg,#23807a 0%,#2c6f9e 100%);box-shadow:none;border-radius:0 0 22px 22px}
+body.gaya2 .hbtn:not(.sosh){background:rgba(255,255,255,.16);border-radius:999px}
+body.gaya2 .sosh{box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+body.gaya2 .lbar{gap:8px}
+body.gaya2 .lbox{border:0;border-radius:18px;background:var(--card);box-shadow:0 1px 3px rgba(23,38,43,.08)}
+body.gaya2 .lbox.on{background:var(--card);box-shadow:0 0 0 2px var(--pri,#1f6f78)}
+body.gaya2 .lswap{border:0;border-radius:50%;width:46px;height:46px;align-self:center;background:var(--pri,#1f6f78);box-shadow:0 3px 10px rgba(31,111,120,.3)}
+body.gaya2 .pnhome{border-radius:999px;min-height:54px;background:linear-gradient(120deg,#e53935,#c62828);box-shadow:0 6px 16px rgba(198,40,40,.25)}
+body.gaya2 #sq{border:0 !important;border-radius:999px;background:var(--card);box-shadow:0 1px 3px rgba(23,38,43,.1);padding-left:18px}
+body.gaya2 #sq:focus{box-shadow:0 0 0 2px var(--pri,#1f6f78)}
+body.gaya2 .needs{gap:6px 4px}
+body.gaya2 .needs>.need{background:none;box-shadow:none;border-radius:16px;font-weight:600;color:var(--ink);gap:6px;padding:4px 0}
+body.gaya2 .needs>.need span{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;font-size:26px;background:#e6f2f0}
+body.gaya2 .needs>.need:nth-child(8n+2) span{background:#fdf0e1}body.gaya2 .needs>.need:nth-child(8n+3) span{background:#e7eefb}body.gaya2 .needs>.need:nth-child(8n+4) span{background:#e3f4fb}
+body.gaya2 .needs>.need:nth-child(8n+5) span{background:#f0ecfb}body.gaya2 .needs>.need:nth-child(8n+6) span{background:#fdeaea}body.gaya2 .needs>.need:nth-child(8n+7) span{background:#e8f1ff}body.gaya2 .needs>.need:nth-child(8n+8) span{background:#f6f3dc}
+html.dark body.gaya2 .needs>.need span{background:rgba(127,211,199,.12) !important}
+body.gaya2 .needs>.need:active span{transform:scale(.94)}
+body.gaya2 .prstrip{border:0;border-radius:20px;background:linear-gradient(120deg,#e3f3ef,#e6eefa);box-shadow:none}
+html.dark body.gaya2 .prstrip{background:linear-gradient(120deg,#17302b,#172536)}
+body.gaya2 .hlist{border:0;border-radius:20px;background:var(--card);box-shadow:0 1px 3px rgba(23,38,43,.08)}
+body.gaya2 .hlist .hrow{border-bottom-color:rgba(23,38,43,.06)}
+body.gaya2 .htool{border:0;border-radius:18px;background:var(--card);box-shadow:0 1px 3px rgba(23,38,43,.08)}
+body.gaya2 .setrow{border:0;border-radius:18px;background:var(--card);box-shadow:0 1px 3px rgba(23,38,43,.08)}
+body.gaya2 .tin1,body.gaya2 .setq{border:0;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1px rgba(23,38,43,.1)}
+body.gaya2 .tin1:focus{outline:none;box-shadow:inset 0 0 0 2px var(--pri,#1f6f78)}
+body.gaya2 .b{border-radius:16px}
+body.gaya2 .b.wide.jfmain,body.gaya2 main .b.wide:not(.sec){border-radius:999px}
+body.gaya2 .b.sec{background:var(--soft);color:var(--ink)}
+body.gaya2 .b.sec.wide{border-radius:999px}
+body.gaya2 .rdnet{border:0 !important;border-radius:18px;background:var(--card);box-shadow:0 1px 3px rgba(23,38,43,.08)}
+body.gaya2 .jfbox,body.gaya2 .jfstep{border:0;border-radius:20px}
+body.gaya2 .jfstep{background:var(--card);box-shadow:0 1px 3px rgba(23,38,43,.08)}
+body.gaya2 .tip{border:0;border-radius:16px}
+body.gaya2 .htabs{background:var(--card);margin:-4px -12px 10px;box-shadow:0 1px 0 rgba(23,38,43,.06);padding:4px 6px}
+body.gaya2 .htab{color:var(--mut);border-bottom:0;border-radius:16px}
+body.gaya2 .htab.on{color:var(--pri,#1f6f78);background:var(--soft)}
+html.dark body.gaya2 .htab.on{color:#7fd3c7}
+body.gaya2 .hfab{border-radius:20px;background:var(--pri,#1f6f78);box-shadow:0 6px 18px rgba(31,111,120,.35)}
+/* teks panjang tanpa spasi (mis. «QRIS/PromptPay/PayNow») tidak boleh melebarkan halaman — bilah bawah ikut melebar & tombol terdorong */
+html,body{overflow-x:clip}main li,main p,main b,main small{overflow-wrap:break-word}
+body.gaya2 #cbin{border:0;background:var(--card);box-shadow:0 1px 4px rgba(23,38,43,.12)}
 </style>
 </head>
 <body>
@@ -4107,7 +4176,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "114";
+const APP_VER = "115";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -21469,6 +21538,78 @@ function obxTipHTML(){
 (function(){ const o = chatHTML; chatHTML = function(){ return obxTipHTML() + o.apply(this, arguments); }; })();
 Object.assign(UI.id, {rlyBad:"⚠️ Server penerus pesan TalkItNow sedang terganggu (bukan masalah HP Anda).", obxWait:"⏳ {n} pesan belum sampai ke server. Aplikasi mengirim ulang otomatis selama 36 jam — buka TalkItNow sesekali supaya terkirim."});
 Object.assign(UI.en, {rlyBad:"⚠️ The TalkItNow message relay is having trouble (not your phone).", obxWait:"⏳ {n} messages haven't reached the server yet. The app resends them automatically for 36 hours — open TalkItNow now and then so they go through."});
+
+/* ===================== v115 · HALAMAN PEMBUKA PILIHAN + BILAH FITUR UTAMA + GAYA TAMPILAN BARU (arahan pemilik 24 Des 2026, 13:27) =====================
+   Pemakaian nyata: tiap orang dominan di satu fitur — komunitas di Obrolan, penyedia/penumpang di Tumpangan, orang di luar negeri di Bahasa,
+   pengemudi jauh di Sensor kantuk. Maka:
+   • 📌 Halaman pembuka: aplikasi langsung terbuka di fitur pilihan. Satu data (RB.start), diubah di dua tempat yang wajar:
+     Pengaturan → Tampilan, atau tahan ±1 detik ikon fitur di bilah bawah.
+   • Bilah fitur utama di bawah (🗣️ Bahasa · 💬 Obrolan · 🚗 Tumpangan · 😴 Kantuk): pindah fitur sekali ketuk, tampil hanya di halaman utama
+     tiap fitur (di dalam obrolan, pengaturan, dan lapisan layar penuh tidak tampil). SOS tetap di kepala halaman.
+   • Gaya tampilan baru (bawaan, bisa kembali ke Klasik di Pengaturan → Tampilan): permukaan lembut tanpa garis kotak, sudut membulat,
+     ikon kebutuhan berupa bulatan berwarna, jarak lega. Hanya CSS di bawah body.gaya2 — tata letak & alur tidak berubah. */
+const DOCK = [
+  {v:"home", ic:"🗣️", id:"Bahasa", en:"Language", di:"Kalimat darurat, rambu, belajar bahasa — untuk di negeri asing", de:"Emergency phrases, signs, learning — for abroad"},
+  {v:"hub", ic:"💬", id:"Obrolan", en:"Chats", di:"Grup & pesan pribadi — untuk komunitas, keluarga, rombongan", de:"Groups & private messages — for communities, family, groups"},
+  {v:"ride", ic:"🚗", id:"Tumpangan", en:"Rides", di:"Cari atau tawarkan tumpangan — untuk penumpang & pengemudi", de:"Find or offer a ride — for passengers & drivers"},
+  {v:"kantuk", ic:"😴", id:"Kantuk", en:"Drowsy", di:"Sensor kantuk — untuk mengemudi jauh", de:"Drowsiness sensor — for long drives"}
+];
+const dockName = d => lang === "id" || MFB[lang] === "id" ? d.id : d.en;
+const dockDesc = d => lang === "id" || MFB[lang] === "id" ? d.di : d.de;
+RB.start = RB.start || "home";
+LOOK.gy = LOOK.gy || "baru";
+function dockCur(){ return view === "hub" ? "hub" : view === "ride" ? "ride" : view === "kantuk" ? "kantuk" : view === "home" ? "home" : ""; }
+function dockShow(){ return !!dockCur() && !RB.simple; }
+function dockHTML(){ const cur = dockCur();
+  return DOCK.map(d => `<button class="dk${d.v === cur ? " on" : ""}" data-act="dkgo" data-k="${d.v}" aria-current="${d.v === cur ? "page" : "false"}" aria-label="${esc(dockName(d))}${RB.start === d.v ? " · " + esc(T("dkPinned")) : ""}"><span class="dki" aria-hidden="true">${d.ic}</span><span class="dkt">${esc(dockName(d))}</span>${RB.start === d.v && RB.start !== "home" ? `<i class="dkpin" aria-hidden="true">📌</i>` : ""}</button>`).join(""); }
+function dockSync(){
+  let n = document.getElementById("dock");
+  if (!n){ n = document.createElement("nav"); n.id = "dock"; n.setAttribute("aria-label", T("dkNav")); document.body.appendChild(n); }
+  const on = dockShow(); n.hidden = !on; document.body.classList.toggle("dockon", on);
+  /* bilah ketik (bicara cepat) milik fitur Bahasa: saat bilah fitur tampil, cukup di halaman Bahasa agar bawah layar tidak penuh */
+  const cb = document.getElementById("cbar"); if (cb && on && view !== "home" && !cb.hidden){ cb.hidden = true; document.body.classList.remove("hasbar"); }
+  if (on){ n.innerHTML = dockHTML(); const h = Math.ceil(n.getBoundingClientRect().height); if (h) document.body.style.setProperty("--dockh", h + "px"); }
+}
+function dockGo(v){
+  try { closeShow(); } catch(e){}
+  if (v === "hub"){ HUBTAB = "chats"; if (typeof DMTO !== "undefined") DMTO = null; }
+  view = v; render(); window.scrollTo(0, 0);
+}
+(function(){ const o = render; render = function(){ const r = o.apply(this, arguments); try { dockSync(); } catch(e){} return r; }; })();
+/* tahan ±1 detik ikon di bilah = jadikan halaman pembuka (cara cepat; pengaturan resmi di Tampilan) */
+(function(){ let t = null, held = null;
+  const start = e => { const b = e.target.closest && e.target.closest("#dock .dk"); if (!b) return; held = null; clearTimeout(t);
+    t = setTimeout(() => { held = b.dataset.k; startSet(held, true); try { navigator.vibrate && navigator.vibrate(30); } catch(x){} }, 900); };
+  const stop = () => clearTimeout(t);
+  document.addEventListener("pointerdown", start, true); document.addEventListener("pointerup", stop, true); document.addEventListener("pointercancel", stop, true);
+  document.addEventListener("click", e => { const b = e.target.closest('[data-act="dkgo"]'); if (!b) return; e.stopPropagation(); if (held === b.dataset.k){ held = null; return; } dockGo(b.dataset.k); }, true);
+  document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest("#dock")) e.preventDefault(); }, true);
+})();
+function startSet(v, tell){ if (!DOCK.some(d => d.v === v)) return; RB.start = v; saveRB(); dockSync();
+  if (tell){ const d = DOCK.find(x => x.v === v); toast(T("dkSetT").replace("{f}", dockName(d))); }
+  if (view === "lang" && setPg === "look") render(); }
+document.addEventListener("click", e => { const b = e.target.closest('[data-act="startset"]'); if (!b) return; startSet(b.dataset.k, true); });
+/* Pengaturan → Tampilan: halaman pembuka + gaya tampilan (satu halaman, satu tempat) */
+(function(){ const o = lookHTML; lookHTML = function(){
+  const st = `<h3>📌 ${T("dkStartT")}</h3><p class="small">${T("dkStartD")}</p><div class="dkpick" role="radiogroup">` +
+    DOCK.map(d => `<button class="dkopt${RB.start === d.v ? " on" : ""}" role="radio" aria-checked="${RB.start === d.v}" data-act="startset" data-k="${d.v}"><span class="dki" aria-hidden="true">${d.ic}</span><span><b>${esc(dockName(d))}</b><small>${esc(dockDesc(d))}</small></span></button>`).join("") +
+    `</div><p class="small">${T("dkHoldTip")}</p>`;
+  const gy = `<h3>✨ ${T("gyT")}</h3><div class="lkrow"><button class="chip${LOOK.gy !== "klasik" ? " on" : ""}" data-act="lookset" data-k="gy" data-v="baru" aria-pressed="${LOOK.gy !== "klasik"}">${T("gyNew")}</button><button class="chip${LOOK.gy === "klasik" ? " on" : ""}" data-act="lookset" data-k="gy" data-v="klasik" aria-pressed="${LOOK.gy === "klasik"}">${T("gyOld")}</button></div>`;
+  return st + gy + o.apply(this, arguments); }; })();
+(function(){ const o = lookApply; lookApply = function(){ const r = o.apply(this, arguments); document.body.classList.toggle("gaya2", LOOK.gy !== "klasik"); return r; }; })();
+/* buka langsung di halaman pembuka — hanya saat aplikasi baru dibuka di beranda, bukan bila dibuka dari tautan/pemberitahuan */
+setTimeout(() => { try {
+  if (!RB.start || RB.start === "home" || view !== "home" || RB.simple) return;
+  if (location.search || (location.hash && location.hash.length > 1)) return;
+  if (!$("#ov").hidden || document.body.classList.contains("panicon")) return;
+  if (!localStorage.getItem("bt_onb") && !navigator.webdriver) return;   /* pengenalan pertama tetap di beranda */
+  dockGo(RB.start);
+} catch(e){} }, 60);
+Object.assign(UI.id, {dkNav:"Fitur utama", dkPinned:"halaman pembuka", dkSetT:"📌 Aplikasi akan langsung terbuka di {f}.", dkStartT:"Halaman pembuka", dkStartD:"Saat aplikasi dibuka, langsung masuk ke fitur yang paling sering Anda pakai. Tombol 🆘 SOS tetap selalu ada di atas.", dkHoldTip:"Cara cepat: tahan ±1 detik ikon fitur di bilah bawah.", gyT:"Gaya tampilan", gyNew:"✨ Baru (lembut)", gyOld:"▦ Klasik"});
+Object.assign(UI.en, {dkNav:"Main features", dkPinned:"opening page", dkSetT:"📌 The app will open straight into {f}.", dkStartT:"Opening page", dkStartD:"When the app opens, go straight to the feature you use most. The 🆘 SOS button always stays at the top.", dkHoldTip:"Shortcut: hold a feature icon in the bottom bar for about 1 second.", gyT:"Look", gyNew:"✨ New (soft)", gyOld:"▦ Classic"});
+SUPKB.push({id:"pembuka", tp:"mulai", k:"halaman pembuka awal buka langsung fitur favorit sering dipakai obrolan tumpangan kantuk bahasa bilah bawah gaya tampilan klasik baru", q:"Bagaimana supaya aplikasi langsung terbuka di fitur yang sering saya pakai?", a:"Pengaturan → Tampilan → 📌 Halaman pembuka, lalu pilih Bahasa, Obrolan, Tumpangan, atau Kantuk. Cara cepat: tahan ±1 detik ikon fitur di bilah bawah. Pindah fitur cukup ketuk ikon di bilah bawah. Gaya tampilan Baru/Klasik juga diatur di Pengaturan → Tampilan."});
+(function(){ const o = reelSize; reelSize = function(){ const r = o.apply(this, arguments); try { const d = document.getElementById("dock"); if (REEL && d && !d.hidden){ const h = parseFloat(REEL.style.height) - d.getBoundingClientRect().height; if (h > 240) REEL.style.height = h + "px"; } } catch(e){} return r; }; })();
+try { lookApply(); } catch(e){}
 
 
 applyLang();
