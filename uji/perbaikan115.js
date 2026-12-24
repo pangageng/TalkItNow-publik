@@ -74,6 +74,8 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
     for (const v of ["home", "hub", "ride", "kantuk"]){ view = v; render(); await sl(80); if (!vis()) e.push("bilah tidak tampil di " + v); const on = document.querySelector("#dock .dk.on"); if (!on || on.dataset.k !== v) e.push("penanda aktif salah di " + v); }
     for (const v of ["lang", "chat", "group", "usul"]){ view = v; if (v === "lang") setPg = ""; try { render(); } catch(x){} await sl(60); if (vis()) e.push("bilah tampil di " + v); }
     view = "home"; render(); await sl(60); $("#ov").hidden = false; document.body.classList.add("ovon"); await sl(60); if (vis()) e.push("bilah menutupi lapisan layar"); closeShow(); document.body.classList.remove("ovon");
+    if (document.querySelector('.htools .htool[data-k="chat"]') && document.querySelector('.htools .htool[data-k="chat"]').offsetParent) e.push("Obrolan dobel: di Alat beranda & bilah bawah");
+    if (!document.querySelector('.htools .htool[data-k="call"]').offsetParent) e.push("Alat lain ikut hilang");
     RB.simple = 1; render(); await sl(60); if (vis()) e.push("bilah tampil di mode sederhana"); RB.simple = 0; render();
     return e; });
   ok("bilah_tampil", e.length ? "⛔ " + e.join(" | ") : "✅ tampil di Bahasa/Obrolan/Tumpangan/Kantuk saja");

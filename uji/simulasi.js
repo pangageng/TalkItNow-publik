@@ -116,15 +116,15 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await A.evaluate(() => { DMTO = null; view = "chat"; render(); }); await sl(400); REP["obrolanGrup"] = Object.assign(await heur(A), {kontras:await audit(A)});
   /* ---------- B. simulasi tugas pengguna: jumlah ketukan sampai tujuan ---------- */
   const tap = async (P, sel) => { const ok2 = await P.evaluate(s => { const e = [...document.querySelectorAll(s)].find(x => x.getBoundingClientRect().height > 0); if (!e) return false; e.scrollIntoView({block:"center"}); e.click(); return true; }, sel); await sl(450); return ok2; };
-  const home = () => A.evaluate(() => { closeShow && !$("#ov").hidden && closeShow(); DMTO = null; view = "home"; render(); window.scrollTo(0, 0); });
+  const home = () => A.evaluate(() => { closeShow && !$("#ov").hidden && closeShow(); DMTO = null; { const p = $("#panic"); if (p) p.hidden = true; document.body.classList.remove("panicon"); } view = "home"; render(); window.scrollTo(0, 0); });
   const TUGAS = [
-    ["Balas pesan di grup rombongan", ['.htool[data-k="chat"]', '.hrow[data-act="hubg"]', "#chin"], () => A.evaluate(() => view === "chat" && !DMTO && !!$("#chin"))],
-    ["Telepon balik panggilan tak terjawab", ['.htool[data-k="chat"]', '.htab[data-k="cl"]', '[data-act="clcall"]'], () => A.evaluate(() => !!CALL || /Panggil|Memanggil|call/i.test(document.body.textContent))],
-    ["Buka pesan pribadi dari Budi", ['.htool[data-k="chat"]', '.hrow[data-act="mdm"]'], () => A.evaluate(() => !!DMTO)],
+    ["Balas pesan di grup rombongan", ['#dock .dk[data-k="hub"]', '.hrow[data-act="hubg"]', "#chin"], () => A.evaluate(() => view === "chat" && !DMTO && !!$("#chin"))],
+    ["Telepon balik panggilan tak terjawab", ['#dock .dk[data-k="hub"]', '.htab[data-k="cl"]', '[data-act="clcall"]'], () => A.evaluate(() => !!CALL || /Panggil|Memanggil|call/i.test(document.body.textContent))],
+    ["Buka pesan pribadi dari Budi", ['#dock .dk[data-k="hub"]', '.hrow[data-act="mdm"]'], () => A.evaluate(() => !!DMTO)],
     ["Cari klinik berbahasa Inggris", ['.htool[data-k="svc"]', '#svcats [data-k="klinik"]', '[data-act="svkq"][data-t="en"]', '#svlist .svrow'], () => A.evaluate(() => !$("#ov").hidden && /Klinik|Clinic|Hospital|Himawari|AMDA/.test($("#ov").textContent))],
     ["Minta tolong darurat (tombol panik)", ['.pnhome'], () => A.evaluate(() => !!document.querySelector("#panic"))],
     ["Tunjukkan kalimat 'toilet di mana?'", ['.need[data-k="toilet"]'], () => A.evaluate(() => { const c = document.querySelector("#cv"); return view === "toilet" || !$("#ov").hidden || !!(c && !c.hidden && c.getBoundingClientRect().height > 0); })],
-    ["Lihat riwayat panggilan", ['.htool[data-k="chat"]', '.htab[data-k="cl"]'], () => A.evaluate(() => !!document.querySelector(".clrow"))],
+    ["Lihat riwayat panggilan", ['#dock .dk[data-k="hub"]', '.htab[data-k="cl"]'], () => A.evaluate(() => !!document.querySelector(".clrow"))],
     ["Atur bacakan pesan", ['[data-act="appmenu"]', '[data-act="lang"]:not(.lang)', '[data-act="setpg"][data-k="chat"]'], () => A.evaluate(() => !!$("#rdmode"))]
   ];
   const SIM = [];
