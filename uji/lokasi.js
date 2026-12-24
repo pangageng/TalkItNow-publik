@@ -75,7 +75,8 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   ok("2_areaTersimpan", await A.evaluate(() => (RB.grp.gf || []).length === 1 && RB.grp.gf[0].n === "Hotel Sakura" && RB.grp.gf[0].r === 300));
   ok("2_tampilDiPeta", await A.evaluate(() => !!document.querySelector("#lcsvg circle.gf")));
   await A.screenshot({path:__dirname + "/hasil-v60-lokasi.png"});
-  await sl(3000);
+  /* kiriman area ke anggota lewat jaringan: tunggu sampai 20 dtk (di mesin sibuk bisa lebih dari 3 dtk) */
+  for (let i = 0; i < 40 && !(await B.evaluate(() => (RB.grp.gf || []).length === 1)); i++) await sl(500);
   ok("2_sampaiKeAnggota", await B.evaluate(() => (RB.grp.gf || []).length === 1 && RB.grp.gf[0].n === "Hotel Sakura"));
   /* bentuk persegi & bebas */
   ok("2_persegiDanBebas", await A.evaluate(() => { GFD = {id:"t1", t:"r", w:"out", n:"x"}; gfTap(35.680, 139.766); gfTap(35.682, 139.768); const r = GFD.p.length === 4 && gfIn(GFD, 35.681, 139.767) && !gfIn(GFD, 35.69, 139.767) && gfMeasure(GFD).a > 30000;
