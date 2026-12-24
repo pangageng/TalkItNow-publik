@@ -11,6 +11,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Buka berkas rahasia (kunci tanda tangan APK) — kata kunci di Settings → Secrets → Actions → TIN_KUNCI
+        env:
+          TIN_KUNCI: ${{ secrets.TIN_KUNCI }}
+        run: |
+          test -n "$TIN_KUNCI" || { echo "::error::Rahasia TIN_KUNCI belum diisi: GitHub → Settings → Secrets and variables → Actions → New repository secret"; exit 1; }
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in app/uji.keystore.enc -out app/uji.keystore -pass env:TIN_KUNCI
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

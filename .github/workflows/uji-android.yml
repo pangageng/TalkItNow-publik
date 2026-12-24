@@ -14,6 +14,13 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - name: Buka berkas rahasia (kunci tanda tangan APK & foto uji wajah) — kata kunci di Settings → Secrets → Actions → TIN_KUNCI
+        env:
+          TIN_KUNCI: ${{ secrets.TIN_KUNCI }}
+        run: |
+          test -n "$TIN_KUNCI" || { echo "::error::Rahasia TIN_KUNCI belum diisi: GitHub → Settings → Secrets and variables → Actions → New repository secret"; exit 1; }
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in app/uji.keystore.enc -out app/uji.keystore -pass env:TIN_KUNCI
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in uji/android/wajah.tar.enc -pass env:TIN_KUNCI | tar -xf - -C uji/android
       - name: Kosongkan ruang disk (emulator butuh ± 7,4 GB; sejak Des 2026 mesin GitHub hanya menyisakan ± 6,7 GB)
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /usr/local/lib/node_modules/@angular "$AGENT_TOOLSDIRECTORY/CodeQL" /usr/local/share/powershell /usr/share/swift || true

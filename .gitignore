@@ -3,3 +3,7 @@ build/
 local.properties
 *.iml
 hasil-*.png
+
+# berkas rahasia: hanya versi terenkripsi (*.enc) yang disimpan di repo; dibuka di GitHub Actions dengan rahasia TIN_KUNCI
+app/uji.keystore
+uji/android/wajah/
