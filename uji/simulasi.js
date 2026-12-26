@@ -121,7 +121,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
     ["Balas pesan di grup rombongan", ['#dock .dk[data-k="hub"]', '.hrow[data-act="hubg"]', "#chin"], () => A.evaluate(() => view === "chat" && !DMTO && !!$("#chin"))],
     ["Telepon balik panggilan tak terjawab", ['#dock .dk[data-k="hub"]', '.htab[data-k="cl"]', '[data-act="clcall"]'], () => A.evaluate(() => !!CALL || /Panggil|Memanggil|call/i.test(document.body.textContent))],
     ["Buka pesan pribadi dari Budi", ['#dock .dk[data-k="hub"]', '.hrow[data-act="mdm"]'], () => A.evaluate(() => !!DMTO)],
-    ["Cari klinik berbahasa Inggris", ['.htool[data-k="svc"]', '#svcats [data-k="klinik"]', '[data-act="svkq"][data-t="en"]', '#svlist .svrow'], () => A.evaluate(() => !$("#ov").hidden && /Klinik|Clinic|Hospital|Himawari|AMDA/.test($("#ov").textContent))],
+    ["Cari klinik berbahasa Inggris", ['#moreBtn', '[data-act="tlopen"]', '#tlsh [data-k="svc"]', '#svcats [data-k="klinik"]', '[data-act="svkq"][data-t="en"]', '#svlist .svrow'], () => A.evaluate(() => !$("#ov").hidden && /Klinik|Clinic|Hospital|Himawari|AMDA/.test($("#ov").textContent))],
     ["Minta tolong darurat (tombol panik)", ['.pnhome'], () => A.evaluate(() => !!document.querySelector("#panic"))],
     ["Tunjukkan kalimat 'toilet di mana?'", ['.need[data-k="toilet"]'], () => A.evaluate(() => { const c = document.querySelector("#cv"); return view === "toilet" || !$("#ov").hidden || !!(c && !c.hidden && c.getBoundingClientRect().height > 0); })],
     ["Lihat riwayat panggilan", ['#dock .dk[data-k="hub"]', '.htab[data-k="cl"]'], () => A.evaluate(() => !!document.querySelector(".clrow"))],

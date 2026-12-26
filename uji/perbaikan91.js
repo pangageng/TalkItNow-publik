@@ -66,8 +66,9 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   const aid = await pid(A), cid = await pid(C);
   const fakeFile = P => P.evaluate(() => { window.phPick = phPick = () => new Promise(ok => { const c = document.createElement("canvas"); c.width = 800; c.height = 600; const g = c.getContext("2d"); g.fillStyle = "#6a8"; g.fillRect(0, 0, 800, 600); g.fillStyle = "#222"; g.fillRect(100, 100, 160, 120); c.toBlob(b => ok(new File([b], "x.jpg", {type:"image/jpeg"})), "image/jpeg", .9); }); });
   /* 1. pintu masuk di Beranda & persetujuan lisensi */
-  ok("1_ubinBeranda", await A.evaluate(() => { view = "home"; render(); return !!document.querySelector('[data-act="cat"][data-k="jalan"]'); }));
-  await tap(A, '[data-act="cat"][data-k="jalan"]'); await sl(200);
+  /* v116: Foto jalan dibuka dari ⋮ → 🧰 Alat (juga jalan pintas di Tumpangan) */
+  ok("1_ubinBeranda", await A.evaluate(() => { view = "ride"; render(); return !!document.querySelector('.tlstrip [data-act="tlgo"][data-k="jalan"]'); }));
+  await A.evaluate(() => { view = "home"; render(); }); await tap(A, '#moreBtn'); await sl(150); await tap(A, '[data-act="tlopen"]'); await sl(150); await tap(A, '#tlsh [data-k="jalan"]'); await sl(200);
   ok("1_halamanPersetujuan", await A.evaluate(() => !!$("#jflis") && $('[data-act="jfcons"]').disabled));
   await A.evaluate(() => { const c = $("#jflis"); c.checked = true; c.dispatchEvent(new Event("change", {bubbles:true})); }); await tap(A, '[data-act="jfcons"]'); await sl(200);
   ok("1_menuSetelahSetuju", await A.evaluate(() => !!document.querySelector('[data-act="jfcam"]') && RB.jf.lis === "ccbysa"));

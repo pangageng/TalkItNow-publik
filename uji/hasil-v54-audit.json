@@ -1,33 +1,38 @@
 {
  "halaman": {
   "home": {
-   "kendali": 38,
-   "kecil": [],
+   "kendali": 41,
+   "kecil": [
+    "xlink 98×21"
+   ],
    "tanpaNama": [],
    "hurufKecil": [],
    "dobel": [],
    "melebar": false,
-   "layar": 1.7,
+   "layar": 1.9,
    "kontras": []
   },
   "lang": {
-   "kendali": 20,
-   "kecil": [],
+   "kendali": 23,
+   "kecil": [
+    "tin1 setq 388×42"
+   ],
    "tanpaNama": [],
    "hurufKecil": [],
    "dobel": [],
    "melebar": false,
-   "layar": 2,
+   "layar": 2.3,
    "kontras": []
   },
   "sos": {
-   "kendali": 39,
+   "kendali": 44,
    "kecil": [],
    "tanpaNama": [],
    "hurufKecil": [],
    "dobel": [
     "show:sos ×5",
     "say:sos ×5",
+    "pradd:sos ×5",
     "fav:sos ×5"
    ],
    "melebar": false,
@@ -35,13 +40,14 @@
    "kontras": []
   },
   "esc": {
-   "kendali": 39,
+   "kendali": 45,
    "kecil": [],
    "tanpaNama": [],
    "hurufKecil": [],
    "dobel": [
     "show:esc ×6",
     "say:esc ×6",
+    "pradd:esc ×6",
     "fav:esc ×6"
    ],
    "melebar": false,
@@ -49,16 +55,19 @@
    "kontras": []
   },
   "group": {
-   "kendali": 38,
+   "kendali": 43,
    "kecil": [
     "mprof 42×42",
     "mprof 42×42"
    ],
-   "tanpaNama": [],
+   "tanpaNama": [
+    "mprof",
+    "mprof"
+   ],
    "hurufKecil": [],
    "dobel": [],
    "melebar": false,
-   "layar": 1.6,
+   "layar": 1.9,
    "kontras": []
   },
   "chat": {
@@ -85,16 +94,18 @@
    "kontras": []
   },
   "day": {
-   "kendali": 148,
+   "kendali": 178,
    "kecil": [],
    "tanpaNama": [],
    "hurufKecil": [],
    "dobel": [
     "show:day ×19",
     "say:day ×19",
+    "pradd:day ×19",
     "fav:day ×19",
     "show:food ×2",
     "say:food ×2",
+    "pradd:food ×2",
     "fav:food ×2"
    ],
    "melebar": false,
@@ -112,13 +123,14 @@
    "kontras": []
   },
   "air": {
-   "kendali": 69,
+   "kendali": 75,
    "kecil": [],
    "tanpaNama": [],
    "hurufKecil": [],
    "dobel": [
     "show:ap1 ×6",
     "say:ap1 ×6",
+    "pradd:ap1 ×6",
     "fav:ap1 ×6"
    ],
    "melebar": false,
@@ -126,13 +138,14 @@
    "kontras": []
   },
   "police": {
-   "kendali": 48,
+   "kendali": 56,
    "kecil": [],
    "tanpaNama": [],
    "hurufKecil": [],
    "dobel": [
     "show:police ×8",
     "say:police ×8",
+    "pradd:police ×8",
     "fav:police ×8"
    ],
    "melebar": false,
@@ -140,13 +153,14 @@
    "kontras": []
   },
   "sick": {
-   "kendali": 35,
+   "kendali": 40,
    "kecil": [],
    "tanpaNama": [],
    "hurufKecil": [],
    "dobel": [
     "show:sick ×5",
     "say:sick ×5",
+    "pradd:sick ×5",
     "fav:sick ×5"
    ],
    "melebar": false,
@@ -154,13 +168,14 @@
    "kontras": []
   },
   "water": {
-   "kendali": 27,
+   "kendali": 30,
    "kecil": [],
    "tanpaNama": [],
    "hurufKecil": [],
    "dobel": [
     "show:water ×3",
     "say:water ×3",
+    "pradd:water ×3",
     "fav:water ×3"
    ],
    "melebar": false,
@@ -168,13 +183,14 @@
    "kontras": []
   },
   "food": {
-   "kendali": 35,
+   "kendali": 40,
    "kecil": [],
    "tanpaNama": [],
    "hurufKecil": [],
    "dobel": [
     "show:food ×5",
     "say:food ×5",
+    "pradd:food ×5",
     "fav:food ×5"
    ],
    "melebar": false,
@@ -182,13 +198,14 @@
    "kontras": []
   },
   "toilet": {
-   "kendali": 23,
+   "kendali": 25,
    "kecil": [],
    "tanpaNama": [],
    "hurufKecil": [],
    "dobel": [
     "show:toilet ×2",
     "say:toilet ×2",
+    "pradd:toilet ×2",
     "fav:toilet ×2"
    ],
    "melebar": false,
@@ -196,41 +213,44 @@
    "kontras": []
   },
   "dir": {
-   "kendali": 51,
+   "kendali": 62,
    "kecil": [],
    "tanpaNama": [],
    "hurufKecil": [],
    "dobel": [
     "show:dir ×9",
     "say:dir ×9",
+    "pradd:dir ×9",
     "fav:dir ×9"
    ],
    "melebar": false,
-   "layar": 1.3,
+   "layar": 1.5,
    "kontras": []
   },
   "trip": {
-   "kendali": 69,
+   "kendali": 83,
    "kecil": [],
    "tanpaNama": [],
    "hurufKecil": [],
    "dobel": [
     "show:trip ×13",
     "say:trip ×13",
+    "pradd:trip ×13",
     "fav:trip ×13"
    ],
    "melebar": false,
-   "layar": 1.2,
+   "layar": 1.3,
    "kontras": []
   },
   "sleep": {
-   "kendali": 27,
+   "kendali": 30,
    "kecil": [],
    "tanpaNama": [],
    "hurufKecil": [],
    "dobel": [
     "show:sleep ×3",
     "say:sleep ×3",
+    "pradd:sleep ×3",
     "fav:sleep ×3"
    ],
    "melebar": false,
@@ -238,13 +258,14 @@
    "kontras": []
   },
   "money": {
-   "kendali": 31,
+   "kendali": 35,
    "kecil": [],
    "tanpaNama": [],
    "hurufKecil": [],
    "dobel": [
     "show:money ×4",
     "say:money ×4",
+    "pradd:money ×4",
     "fav:money ×4"
    ],
    "melebar": false,
@@ -252,13 +273,14 @@
    "kontras": []
   },
   "net": {
-   "kendali": 62,
+   "kendali": 74,
    "kecil": [],
    "tanpaNama": [],
    "hurufKecil": [],
    "dobel": [
     "show:net ×12",
     "say:net ×12",
+    "pradd:net ×12",
     "fav:net ×12"
    ],
    "melebar": false,
@@ -266,7 +288,7 @@
    "kontras": []
   },
   "emb": {
-   "kendali": 30,
+   "kendali": 33,
    "kecil": [
     "A 101×19"
    ],
@@ -275,6 +297,7 @@
    "dobel": [
     "show:emb ×3",
     "say:emb ×3",
+    "pradd:emb ×3",
     "fav:emb ×3"
    ],
    "melebar": false,
@@ -327,21 +350,22 @@
    "kontras": []
   },
   "basic": {
-   "kendali": 64,
+   "kendali": 84,
    "kecil": [],
    "tanpaNama": [],
    "hurufKecil": [],
    "dobel": [
-    "show:basic ×10",
-    "say:basic ×10",
-    "fav:basic ×10"
+    "show:basic ×12",
+    "say:basic ×12",
+    "pradd:basic ×12",
+    "fav:basic ×12"
    ],
    "melebar": false,
    "layar": 1,
    "kontras": []
   },
   "call": {
-   "kendali": 15,
+   "kendali": 17,
    "kecil": [],
    "tanpaNama": [],
    "hurufKecil": [],
@@ -357,11 +381,11 @@
    "hurufKecil": [],
    "dobel": [],
    "melebar": false,
-   "layar": 1.4,
+   "layar": 1.3,
    "kontras": []
   },
   "hub": {
-   "kendali": 11,
+   "kendali": 16,
    "kecil": [],
    "tanpaNama": [],
    "hurufKecil": [],
@@ -371,27 +395,72 @@
    "kontras": []
   },
   "svc": {
-   "kendali": 30,
-   "kecil": [],
+   "kendali": 43,
+   "kecil": [
+    "tin1 388×42"
+   ],
    "tanpaNama": [],
    "hurufKecil": [],
    "dobel": [],
    "melebar": false,
-   "layar": 1,
+   "layar": 1.1,
    "kontras": []
   },
   "safe": {
-   "kendali": 21,
+   "kendali": 24,
    "kecil": [],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [
+    "cat:call ×2"
+   ],
+   "melebar": false,
+   "layar": 1.9,
+   "kontras": []
+  },
+  "ride": {
+   "kendali": 26,
+   "kecil": [
+    "rdsrt 99×40",
+    "rdsrt 105×40",
+    "rdsrt 151×40",
+    "INPUT 15×22",
+    "INPUT 13×22"
+   ],
    "tanpaNama": [],
    "hurufKecil": [],
    "dobel": [],
    "melebar": false,
-   "layar": 1.7,
+   "layar": 1.8,
+   "kontras": []
+  },
+  "jalan": {
+   "kendali": 8,
+   "kecil": [
+    "tin1 388×42",
+    "INPUT 24×22"
+   ],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [],
+   "melebar": false,
+   "layar": 1.4,
+   "kontras": []
+  },
+  "kantuk": {
+   "kendali": 13,
+   "kecil": [
+    "INPUT 13×22"
+   ],
+   "tanpaNama": [],
+   "hurufKecil": [],
+   "dobel": [],
+   "melebar": false,
+   "layar": 1.2,
    "kontras": []
   },
   "hub:st": {
-   "kendali": 13,
+   "kendali": 17,
    "kecil": [],
    "tanpaNama": [],
    "hurufKecil": [],
@@ -401,20 +470,20 @@
    "kontras": []
   },
   "hub:cl": {
-   "kendali": 35,
+   "kendali": 39,
    "kecil": [],
    "tanpaNama": [],
    "hurufKecil": [],
    "dobel": [
-    "clcall:yogv6noo ×13",
-    "clcall:g9ggdjr3 ×12"
+    "clcall:23h6efl5 ×13",
+    "clcall:4485mccz ×12"
    ],
    "melebar": false,
-   "layar": 2.2,
+   "layar": 2.3,
    "kontras": []
   },
   "hub:ct": {
-   "kendali": 12,
+   "kendali": 17,
    "kecil": [],
    "tanpaNama": [],
    "hurufKecil": [],
@@ -424,16 +493,17 @@
    "kontras": []
   },
   "hub:nb": {
-   "kendali": 17,
+   "kendali": 21,
    "kecil": [
-    "nbscan 41×44",
+    "INPUT 21×22",
+    "INPUT 22×22",
     "INPUT 13×22"
    ],
    "tanpaNama": [],
    "hurufKecil": [],
    "dobel": [],
    "melebar": false,
-   "layar": 1,
+   "layar": 1.2,
    "kontras": []
   },
   "pribadi": {
@@ -481,7 +551,7 @@
   },
   {
    "tugas": "Cari klinik berbahasa Inggris",
-   "ketukan": 4,
+   "ketukan": 6,
    "berhasil": true,
    "macetDi": "",
    "akhir": "svc+ov"
