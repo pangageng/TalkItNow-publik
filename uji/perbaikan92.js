@@ -87,7 +87,8 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await A.evaluate(() => window.updErr("macet:antre")); await sl(50); await tap(A, '[data-act="updstop"]'); await sl(100);
   ok("2_batal", await A.evaluate(() => window.__upd.slice(-1)[0] === "c" && !$("#updhelp") && $("[data-act=appupd]").textContent.includes(String(+APP_VER + 1))));
   ok("2_kemajuanMenghapusPeringatan", await A.evaluate(() => { window.updErr("macet:lambat"); window.updProg("12"); return !$("#updhelp"); }));
-  ok("2_gagalBiasaTetap", await A.evaluate(() => { window.updErr("unduh"); return !$("#updhelp"); }));
+  /* v117: unduhan gagal kini juga memunculkan kotak bantuan tetap (Coba lagi / Unduh lewat peramban), bukan pesan singkat yang hilang */
+  ok("2_gagalBiasaTetap", await A.evaluate(() => { window.updErr("unduh"); const h = $("#updhelp"); return !!h && /terputus|interrupted/.test(h.textContent) && !!h.querySelector('[data-act="updweb"]'); }));
   /* 3. laporan masalah + catatan teknis (opsional) */
   await A.evaluate(() => { view = "ride"; render(); }); await sl(300);
   ok("3_tombolBugDiTumpangan", await A.evaluate(() => !!document.querySelector('#rdbox [data-act="rdbug"]')));
