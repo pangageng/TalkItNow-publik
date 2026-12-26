@@ -4190,7 +4190,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "116";
+const APP_VER = "117";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -21719,6 +21719,18 @@ document.addEventListener("click", e => { if (TLRET && TLVIEWS.includes(view) &&
 Object.assign(UI.id, {alT:"Alat", alD:"Alat pendukung untuk semua fitur. Selesai, tekan ↩ Kembali — Anda kembali tepat ke tempat semula.", alSafe:"Keselamatan", alNear:"Di sekitar", alBackChat:"Kembali ke percakapan {n}", alBackHub:"Kembali ke Obrolan", alBackRide:"Kembali ke Tumpangan", alBackKt:"Kembali ke Sensor kantuk", alBackHome:"Kembali ke Bahasa", alBackPrev:"Kembali ke halaman sebelumnya"});
 Object.assign(UI.en, {alT:"Tools", alD:"Support tools for every feature. When done, tap ↩ Back — you return exactly where you were.", alSafe:"Safety", alNear:"Nearby", alBackChat:"Back to chat {n}", alBackHub:"Back to Chats", alBackRide:"Back to Rides", alBackKt:"Back to Drowsiness sensor", alBackHome:"Back to Language", alBackPrev:"Back to previous page"});
 SUPKB.push({id:"alat", tp:"mulai", k:"alat nomor darurat siaga bencana jalan tol cari layanan foto jalan menu titik tiga lembar kembali", q:"Di mana Nomor darurat, Siaga bencana & jalan tol, Cari layanan, dan Foto jalan?", a:"Tekan ⋮ (kanan atas) → 🧰 Alat — bisa dari fitur mana pun. Jalan pintasnya juga muncul di tempat yang membutuhkan: 😴 Kantuk (🛣️ Siaga jalan tol, 📞 Nomor darurat), 🚗 Tumpangan (📷 Foto jalan, 🛣️ Siaga jalan tol), 💬 Obrolan → Sekitar (🛍️ Cari layanan). Nomor darurat juga tampil di layar 🆘 SOS. Setelah selesai, tekan ↩ Kembali untuk kembali tepat ke tempat semula."});
+
+/* ===================== v117 · UNDUHAN PEMBARUAN TERPUTUS (laporan pemilik 26 Des 2026: "gagal terus download update") =====================
+   Penyebab: penyaji berkas situs tidak mendukung unduhan bersambung, jadi Pengelola Unduhan Android menyerah tiap kali sinyal putus
+   di tengah APK 20 MB → pesan singkat "Gagal mengunduh" lalu hilang. Server kini menjawab Range (206). Di aplikasi, kegagalan
+   unduh kini memunculkan kotak bantuan yang tetap tampil (Coba lagi / Unduh lewat peramban / Batal), sama seperti saat unduhan macet. */
+UPDWHY.push("gagal");
+(function(){ const o = window.updErr; window.updErr = w => { w = String(w || "");
+  if (w === "unduh"){ try { diagLog("upd:unduh"); } catch(e){} updSt = ""; updBtnSet(T("updNew").replace("{v}", updV)); UPDHELP = "gagal"; updHelpShow(); return; }
+  return o(w); }; })();
+(function(){ const o = updHelpHTML; updHelpHTML = function(){ const h = o.apply(this, arguments); return UPDHELP === "gagal" ? h.replace(T("updStuck"), T("updCut")) : h; }; })();
+Object.assign(UI.id, {updCut:"Unduhan pembaruan terputus", updWhy_gagal:"Sambungan putus di tengah unduhan. Ketuk «Coba lagi» — unduhan kini melanjutkan bagian yang sudah masuk. Bila tetap gagal, pakai «Unduh lewat peramban»."});
+Object.assign(UI.en, {updCut:"The update download was interrupted", updWhy_gagal:"The connection dropped mid-download. Tap «Try again» — the download now resumes where it stopped. If it still fails, use «Download in the browser»."});
 
 
 applyLang();

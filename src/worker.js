@@ -929,6 +929,29 @@ export default {
     if (u.pathname === "/j" || u.pathname === "/j/") return new Response(JPAGE, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
     // tautan undangan grup: …/gabung#g=… → halaman aplikasi yang sama
     if (["/gabung", "/gabung/", "/telpon", "/telpon/", "/profil", "/profil/", "/pasang", "/pasang/"].includes(u.pathname)) return env.ASSETS.fetch(new Request(new URL("/", u), req));
+    /* v117: APK pembaruan mendukung unduhan bersambung (Range → 206). Penyaji berkas bawaan selalu menjawab 200 penuh,
+       sehingga Pengelola Unduhan Android gagal ("tidak bisa melanjutkan") tiap kali sinyal putus di tengah unduhan 20 MB. */
+    if (u.pathname.startsWith("/unduh/") && u.pathname.endsWith(".apk") && (req.method === "GET" || req.method === "HEAD")) return unduhApk(req, env, u);
     return env.ASSETS.fetch(req);
   },
 };
+async function unduhApk(req, env, u) {
+  const a = await env.ASSETS.fetch(new Request(new URL(u.pathname, u), { method: "GET" }));
+  if (!a.ok) return a;
+  const h = new Headers({ "content-type": "application/vnd.android.package-archive", "accept-ranges": "bytes", "cache-control": "no-cache", "access-control-allow-origin": "*" });
+  const etag = a.headers.get("etag") || ""; if (etag) h.set("etag", etag);
+  const im = req.headers.get("if-match");
+  if (im && etag && im !== "*" && im !== etag) return new Response(null, { status: 412, headers: h });
+  const rg = (req.headers.get("range") || "").trim(), ifr = req.headers.get("if-range");
+  const m = /^bytes=(\d*)-(\d*)$/.exec(rg);
+  if (!m || (!m[1] && !m[2]) || (ifr && etag && ifr !== etag)) {
+    const len = a.headers.get("content-length"); if (len) h.set("content-length", len);
+    return new Response(req.method === "HEAD" ? null : a.body, { status: 200, headers: h });
+  }
+  const buf = await a.arrayBuffer(), n = buf.byteLength;
+  let s0, e0;
+  if (m[1] === "") { s0 = Math.max(0, n - +m[2]); e0 = n - 1; } else { s0 = +m[1]; e0 = m[2] === "" ? n - 1 : Math.min(+m[2], n - 1); }
+  if (s0 >= n || s0 > e0) { h.set("content-range", "bytes */" + n); return new Response(null, { status: 416, headers: h }); }
+  h.set("content-range", "bytes " + s0 + "-" + e0 + "/" + n); h.set("content-length", String(e0 - s0 + 1));
+  return new Response(req.method === "HEAD" ? null : new Uint8Array(buf, s0, e0 - s0 + 1), { status: 206, headers: h });
+}
