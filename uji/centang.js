@@ -62,7 +62,7 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   const [pa, pb, pc] = await Promise.all([A, B, C].map(P => P.evaluate(() => RB.me.id)));
   /* 1. Obrolan dari beranda → daftar Obrolan */
   await A.evaluate(() => { view = "home"; render(); }); await sl(300);
-  await A.evaluate(() => document.querySelector('.htool[data-k="chat"]').click()); await sl(400);
+  await A.evaluate(() => document.querySelector('#dock .dk[data-k="hub"]').click()); await sl(400);
   ok("1_berandaObrolan_keDaftar", await A.evaluate(() => view === "hub" && document.querySelectorAll(".htabs.h5 .htab").length === 5));
   ok("1_tabNama", await A.evaluate(() => [...document.querySelectorAll(".htabs .htab")].map(b => b.textContent.trim()).join("|")) === "💬Obrolan|🟢Pembaruan|📞Panggilan|👤Kontak|📡Sekitar");
   await A.screenshot({path:__dirname + "/hasil-v54-daftar.png"});

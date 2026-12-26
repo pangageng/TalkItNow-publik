@@ -2031,6 +2031,18 @@ body.gaya2 .hfab{border-radius:20px;background:var(--pri,#1f6f78);box-shadow:0 6
 /* teks panjang tanpa spasi (mis. «QRIS/PromptPay/PayNow») tidak boleh melebarkan halaman — bilah bawah ikut melebar & tombol terdorong */
 html,body{overflow-x:clip}main li,main p,main b,main small{overflow-wrap:break-word}
 body.gaya2 #cbin{border:0;background:var(--card);box-shadow:0 1px 4px rgba(23,38,43,.12)}
+/* v116 · kartu Alat per tujuan + tab saudara di halamannya */
+.tgtabs{display:flex;gap:6px;margin:4px 0 12px;padding:4px;border-radius:999px;background:rgba(31,111,120,.08)}
+.tgtab{flex:1;min-width:0;min-height:44px;border:0;border-radius:999px;background:none;font:inherit;font-weight:700;font-size:14px;color:var(--mut);padding:6px 8px;cursor:pointer}
+.tgtab.on{background:var(--card,#fff);color:var(--pri,#1f6f78);box-shadow:0 1px 4px rgba(23,38,43,.12)}
+html.dark .tgtabs{background:rgba(127,211,199,.1)}html.dark .tgtab.on{background:#172024;color:#7fd3c7}
+.tlstrip{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.tlchip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border:0;border-radius:999px;background:rgba(31,111,120,.1);color:var(--ink,#17262b);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+html.dark .tlchip{background:rgba(127,211,199,.12);color:#e6f2f0}
+.tlret{display:block;width:100%;text-align:left;min-height:44px;margin:6px 0 4px;padding:8px 14px;border:0;border-radius:14px;background:#fff6dc;color:#5a4300;font:inherit;font-weight:700;cursor:pointer}
+html.dark .tlret{background:#3a3220;color:#ffe9a8}
+.tlh{margin:14px 0 6px;font-size:14px;color:var(--mut)}
+#tlsh .setrow{margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -4178,7 +4190,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "115";
+const APP_VER = "116";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -13053,7 +13065,7 @@ const SUPKB = [
  {id:"face", tp:"bahasa", k:"berhadapan dua arah papan layar terbelah lawan bicara ketik keyboard asing cara baca", q:"Bagaimana bercakap berhadapan dengan orang asing?", a:"Buka 👂 Dia bertanya / bicara ke saya → 🔄 Mode berhadapan. Letakkan HP di meja: bagian atas menghadap dia. Dia bisa 🎤 bicara atau ⌨️ mengetik dengan huruf Latin/hurufnya sendiri. Di sisi Anda muncul arti, cara baca, dan 🔊 dua bahasa.", go:["Buka mode berhadapan", "act:ffopen"]},
  {id:"signs", tp:"bahasa", k:"rambu papan tulisan baca foto kamera terjemah menu huruf", q:"Bagaimana membaca rambu / papan tulisan?", a:"Beranda → 🪧 Baca rambu & papan. Di aplikasi Android ada 📹 kamera terjemah langsung; atau ambil foto tulisan.", go:["Baca rambu & papan", "cat:signs"]},
  {id:"sos", tp:"darurat", k:"darurat sos bahaya terpisah hilang tolong tersesat", q:"Bagaimana kalau saya dalam bahaya / terpisah?", a:"Tekan 🆘 merah di pojok atas. Lokasi terkirim ke grup & penolong sekitar, HP bisa berbunyi minta tolong. Di obrolan grup bisa juga ＋ → 🔴 Saya terpisah.", go:["Buka Darurat", "cat:sos"]},
- {id:"call", tp:"darurat", k:"nomor darurat polisi ambulans kedutaan kbri telepon", q:"Di mana nomor darurat & kedutaan?", a:"Beranda → 📞 Nomor darurat (sesuai negara), dan 🇮🇩 Pulang / Kedutaan RI.", go:["Nomor darurat", "cat:call"]},
+ {id:"call", tp:"darurat", k:"nomor darurat polisi ambulans kedutaan kbri telepon", q:"Di mana nomor darurat & kedutaan?", a:"⋮ → 🧰 Alat → 📞 Nomor darurat (sesuai negara; juga di layar 🆘 SOS), dan 🇮🇩 Pulang / Kedutaan RI.", go:["Nomor darurat", "cat:call"]},
  {id:"join", tp:"grup", k:"gabung grup masuk undang kode qr rombongan tautan", q:"Bagaimana bergabung ke grup?", a:"Obrolan → ＋ → 🔢 Gabung pakai kode, atau 📷 Pindai kode QR dari HP ketua, atau buka tautan undangan.", go:["Obrolan baru", "act:hubplus"]},
  {id:"newgrp", tp:"grup", k:"buat grup baru bikin jenis keluarga kerja sekolah rombongan", q:"Bagaimana membuat grup baru?", a:"Obrolan → ＋ → 👥 Grup baru → pilih jenis grup (Keluarga, Rombongan perjalanan, Kerja, …) → isi nama → Simpan. Lalu bagikan kode/QR ke anggota.", go:["Buat grup baru", "act:newgrp"]},
  {id:"agenda", tp:"grup", k:"agenda jadwal berkas file excel pdf google sheets onedrive tautan link unduh", q:"Bagaimana menaruh agenda / berkas di grup?", a:"Ketua: Info grup → Program & agenda → 📎 Berkas & tautan agenda → 🔗 Tambah tautan (Google Sheets, Drive, OneDrive) atau 📎 Tambah berkas. Anggota bisa Buka, Unduh Excel/PDF, atau Salin.", go:["Info grup", "cat:group"]},
@@ -13073,7 +13085,7 @@ const SUPKB = [
  {id:"pend", tp:"keluarga", k:"pendamping anak orang tua jawab suara tanpa menyentuh layar mati dengar otomatis", q:"Apa itu Mode Pendamping (HP anak)?", a:"Di HP anak: Pengaturan → Mode Pendamping → centang orang tua → nyalakan. Pesan dari mereka diputar sendiri walau layar mati, lalu HP bertanya \"ingin menjawab?\" → jawab \"ya\", bicara, \"Kirim?\" → \"ya\".", go:["Mode Pendamping", "set:pend"]},
  {id:"oneway", tp:"keluarga", k:"satu arah siaran pengumuman arahan tanpa balasan massal", q:"Apa itu Satu arah?", a:"Ketua/admin (atau siapa saja di obrolan pribadi): di obrolan ＋ → 📣 Satu arah. Penerima hanya mendengar, tidak ditanya membalas — cocok untuk arahan beruntun."},
  {id:"simple", tp:"keluarga", k:"sederhana mudah anak lansia tombol besar panik", q:"Apa itu Mode Sederhana?", a:"Beranda hanya 4 tombol besar: Darurat, Bicara, Arah & rambu, Keluarga. Nyalakan di Pengaturan → Mode Sederhana. Kembali lewat \"Tampilan lengkap\".", go:["Mode Sederhana", "set:simp"]},
- {id:"svc", tp:"layanan", k:"cari layanan hotel makan usaha bisnis tambah ulasan rating", q:"Bagaimana mencari & menambah layanan/usaha?", a:"Beranda → 🛍️ Cari Layanan. Pilih kategori & area. Tambah usaha: ＋ Tambah, isi nama, negara usaha, tautan Google Maps. Isian tersimpan otomatis.", go:["Cari Layanan", "cat:svc"]},
+ {id:"svc", tp:"layanan", k:"cari layanan hotel makan usaha bisnis tambah ulasan rating", q:"Bagaimana mencari & menambah layanan/usaha?", a:"⋮ → 🧰 Alat → 🛍️ Cari layanan (juga di 💬 Obrolan → Sekitar). Pilih kategori & area. Tambah usaha: ＋ Tambah, isi nama, negara usaha, tautan Google Maps. Isian tersimpan otomatis.", go:["Cari Layanan", "cat:svc"]},
  {id:"svcmine", tp:"layanan", k:"usaha saya hilang tambahan tidak muncul ketemu cari layanan", q:"Usaha yang saya tambahkan tidak muncul?", a:"Cari Layanan → 📝 Tambahan saya. Daftar utama hanya menampilkan usaha sesuai Area & negara yang dipilih; pilih Area: seluruh negeri bila perlu.", go:["Cari Layanan", "cat:svc"]},
  {id:"cards", tp:"dokumen", k:"kartu dokumen paspor identitas alamat hotel alergi", q:"Bagaimana menyimpan kartu & alamat hotel?", a:"Beranda → 🪪 Kartu & dokumen. Alamat menginap bisa ditunjukkan besar dengan tombol peta.", go:["Kartu & dokumen", "cat:ids"]},
  {id:"air", tp:"perjalanan", k:"bandara pesawat check in imigrasi bagasi naik", q:"Ada panduan di bandara?", a:"Beranda → ✈️ Perjalanan bandara: tahap demi tahap, lengkap dengan pertanyaan yang biasa ditanyakan petugas.", go:["Perjalanan bandara", "cat:air"]},
@@ -14286,7 +14298,7 @@ document.addEventListener("click", async e => {
   return o.apply(this, arguments);
 }; window.tinBack = tinBack; })();
 
-SUPKB.push({id:"svmap", tp:"layanan", k:"peta layanan saringan filter urutkan relevan rating ulasan buka sekarang jam buka telusuri area ini google maps", q:"Bagaimana memakai peta & saringan di Cari Layanan?", a:"Beranda → 🛍️ Cari Layanan. Tekan 🗺️ Peta untuk melihat usaha di peta; geser peta lalu tekan 🔎 Telusuri area ini. Bilah di atas bisa digeser: ⚙️ Saringan (halaman lengkap: urutkan, rating minimal, jumlah ulasan, buka sekarang, area, keunggulan), 📍 area, ↕️ urutan, ⭐ 4,0+, 💬 10+ ulasan, 🕐 Buka sekarang.", go:["Cari Layanan", "cat:svc"]},
+SUPKB.push({id:"svmap", tp:"layanan", k:"peta layanan saringan filter urutkan relevan rating ulasan buka sekarang jam buka telusuri area ini google maps", q:"Bagaimana memakai peta & saringan di Cari Layanan?", a:"⋮ → 🧰 Alat → 🛍️ Cari layanan (juga di 💬 Obrolan → Sekitar). Tekan 🗺️ Peta untuk melihat usaha di peta; geser peta lalu tekan 🔎 Telusuri area ini. Bilah di atas bisa digeser: ⚙️ Saringan (halaman lengkap: urutkan, rating minimal, jumlah ulasan, buka sekarang, area, keunggulan), 📍 area, ↕️ urutan, ⭐ 4,0+, 💬 10+ ulasan, 🕐 Buka sekarang.", go:["Cari Layanan", "cat:svc"]},
  {id:"svjam", tp:"layanan", k:"jam buka jam tutup buka tutup operasional usaha isi jam", q:"Bagaimana mengisi jam buka usaha?", a:"Buka usaha → tab Tentang → ✏️ Isi jam buka. Centang hari yang buka, isi jam buka & tutup (waktu setempat usaha). Tutup lewat tengah malam: isi jam tutup lebih kecil. Usaha yang dikelola pemiliknya hanya bisa diubah pemilik; jam dari pengguna bisa dinilai 👍 Sesuai / 👎 Tidak sesuai.", go:["Cari Layanan", "cat:svc"]},
  {id:"lnk", tp:"obrolan", k:"tautan link url klik tekan buka sheets drive onedrive unduh pesan", q:"Apakah tautan di pesan bisa dibuka?", a:"Ya. Tautan http/https di pesan bisa langsung ditekan. Tautan Google Sheets / Docs / Drive / OneDrive diberi tombol ⬇️ Excel / PDF / Unduh di bawah pesan.", go:["Buka Obrolan", "hub:chats"]});
 
@@ -16313,7 +16325,7 @@ REEL_OFF.push("ride"); BAR_OFF.push("ride"); HOME_TOOL.push("ride");
   return r; }; })();
 (function(){ const o = nbTabHTML; nbTabHTML = function(){ const n = Object.values(RIDES).filter(r => r.st === "open" && r.p !== RB.me.id).length;
   return `<button class="tuentry rdentry" data-act="rdopen"><span class="tuic" aria-hidden="true">🚗</span><span class="hrt"><b>${T("rdT")}</b><small>${n ? T("rdNearN").replace("{n}", n) : T("rdShort")}</small></span><span class="setgo">›</span></button>` + o.apply(this, arguments); }; })();
-SUPKB.push({id:"tumpangan", tp:"layanan", k:"tumpangan nebeng numpang ojek taksi mobil motor antar jemput tawar harga indriver sopir pengemudi penumpang perlu tumpangan", q:"Bagaimana mencari atau memberi tumpangan?", a:"Beranda → Alat → 🚗 Tumpangan (juga di Obrolan → Sekitar). Tekan 🙋 Saya butuh tumpangan atau 🚗 Saya menawarkan tumpangan, isi tujuan & harga tawaran (boleh kosong). Pengguna TalkItNow di sekitar melihatnya dan bisa menawar. Anda memilih: Terima, Tawar balik, atau Tolak. Harga & pembayaran langsung antar pengguna.", go:["Tumpangan", "act:rdopen"]});
+SUPKB.push({id:"tumpangan", tp:"layanan", k:"tumpangan nebeng numpang ojek taksi mobil motor antar jemput tawar harga indriver sopir pengemudi penumpang perlu tumpangan", q:"Bagaimana mencari atau memberi tumpangan?", a:"Bilah bawah → 🚗 Tumpangan (juga di Obrolan → Sekitar). Tekan 🙋 Saya butuh tumpangan atau 🚗 Saya menawarkan tumpangan, isi tujuan & harga tawaran (boleh kosong). Pengguna TalkItNow di sekitar melihatnya dan bisa menawar. Anda memilih: Terima, Tawar balik, atau Tolak. Harga & pembayaran langsung antar pengguna.", go:["Tumpangan", "act:rdopen"]});
 
 Object.assign(UI.id, {
  rdT:"Tumpangan", rdShort:"Butuh tumpangan atau punya kursi kosong? Tawar langsung", rdNearN:"{n} iklan tumpangan di sekitar",
@@ -19595,7 +19607,7 @@ document.addEventListener("click", async e => {
 /* foto saya: catat id dari server agar bisa dihapus sendiri */
 (function(){ const o = dirPost; dirPost = async function(path, body){ const r = await o.apply(this, arguments); if (path === "tp/fotojalan/kirim" && r && r.ok && r.j && r.j.id){ const s = jfSet(); s.mine = (s.mine || []).concat(r.j.id).slice(-2000); saveRB(); } return r; }; })();
 /* tombol kembali dari layar mode dasbor / foto: kembali ke menu Foto jalan */
-SUPKB.push({id:"fotojalan", tp:"layanan", k:"foto jalan street view kontribusi kontributor dasbor dashboard kamera jalan sempit gambar jalan lencana", q:"Bagaimana menyumbang foto jalan?", a:"Beranda → Alat → 📷 Foto jalan. Pilih 📷 Ambil foto jalan (kamera/galeri; arah hadap, tempat & waktu dicap otomatis di foto) atau 🚗 Mode dasbor (aplikasi Android: HP di dasbor memotret otomatis saat jalan). Wajah & tulisan berangka dikaburkan di HP sebelum diunggah. Foto diunggah lewat Wi-Fi. ≥ 20 foto → lencana kontributor & diunggulkan di daftar tawaran tumpangan.", go:["Foto jalan", "cat:jalan"]});
+SUPKB.push({id:"fotojalan", tp:"layanan", k:"foto jalan street view kontribusi kontributor dasbor dashboard kamera jalan sempit gambar jalan lencana", q:"Bagaimana menyumbang foto jalan?", a:"⋮ → 🧰 Alat → 📷 Foto jalan (juga di 🚗 Tumpangan). Pilih 📷 Ambil foto jalan (kamera/galeri; arah hadap, tempat & waktu dicap otomatis di foto) atau 🚗 Mode dasbor (aplikasi Android: HP di dasbor memotret otomatis saat jalan). Wajah & tulisan berangka dikaburkan di HP sebelum diunggah. Foto diunggah lewat Wi-Fi. ≥ 20 foto → lencana kontributor & diunggulkan di daftar tawaran tumpangan.", go:["Foto jalan", "cat:jalan"]});
 
 Object.assign(UI.id, {
  jfPh:"foto", jfBadgeT:"Kontributor foto jalan", jfHdNone:"Arah tidak tahu",
@@ -21612,6 +21624,101 @@ Object.assign(UI.en, {dkNav:"Main features", dkPinned:"opening page", dkSetT:"�
 SUPKB.push({id:"pembuka", tp:"mulai", k:"halaman pembuka awal buka langsung fitur favorit sering dipakai obrolan tumpangan kantuk bahasa bilah bawah gaya tampilan klasik baru", q:"Bagaimana supaya aplikasi langsung terbuka di fitur yang sering saya pakai?", a:"Pengaturan → Tampilan → 📌 Halaman pembuka, lalu pilih Bahasa, Obrolan, Tumpangan, atau Kantuk. Cara cepat: tahan ±1 detik ikon fitur di bilah bawah. Pindah fitur cukup ketuk ikon di bilah bawah. Gaya tampilan Baru/Klasik juga diatur di Pengaturan → Tampilan."});
 (function(){ const o = reelSize; reelSize = function(){ const r = o.apply(this, arguments); try { const d = document.getElementById("dock"); if (REEL && d && !d.hidden){ const h = parseFloat(REEL.style.height) - d.getBoundingClientRect().height; if (h > 240) REEL.style.height = h + "px"; } } catch(e){} return r; }; })();
 try { lookApply(); } catch(e){}
+
+/* ===================== v116 · ALAT PENDUKUNG MENYATU KE FITUR (arahan pemilik 25–26 Des 2026) =====================
+   Nomor darurat, Siaga bencana & jalan tol, Cari layanan, Foto jalan bukan urusan bahasa → tidak lagi dipajang di beranda Bahasa.
+   Prinsip: alat yang datang ke pengguna, bukan pengguna yang keluar dari kegiatannya.
+   • Satu pintu umum: ⋮ → 🧰 Alat (lembar di atas layar; bisa dibuka dari fitur mana pun).
+   • Jalan pintas sesuai keadaan, dengan bentuk & nama yang sama di mana pun (satu pola → tidak membingungkan):
+       😴 Kantuk → 🛣️ Siaga jalan tol · 📞 Nomor darurat   |   🚗 Tumpangan → 📷 Foto jalan · 🛣️ Siaga jalan tol
+       💬 Obrolan › Sekitar → 🛍️ Cari layanan              |   layar 🆘 SOS tetap menampilkan nomor darurat (tidak diubah)
+   • Membuka alat dari sebuah fitur memunculkan bilah "↩ Kembali ke …" (juga tombol Kembali & tombol kembali HP) yang memulihkan
+     tempat semula persis (halaman, tab, percakapan, posisi gulir). Kegiatan di belakang (sensor kantuk, pesanan tumpangan, pesan masuk)
+     tidak berhenti karena hanya halaman yang berganti.
+   • Tab saudara di halaman alat (📞 Nomor darurat ↔ ⛑️ Siaga, 🛍️ Layanan ↔ 📷 Foto jalan) tetap, supaya yang berkaitan sekali ketuk. */
+const TLS = {
+  call:{ic:"📞", id:"Nomor darurat", en:"Emergency numbers", di:"Polisi, ambulans, kedutaan — sesuai negara", de:"Police, ambulance, embassy — for this country"},
+  safe:{ic:"⛑️", id:"Siaga bencana", en:"Disaster safety", di:"Gempa, tsunami, cuaca — langkah & peringatan", de:"Earthquake, tsunami, weather — steps & alerts"},
+  tol:{ic:"🛣️", id:"Siaga jalan tol", en:"Toll road safety", di:"Mogok, kecelakaan, rest area di jalan tol", de:"Breakdown, accident, rest areas on toll roads"},
+  svc:{ic:"🛍️", id:"Cari layanan", en:"Find services", di:"Hotel, makan, sewa, pemandu, klinik, KBRI", de:"Hotels, food, rentals, guides, clinics, embassy"},
+  jalan:{ic:"📷", id:"Foto jalan", en:"Street photos", di:"Kondisi jalan & titik jemput dari foto warga", de:"Road conditions & pickup points from community photos"}
+};
+const TGRP = [{g:"darurat", t:["call", "safe"]}, {g:"jelajah", t:["svc", "jalan"]}];
+const TGTAB = {call:["📞", "Nomor darurat", "Emergency numbers"], safe:["⛑️", "Bencana & jalan tol", "Disaster & toll road"], svc:["🛍️", "Layanan", "Services"], jalan:["📷", "Foto jalan", "Street photos"]};
+const tgL = (i, e) => uiId() ? i : e;
+const tlView = k => k === "tol" ? "safe" : k;
+const TLVIEWS = ["call", "safe", "svc", "jalan"];
+function tgOf(k){ return TGRP.find(g => g.t.includes(k)); }
+function tgTabs(g){
+  return `<div class="tgtabs" role="tablist" aria-label="${esc(T("alT"))}">` + g.t.map(k => `<button class="tgtab${view === k ? " on" : ""}" role="tab" aria-selected="${view === k}" data-act="cat" data-k="${k}"><span aria-hidden="true">${TGTAB[k][0]}</span> ${esc(tgL(TGTAB[k][1], TGTAB[k][2]))}</button>`).join("") + `</div>`;
+}
+/* jalan pintas sesuai keadaan: satu bentuk untuk semua fitur */
+function tlStrip(keys){
+  return `<div class="tlstrip" role="group" aria-label="${esc(T("alT"))}">` + keys.map(k => `<button class="tlchip" data-act="tlgo" data-k="${k}"><span aria-hidden="true">${TLS[k].ic}</span> ${esc(tgL(TLS[k].id, TLS[k].en))}</button>`).join("") + `</div>`;
+}
+/* lembar 🧰 Alat */
+function tlOpen(){ tlClose();
+  const row = k => `<button class="setrow" data-act="tlgo" data-k="${k}"><span class="setic">${TLS[k].ic}</span><span class="settx"><b>${esc(tgL(TLS[k].id, TLS[k].en))}</b><small>${esc(tgL(TLS[k].di, TLS[k].de))}</small></span><span class="setgo">›</span></button>`;
+  document.body.insertAdjacentHTML("beforeend", `<div id="tlsh" class="jfdlg" role="dialog" aria-modal="true" aria-label="${esc(T("alT"))}"><div class="jfdbox"><div class="phvhd"><b>🧰 ${T("alT")}</b><button class="b sec" data-act="tlx">${T("close")}</button></div>` +
+    `<p class="small">${T("alD")}</p><h4 class="tlh">🛡️ ${T("alSafe")}</h4>${["call", "safe", "tol"].map(row).join("")}<h4 class="tlh">🧭 ${T("alNear")}</h4>${["svc", "jalan"].map(row).join("")}</div></div>`);
+}
+function tlClose(){ const s = $("#tlsh"); if (s) s.remove(); }
+/* tempat kembali */
+let TLRET = null;
+function tlHere(){
+  const nm = view === "chat" ? (DMTO ? (nameOfP(DMTO) || T("unnamed")) : ((RB.grp || {}).name || T("sChat"))) : "";
+  const lbl = view === "chat" ? T("alBackChat").replace("{n}", nm) : view === "hub" ? T("alBackHub") : view === "ride" ? T("alBackRide") : view === "kantuk" ? T("alBackKt") : view === "home" ? T("alBackHome") : T("alBackPrev");
+  return {v:view, hub:typeof HUBTAB !== "undefined" ? HUBTAB : null, dm:typeof DMTO !== "undefined" ? DMTO : null, pg:typeof setPg !== "undefined" ? setPg : "", y:window.scrollY, lbl};
+}
+function tlGo(k){
+  tlClose(); try { closeShow(); } catch(e){}
+  const v = tlView(k);
+  if (!TLVIEWS.includes(view)) TLRET = tlHere();
+  if (k === "tol") SFTOLL = true; else if (k === "safe") SFTOLL = false;
+  view = v; signFilter = "all"; render(); window.scrollTo(0, 0);
+  if (k === "tol") setTimeout(() => { const t = [...document.querySelectorAll("#app .tip.warn")].find(x => (x.querySelector("b") || {}).textContent === T("sfTollT")); if (t) t.scrollIntoView({block:"center"}); }, 80);
+}
+function tlBack(){
+  const r = TLRET; TLRET = null; if (!r){ view = "home"; render(); return; }
+  if (r.hub != null) HUBTAB = r.hub;
+  if (r.v === "chat" && r.dm) DMTO = r.dm; else if (r.v !== "chat" && typeof DMTO !== "undefined") DMTO = null;
+  if (r.v === "lang") setPg = r.pg;
+  view = r.v; render(); setTimeout(() => window.scrollTo(0, r.y || 0), 30);
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest && e.target.closest('[data-act="tlgo"],[data-act="tlopen"],[data-act="tlx"],[data-act="tlret"]'); if (!el) return;
+  const a = el.dataset.act; e.stopPropagation();
+  if (a === "tlgo") tlGo(el.dataset.k); else if (a === "tlopen"){ try { const m = $("#dmenu"); if (m) m.remove(); } catch(x){} tlOpen(); }
+  else if (a === "tlx") tlClose(); else if (a === "tlret") tlBack();
+}, true);
+/* tombol Kembali (atas) & tombol kembali HP: dari alat yang dibuka lewat sebuah fitur → pulih ke tempat semula */
+document.addEventListener("click", e => { if (TLRET && TLVIEWS.includes(view) && e.target.closest("#backBtn")){ e.stopImmediatePropagation(); e.preventDefault(); tlBack(); } }, true);
+(function(){ const o = window.tinBack; if (typeof o !== "function") return; window.tinBack = tinBack = function(){ if ($("#tlsh")){ tlClose(); return 1; } return o.apply(this, arguments); }; })();
+/* ⋮ → 🧰 Alat (paling atas, berlaku di semua fitur) */
+(function(){ const o = appMenu; appMenu = function(a){ const r = o.apply(this, arguments), m = $("#dmenu"); if (!m || m.querySelector('[data-act="tlopen"]')) return r;
+  m.insertAdjacentHTML("afterbegin", `<button class="dmi" role="menuitem" data-act="tlopen"><span>🧰</span>${T("alT")}</button>`); return r; }; })();
+/* beranda Bahasa: bagian Alat tidak dipajang lagi (Obrolan/Tumpangan/Kantuk sudah di bilah bawah, sisanya di 🧰 Alat) */
+(function(){ const o = homeLayout; homeLayout = function(){ const r = o.apply(this, arguments);
+  if (typeof dockShow === "function" && dockShow()){ const box = document.querySelector("#app .htools");
+    if (box){ const h = box.previousElementSibling; if (h && h.classList.contains("hsec")) h.remove(); box.remove(); } }
+  return r; }; })();
+/* pasang tab saudara, bilah kembali, dan jalan pintas sesuai halaman */
+(function(){ const o = render; render = function(){ const r = o.apply(this, arguments);
+  try {
+    if (TLRET && !TLVIEWS.includes(view)) TLRET = null;   /* pindah ke tempat lain lewat jalur lain → tempat kembali dilupakan */
+    const app = $("#app"); if (!app) return r;
+    const g = tgOf(view);
+    if (g && !app.querySelector(".tgtabs")){ const at = app.querySelector(".lbar") || app.querySelector("h2");
+      const h = (TLRET ? `<button class="tlret" data-act="tlret">↩ ${esc(TLRET.lbl)}</button>` : "") + tgTabs(g);
+      if (at) at.insertAdjacentHTML("afterend", h); else app.insertAdjacentHTML("afterbegin", h); }
+    if (view === "kantuk"){ const kb = $("#kpbox"); if (kb && !kb.querySelector(".tlstrip")){ const h3 = kb.querySelector(":scope > h3"); if (h3 && app.querySelector("h2")) h3.remove(); /* judul ganda: halaman sudah berjudul Sensor kantuk */ kb.insertAdjacentHTML("afterbegin", tlStrip(["tol", "call"])); } }
+    if (view === "ride" && !app.querySelector(".tlstrip")) app.insertAdjacentHTML("beforeend", `<h3 class="hsec">🧰 ${T("alT")}</h3>` + tlStrip(["jalan", "tol"]));
+    if (view === "hub" && typeof HUBTAB !== "undefined" && HUBTAB === "nb" && !app.querySelector(".tlstrip")){ const nl = $("#nblist"); const s = tlStrip(["svc"]); if (nl) nl.insertAdjacentHTML("beforebegin", s); else app.insertAdjacentHTML("beforeend", s); }
+  } catch(e){}
+  return r; }; })();
+Object.assign(UI.id, {alT:"Alat", alD:"Alat pendukung untuk semua fitur. Selesai, tekan ↩ Kembali — Anda kembali tepat ke tempat semula.", alSafe:"Keselamatan", alNear:"Di sekitar", alBackChat:"Kembali ke percakapan {n}", alBackHub:"Kembali ke Obrolan", alBackRide:"Kembali ke Tumpangan", alBackKt:"Kembali ke Sensor kantuk", alBackHome:"Kembali ke Bahasa", alBackPrev:"Kembali ke halaman sebelumnya"});
+Object.assign(UI.en, {alT:"Tools", alD:"Support tools for every feature. When done, tap ↩ Back — you return exactly where you were.", alSafe:"Safety", alNear:"Nearby", alBackChat:"Back to chat {n}", alBackHub:"Back to Chats", alBackRide:"Back to Rides", alBackKt:"Back to Drowsiness sensor", alBackHome:"Back to Language", alBackPrev:"Back to previous page"});
+SUPKB.push({id:"alat", tp:"mulai", k:"alat nomor darurat siaga bencana jalan tol cari layanan foto jalan menu titik tiga lembar kembali", q:"Di mana Nomor darurat, Siaga bencana & jalan tol, Cari layanan, dan Foto jalan?", a:"Tekan ⋮ (kanan atas) → 🧰 Alat — bisa dari fitur mana pun. Jalan pintasnya juga muncul di tempat yang membutuhkan: 😴 Kantuk (🛣️ Siaga jalan tol, 📞 Nomor darurat), 🚗 Tumpangan (📷 Foto jalan, 🛣️ Siaga jalan tol), 💬 Obrolan → Sekitar (🛍️ Cari layanan). Nomor darurat juga tampil di layar 🆘 SOS. Setelah selesai, tekan ↩ Kembali untuk kembali tepat ke tempat semula."});
 
 
 applyLang();

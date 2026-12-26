@@ -61,7 +61,7 @@ const HELD = (P, sel) => P.evaluate(s => { const e = document.querySelector(s); 
   for (const x of pages) x.near = pages.filter(y => y !== x).map(y => y.name);
   /* pintu masuk */
   await A.evaluate(() => { view = "home"; render(); }); await sl(200);
-  ok("1_ubinDiAlatBeranda", await A.evaluate(() => !!document.querySelector('.htools [data-act="cat"][data-k="ride"]')));
+  ok("1_ubinDiAlatBeranda", await A.evaluate(() => !!document.querySelector('#dock .dk[data-k="ride"]')));
   await A.evaluate(() => { view = "hub"; HUBTAB = "nb"; render(); }); await sl(300);
   ok("1_pintuDiTabSekitar", await A.evaluate(() => !!document.querySelector('[data-act="rdopen"]')));
   for (const P of [A, B, C]) await P.evaluate(() => { view = "ride"; render(); }); await sl(800);
