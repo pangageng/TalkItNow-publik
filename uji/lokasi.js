@@ -85,6 +85,8 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   await A.evaluate(() => lcClose());
   await B.bringToFront();
   await B.evaluate(() => { DMTO = null; view = "chat"; render(); lcOpen(); }); await sl(400);
+  /* mesin sibuk: tunggu lembar lokasi benar-benar tampil (maks 10 dtk) */
+  for (let i = 0; i < 20 && !(await B.evaluate(() => !!document.querySelector('[data-act="lcdur"][data-v="900000"]'))); i++) await sl(500);
   ok("3_anggotaTanpaTombolArea", await B.evaluate(() => !document.querySelector('[data-act="gfnew"]') && /Hotel Sakura/.test($("#lcsheet").textContent)));
   await B.evaluate(() => { document.querySelector('[data-act="lcdur"][data-v="900000"]').click(); $("#lcnote").value = "Saya di lobi"; document.querySelector('[data-act="lclive"]').click(); }); await sl(3000);
   ok("3_berbagiAktif", await B.evaluate(() => !!RB.live && RB.live.u > Date.now() && /tersisa/.test($("#lcsheet").textContent)));
@@ -94,9 +96,11 @@ const sl = ms => new Promise(r => setTimeout(r, ms));
   /* 4. Budi keluar area → ketua diberi tahu */
   await B.bringToFront();
   await B.setGeolocation({latitude:35.700, longitude:139.7671, accuracy:10});
-  await B.evaluate(async () => { RB.gfSt = {}; gfSelf({latitude:35.6812, longitude:139.7671}); lastPos = null; await lcLiveTick(true); }); await sl(4000);
+  await B.evaluate(async () => { RB.gfSt = {}; gfSelf({latitude:35.6812, longitude:139.7671}); lastPos = null; await lcLiveTick(true); }); await sl(1500);
+  for (let i = 0; i < 30 && !(await B.evaluate(() => Object.values(RB.gfSt).some(v => v === false))); i++) await sl(500);
   ok("4_budiDiberiTahu", await B.evaluate(() => Object.values(RB.gfSt).some(v => v === false)));
   await A.bringToFront(); await sl(500);
+  for (let i = 0; i < 40 && !(await A.evaluate(() => !!$("#gfban") && $("#gfban").classList.contains("bad"))); i++) await sl(500);
   ok("4_ketuaDapatPeringatan", await A.evaluate(() => !!$("#gfban") && $("#gfban").classList.contains("bad") && /Budi keluar dari area "Hotel Sakura"/.test($("#gfban").textContent)));
   await A.screenshot({path:__dirname + "/hasil-v60-peringatan.png"});
   await A.evaluate(() => document.querySelector('#gfban [data-act="lcopen"]').click()); await sl(500);
