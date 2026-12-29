@@ -4192,7 +4192,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "118";
+const APP_VER = "119";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -22023,21 +22023,23 @@ Object.assign(UI.en, {heDone:"Completed — the trip is over.", heCancelMe:"Canc
   heDel:"Remove from list", heDelQ:"Remove the trip record with {p} from this phone? This cannot be undone.", heDelOk:"Removed.", heHistT:"History", heHistD:"Trips that have ended. Kept 30 days on this phone, then removed automatically.",
   heMoved:"Ended trip moved to 🕘 History (bottom of page).", log_exp:"Closed automatically: no news for a long time"});
 /* --- papan Tumpangan selalu memakai lokasi: tanpa lokasi, order sekitar tidak bisa terkirim/terlihat (sebelumnya diam-diam kosong) --- */
-let RDLOC = 0;   /* 0 belum, 1 mencari, 2 ada, 3 gagal */
+let RDLOC = 0, RDSEPI = false;   /* 0 belum, 1 mencari, 2 ada, 3 gagal; RDSEPI: coba ulang diam-diam setelah gagal */
 async function rdLocEnsure(force){ if (RDLOC === 1) return; const fresh = lastPos && Date.now() - (lastPosT || 0) < 120000;
   if (fresh && !force){ RDLOC = 2; NBSCAN = Date.now(); try { await cellSub(); } catch(e){} return; }
-  const was = RDLOC; RDLOC = 1; if (view === "ride" && was !== 1) rdNetRefresh();
-  const p = await ambilPos(); RDLOC = (p || lastPos) ? 2 : 3; NBSCAN = Date.now(); try { await cellSub(); } catch(e){}
-  if (view === "ride") rdRefresh(); }
+  const was = RDLOC; const sepi = was === 3 && !force; RDLOC = 1; RDSEPI = sepi; if (view === "ride" && was !== 1 && !sepi) rdNetRefresh();
+  const p = await ambilPos(); RDSEPI = false; RDLOC = (p || lastPos) ? 2 : 3; NBSCAN = Date.now(); try { await cellSub(); } catch(e){}
+  /* v119: coba ulang diam-diam yang gagal lagi cukup memperbarui kotak status, tidak menggambar ulang halaman */
+  if (view === "ride"){ if (sepi && RDLOC === 3) rdNetRefresh(); else rdRefresh(); } }
 function rdNetRefresh(){ const n = $("#rdnet"); if (n) n.outerHTML = rdNetHTML(); }
 setInterval(() => { if (rdLive() && !document.hidden) rdLocEnsure(); }, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && rdLive()) rdLocEnsure(); });
 (function(){ const o = rdNetHTML; rdNetHTML = function(){ const h = o.apply(this, arguments); const ok = !!lastPos && nbCells.length > 0;
   /* v118: kotak lama dibuang dulu — penyegaran berkala mengganti #rdnet saja, kotak .rdloc di sebelahnya dulu tertinggal & menumpuk */
   try { document.querySelectorAll(".rdloc").forEach(x => x.remove()); } catch(e){}
-  if (ok) return h; const s = RDLOC === 1 ? `<div class="rdloc tip small">📍 ${T("rlBusy")}</div>` : `<div class="rdloc tip warn small">📍 ${T(RDLOC === 3 ? "rlFail" : "rlNo")} <button class="b" data-act="rdlocon">📍 ${T("rlBtn")}</button></div>`;
+  if (ok) return h; const s = (RDLOC === 1 && !RDSEPI) ? `<div class="rdloc tip small">📍 ${T("rlBusy")}</div>` : `<div class="rdloc tip warn small">📍 ${T((RDLOC === 3 || RDSEPI) ? "rlFail" : "rlNo")} <button class="b" data-act="rdlocon">📍 ${T("rlBtn")}</button></div>`;
   return h + s; }; })();
-(function(){ const o = rdHTML; rdHTML = function(){ const h = o.apply(this, arguments); if (view === "ride" && RDLOC !== 1 && !(lastPos && nbCells.length)) setTimeout(() => rdLocEnsure(RDLOC === 3), 0); return h; }; })();
+(function(){ const o = rdHTML; rdHTML = function(){ const h = o.apply(this, arguments); /* v119: setelah gagal tidak dicoba ulang tiap gambar ulang (dulu berputar terus tanpa jeda & pesan gagal tak pernah tampil) — coba ulang lewat tombol atau tiap 30 detik diam-diam */
+  if (view === "ride" && RDLOC !== 1 && RDLOC !== 3 && !(lastPos && nbCells.length)) setTimeout(() => rdLocEnsure(false), 0); return h; }; })();
 window.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="rdlocon"],[data-act="rdpull"]'); if (!el) return; rdLocEnsure(el.dataset.act === "rdlocon"); }, true);
 Object.assign(UI.id, {rlNo:"Lokasi belum aktif — order di sekitar belum bisa terlihat dan order Anda belum bisa sampai ke orang sekitar.", rlFail:"Lokasi tidak didapat. Nyalakan GPS/Lokasi HP dan izinkan TalkItNow memakai lokasi, lalu tekan tombol ini.", rlBusy:"Mencari lokasi Anda…", rlBtn:"Aktifkan lokasi"});
 Object.assign(UI.en, {rlNo:"Location is off — nearby orders can't be seen yet and your order can't reach people nearby.", rlFail:"Couldn't get your location. Turn on GPS/Location and allow TalkItNow to use it, then press this button.", rlBusy:"Finding your location…", rlBtn:"Turn on location"});
