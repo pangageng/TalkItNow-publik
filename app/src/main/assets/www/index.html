@@ -1992,6 +1992,8 @@ body.gaya2{--bg:#f2f5f5;--card:#fff;--soft:rgba(31,111,120,.08)}
 html.dark body.gaya2{--bg:#0f1517;--card:#172024;--soft:rgba(127,211,199,.1)}
 body.gaya2 header{background:linear-gradient(120deg,#23807a 0%,#2c6f9e 100%);box-shadow:none;border-radius:0 0 22px 22px}
 body.gaya2 .hbtn:not(.sosh){background:rgba(255,255,255,.16);border-radius:999px}
+/* v118: tombol ✕ Tutup di halaman layar penuh (latar putih) — sebelumnya putih di atas putih, tidak terlihat */
+body.gaya2 .ovtop .hbtn:not(.sosh){background:var(--pri,#1f6f78);color:#fff}
 body.gaya2 .sosh{box-shadow:0 0 0 3px rgba(255,255,255,.35)}
 body.gaya2 .lbar{gap:8px}
 body.gaya2 .lbox{border:0;border-radius:18px;background:var(--card);box-shadow:0 1px 3px rgba(23,38,43,.08)}
@@ -4190,7 +4192,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "117";
+const APP_VER = "118";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -9955,7 +9957,11 @@ const FLOWS = {
 const NEED_FLOW = {sleep:"sleep", food:"food", toilet:"toilet", water:"water", dir:"dir", sick:"sick", police:"lost", money:"pay", emb:"off", esc:"lost"};
 const POLITE = ["excuse", "noLang", "hurry", "speak", "point", "choose", "write", "slow", "sorry", "thanksS", "thanks", "other", "appUse"];
 /* teks setempat: Jepang lengkap; bahasa lain memakai Inggris sampai paketnya lengkap */
-const cvL = () => tl === "ja" ? "ja" : ((window.CVX || {})[tl] ? tl : "en");
+/* v118: bahasa percakapan bisa diganti khusus percakapan ini (CV.lang) tanpa mengubah Bahasa Lawan Bicara & negara.
+   Bahasa yang belum punya kalimat percakapan memakai bahasa perantara: Indonesia untuk bahasa daerah, selain itu Inggris. */
+const cvLT = () => { try { return (CV && CV.lang) || tl; } catch(e){ return tl; } };
+const cvFbL = l => ["jv", "su", "mad"].includes(l) ? "id" : "en";
+const cvL = () => { const t = cvLT(); return (t === "ja" || t === "en" || t === "id" || (window.CVX || {})[t]) ? t : cvFbL(t); };
 const lx = o => { const l = cvL(); return l === "ja" ? o.ja : l === "en" ? o.en : (o[l] || o.en); };
 const lro = o => { const l = cvL(); return l === "ja" ? (o.ro || "") : l === "en" ? "" : (o[l + "ro"] || ""); };
 const numTxt = (kind, n) => { const c = curC(), cur = (c && c.cur && CUR[c.cur] && CUR[c.cur].s) || "";
@@ -9984,8 +9990,8 @@ function cvTheir(a, extra){
   if (["dk", "no", "noneHere"].includes(a.key)) CV.stuck++;
   CV.next = (a.n || []).slice(); CV.wait = "mine"; cvRender();
 }
-function cvSay(t){ try { if (window.TINTools && TINTools.volMax && RB.volMax !== false) TINTools.volMax(); } catch(e){} try { say(t, null, cvL() === "ja" ? "ja" : (tl === "ja" ? "en" : (CVLANG_OK() ? tl : "en"))); } catch(e){} }
-const CVLANG_OK = () => cvL() !== "en" || tl === "en";
+function cvSay(t){ try { if (window.TINTools && TINTools.volMax && RB.volMax !== false) TINTools.volMax(); } catch(e){} try { say(t, null, cvL()); } catch(e){} }
+const CVLANG_OK = () => cvL() === cvLT();
 function cvBubble(m, i){
   const o = m.o;
   if (m.w === "me") return `<div class="cvb me" data-act="cvbig" data-i="${i}"><div class="cvl" lang="${cvL()}">${esc(lx(o))}</div>${lro(o) ? `<div class="cvr">${esc(lro(o))}</div>` : ""}<div class="cvm">${esc(M(o))}</div><button class="cvs" data-act="cvsay" data-i="${i}" aria-label="🔊">🔊</button></div>`;
@@ -10017,9 +10023,9 @@ function cvRender(){
   } else {
     foot = `<button class="b wide" data-act="cvclose">${T("cvEnd")}</button>`;
   }
-  foot += `<div class="cvbar"><button class="chip" data-act="cvpolite">${T("cvPolite")}</button><button class="chip" data-act="hotel">${T("cvHotel")}</button><button class="chip" data-act="cvlang">${LANGS[tl] ? LANGS[tl].flag : "🌐"} ${esc(CVLANG_OK() ? TLN() : "English")} ▾</button></div>` +
+  foot += `<div class="cvbar"><button class="chip" data-act="cvpolite">${T("cvPolite")}</button><button class="chip" data-act="hotel">${T("cvHotel")}</button><button class="chip" data-act="cvlang">${LANGS[cvL()] ? LANGS[cvL()].flag + " " + esc(M(LANGS[cvL()])) : "🌐 " + esc(cvL())} ▾</button></div>` +
     `<form class="cvin" data-cvform="1"><input id="cvtx" type="text" placeholder="${esc(T("cvType"))}" enterkeyhint="send" autocomplete="off"><button class="cbi go" aria-label="➤">➤</button></form>`;
-  o.innerHTML = `<div class="cvhead"><button class="hbtn" data-act="cvclose" aria-label="${esc(T("close"))}">←</button><div class="cvtitle"><span>${F.ic}</span> ${esc(M(F))}${!CVLANG_OK() ? `<small>${T("cvEn")}</small>` : ""}</div></div>` +
+  o.innerHTML = `<div class="cvhead"><button class="hbtn" data-act="cvclose" aria-label="${esc(T("close"))}">←</button><div class="cvtitle"><span>${F.ic}</span> ${esc(M(F))}${!CVLANG_OK() ? `<small>${T(cvL() === "id" ? "cvIdFb" : "cvEn")}</small>` : ""}</div></div>` +
     `<div class="cvlog" id="cvlog">${CV.msgs.map(cvBubble).join("")}<div id="cvlive"></div></div><div class="cvfoot">${foot}</div>`;
   o.hidden = false; document.body.classList.add("cvon");
   const lg = $("#cvlog"); if (lg) lg.scrollTop = lg.scrollHeight;
@@ -10071,7 +10077,7 @@ async function cvListen(){
   if (!CV) return;
   const live = $("#cvlive"); if (live) live.innerHTML = `<div class="lsbox"><b>${T("lsnOn")}</b><div class="small">${T("lsNoRec")}</div><div class="small" lang="${cvL()}">${cvL() === "ja" ? "この会話は録音されません。" : (CVT("noRec") || "This conversation is not recorded.")}</div><button class="chip" data-act="lnstop">⏹️</button></div>`;
   const g = $("#cvlog"); if (g) g.scrollTop = g.scrollHeight;
-  const lang = cvL() === "ja" ? "ja" : (tl === "en" || !CVLANG_OK() ? "en" : tl);
+  const lang = cvL();
   const r = await listen(CV.listenAs || lang);
   if (!CV) return;
   if (r.err){
@@ -10090,7 +10096,7 @@ async function cvListen(){
 }
 function cvConfirm(){
   const k = CV && CV.confirm; if (!k) return;
-  const a = CA[k], t = cvL() === "ja" ? a.ja.replace(/[。．]$/, "") + "ということですね？" : cvL() === "ar" ? `تقصد: ${(a.ar || a.en).replace(/[.。]$/, "")}؟` : `You mean: ${a.en}, right?`;
+  const a = CA[k], t = cvL() === "ja" ? a.ja.replace(/[。．]$/, "") + "ということですね？" : cvL() === "ar" ? `تقصد: ${(a.ar || a.en).replace(/[.。]$/, "")}؟` : CVT("mean") ? CVT("mean").replace("{x}", lx(a).replace(/[.。]$/, "")) : `You mean: ${a.en}, right?`;
   CV.msgs.push({w:"me", o:{ja:t, en:t, ro:"", id:(uiId() ? "Maksud Anda: " : "You mean: ") + M(a) + "?", a:["yes", "no"]}}); CV.ans = ["yes", "no"]; CV.wait = "their"; cvRender(); if (!RB.cvMute) cvSay(t); cvRoFill(CV.msgs[CV.msgs.length - 1].o, t);
 }
 /* ---------- alamat penginapan: satu ketukan ---------- */
@@ -10107,9 +10113,9 @@ function politeOpen(){
 }
 /* ---------- bahasa lawan bicara ---------- */
 function cvLangOpen(){
-  const cand = [tl, "ja", "en"].filter((x, i, a) => a.indexOf(x) === i && LANGS[x]);
-  ovPlain(`<h2>${T("cvLang")}</h2>` + cand.map(x => `<button class="setrow" data-act="cvsetl" data-l="${x}"><span class="setic">${LANGS[x].flag}</span><span class="settx"><b>${esc(M(LANGS[x]))}</b></span><span class="setgo">${x === tl ? "✓" : "›"}</span></button>`).join("") +
-    `<button class="b sec wide" data-act="cvdetect">${T("cvDetect")}</button>`);
+  const cand = [cvLT(), tl, "ja", "en"].filter((x, i, a) => a.indexOf(x) === i && LANGS[x]);
+  ovPlain(`<h2>${T("cvLang")}</h2>` + cand.map(x => `<button class="setrow" data-act="cvsetl" data-l="${x}"><span class="setic">${LANGS[x].flag}</span><span class="settx"><b>${esc(M(LANGS[x]))}</b></span><span class="setgo">${x === cvLT() ? "✓" : "›"}</span></button>`).join("") +
+    `<p class="small">${T("cvLangOnly")}</p><button class="b sec wide" data-act="cvdetect">${T("cvDetect")}</button>`);
 }
 /* ---------- Pengaturan: paket bahasa & suara, panduan, catatan ---------- */
 SETP.splice(2, 0, {k:"pack", ic:"📦", t:"pkT", d:"pkD", kw:"paket bahasa suara unduh offline tanpa internet penerjemah pengenal suara tts voice pack download translator"});
@@ -10215,7 +10221,7 @@ document.addEventListener("click", e => {
   else if (a === "htsave"){ const v = ($("#htin").value || "").trim(); if (!v && !RB.me.stay){ toast(T("htNeed")); const i = $("#htin"); if (i) i.focus(); return; } RB.me.stay = v; saveRB(); hotelOpen(); toast(v ? T("htSaved") : T("htCleared")); }
   else if (a === "htsay") cvSay(window.__htGo + " " + (RB.me.stay || ""));
   else if (a === "cvlang") cvLangOpen();
-  else if (a === "cvsetl"){ const l = el.dataset.l; closeShow(); if (l !== tl){ tl = l; try { localStorage.setItem("bt_tl", tl); } catch(x){} if (!(CTRY[locC] && CTRY[locC].langs.includes(tl))){ locC = countryOfLang(tl); try { localStorage.setItem("bt_loc", locC); } catch(x){} } try { applyLang(); } catch(x){} } cvRender(); }
+  else if (a === "cvsetl"){ const l = el.dataset.l; closeShow(); if (CV) CV.lang = l === tl ? null : l; cvRender(); }
   else if (a === "cvdetect"){ closeShow(); cvClose(); view = "lang"; setPg = "det"; render(); }
   else if (a === "pkdl"){ const l = el.dataset.l; PKI[l] = 1; try { TINLens.download(l); } catch(x){} render(); }
   else if (a === "pkdel"){ try { TINLens.remove(el.dataset.l); } catch(x){} }
@@ -10224,14 +10230,14 @@ document.addEventListener("click", e => {
   else if (a === "onbopen") onbOpen(0);
   else if (a === "onbgo") onbOpen(+el.dataset.i);
   else if (a === "onbdone"){ try { localStorage.setItem("bt_onb", "1"); } catch(x){} closeShow(); }
-  else if (a === "onbmic"){ try { navigator.mediaDevices.getUserMedia({audio:true}).then(s => { s.getTracks().forEach(t => t.stop()); el.textContent = "✅ " + el.textContent.replace(/^\S+\s/, ""); }).catch(() => {}); } catch(x){} }
-  else if (a === "onbloc"){ try { navigator.geolocation.getCurrentPosition(() => { el.textContent = "✅ " + el.textContent.replace(/^\S+\s/, ""); }, () => {}); } catch(x){} }
+  else if (a === "onbmic"){ try { navigator.mediaDevices.getUserMedia({audio:true}).then(s => { s.getTracks().forEach(t => t.stop()); el.textContent = "✅ " + el.textContent.replace(/^\S+\s/, ""); const n = el.nextElementSibling; if (n && n.classList.contains("onbno")) n.remove(); }).catch(() => onbNo(el, "onMicNo")); } catch(x){ onbNo(el, "onMicNo"); } }
+  else if (a === "onbloc"){ try { navigator.geolocation.getCurrentPosition(() => { el.textContent = "✅ " + el.textContent.replace(/^\S+\s/, ""); const n = el.nextElementSibling; if (n && n.classList.contains("onbno")) n.remove(); }, () => onbNo(el, "onLocNo"), {timeout:20000, maximumAge:600000}); } catch(x){ onbNo(el, "onLocNo"); } }
   else if (a === "onbnot"){ try { Notification.requestPermission().then(p => { if (p === "granted") el.textContent = "✅ " + el.textContent.replace(/^\S+\s/, ""); }); } catch(x){} }
   else if (a === "onbpack"){ try { localStorage.setItem("bt_onb", "1"); } catch(x){} closeShow(); view = "lang"; setPg = "pack"; render(); }
   else if (a === "cblisten"){ e.stopImmediatePropagation(); const f = NEED_FLOW[view] || "dir"; cvOpen(f); setTimeout(cvListen, 300); }
 }, true);
 document.addEventListener("submit", e => { if (e.target.dataset && e.target.dataset.cvform){ e.preventDefault(); const t = ($("#cvtx").value || "").trim(); if (!t || !CV) return; $("#cvtx").value = "";
-  trP(t, trSrc(), cvL() === "ja" ? "ja" : (CVLANG_OK() ? tl : "en")).then(out => { if (!CV) return; if (out){ const oo = {ja:out, en:out, ro:"", id:t, a:["yes", "no", "dk", "there"]}; cvMine(oo); cvRoFill(oo, out); } else { cvClose(); sayFree(t); } }); } });
+  trP(t, trSrc(), cvL()).then(out => { if (!CV) return; if (out){ const oo = {ja:out, en:out, ro:"", id:t, a:["yes", "no", "dk", "there"]}; cvMine(oo); cvRoFill(oo, out); } else { cvClose(); sayFree(t); } }); } });
 
 
 /* ===================== v46 · TAHAP C: TAMPILAN, HEMAT, AKUN, KARTU, POSISI, JADWAL =====================
@@ -15342,6 +15348,1088 @@ const CVT = k => (window.CVTX[cvL()] || {})[k];
 CA.lostCtr = cvA("🧭", "迷子センターへご案内します。", "Maigo sentā e go-annai shimasu.", "Saya antar ke pusat jamaah/orang tersesat", "I'll take you to the lost-persons center", ["迷子", "センター", "lost", "center"], ["thanks"], 1);
 FLOWS.sep = {ic:"👥", id:"Terpisah dari rombongan", en:"Separated from my group", kw:"terpisah pisah ketinggalan rombongan jamaah haji umrah maktab separated group pilgrim",
   s:cvS("グループとはぐれました。これがグループの情報です。助けていただけますか？", "Gurūpu to hagure mashita. Kore ga gurūpu no jōhō desu. Tasukete itadakemasu ka?", "Saya terpisah dari rombongan. Ini info rombongan saya. Bisa bantu saya?", "I got separated from my group. Here is my group's information. Could you help me?", ["whereTo", "follow", "lostCtr", "koban", "callFor", "dk"]), more:["writeName", "hotelBack", "embassy"]};
+/* ================= v118: kalimat percakapan cepat dalam bahasa lain (sebelumnya hanya Jepang & Arab, lainnya memakai Inggris) =================
+   Urutan baris mengikuti CVK. Tiap baris: kalimat | cara baca latin (untuk huruf non-latin). CVKW: kata kunci jawaban suara per jawaban CVKA. */
+(function(){
+const CVK = "excuse noLang hurry speak point choose write slow sorry thanks thanksS other appUse interp embassy map walk howgo price cheaper writeName taxiQ callPls nearest halal yesPls noOk hotelBack atm yes no wait dk there follow straight right left near far train bus taxi callTaxi conbini hotelNear callFor restHere noneHere tapOk vend lendC amb pharm hosp whereTo koban callPol cash card lostCtr f:sleep f:food f:toilet f:water f:dir f:sick f:lost f:pay f:sep".split(" ");
+const CVKA = "yes no wait dk there follow straight right left near far train bus taxi callTaxi conbini hotelNear callFor restHere noneHere tapOk vend lendC amb pharm hosp whereTo koban callPol cash card lostCtr".split(" ");
+const P = {
+ms:`Maaf, boleh minta masa sekejap?
+Saya kurang fasih berbahasa Melayu. Boleh saya guna aplikasi ini?
+Kalau anda sedang tergesa-gesa, tidak mengapa.
+Boleh cakap perlahan-lahan ke telefon ini?
+Boleh tunjukkan arahnya dengan tangan?
+Boleh pilih satu jawapan di skrin ini?
+Kalau tidak keberatan, boleh tuliskan jawapannya di sini?
+Maaf, boleh ulang perlahan-lahan?
+Maaf menyusahkan.
+Sangat membantu. Terima kasih banyak-banyak.
+Terima kasih.
+Terima kasih, saya akan tanya orang lain.
+Boleh saya guna aplikasi ini untuk berkomunikasi? Kalau ada perkataan yang salah, tolong beritahu saya — mungkin bukan itu maksud saya.
+Boleh saya dapatkan jurubahasa bahasa Indonesia?
+Saya mahu menghubungi Kedutaan Besar Indonesia.
+Boleh tunjukkan di peta?
+Berapa minit kalau berjalan kaki?
+Macam mana nak ke sana?
+Berapa harganya?
+Ada tempat yang lebih murah?
+Boleh tuliskan nama dan alamatnya?
+Di mana boleh naik teksi?
+Boleh tolong telefonkan?
+Yang paling dekat di mana?
+Ada makanan tanpa babi dan alkohol?
+Ya, tolong.
+Tidak, saya okey.
+Saya mahu balik ke hotel ini.
+Di mana ATM?
+Ya / boleh
+Tidak / tidak boleh
+Tunggu sekejap
+Saya tidak tahu
+Di sana (ikut arah tangan)
+Saya hantar, ikut saya
+Jalan terus
+Belok kanan
+Belok kiri
+Dekat, boleh jalan kaki
+Jauh, lebih baik naik kereta api atau teksi
+Boleh naik kereta api
+Boleh naik bas
+Lebih baik naik teksi
+Saya panggilkan teksi
+Ada kedai serbaneka
+Ada hotel berdekatan
+Saya telefon dan tanyakan
+Boleh berehat di sini
+Tiada yang berdekatan
+Air paip selamat diminum
+Ada mesin layan diri
+Boleh guna yang di kedai serbaneka
+Perlu saya panggilkan ambulans?
+Ada farmasi
+Hospital ada di sana
+Anda mahu ke mana?
+Mari ke pondok polis
+Perlu saya telefon polis?
+Tunai sahaja
+Kad pun boleh
+Saya hantar ke pusat bantuan orang sesat
+Saya penat. Ada hotel atau tempat berehat dekat sini?
+Saya lapar. Ada tempat makan berdekatan?
+Di mana tandas?
+Saya mahu minum air. Di mana boleh beli?
+Saya mahu pergi ke sini. Boleh beritahu cara ke sana?
+Saya rasa tidak sihat. Di mana hospital atau farmasi?
+Saya sesat. Boleh tolong saya?
+Macam mana cara bayar?
+Saya terpisah daripada rombongan saya. Ini maklumat rombongan saya. Boleh tolong saya?`,
+ko:`실례합니다, 잠시 시간 괜찮으세요? | Sillyehamnida, jamsi sigan gwaenchaneuseyo?
+한국어를 잘 못해요. 이 앱을 써도 될까요? | Hangugeoreul jal motaeyo. I aebeul sseodo doelkkayo?
+바쁘시면 괜찮습니다. | Bappeusimyeon gwaenchanseumnida.
+이 휴대폰에 대고 천천히 말씀해 주시겠어요? | I hyudaepone daego cheoncheonhi malsseumhae jusigesseoyo?
+손으로 방향을 가리켜 주시겠어요? | Soneuro banghyangeul garikyeo jusigesseoyo?
+이 화면에서 대답을 하나 골라 주시겠어요? | I hwamyeoneseo daedabeul hana golla jusigesseoyo?
+괜찮으시면 여기에 대답을 써 주시겠어요? | Gwaenchaneusimyeon yeogie daedabeul sseo jusigesseoyo?
+죄송하지만 천천히 다시 말씀해 주시겠어요? | Joesonghajiman cheoncheonhi dasi malsseumhae jusigesseoyo?
+번거롭게 해서 죄송합니다. | Beongeoropge haeseo joesonghamnida.
+정말 도움이 됐어요. 정말 감사합니다. | Jeongmal doumi dwaesseoyo. Jeongmal gamsahamnida.
+감사합니다. | Gamsahamnida.
+감사합니다, 다른 분께 물어볼게요. | Gamsahamnida, dareun bunkke mureobolgeyo.
+이 앱으로 대화해도 될까요? 틀린 말이 있으면 알려 주세요. 제 뜻과 다를 수 있어요. | I aebeuro daehwahaedo doelkkayo? Teullin mari isseumyeon allyeo juseyo. Je tteutgwa dareul su isseoyo.
+인도네시아어 통역사를 불러 주실 수 있나요? | Indonesiaeo tongyeoksareul bulleo jusil su innayo?
+인도네시아 대사관에 연락하고 싶어요. | Indonesia daesagwane yeollakago sipeoyo.
+지도에서 보여 주시겠어요? | Jidoeseo boyeo jusigesseoyo?
+걸어서 몇 분 정도 걸려요? | Georeoseo myeot bun jeongdo geollyeoyo?
+거기에 어떻게 가요? | Geogie eotteoke gayo?
+얼마예요? | Eolmayeyo?
+더 싼 곳이 있어요? | Deo ssan gosi isseoyo?
+이름하고 주소를 써 주시겠어요? | Ireumhago jusoreul sseo jusigesseoyo?
+택시는 어디서 탈 수 있어요? | Taeksineun eodiseo tal su isseoyo?
+대신 전화해 주시겠어요? | Daesin jeonhwahae jusigesseoyo?
+제일 가까운 곳은 어디예요? | Jeil gakkaun goseun eodiyeyo?
+돼지고기와 술이 안 들어간 음식이 있어요? | Dwaejigogiwa suri an deureogan eumsigi isseoyo?
+네, 부탁드려요. | Ne, butakdeuryeoyo.
+아니요, 괜찮아요. | Aniyo, gwaenchanayo.
+이 호텔로 돌아가고 싶어요. | I hotello doragago sipeoyo.
+ATM은 어디에 있어요? | ATM-eun eodie isseoyo?
+네, 돼요. | Ne, dwaeyo.
+아니요, 안 돼요. | Aniyo, an dwaeyo.
+잠깐만 기다려 주세요. | Jamkkanman gidaryeo juseyo.
+잘 모르겠어요. | Jal moreugesseoyo.
+저쪽이에요. | Jeojjogieyo.
+제가 안내할게요, 따라오세요. | Jega annaehalgeyo, ttaraoseyo.
+쭉 가세요. | Jjuk gaseyo.
+오른쪽으로 가세요. | Oreunjjogeuro gaseyo.
+왼쪽으로 가세요. | Oenjjogeuro gaseyo.
+가까워요. 걸어갈 수 있어요. | Gakkawoyo. Georeogal su isseoyo.
+멀어요. 지하철이나 택시가 좋아요. | Meoreoyo. Jihacheorina taeksiga joayo.
+지하철이나 기차로 갈 수 있어요. | Jihacheorina gicharo gal su isseoyo.
+버스로 갈 수 있어요. | Beoseuro gal su isseoyo.
+택시를 타세요. | Taeksireul taseyo.
+택시를 불러 드릴게요. | Taeksireul bulleo deurilgeyo.
+편의점이 있어요. | Pyeonuijeomi isseoyo.
+근처에 호텔이 있어요. | Geuncheoe hoteri isseoyo.
+제가 전화해서 물어볼게요. | Jega jeonhwahaeseo mureobolgeyo.
+여기서 쉬셔도 돼요. | Yeogiseo swisyeodo dwaeyo.
+근처에는 없어요. | Geuncheoeneun eopseoyo.
+수돗물은 마셔도 괜찮아요. | Sudonmureun masyeodo gwaenchanayo.
+자판기가 있어요. | Japangiga isseoyo.
+편의점에서 빌려 쓰실 수 있어요. | Pyeonuijeomeseo billyeo sseusil su isseoyo.
+구급차를 불러 드릴까요? | Gugeupchareul bulleo deurilkkayo?
+약국이 있어요. | Yakgugi isseoyo.
+병원은 저쪽이에요. | Byeongwoneun jeojjogieyo.
+어디로 가고 싶으세요? | Eodiro gago sipeuseyo?
+파출소로 같이 가요. | Pachulsoro gachi gayo.
+경찰을 불러 드릴까요? | Gyeongchareul bulleo deurilkkayo?
+현금만 돼요. | Hyeongeumman dwaeyo.
+카드도 돼요. | Kadeudo dwaeyo.
+미아·분실 안내소로 모셔다 드릴게요. | Mia·bunsil annaesoro mosyeoda deurilgeyo.
+피곤해요. 이 근처에 호텔이나 쉴 곳이 있어요? | Pigonhaeyo. I geuncheoe hoterina swil gosi isseoyo?
+배고파요. 근처에 밥 먹을 곳이 있어요? | Baegopayo. Geuncheoe bap meogeul gosi isseoyo?
+화장실이 어디예요? | Hwajangsiri eodiyeyo?
+물을 마시고 싶어요. 어디서 살 수 있어요? | Mureul masigo sipeoyo. Eodiseo sal su isseoyo?
+여기에 가고 싶어요. 가는 방법을 알려 주시겠어요? | Yeogie gago sipeoyo. Ganeun bangbeobeul allyeo jusigesseoyo?
+몸이 안 좋아요. 병원이나 약국이 어디예요? | Momi an joayo. Byeongwonina yakgugi eodiyeyo?
+길을 잃었어요. 도와주시겠어요? | Gireul ireosseoyo. Dowajusigesseoyo?
+어떻게 계산하면 돼요? | Eotteoke gyesanhamyeon dwaeyo?
+일행과 떨어졌어요. 이게 일행 정보예요. 도와주시겠어요? | Ilhaenggwa tteoreojyeosseoyo. Ige ilhaeng jeongboyeyo. Dowajusigesseoyo?`,
+zh:`不好意思，打扰一下，您有空吗？ | Bù hǎoyìsi, dǎrǎo yíxià, nín yǒu kòng ma?
+我中文说得不好。可以用这个应用跟您沟通吗？ | Wǒ zhōngwén shuō de bù hǎo. Kěyǐ yòng zhège yìngyòng gēn nín gōutōng ma?
+您要是赶时间，没关系。 | Nín yàoshi gǎn shíjiān, méi guānxi.
+可以对着这部手机慢慢说吗？ | Kěyǐ duìzhe zhè bù shǒujī mànman shuō ma?
+可以用手给我指一下方向吗？ | Kěyǐ yòng shǒu gěi wǒ zhǐ yíxià fāngxiàng ma?
+可以在这个屏幕上选一个回答吗？ | Kěyǐ zài zhège píngmù shang xuǎn yí gè huídá ma?
+如果方便的话，可以把回答写在这里吗？ | Rúguǒ fāngbiàn dehuà, kěyǐ bǎ huídá xiě zài zhèlǐ ma?
+不好意思，可以再慢慢说一遍吗？ | Bù hǎoyìsi, kěyǐ zài mànman shuō yí biàn ma?
+不好意思，麻烦您了。 | Bù hǎoyìsi, máfan nín le.
+真的帮了大忙，非常感谢！ | Zhēn de bāng le dà máng, fēicháng gǎnxiè!
+谢谢。 | Xièxie.
+谢谢，我再问问别人。 | Xièxie, wǒ zài wènwen biérén.
+我可以用这个应用跟您沟通吗？如果有说错的词，请告诉我——那可能不是我的本意。 | Wǒ kěyǐ yòng zhège yìngyòng gēn nín gōutōng ma? Rúguǒ yǒu shuō cuò de cí, qǐng gàosu wǒ — nà kěnéng bú shì wǒ de běnyì.
+可以帮我找一位印尼语翻译吗？ | Kěyǐ bāng wǒ zhǎo yí wèi Yìnníyǔ fānyì ma?
+我想联系印度尼西亚大使馆。 | Wǒ xiǎng liánxì Yìndùníxīyà dàshǐguǎn.
+可以在地图上指给我看吗？ | Kěyǐ zài dìtú shang zhǐ gěi wǒ kàn ma?
+走路大概要几分钟？ | Zǒulù dàgài yào jǐ fēnzhōng?
+怎么去那里？ | Zěnme qù nàlǐ?
+多少钱？ | Duōshao qián?
+有更便宜的地方吗？ | Yǒu gèng piányi de dìfang ma?
+可以把名字和地址写下来吗？ | Kěyǐ bǎ míngzi hé dìzhǐ xiě xiàlái ma?
+在哪里可以打到出租车？ | Zài nǎlǐ kěyǐ dǎ dào chūzūchē?
+可以帮我打个电话吗？ | Kěyǐ bāng wǒ dǎ gè diànhuà ma?
+最近的在哪里？ | Zuì jìn de zài nǎlǐ?
+有没有不含猪肉和酒的食物？ | Yǒu méiyǒu bù hán zhūròu hé jiǔ de shíwù?
+好的，麻烦您了。 | Hǎo de, máfan nín le.
+不用了，我没事。 | Bú yòng le, wǒ méishì.
+我想回这家酒店。 | Wǒ xiǎng huí zhè jiā jiǔdiàn.
+哪里有取款机？ | Nǎlǐ yǒu qǔkuǎnjī?
+是的／可以。 | Shì de / kěyǐ.
+不行／不可以。 | Bù xíng / bù kěyǐ.
+请稍等一下。 | Qǐng shāo děng yíxià.
+我不知道。 | Wǒ bù zhīdào.
+在那边（看手指的方向）。 | Zài nàbiān.
+我带您去，跟我来。 | Wǒ dài nín qù, gēn wǒ lái.
+一直往前走。 | Yìzhí wǎng qián zǒu.
+往右拐。 | Wǎng yòu guǎi.
+往左拐。 | Wǎng zuǒ guǎi.
+很近，可以走过去。 | Hěn jìn, kěyǐ zǒu guòqù.
+很远，最好坐地铁或打车。 | Hěn yuǎn, zuìhǎo zuò dìtiě huò dǎchē.
+可以坐地铁或火车去。 | Kěyǐ zuò dìtiě huò huǒchē qù.
+可以坐公交车去。 | Kěyǐ zuò gōngjiāochē qù.
+最好打车去。 | Zuìhǎo dǎchē qù.
+我帮您叫出租车。 | Wǒ bāng nín jiào chūzūchē.
+有便利店。 | Yǒu biànlìdiàn.
+附近有酒店。 | Fùjìn yǒu jiǔdiàn.
+我打电话帮您问一下。 | Wǒ dǎ diànhuà bāng nín wèn yíxià.
+可以在这里休息。 | Kěyǐ zài zhèlǐ xiūxi.
+附近没有。 | Fùjìn méiyǒu.
+自来水可以直接喝。 | Zìláishuǐ kěyǐ zhíjiē hē.
+有自动售货机。 | Yǒu zìdòng shòuhuòjī.
+可以用便利店的。 | Kěyǐ yòng biànlìdiàn de.
+要帮您叫救护车吗？ | Yào bāng nín jiào jiùhùchē ma?
+有药店。 | Yǒu yàodiàn.
+医院在那边。 | Yīyuàn zài nàbiān.
+您想去哪里？ | Nín xiǎng qù nǎlǐ?
+我们去派出所吧。 | Wǒmen qù pàichūsuǒ ba.
+要帮您报警吗？ | Yào bāng nín bàojǐng ma?
+只收现金。 | Zhǐ shōu xiànjīn.
+也可以刷卡。 | Yě kěyǐ shuākǎ.
+我带您去走失人员服务中心。 | Wǒ dài nín qù zǒushī rényuán fúwù zhōngxīn.
+我很累。这附近有酒店或休息的地方吗？ | Wǒ hěn lèi. Zhè fùjìn yǒu jiǔdiàn huò xiūxi de dìfang ma?
+我饿了。附近有吃饭的地方吗？ | Wǒ è le. Fùjìn yǒu chīfàn de dìfang ma?
+洗手间在哪里？ | Xǐshǒujiān zài nǎlǐ?
+我想喝水。在哪里可以买到？ | Wǒ xiǎng hē shuǐ. Zài nǎlǐ kěyǐ mǎi dào?
+我想去这里。可以告诉我怎么走吗？ | Wǒ xiǎng qù zhèlǐ. Kěyǐ gàosu wǒ zěnme zǒu ma?
+我不舒服。医院或药店在哪里？ | Wǒ bù shūfu. Yīyuàn huò yàodiàn zài nǎlǐ?
+我迷路了。可以帮帮我吗？ | Wǒ mílù le. Kěyǐ bāngbang wǒ ma?
+怎么付款？ | Zěnme fùkuǎn?
+我和同伴走散了。这是我们团队的信息。可以帮帮我吗？ | Wǒ hé tóngbàn zǒusàn le. Zhè shì wǒmen tuánduì de xìnxī. Kěyǐ bāngbang wǒ ma?`,
+th:`ขอโทษครับ มีเวลาสักครู่ไหมครับ | Kho thot khrap, mi wela sak khru mai khrap?
+ผมพูดภาษาไทยไม่เก่ง ขอใช้แอปนี้ได้ไหมครับ | Phom phut phasa thai mai keng. Kho chai aep ni dai mai khrap?
+ถ้ารีบอยู่ ไม่เป็นไรครับ | Tha rip yu, mai pen rai khrap.
+ช่วยพูดช้า ๆ ใส่โทรศัพท์เครื่องนี้ได้ไหมครับ | Chuai phut cha cha sai thorasap khrueang ni dai mai khrap?
+ช่วยชี้ทางด้วยมือได้ไหมครับ | Chuai chi thang duai mue dai mai khrap?
+ช่วยเลือกคำตอบหนึ่งข้อบนหน้าจอนี้ได้ไหมครับ | Chuai lueak kham top nueng kho bon na cho ni dai mai khrap?
+ถ้าไม่รบกวน ช่วยเขียนคำตอบตรงนี้ได้ไหมครับ | Tha mai ropkuan, chuai khian kham top trong ni dai mai khrap?
+ขอโทษครับ ช่วยพูดอีกครั้งช้า ๆ ได้ไหมครับ | Kho thot khrap, chuai phut ik khrang cha cha dai mai khrap?
+ขอโทษที่รบกวนครับ | Kho thot thi ropkuan khrap.
+ช่วยได้มากเลยครับ ขอบคุณมากครับ | Chuai dai mak loei khrap. Khop khun mak khrap.
+ขอบคุณครับ | Khop khun khrap.
+ขอบคุณครับ เดี๋ยวผมจะถามคนอื่นครับ | Khop khun khrap. Diao phom cha tham khon uen khrap.
+ขอใช้แอปนี้ช่วยสื่อสารได้ไหมครับ ถ้ามีคำไหนผิด ช่วยบอกด้วยนะครับ ผมอาจไม่ได้ตั้งใจพูดแบบนั้น | Kho chai aep ni chuai suesan dai mai khrap? Tha mi kham nai phit, chuai bok duai na khrap. Phom at mai dai tangchai phut baep nan.
+ขอล่ามภาษาอินโดนีเซียได้ไหมครับ | Kho lam phasa Indonisia dai mai khrap?
+ผมอยากติดต่อสถานทูตอินโดนีเซียครับ | Phom yak tittor sathanthut Indonisia khrap.
+ช่วยชี้ในแผนที่ได้ไหมครับ | Chuai chi nai phaenthi dai mai khrap?
+เดินไปประมาณกี่นาทีครับ | Doen pai praman ki nathi khrap?
+ไปที่นั่นยังไงครับ | Pai thi nan yangngai khrap?
+ราคาเท่าไหร่ครับ | Rakha thao rai khrap?
+มีที่ที่ถูกกว่านี้ไหมครับ | Mi thi thi thuk kwa ni mai khrap?
+ช่วยเขียนชื่อและที่อยู่ให้ได้ไหมครับ | Chuai khian chue lae thi yu hai dai mai khrap?
+เรียกแท็กซี่ได้ที่ไหนครับ | Riak thaeksi dai thi nai khrap?
+ช่วยโทรให้หน่อยได้ไหมครับ | Chuai tho hai noi dai mai khrap?
+ที่ใกล้ที่สุดอยู่ที่ไหนครับ | Thi klai thi sut yu thi nai khrap?
+มีอาหารที่ไม่มีหมูและแอลกอฮอล์ไหมครับ | Mi ahan thi mai mi mu lae aelkoho mai khrap?
+ครับ รบกวนด้วยครับ | Khrap, ropkuan duai khrap.
+ไม่เป็นไรครับ ผมโอเค | Mai pen rai khrap, phom o-khe.
+ผมอยากกลับไปโรงแรมนี้ครับ | Phom yak klap pai rongraem ni khrap.
+ตู้เอทีเอ็มอยู่ที่ไหนครับ | Tu ATM yu thi nai khrap?
+ได้ครับ / ใช่ครับ | Dai khrap / chai khrap
+ไม่ได้ครับ / ไม่ใช่ครับ | Mai dai khrap / mai chai khrap
+รอสักครู่นะครับ | Ro sak khru na khrap
+ไม่ทราบครับ | Mai sap khrap
+ทางนั้นครับ (ดูตามมือ) | Thang nan khrap
+เดี๋ยวพาไป ตามมาเลยครับ | Diao pha pai, tam ma loei khrap
+ตรงไปครับ | Trong pai khrap
+เลี้ยวขวาครับ | Liao khwa khrap
+เลี้ยวซ้ายครับ | Liao sai khrap
+ใกล้ เดินไปได้ครับ | Klai, doen pai dai khrap
+ไกล นั่งรถไฟฟ้าหรือแท็กซี่ดีกว่าครับ | Klai, nang rot fai fa rue thaeksi di kwa khrap
+นั่งรถไฟหรือรถไฟฟ้าไปได้ครับ | Nang rot fai rue rot fai fa pai dai khrap
+นั่งรถเมล์ไปได้ครับ | Nang rot me pai dai khrap
+นั่งแท็กซี่ดีกว่าครับ | Nang thaeksi di kwa khrap
+เดี๋ยวเรียกแท็กซี่ให้ครับ | Diao riak thaeksi hai khrap
+มีร้านสะดวกซื้อครับ | Mi ran saduak sue khrap
+มีโรงแรมอยู่ใกล้ ๆ ครับ | Mi rongraem yu klai klai khrap
+เดี๋ยวโทรถามให้ครับ | Diao tho tham hai khrap
+พักตรงนี้ได้ครับ | Phak trong ni dai khrap
+แถวนี้ไม่มีครับ | Thaeo ni mai mi khrap
+น้ำประปาดื่มได้ครับ | Nam prapa duem dai khrap
+มีตู้กดน้ำครับ | Mi tu kot nam khrap
+ใช้ของร้านสะดวกซื้อได้ครับ | Chai khong ran saduak sue dai khrap
+ให้เรียกรถพยาบาลไหมครับ | Hai riak rot phayaban mai khrap?
+มีร้านขายยาครับ | Mi ran khai ya khrap
+โรงพยาบาลอยู่ทางนั้นครับ | Rongphayaban yu thang nan khrap
+จะไปที่ไหนครับ | Cha pai thi nai khrap?
+ไปป้อมตำรวจกันครับ | Pai pom tamruat kan khrap
+ให้โทรเรียกตำรวจไหมครับ | Hai tho riak tamruat mai khrap?
+รับเงินสดอย่างเดียวครับ | Rap ngoen sot yang diao khrap
+ใช้บัตรได้ครับ | Chai bat dai khrap
+เดี๋ยวพาไปจุดช่วยเหลือคนหลงครับ | Diao pha pai chut chuailuea khon long khrap
+ผมเหนื่อยมาก แถวนี้มีโรงแรมหรือที่พักไหมครับ | Phom nueai mak. Thaeo ni mi rongraem rue thi phak mai khrap?
+ผมหิวครับ แถวนี้มีที่กินข้าวไหมครับ | Phom hio khrap. Thaeo ni mi thi kin khao mai khrap?
+ห้องน้ำอยู่ที่ไหนครับ | Hong nam yu thi nai khrap?
+ผมอยากดื่มน้ำ ซื้อได้ที่ไหนครับ | Phom yak duem nam. Sue dai thi nai khrap?
+ผมอยากไปที่นี่ ช่วยบอกทางหน่อยได้ไหมครับ | Phom yak pai thi ni. Chuai bok thang noi dai mai khrap?
+ผมรู้สึกไม่สบาย โรงพยาบาลหรือร้านขายยาอยู่ที่ไหนครับ | Phom rusuek mai sabai. Rongphayaban rue ran khai ya yu thi nai khrap?
+ผมหลงทางครับ ช่วยผมหน่อยได้ไหมครับ | Phom long thang khrap. Chuai phom noi dai mai khrap?
+จ่ายเงินยังไงครับ | Chai ngoen yangngai khrap?
+ผมพลัดหลงกับกลุ่ม นี่คือข้อมูลกลุ่มของผม ช่วยผมหน่อยได้ไหมครับ | Phom phlat long kap klum. Ni khue khomun klum khong phom. Chuai phom noi dai mai khrap?`,
+es:`Disculpe, ¿tiene un momento?
+No hablo bien español. ¿Puedo usar esta aplicación?
+Si tiene prisa, no se preocupe.
+¿Podría hablar despacio a este teléfono?
+¿Podría señalarme el camino con la mano?
+¿Podría elegir una respuesta en esta pantalla?
+Si no le importa, ¿podría escribir la respuesta aquí?
+Perdone, ¿podría repetirlo despacio?
+Perdone las molestias.
+Me ha ayudado mucho. ¡Muchísimas gracias!
+Gracias.
+Gracias, preguntaré a otra persona.
+¿Puedo usar esta aplicación para comunicarme? Si alguna palabra está mal, dígamelo, por favor; puede que no quiera decir eso.
+¿Podría conseguirme un intérprete de indonesio?
+Quiero contactar con la Embajada de Indonesia.
+¿Me lo puede mostrar en el mapa?
+¿Cuántos minutos se tarda a pie?
+¿Cómo llego allí?
+¿Cuánto cuesta?
+¿Hay algún sitio más barato?
+¿Podría escribir el nombre y la dirección?
+¿Dónde puedo tomar un taxi?
+¿Podría llamar por mí?
+¿Dónde está el más cercano?
+¿Hay comida sin cerdo y sin alcohol?
+Sí, por favor.
+No, estoy bien.
+Quiero volver a este hotel.
+¿Dónde hay un cajero automático?
+Sí / claro
+No / no es posible
+Espere un momento
+No lo sé
+Allí (siga la mano)
+Le acompaño, sígame
+Siga recto
+Gire a la derecha
+Gire a la izquierda
+Está cerca, puede ir a pie
+Está lejos, mejor en tren o taxi
+Puede ir en tren o metro
+Puede ir en autobús
+Mejor tome un taxi
+Le llamo un taxi
+Hay una tienda 24 horas
+Hay un hotel cerca
+Llamo y pregunto
+Puede descansar aquí
+No hay ninguno cerca
+El agua del grifo es potable
+Hay una máquina expendedora
+Puede usar el de una tienda
+¿Llamo a una ambulancia?
+Hay una farmacia
+El hospital está allí
+¿Adónde quiere ir?
+Vamos a la comisaría
+¿Llamo a la policía?
+Solo efectivo
+También se acepta tarjeta
+Le llevo al punto de atención a personas perdidas
+Necesito descansar. ¿Hay un hotel o un lugar para descansar cerca?
+Tengo hambre. ¿Hay algún sitio para comer cerca?
+¿Dónde está el baño?
+Quiero beber agua. ¿Dónde puedo comprarla?
+Quiero ir aquí. ¿Me puede decir cómo llegar?
+Me encuentro mal. ¿Dónde hay un hospital o una farmacia?
+Me he perdido. ¿Me puede ayudar?
+¿Cómo puedo pagar?
+Me he separado de mi grupo. Esta es la información de mi grupo. ¿Me puede ayudar?`,
+fr:`Excusez-moi, vous avez un instant ?
+Je ne parle pas bien français. Puis-je utiliser cette application ?
+Si vous n'avez pas le temps, ce n'est pas grave.
+Pourriez-vous parler lentement dans ce téléphone ?
+Pourriez-vous m'indiquer la direction avec la main ?
+Pourriez-vous choisir une réponse sur cet écran ?
+Si cela ne vous dérange pas, pourriez-vous écrire la réponse ici ?
+Pardon, pourriez-vous répéter lentement ?
+Pardon de vous déranger.
+Ça m'aide beaucoup. Merci infiniment !
+Merci.
+Merci, je vais demander à quelqu'un d'autre.
+Puis-je utiliser cette application pour communiquer ? Si un mot est faux, dites-le-moi, s'il vous plaît : ce n'est peut-être pas ce que je veux dire.
+Pourrais-je avoir un interprète en indonésien ?
+Je voudrais contacter l'ambassade d'Indonésie.
+Pouvez-vous me montrer sur la carte ?
+Combien de minutes à pied ?
+Comment y aller ?
+C'est combien ?
+Y a-t-il un endroit moins cher ?
+Pourriez-vous écrire le nom et l'adresse ?
+Où puis-je prendre un taxi ?
+Pourriez-vous téléphoner pour moi ?
+Où est le plus proche ?
+Y a-t-il des plats sans porc et sans alcool ?
+Oui, s'il vous plaît.
+Non, ça va.
+Je voudrais retourner à cet hôtel.
+Où y a-t-il un distributeur de billets ?
+Oui / bien sûr
+Non / ce n'est pas possible
+Attendez un instant
+Je ne sais pas
+Là-bas (suivez la main)
+Je vous accompagne, suivez-moi
+Allez tout droit
+Tournez à droite
+Tournez à gauche
+C'est près, on peut y aller à pied
+C'est loin, prenez plutôt le train ou un taxi
+Vous pouvez y aller en train ou en métro
+Vous pouvez y aller en bus
+Prenez plutôt un taxi
+Je vous appelle un taxi
+Il y a une supérette
+Il y a un hôtel tout près
+J'appelle pour demander
+Vous pouvez vous reposer ici
+Il n'y en a pas près d'ici
+L'eau du robinet est potable
+Il y a un distributeur de boissons
+Vous pouvez utiliser celles d'une supérette
+Voulez-vous que j'appelle une ambulance ?
+Il y a une pharmacie
+L'hôpital est par là
+Où voulez-vous aller ?
+Allons au poste de police
+Voulez-vous que j'appelle la police ?
+Espèces uniquement
+La carte est acceptée aussi
+Je vous emmène au point d'accueil des personnes perdues
+J'ai besoin de me reposer. Y a-t-il un hôtel ou un endroit pour se reposer près d'ici ?
+J'ai faim. Y a-t-il un endroit pour manger près d'ici ?
+Où sont les toilettes ?
+Je voudrais de l'eau. Où puis-je en acheter ?
+Je voudrais aller ici. Pouvez-vous m'indiquer le chemin ?
+Je ne me sens pas bien. Où est l'hôpital ou une pharmacie ?
+Je ne trouve plus mon chemin. Pouvez-vous m'aider ?
+Comment puis-je payer ?
+Je n'arrive plus à retrouver mon groupe. Voici les informations de mon groupe. Pouvez-vous m'aider ?`,
+de:`Entschuldigung, haben Sie kurz Zeit?
+Ich spreche nicht gut Deutsch. Darf ich diese App benutzen?
+Wenn Sie es eilig haben, ist das kein Problem.
+Könnten Sie langsam in dieses Handy sprechen?
+Könnten Sie mir die Richtung mit der Hand zeigen?
+Könnten Sie auf diesem Bildschirm eine Antwort auswählen?
+Wenn es Ihnen nichts ausmacht, könnten Sie die Antwort hier aufschreiben?
+Entschuldigung, könnten Sie das langsam wiederholen?
+Entschuldigen Sie die Störung.
+Das hat mir sehr geholfen. Vielen herzlichen Dank!
+Danke.
+Danke, ich frage jemand anderen.
+Darf ich diese App zur Verständigung benutzen? Wenn ein Wort falsch ist, sagen Sie es mir bitte – vielleicht meine ich es nicht so.
+Könnte ich einen Dolmetscher für Indonesisch bekommen?
+Ich möchte die indonesische Botschaft kontaktieren.
+Können Sie es mir auf der Karte zeigen?
+Wie viele Minuten zu Fuß?
+Wie komme ich dorthin?
+Wie viel kostet das?
+Gibt es etwas Günstigeres?
+Könnten Sie den Namen und die Adresse aufschreiben?
+Wo bekomme ich ein Taxi?
+Könnten Sie für mich anrufen?
+Was ist am nächsten?
+Gibt es Essen ohne Schweinefleisch und Alkohol?
+Ja, bitte.
+Nein danke, es geht mir gut.
+Ich möchte zu diesem Hotel zurück.
+Wo gibt es einen Geldautomaten?
+Ja / gern
+Nein / das geht nicht
+Warten Sie bitte kurz
+Das weiß ich nicht
+Dort drüben (folgen Sie der Hand)
+Ich bringe Sie hin, kommen Sie mit
+Geradeaus gehen
+Rechts abbiegen
+Links abbiegen
+Es ist nah, Sie können zu Fuß gehen
+Es ist weit, nehmen Sie lieber Bahn oder Taxi
+Sie können mit der Bahn fahren
+Sie können mit dem Bus fahren
+Nehmen Sie lieber ein Taxi
+Ich rufe Ihnen ein Taxi
+Da ist ein kleiner Laden
+In der Nähe gibt es ein Hotel
+Ich rufe an und frage nach
+Sie können sich hier ausruhen
+Hier in der Nähe gibt es keins
+Leitungswasser kann man trinken
+Da ist ein Getränkeautomat
+Sie können die im Laden benutzen
+Soll ich einen Krankenwagen rufen?
+Da ist eine Apotheke
+Das Krankenhaus ist dort
+Wohin möchten Sie?
+Gehen wir zur Polizeiwache
+Soll ich die Polizei rufen?
+Nur Bargeld
+Karte geht auch
+Ich bringe Sie zur Anlaufstelle für Vermisste
+Ich bin sehr müde. Gibt es hier in der Nähe ein Hotel oder einen Ort zum Ausruhen?
+Ich habe Hunger. Gibt es in der Nähe etwas zu essen?
+Wo ist die Toilette?
+Ich möchte Wasser trinken. Wo kann ich es kaufen?
+Ich möchte hierhin. Können Sie mir sagen, wie ich dorthin komme?
+Mir geht es nicht gut. Wo ist ein Krankenhaus oder eine Apotheke?
+Ich habe mich verlaufen. Können Sie mir helfen?
+Wie kann ich bezahlen?
+Ich habe meine Gruppe verloren. Hier sind die Angaben zu meiner Gruppe. Können Sie mir helfen?`,
+ru:`Извините, у вас есть минутка? | Izvinite, u vas yest' minutka?
+Я плохо говорю по-русски. Можно я воспользуюсь этим приложением? | Ya plokho govoryu po-russki. Mozhno ya vospol'zuyus' etim prilozheniyem?
+Если вы спешите, ничего страшного. | Yesli vy speshite, nichego strashnogo.
+Не могли бы вы говорить медленно в этот телефон? | Ne mogli by vy govorit' medlenno v etot telefon?
+Не могли бы вы показать направление рукой? | Ne mogli by vy pokazat' napravleniye rukoy?
+Не могли бы вы выбрать один ответ на этом экране? | Ne mogli by vy vybrat' odin otvet na etom ekrane?
+Если вам не трудно, напишите, пожалуйста, ответ здесь. | Yesli vam ne trudno, napishite, pozhaluysta, otvet zdes'.
+Извините, повторите, пожалуйста, медленно. | Izvinite, povtorite, pozhaluysta, medlenno.
+Извините за беспокойство. | Izvinite za bespokoystvo.
+Вы очень помогли. Огромное спасибо! | Vy ochen' pomogli. Ogromnoye spasibo!
+Спасибо. | Spasibo.
+Спасибо, я спрошу кого-нибудь другого. | Spasibo, ya sproshu kogo-nibud' drugogo.
+Можно я буду общаться через это приложение? Если какое-то слово неправильное, скажите, пожалуйста, — возможно, смысл другой. | Mozhno ya budu obshchat'sya cherez eto prilozheniye? Yesli kakoye-to slovo nepravil'noye, skazhite, pozhaluysta, — vozmozhno, smysl drugoy.
+Можно мне переводчика с индонезийского? | Mozhno mne perevodchika s indoneziyskogo?
+Я хочу связаться с посольством Индонезии. | Ya khochu svyazat'sya s posol'stvom Indonezii.
+Покажите, пожалуйста, на карте. | Pokazhite, pozhaluysta, na karte.
+Сколько минут пешком? | Skol'ko minut peshkom?
+Как туда добраться? | Kak tuda dobrat'sya?
+Сколько это стоит? | Skol'ko eto stoit?
+Есть место подешевле? | Yest' mesto podeshevle?
+Напишите, пожалуйста, название и адрес. | Napishite, pozhaluysta, nazvaniye i adres.
+Где можно взять такси? | Gde mozhno vzyat' taksi?
+Не могли бы вы позвонить за меня? | Ne mogli by vy pozvonit' za menya?
+Где ближайшее? | Gde blizhayshee?
+Есть еда без свинины и алкоголя? | Yest' yeda bez svininy i alkogolya?
+Да, пожалуйста. | Da, pozhaluysta.
+Нет, всё в порядке. | Net, vsyo v poryadke.
+Я хочу вернуться в эту гостиницу. | Ya khochu vernut'sya v etu gostinitsu.
+Где банкомат? | Gde bankomat?
+Да / можно | Da / mozhno
+Нет / нельзя | Net / nel'zya
+Подождите минутку | Podozhdite minutku
+Не знаю | Ne znayu
+Вон там (смотрите, куда показываю) | Von tam (smotrite, kuda pokazyvayu)
+Я провожу, идите за мной | Ya provozhu, idite za mnoy
+Идите прямо | Idite pryamo
+Поверните направо | Povernite napravo
+Поверните налево | Povernite nalevo
+Близко, можно дойти пешком | Blizko, mozhno doyti peshkom
+Далеко, лучше на метро или такси | Daleko, luchshe na metro ili taksi
+Можно доехать на поезде или метро | Mozhno doyekhat' na poyezde ili metro
+Можно доехать на автобусе | Mozhno doyekhat' na avtobuse
+Лучше возьмите такси | Luchshe voz'mite taksi
+Я вызову вам такси | Ya vyzovu vam taksi
+Есть круглосуточный магазин | Yest' kruglosutochnyy magazin
+Рядом есть гостиница | Ryadom yest' gostinitsa
+Я позвоню и спрошу | Ya pozvonyu i sproshu
+Здесь можно отдохнуть | Zdes' mozhno otdokhnut'
+Поблизости нет | Poblizosti net
+Воду из-под крана можно пить | Vodu iz-pod krana mozhno pit'
+Есть автомат с напитками | Yest' avtomat s napitkami
+Можно воспользоваться в магазине | Mozhno vospol'zovat'sya v magazine
+Вызвать скорую? | Vyzvat' skoruyu?
+Есть аптека | Yest' apteka
+Больница вон там | Bol'nitsa von tam
+Куда вам нужно? | Kuda vam nuzhno?
+Пойдёмте в полицию | Poydyomte v politsiyu
+Вызвать полицию? | Vyzvat' politsiyu?
+Только наличные | Tol'ko nalichnyye
+Картой тоже можно | Kartoy tozhe mozhno
+Я провожу вас в пункт помощи потерявшимся | Ya provozhu vas v punkt pomoshchi poteryavshimsya
+Мне нужно отдохнуть. Здесь рядом есть гостиница или место для отдыха? | Mne nuzhno otdokhnut'. Zdes' ryadom yest' gostinitsa ili mesto dlya otdykha?
+Я хочу есть. Здесь рядом можно поесть? | Ya khochu yest'. Zdes' ryadom mozhno poyest'?
+Где туалет? | Gde tualet?
+Я хочу пить. Где можно купить воду? | Ya khochu pit'. Gde mozhno kupit' vodu?
+Мне нужно сюда. Подскажите, как добраться? | Mne nuzhno syuda. Podskazhite, kak dobrat'sya?
+Мне плохо. Где больница или аптека? | Mne plokho. Gde bol'nitsa ili apteka?
+Я не могу найти дорогу. Вы можете мне помочь? | Ya ne mogu nayti dorogu. Vy mozhete mne pomoch'?
+Как можно оплатить? | Kak mozhno oplatit'?
+Моя группа ушла без меня. Вот информация о моей группе. Вы можете мне помочь? | Moya gruppa ushla bez menya. Vot informatsiya o moyey gruppe. Vy mozhete mne pomoch'?`,
+tr:`Affedersiniz, bir dakikanız var mı?
+Türkçeyi iyi konuşamıyorum. Bu uygulamayı kullanabilir miyim?
+Aceleniz varsa sorun değil.
+Bu telefona yavaşça konuşabilir misiniz?
+Yolu elinizle gösterebilir misiniz?
+Bu ekrandan bir cevap seçebilir misiniz?
+Sizin için sakıncası yoksa cevabı buraya yazabilir misiniz?
+Affedersiniz, yavaşça tekrar eder misiniz?
+Rahatsız ettiğim için özür dilerim.
+Çok yardımcı oldunuz. Çok teşekkür ederim!
+Teşekkürler.
+Teşekkürler, başka birine soracağım.
+İletişim için bu uygulamayı kullanabilir miyim? Yanlış bir kelime olursa lütfen söyleyin, belki öyle demek istemedim.
+Endonezce bir tercüman bulabilir miyim?
+Endonezya Büyükelçiliği ile iletişime geçmek istiyorum.
+Haritada gösterebilir misiniz?
+Yürüyerek kaç dakika?
+Oraya nasıl gidebilirim?
+Ne kadar?
+Daha ucuz bir yer var mı?
+Adını ve adresini yazabilir misiniz?
+Nereden taksiye binebilirim?
+Benim için arayabilir misiniz?
+En yakını nerede?
+Domuz eti ve alkol içermeyen yemek var mı?
+Evet, lütfen.
+Hayır, iyiyim.
+Bu otele geri dönmek istiyorum.
+ATM nerede?
+Evet / olur
+Hayır / olmaz
+Biraz bekleyin lütfen
+Bilmiyorum
+Şurada (elin gösterdiği yöne bakın)
+Sizi götüreyim, beni takip edin
+Düz gidin
+Sağa dönün
+Sola dönün
+Yakın, yürüyerek gidebilirsiniz
+Uzak, tren ya da taksi daha iyi
+Trenle ya da metroyla gidebilirsiniz
+Otobüsle gidebilirsiniz
+Taksiye binin
+Size taksi çağırayım
+Bir market var
+Yakında bir otel var
+Arayıp sorayım
+Burada dinlenebilirsiniz
+Yakında yok
+Musluk suyu içilebilir
+Otomat var
+Marketinkini kullanabilirsiniz
+Ambulans çağırayım mı?
+Eczane var
+Hastane şurada
+Nereye gitmek istiyorsunuz?
+Karakola gidelim
+Polisi arayayım mı?
+Sadece nakit
+Kart da geçer
+Sizi kayıp danışma noktasına götüreyim
+Çok yorgunum. Buralarda otel ya da dinlenecek bir yer var mı?
+Acıktım. Yakınlarda yemek yiyebileceğim bir yer var mı?
+Tuvalet nerede?
+Su içmek istiyorum. Nereden alabilirim?
+Buraya gitmek istiyorum. Nasıl gidebileceğimi söyler misiniz?
+Kendimi iyi hissetmiyorum. Hastane ya da eczane nerede?
+Kayboldum. Bana yardım edebilir misiniz?
+Nasıl ödeyebilirim?
+Grubumdan ayrı düştüm. Bunlar grubumun bilgileri. Bana yardım edebilir misiniz?`,
+hi:`माफ़ कीजिए, क्या आपके पास एक मिनट है? | Maaf kijiye, kya aapke paas ek minat hai?
+मुझे हिंदी अच्छी तरह नहीं आती। क्या इस ऐप से बात की जा सकती है? | Mujhe Hindi achchhi tarah nahin aati. Kya is aip se baat ki ja sakti hai?
+अगर आप जल्दी में हैं, तो कोई बात नहीं। | Agar aap jaldi mein hain, to koi baat nahin.
+क्या आप इस फ़ोन में धीरे-धीरे बोल सकते हैं? | Kya aap is fon mein dheere-dheere bol sakte hain?
+क्या आप हाथ से रास्ता दिखा सकते हैं? | Kya aap haath se raasta dikha sakte hain?
+क्या आप इस स्क्रीन पर एक जवाब चुन सकते हैं? | Kya aap is skreen par ek javaab chun sakte hain?
+अगर आपको दिक़्क़त न हो, तो क्या आप जवाब यहाँ लिख सकते हैं? | Agar aapko dikkat na ho, to kya aap javaab yahaan likh sakte hain?
+माफ़ कीजिए, क्या आप धीरे-धीरे दोबारा बोल सकते हैं? | Maaf kijiye, kya aap dheere-dheere dobaara bol sakte hain?
+तकलीफ़ के लिए माफ़ कीजिए। | Takleef ke liye maaf kijiye.
+इससे बहुत मदद मिली। बहुत-बहुत धन्यवाद! | Isse bahut madad mili. Bahut-bahut dhanyavaad!
+धन्यवाद। | Dhanyavaad.
+धन्यवाद, मैं किसी और से पूछ लूँ। | Dhanyavaad, main kisi aur se poochh loon.
+क्या इस ऐप से बातचीत की जा सकती है? अगर कोई शब्द ग़लत हो, तो कृपया बताइए — शायद मेरा मतलब वह न हो। | Kya is aip se baatcheet ki ja sakti hai? Agar koi shabd galat ho, to kripya bataiye — shaayad mera matlab vah na ho.
+क्या इंडोनेशियाई भाषा का दुभाषिया मिल सकता है? | Kya Indoneshiyaai bhaasha ka dubhaashiya mil sakta hai?
+मुझे इंडोनेशिया के दूतावास से संपर्क करना है। | Mujhe Indoneshiya ke dootaavaas se sampark karna hai.
+क्या आप नक़्शे पर दिखा सकते हैं? | Kya aap nakshe par dikha sakte hain?
+पैदल कितने मिनट लगेंगे? | Paidal kitne minat lagenge?
+वहाँ कैसे जाएँ? | Vahaan kaise jaayen?
+यह कितने का है? | Yah kitne ka hai?
+क्या कोई सस्ती जगह है? | Kya koi sasti jagah hai?
+क्या आप नाम और पता लिख सकते हैं? | Kya aap naam aur pata likh sakte hain?
+टैक्सी कहाँ मिलेगी? | Taiksi kahaan milegi?
+क्या आप मेरे लिए फ़ोन कर सकते हैं? | Kya aap mere liye fon kar sakte hain?
+सबसे पास वाला कहाँ है? | Sabse paas vaala kahaan hai?
+क्या सूअर का मांस और शराब के बिना खाना है? | Kya sooar ka maans aur sharaab ke bina khaana hai?
+हाँ, कृपया। | Haan, kripya.
+नहीं, मैं ठीक हूँ। | Nahin, main theek hoon.
+मुझे इस होटल वापस जाना है। | Mujhe is hotal vaapas jaana hai.
+एटीएम कहाँ है? | ATM kahaan hai?
+हाँ / हो सकता है | Haan / ho sakta hai
+नहीं / नहीं हो सकता | Nahin / nahin ho sakta
+एक मिनट रुकिए | Ek minat rukiye
+मुझे नहीं पता | Mujhe nahin pata
+वहाँ (हाथ की तरफ़ देखिए) | Vahaan (haath ki taraf dekhiye)
+चलिए, मेरे साथ आइए | Chaliye, mere saath aaiye
+सीधे जाइए | Seedhe jaaiye
+दाएँ मुड़िए | Daayen mudiye
+बाएँ मुड़िए | Baayen mudiye
+पास है, पैदल जा सकते हैं | Paas hai, paidal ja sakte hain
+दूर है, ट्रेन या टैक्सी से जाना बेहतर है | Door hai, tren ya taiksi se jaana behtar hai
+ट्रेन या मेट्रो से जा सकते हैं | Tren ya metro se ja sakte hain
+बस से जा सकते हैं | Bas se ja sakte hain
+टैक्सी ले लीजिए | Taiksi le lijiye
+आपके लिए टैक्सी बुलाते हैं | Aapke liye taiksi bulaate hain
+पास में एक दुकान है | Paas mein ek dukaan hai
+पास में होटल है | Paas mein hotal hai
+फ़ोन करके पूछते हैं | Fon karke poochhte hain
+आप यहाँ आराम कर सकते हैं | Aap yahaan aaraam kar sakte hain
+पास में नहीं है | Paas mein nahin hai
+नल का पानी पी सकते हैं | Nal ka paani pee sakte hain
+वेंडिंग मशीन है | Vending mashin hai
+दुकान वाला इस्तेमाल कर सकते हैं | Dukaan vaala istemaal kar sakte hain
+एम्बुलेंस बुलाऊँ? | Embulens bulaaoon?
+दवा की दुकान है | Dava ki dukaan hai
+अस्पताल वहाँ है | Aspataal vahaan hai
+आपको कहाँ जाना है? | Aapko kahaan jaana hai?
+चलिए, पुलिस चौकी चलते हैं | Chaliye, pulis chauki chalte hain
+पुलिस बुलाऊँ? | Pulis bulaaoon?
+सिर्फ़ नकद | Sirf nakad
+कार्ड भी चलेगा | Kaard bhi chalega
+चलिए, खोया-पाया केंद्र ले चलते हैं | Chaliye, khoya-paaya kendra le chalte hain
+मुझे आराम चाहिए। क्या यहाँ पास में होटल या आराम करने की जगह है? | Mujhe aaraam chaahiye. Kya yahaan paas mein hotal ya aaraam karne ki jagah hai?
+मुझे भूख लगी है। क्या पास में खाने की जगह है? | Mujhe bhookh lagi hai. Kya paas mein khaane ki jagah hai?
+शौचालय कहाँ है? | Shauchaalay kahaan hai?
+मुझे पानी पीना है। कहाँ से ख़रीद सकते हैं? | Mujhe paani peena hai. Kahaan se khareed sakte hain?
+मुझे यहाँ जाना है। क्या आप रास्ता बता सकते हैं? | Mujhe yahaan jaana hai. Kya aap raasta bata sakte hain?
+मेरी तबीयत ठीक नहीं है। अस्पताल या दवा की दुकान कहाँ है? | Meri tabiyat theek nahin hai. Aspataal ya dava ki dukaan kahaan hai?
+मुझे रास्ता नहीं मिल रहा। क्या आप मदद कर सकते हैं? | Mujhe raasta nahin mil raha. Kya aap madad kar sakte hain?
+भुगतान कैसे करें? | Bhugtaan kaise karen?
+मेरा समूह मुझसे बिछड़ गया है। यह मेरे समूह की जानकारी है। क्या आप मदद कर सकते हैं? | Mera samooh mujhse bichhad gaya hai. Yah mere samooh ki jaankaari hai. Kya aap madad kar sakte hain?`
+};
+const W = {
+ms:`ya,boleh,okey,baik,silakan
+tidak,tak,tak boleh
+tunggu,sekejap,sebentar
+tak tahu,tidak tahu,tak pasti
+sana,situ
+ikut,hantar,mari
+terus,lurus
+kanan
+kiri
+dekat,jalan kaki
+jauh
+kereta api,lrt,mrt,ktm
+bas
+teksi,grab
+panggil teksi
+kedai serbaneka,seven eleven,7-eleven,kedai runcit
+hotel
+telefon,tanyakan
+rehat,berehat
+tiada,tak ada
+air paip
+mesin
+kedai serbaneka,pinjam
+ambulans
+farmasi,kedai ubat
+hospital,klinik
+ke mana,nak pergi mana
+pondok polis,balai polis
+polis
+tunai
+kad
+pusat bantuan,kaunter`,
+id:`ya,bisa,boleh,iya,silakan
+tidak,nggak,enggak,tidak bisa
+tunggu,sebentar
+tidak tahu,nggak tahu,kurang tahu
+sana,situ
+ikuti,antar,ayo
+lurus
+kanan
+kiri
+dekat,jalan kaki
+jauh
+kereta,krl,mrt
+bus,bis,angkot
+taksi,ojek
+panggilkan taksi
+minimarket,indomaret,alfamart,warung
+hotel,penginapan
+telepon,tanyakan
+istirahat
+tidak ada,nggak ada
+air keran
+mesin
+pinjam
+ambulans
+apotek
+rumah sakit,puskesmas,klinik
+ke mana,mau ke mana
+pos polisi,kantor polisi
+polisi
+tunai,cash
+kartu
+pusat bantuan`,
+ko:`네,예,돼요,좋아요,그래요
+아니요,아뇨,안 돼요,안돼요
+잠깐,기다려
+모르겠,몰라요
+저쪽,저기
+따라오,안내
+쭉,직진
+오른쪽
+왼쪽
+가까,걸어
+멀어
+지하철,기차,전철
+버스
+택시
+택시를 불러
+편의점
+호텔
+전화
+쉬셔,쉬어
+없어
+수돗물
+자판기
+빌려
+구급차,119
+약국
+병원
+어디로
+파출소
+경찰,112
+현금
+카드
+안내소`,
+zh:`是的,可以,好的,没问题
+不行,不可以,不能,不是
+稍等,等一下
+不知道,不清楚
+那边,那里
+跟我,带您,带你
+一直,往前
+右拐,右边,往右
+左拐,左边,往左
+很近,走过去,走路
+很远
+地铁,火车,高铁
+公交,巴士
+打车,出租车
+叫车,叫出租
+便利店
+酒店,宾馆
+打电话,问一下
+休息
+没有
+自来水
+售货机
+便利店的
+救护车,120
+药店,药房
+医院
+去哪
+派出所
+报警,警察,110
+现金
+刷卡,信用卡
+服务中心`,
+th:`ได้,ใช่,โอเค
+ไม่ได้,ไม่ใช่
+รอ,สักครู่
+ไม่ทราบ,ไม่รู้
+ทางนั้น,ตรงนั้น
+ตามมา,พาไป
+ตรงไป
+ขวา
+ซ้าย
+ใกล้,เดินไป
+ไกล
+รถไฟ
+รถเมล์,รถบัส
+แท็กซี่
+เรียกแท็กซี่
+เซเว่น,ร้านสะดวกซื้อ
+โรงแรม
+โทรถาม
+พัก
+ไม่มี
+น้ำประปา
+ตู้กด
+ของร้าน
+รถพยาบาล,1669
+ร้านขายยา
+โรงพยาบาล
+ไปไหน,ที่ไหน
+ป้อมตำรวจ,สถานีตำรวจ
+ตำรวจ,191
+เงินสด
+บัตร
+จุดช่วยเหลือ`,
+es:`sí,claro,vale,por supuesto
+no,no es posible
+espere,un momento
+no lo sé,no sé
+allí,ahí,allá
+sígame,le acompaño
+recto
+derecha
+izquierda
+cerca,a pie
+lejos
+tren,metro
+autobús,bus
+taxi
+llamo un taxi
+tienda,supermercado
+hotel
+llamo,pregunto
+descansar
+no hay
+grifo
+máquina
+de una tienda
+ambulancia
+farmacia
+hospital
+adónde
+comisaría
+policía
+efectivo
+tarjeta
+personas perdidas,información`,
+fr:`oui,bien sûr,d'accord
+non,pas possible
+attendez,un instant,un moment
+je ne sais pas,sais pas
+là-bas,là
+suivez-moi,accompagne
+tout droit
+droite
+gauche
+près,à pied
+loin
+train,métro
+bus
+taxi
+appelle un taxi
+supérette,épicerie
+hôtel
+appelle,demander
+reposer
+n'y en a pas,il n'y a pas
+robinet
+distributeur
+d'une supérette
+ambulance
+pharmacie
+hôpital
+où voulez-vous
+poste de police,commissariat
+police
+espèces,liquide
+carte
+accueil`,
+de:`ja,gern,klar,natürlich
+nein,geht nicht,leider
+warten,moment,kurz
+weiß nicht,keine ahnung
+dort,da drüben
+kommen sie mit,folgen,bringe sie
+geradeaus
+rechts
+links
+nah,zu fuß
+weit
+bahn,zug,u-bahn,s-bahn
+bus
+taxi
+rufe ihnen ein taxi
+laden,kiosk,supermarkt
+hotel
+rufe an,frage
+ausruhen
+keins,gibt es nicht
+leitungswasser
+automat
+im laden
+krankenwagen
+apotheke
+krankenhaus
+wohin
+polizeiwache,wache
+polizei
+bargeld,bar
+karte
+anlaufstelle`,
+ru:`да,можно,конечно,хорошо
+нет,нельзя
+подождите,минутку,секунду
+не знаю
+там,вон там
+за мной,провожу
+прямо
+направо
+налево
+близко,пешком,рядом
+далеко
+поезд,метро,электричк
+автобус
+такси
+вызову такси
+магазин
+гостиниц,отель
+позвоню
+отдохнуть
+поблизости нет,нет поблизости
+из-под крана,кран
+автомат
+в магазине
+скорую,скорая
+аптек
+больниц
+куда
+полици
+вызвать полицию
+наличн
+карт
+пункт помощи`,
+tr:`evet,olur,tabii,tamam
+hayır,olmaz,yok
+bekleyin,bir dakika
+bilmiyorum
+şurada,orada,şurası
+takip,götüreyim,gelin
+düz,dümdüz
+sağa,sağ
+sola,sol
+yakın,yürüyerek
+uzak
+tren,metro
+otobüs
+taksi
+taksi çağır
+market,bakkal
+otel
+arayıp
+dinlen
+yakında yok
+musluk
+otomat
+marketin
+ambulans
+eczane
+hastane
+nereye
+karakol
+polis
+nakit
+kart,kredi kartı
+danışma`,
+hi:`हाँ,हां,जी,ठीक है
+नहीं,नही
+रुकिए,एक मिनट
+नहीं पता,पता नहीं
+वहाँ,वहां,उधर
+साथ आइए,चलिए
+सीधे
+दाएँ,दाएं,दाहिने
+बाएँ,बाएं
+पास,पैदल
+दूर
+ट्रेन,मेट्रो
+बस
+टैक्सी
+टैक्सी बुला
+दुकान
+होटल
+फ़ोन,फोन
+आराम
+पास में नहीं
+नल
+मशीन
+दुकान वाला
+एम्बुलेंस
+दवा,मेडिकल
+अस्पताल
+कहाँ जाना,कहां जाना
+चौकी,थाना
+पुलिस
+नकद,कैश
+कार्ड
+खोया-पाया`
+};
+const kwOf = s => (s || "").split(",").map(x => x.trim()).filter(Boolean);
+Object.keys(P).forEach(l => { const X = window.CVX[l] = window.CVX[l] || {}; const L = P[l].trim().split("\n"); const kw = (W[l] || "").trim().split("\n");
+  CVK.forEach((k, i) => { const [t, r] = (L[i] || "").split(" | "); if (t && t.trim()) X[k] = [t.trim(), (r || "").trim()]; });
+  CVKA.forEach((k, i) => { if (X[k] && kw[i]) X[k][2] = kwOf(kw[i]); }); });
+/* bahasa Indonesia: kalimatnya sudah ada di tiap kalimat (o.id); tambahkan kata kunci jawaban suaranya saja */
+const wid = W.id.trim().split("\n"); CVKA.forEach((k, i) => { if (CA[k] && wid[i]) CA[k].idkw = kwOf(wid[i]); });
+window.CVK_N = CVK.length;
+})();
+Object.assign(window.CVTX, {
+  ms:{nMin:"Berapa minit? Sila tekan.", nPrice:"Berapa harganya? Sila tekan.", noRec:"Perbualan ini tidak dirakam.", goAddr:"Saya mahu pergi ke alamat ini.", mean:"Maksud anda: {x}, betul?"},
+  id:{nMin:"Berapa menit? Silakan tekan.", nPrice:"Berapa harganya? Silakan tekan.", noRec:"Percakapan ini tidak direkam.", goAddr:"Saya ingin pergi ke alamat ini.", mean:"Maksud Anda: {x}, betul?"},
+  ko:{nMin:"몇 분이에요? 눌러 주세요.", nPrice:"얼마예요? 눌러 주세요.", noRec:"이 대화는 녹음되지 않아요.", goAddr:"이 주소로 가고 싶어요.", mean:"{x}, 맞아요?"},
+  zh:{nMin:"几分钟？请点一下。", nPrice:"多少钱？请点一下。", noRec:"这段对话不会被录音。", goAddr:"我想去这个地址。", mean:"您是说：{x}，对吗？"},
+  th:{nMin:"กี่นาทีครับ กรุณากด", nPrice:"ราคาเท่าไหร่ครับ กรุณากด", noRec:"บทสนทนานี้ไม่ได้บันทึกเสียงครับ", goAddr:"ผมอยากไปที่อยู่นี้ครับ", mean:"หมายถึง {x} ใช่ไหมครับ"},
+  es:{nMin:"¿Cuántos minutos? Toque, por favor.", nPrice:"¿Cuánto cuesta? Toque, por favor.", noRec:"Esta conversación no se graba.", goAddr:"Quiero ir a esta dirección.", mean:"¿Quiere decir: {x}?"},
+  fr:{nMin:"Combien de minutes ? Touchez, s'il vous plaît.", nPrice:"Combien ? Touchez, s'il vous plaît.", noRec:"Cette conversation n'est pas enregistrée.", goAddr:"Je voudrais aller à cette adresse.", mean:"Vous voulez dire : {x} ?"},
+  de:{nMin:"Wie viele Minuten? Bitte tippen.", nPrice:"Wie viel? Bitte tippen.", noRec:"Dieses Gespräch wird nicht aufgezeichnet.", goAddr:"Ich möchte zu dieser Adresse.", mean:"Sie meinen: {x}?"},
+  ru:{nMin:"Сколько минут? Нажмите, пожалуйста.", nPrice:"Сколько стоит? Нажмите, пожалуйста.", noRec:"Этот разговор не записывается.", goAddr:"Мне нужно по этому адресу.", mean:"Вы имеете в виду: {x}?"},
+  tr:{nMin:"Kaç dakika? Lütfen dokunun.", nPrice:"Ne kadar? Lütfen dokunun.", noRec:"Bu konuşma kaydedilmiyor.", goAddr:"Bu adrese gitmek istiyorum.", mean:"Demek istediğiniz: {x}, doğru mu?"},
+  hi:{nMin:"कितने मिनट? कृपया दबाइए।", nPrice:"कितने का है? कृपया दबाइए।", noRec:"यह बातचीत रिकॉर्ड नहीं हो रही है।", goAddr:"मुझे इस पते पर जाना है।", mean:"आपका मतलब है: {x}, सही?"}
+});
 /* tempelkan teks bahasa lain ke objek kalimat */
 (function(){
   Object.keys(window.CVX).forEach(l => { const X = window.CVX[l];
@@ -15360,10 +16448,28 @@ const arNorm = s => (" " + String(s || "") + " ").replace(/[ً-ٰٟـ]/g, "").re
   const hits = [];
   keys.forEach(k => { const a = CA[k]; if (!a) return; let best = 0;
     (a[l + "kw"] || []).concat(a.kw || []).forEach(w => { const n = (l === "ar" ? arNorm(w) : " " + w.toLowerCase() + " ").trim(); if (!n) return;
-      if (tx.includes(" " + n + " ") || (n.length >= 4 && tx.includes(n))) best = Math.max(best, n.length); });
+      if (tx.includes(" " + n + " ") || (n.length >= 4 && tx.includes(n)) || (["zh", "ko", "th"].includes(l) && n.length >= 2 && tx.includes(n))) best = Math.max(best, n.length); });
     if (best) hits.push({k, best}); });
   return hits.sort((a, b) => b.best - a.best).map(x => x.k);
 }; })();
+/* ================= v118: arti percakapan ikut Bahasa Saya, pesan izin ditolak ================= */
+/* arti (baris kecil) di percakapan cepat memakai Bahasa Saya, sama seperti kartu kalimat — sebelumnya mengikuti Bahasa Aplikasi */
+(function(){ const o = applyMy; applyMy = function(){ const r = o.apply(this, arguments);
+  try { Object.values(CS).concat(Object.values(CA), Object.values(FLOWS).map(f => f && f.s)).forEach(x => { if (x && (x.id || x.en)) x.mm = fbOf(x); }); } catch(e){}
+  return r; }; })();
+try { applyMy(); } catch(e){}
+/* Setelan awal: bila izin ditolak, tombol tidak lagi diam — beri tanda dan cara membukanya */
+function onbNo(el, k){ try { el.textContent = "⚠️ " + el.textContent.replace(/^\S+\s/, ""); const n = el.nextElementSibling; if (n && n.classList.contains("onbno")) n.remove();
+  el.insertAdjacentHTML("afterend", `<p class="tip warn small onbno" role="alert">${T(k)}</p>`); } catch(e){} }
+Object.assign(UI.id, {cvIdFb:"(dipakai bahasa Indonesia — kalimat bahasa ini belum lengkap)", cvLangOnly:"Pilihan ini hanya untuk percakapan ini. Bahasa Lawan Bicara & negara (nomor darurat) tidak berubah.",
+  onMicNo:"Izin mikrofon ditolak. Cara membukanya: ketuk ikon gembok di sebelah alamat situs (di aplikasi: Pengaturan HP → Aplikasi → TalkItNow → Izin), lalu izinkan Mikrofon. Tanpa mikrofon, Anda tetap bisa memakai ✍️ Minta tulis.",
+  onLocNo:"Lokasi belum didapat (izin ditolak atau GPS mati). Cara membukanya: nyalakan GPS, ketuk ikon gembok di sebelah alamat situs (di aplikasi: Pengaturan HP → Aplikasi → TalkItNow → Izin), lalu izinkan Lokasi. Tanpa lokasi, Anda tetap bisa mengetik alamat sendiri."});
+Object.assign(UI.en, {cvIdFb:"(using Indonesian — this language's phrases are not complete yet)", cvLangOnly:"This choice is for this conversation only. The other person's language & country (emergency numbers) stay the same.",
+  onMicNo:"Microphone permission was denied. To allow it: tap the lock icon next to the site address (in the app: phone Settings → Apps → TalkItNow → Permissions), then allow Microphone. Without a microphone you can still use ✍️ Ask to write.",
+  onLocNo:"Location not available (permission denied or GPS off). To allow it: turn on GPS, tap the lock icon next to the site address (in the app: phone Settings → Apps → TalkItNow → Permissions), then allow Location. Without location you can still type the address yourself."});
+Object.assign(UI.ms, {cvIdFb:"(menggunakan bahasa Indonesia — ayat bahasa ini belum lengkap)", cvLangOnly:"Pilihan ini hanya untuk perbualan ini. Bahasa lawan bicara & negara (nombor kecemasan) tidak berubah.",
+  onMicNo:"Kebenaran mikrofon ditolak. Cara membukanya: ketik ikon mangga di sebelah alamat laman (dalam aplikasi: Tetapan telefon → Aplikasi → TalkItNow → Kebenaran), kemudian benarkan Mikrofon. Tanpa mikrofon, anda masih boleh guna ✍️ Minta tulis.",
+  onLocNo:"Lokasi belum diperoleh (kebenaran ditolak atau GPS mati). Cara membukanya: hidupkan GPS, ketik ikon mangga di sebelah alamat laman (dalam aplikasi: Tetapan telefon → Aplikasi → TalkItNow → Kebenaran), kemudian benarkan Lokasi. Tanpa lokasi, anda masih boleh menaip alamat sendiri."});
 /* ---------- 🕋 Haji & Umrah ---------- */
 const HAJI = [
  {k:"hj_maktab", ar:["أنا حاجّ من إندونيسيا. أين مكتب حجّاجنا؟", "Anā ḥājj min Indūnīsiyā. Ayna maktab ḥujjājinā?"], id:"Saya jamaah haji Indonesia. Di mana maktab kami?", en:"I'm a pilgrim from Indonesia. Where is our pilgrims' office (maktab)?", a:"dir"},
@@ -20927,6 +22033,8 @@ function rdNetRefresh(){ const n = $("#rdnet"); if (n) n.outerHTML = rdNetHTML()
 setInterval(() => { if (rdLive() && !document.hidden) rdLocEnsure(); }, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && rdLive()) rdLocEnsure(); });
 (function(){ const o = rdNetHTML; rdNetHTML = function(){ const h = o.apply(this, arguments); const ok = !!lastPos && nbCells.length > 0;
+  /* v118: kotak lama dibuang dulu — penyegaran berkala mengganti #rdnet saja, kotak .rdloc di sebelahnya dulu tertinggal & menumpuk */
+  try { document.querySelectorAll(".rdloc").forEach(x => x.remove()); } catch(e){}
   if (ok) return h; const s = RDLOC === 1 ? `<div class="rdloc tip small">📍 ${T("rlBusy")}</div>` : `<div class="rdloc tip warn small">📍 ${T(RDLOC === 3 ? "rlFail" : "rlNo")} <button class="b" data-act="rdlocon">📍 ${T("rlBtn")}</button></div>`;
   return h + s; }; })();
 (function(){ const o = rdHTML; rdHTML = function(){ const h = o.apply(this, arguments); if (view === "ride" && RDLOC !== 1 && !(lastPos && nbCells.length)) setTimeout(() => rdLocEnsure(RDLOC === 3), 0); return h; }; })();
