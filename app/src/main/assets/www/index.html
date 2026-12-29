@@ -4193,7 +4193,7 @@ function langHTML(){
 }
 
 /* ================= USULAN & PERMINTAAN (untuk pengembang) ================= */
-const APP_VER = "120";
+const APP_VER = "121";
 let UQ = [];
 try { UQ = JSON.parse(localStorage.getItem("bt_usulan") || "[]"); } catch(e){ UQ = []; }
 const saveUQ = () => { try { localStorage.setItem("bt_usulan", JSON.stringify(UQ)); } catch(e){} };
@@ -13064,7 +13064,7 @@ Object.assign(UI.en, {
   supPh:"Type a question…", supAsk:"Did this answer your question?", supYes:"Yes", supNo:"No", supThanks:"Glad to help 🙏 Ask again any time.",
   supNoHit:"Sorry, I couldn't find a good answer yet. Try other words, or pick a topic below.", supMore:"Maybe you mean:", supDev:"✉️ Send the question to the developer",
   supNoMore:"Please send your question to the developer so it gets answered and the guide improved.", supOpen:"Open", supRel:"Related", supAuto:"Automatic", supTopics:"Topics",
-  supClear:"Clear history", supClearQ:"Clear the conversation with Support?", supTip:"Your questions are not sent anywhere; answers come from the guide inside the app."
+  supClear:"Clear history", supClearQ:"Clear the conversation with Support?", supTip:"Answers come from the guide inside the app. To show them in your language, the question and answer are sent over the internet for machine translation."
 });
 /* basis pengetahuan: k = kata kunci, q = pertanyaan, a = jawaban, go = [label, tujuan], tp = topik */
 const SUPKB = [
@@ -22420,6 +22420,9 @@ function supTr(t){
   fetch(SITE + "/terjemah", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({t:q.slice(0, 300), s:lang, g:"id"})}).then(r => r.json())
     .then(j => { SUPQX = j && j.t ? String(j.t) : ""; o.call(this, q); SUPQX = ""; }).catch(() => { SUPQX = ""; o.call(this, q); });
 }; })();
+/* keterangan di bawah Bantuan jujur: untuk Bahasa Aplikasi selain Indonesia, teks dikirim lewat internet untuk diterjemahkan */
+Object.assign(UI.ms, {supTip:"Jawapan datang daripada panduan dalam aplikasi. Untuk dipaparkan dalam bahasa anda, soalan dan jawapan dihantar melalui internet untuk diterjemahkan oleh mesin."});
+try { if (UI.zh) UI.zh.supTip = UI.en.supTip; } catch(e){}
 /* 14 · Bahasa Saya sama dengan Bahasa Lawan Bicara: beri tahu (tidak diubah otomatis) */
 (function(){ const o = barHTML; barHTML = function(){ const h = o.apply(this, arguments); return my === tl ? h + `<div class="tip small warn" role="note">${T("sameLang")}</div>` : h; }; })();
 /* 14 · contoh harga mengikuti mata uang yang dipilih (dulu selalu "Rp 25.000") */
